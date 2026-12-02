@@ -13,7 +13,7 @@ namespace JJ.JewelCad.Customer;
 /// </summary>
 public sealed partial class CustomerMainViewModel
 {
-    private const int MaximumRingDisplayNameCharacters = 160;
+    private const int MaximumRingBandDisplayNameCharacters = 160;
     private const int MaximumRingDimensionCharacters = 32;
 
     private IRingBandModellingService _ringBand = null!;
@@ -191,7 +191,7 @@ public sealed partial class CustomerMainViewModel
 
     private void RefreshRingComputation()
     {
-        var idsValid = TryParseRingIds(out _, out var idError);
+        var idsValid = TryParseRingBandIds(out _, out var idError);
         _ringIdsValid = idsValid;
         var parametersValid = TryBuildRingParameters(out var parameters, out var parameterError);
         _ringParametersValid = parametersValid;
@@ -211,7 +211,7 @@ public sealed partial class CustomerMainViewModel
         InspectRingBandCommand?.RaiseCanExecuteChanged();
     }
 
-    private bool TryParseRingIds(out (string DesignId, string ComponentId) ids, out string? error)
+    private bool TryParseRingBandIds(out (string DesignId, string ComponentId) ids, out string? error)
     {
         ids = default;
         if (!Guid.TryParse(RingDesignId.Trim(), out var design))
@@ -233,20 +233,20 @@ public sealed partial class CustomerMainViewModel
     {
         parameters = null;
         error = null;
-        if (RingDisplayName.Trim().Length is < 1 or > MaximumRingDisplayNameCharacters)
+        if (RingDisplayName.Trim().Length is < 1 or > MaximumRingBandDisplayNameCharacters)
         {
             error = "Display name must contain 1 to 160 characters.";
             return false;
         }
-        if (!TryParseRingNumber(RingInnerDiameterMm, "inner diameter", out var innerDiameter, out error)) return false;
-        if (!TryParseRingNumber(RingBandWidthMm, "band width", out var bandWidth, out error)) return false;
-        if (!TryParseRingNumber(RingRadialThicknessMm, "radial thickness", out var radialThickness, out error)) return false;
+        if (!TryParseRingBandNumber(RingInnerDiameterMm, "inner diameter", out var innerDiameter, out error)) return false;
+        if (!TryParseRingBandNumber(RingBandWidthMm, "band width", out var bandWidth, out error)) return false;
+        if (!TryParseRingBandNumber(RingRadialThicknessMm, "radial thickness", out var radialThickness, out error)) return false;
 
         var profile = SelectedRingProfile ?? RingProfiles[0];
         var taperRatio = 0d;
         if (profile.Kind == JewelleryProfileKind.Tapered)
         {
-            if (!TryParseRingNumber(RingTaperRatio, "taper ratio", out taperRatio, out error)) return false;
+            if (!TryParseRingBandNumber(RingTaperRatio, "taper ratio", out taperRatio, out error)) return false;
         }
 
         try
@@ -279,7 +279,7 @@ public sealed partial class CustomerMainViewModel
         return true;
     }
 
-    private static bool TryParseRingNumber(string text, string field, out double value, out string? error)
+    private static bool TryParseRingBandNumber(string text, string field, out double value, out string? error)
     {
         error = null;
         value = 0d;
@@ -332,7 +332,7 @@ public sealed partial class CustomerMainViewModel
         var document = await _documents.GetActiveDocumentAsync(cancellationToken).ConfigureAwait(true);
         if (document is null)
             throw new InvalidOperationException("Open a document in Rhino 8 before running a ring band operation.");
-        if (!TryParseRingIds(out var ids, out var idError))
+        if (!TryParseRingBandIds(out var ids, out var idError))
         {
             Status = idError ?? "Design and component identifiers must be GUIDs.";
             RingLastResult = Status;
@@ -384,7 +384,7 @@ public sealed partial class CustomerMainViewModel
         var document = await _documents.GetActiveDocumentAsync(cancellationToken).ConfigureAwait(true);
         if (document is null)
             throw new InvalidOperationException("Open a document in Rhino 8 before inspecting a ring band.");
-        if (!TryParseRingIds(out var ids, out var idError))
+        if (!TryParseRingBandIds(out var ids, out var idError))
         {
             Status = idError ?? "Design and component identifiers must be GUIDs.";
             RingLastResult = Status;

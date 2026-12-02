@@ -16,7 +16,7 @@ namespace JJ.JewelCad.Customer;
 /// </summary>
 public sealed partial class CustomerMainViewModel
 {
-    private const int MaximumRingDisplayNameCharacters = 160;
+    private const int MaximumRingDesignDisplayNameCharacters = 160;
     private const int MaximumRingDimensionCharacters = 32;
     private const int MaximumTemplateNameCharacters = 120;
     private const int MaximumTemplateCategoryCharacters = 80;
@@ -127,7 +127,7 @@ public sealed partial class CustomerMainViewModel
     public string RingDesignMaterial
     {
         get => _ringDesignMaterial;
-        set { if (!SetProperty(ref _ringDesignMaterial, Truncate(value, MaximumRingDisplayNameCharacters))) return; RefreshRingDesignComputation(); }
+        set { if (!SetProperty(ref _ringDesignMaterial, Truncate(value, MaximumRingDesignDisplayNameCharacters))) return; RefreshRingDesignComputation(); }
     }
 
     public string RingDesignInnerDiameterMm
@@ -508,7 +508,7 @@ public sealed partial class CustomerMainViewModel
 
     private void RefreshRingDesignComputation()
     {
-        var idsValid = TryParseRingIds(out _, out var idError);
+        var idsValid = TryParseRingDesignIds(out _, out var idError);
         _ringDesignIdsValid = idsValid;
         var parametersValid = TryBuildRingDesignParameters(out var parameters, out var parameterError);
         _ringDesignParametersValid = parametersValid;
@@ -539,7 +539,7 @@ public sealed partial class CustomerMainViewModel
         RaiseTemplateCommandStateChanged();
     }
 
-    private bool TryParseRingIds(out (string DesignId, string ComponentId) ids, out string? error)
+    private bool TryParseRingDesignIds(out (string DesignId, string ComponentId) ids, out string? error)
     {
         ids = default;
         if (!Guid.TryParse(RingDesignDesignId.Trim(), out var design))
@@ -561,7 +561,7 @@ public sealed partial class CustomerMainViewModel
     {
         parameters = null;
         error = null;
-        if (RingDesignDisplayName.Trim().Length is < 1 or > MaximumRingDisplayNameCharacters)
+        if (RingDesignDisplayName.Trim().Length is < 1 or > MaximumRingDesignDisplayNameCharacters)
         {
             error = "Display name must contain 1 to 160 characters.";
             return false;
@@ -571,22 +571,22 @@ public sealed partial class CustomerMainViewModel
             error = "Material must contain 1 to 80 characters.";
             return false;
         }
-        if (!TryParseRingNumber(RingDesignInnerDiameterMm, "inner diameter", out var innerDiameter, out error)) return false;
-        if (!TryParseRingNumber(ShankWidthMm, "shank width", out var shankWidth, out error)) return false;
-        if (!TryParseRingNumber(ShankThicknessMm, "shank thickness", out var shankThickness, out error)) return false;
-        if (!TryParseRingNumber(ShankTaperRatio, "taper ratio", allowZero: true, out var taperRatio, out error)) return false;
-        if (!TryParseRingNumber(ShankSplitDistanceMm, "split distance", allowZero: true, out var splitDistance, out error)) return false;
-        if (!TryParseRingNumber(ShankTwistDegrees, "twist degrees", allowZero: true, out var twistDegrees, out error)) return false;
-        if (!TryParseRingNumber(ShankCurvatureRatio, "curvature ratio", allowZero: true, out var curvatureRatio, out error)) return false;
-        if (!TryParseRingNumber(ShoulderWidthMm, "shoulder width", out var shoulderWidth, out error)) return false;
-        if (!TryParseRingNumber(ShoulderHeightMm, "shoulder height", out var shoulderHeight, out error)) return false;
-        if (!TryParseRingNumber(ShoulderThicknessMm, "shoulder thickness", out var shoulderThickness, out error)) return false;
-        if (!TryParseRingNumber(ShoulderHeadHeightMm, "shoulder head height", allowZero: true, out var shoulderHeadHeight, out error)) return false;
-        if (!TryParseRingNumber(ShoulderHeadPosition, "shoulder head position", allowZero: true, out var headPosition, out error)) return false;
-        if (!TryParseRingNumber(HeadHeightAboveShankMm, "head height above shank", allowZero: true, out var headHeight, out error)) return false;
-        if (!TryParseRingNumber(BezelWallThicknessMm, "bezel wall thickness", out var bezelWall, out error)) return false;
-        if (!TryParseRingNumber(StoneSpacingMm, "stone spacing", allowZero: true, out var spacing, out error)) return false;
-        if (!TryParseRingNumber(StoneArcDegrees, "arc in degrees", out var arcDegrees, out error)) return false;
+        if (!TryParseRingDesignNumber(RingDesignInnerDiameterMm, "inner diameter", out var innerDiameter, out error)) return false;
+        if (!TryParseRingDesignNumber(ShankWidthMm, "shank width", out var shankWidth, out error)) return false;
+        if (!TryParseRingDesignNumber(ShankThicknessMm, "shank thickness", out var shankThickness, out error)) return false;
+        if (!TryParseRingDesignNumber(ShankTaperRatio, "taper ratio", allowZero: true, out var taperRatio, out error)) return false;
+        if (!TryParseRingDesignNumber(ShankSplitDistanceMm, "split distance", allowZero: true, out var splitDistance, out error)) return false;
+        if (!TryParseRingDesignNumber(ShankTwistDegrees, "twist degrees", allowZero: true, out var twistDegrees, out error)) return false;
+        if (!TryParseRingDesignNumber(ShankCurvatureRatio, "curvature ratio", allowZero: true, out var curvatureRatio, out error)) return false;
+        if (!TryParseRingDesignNumber(ShoulderWidthMm, "shoulder width", out var shoulderWidth, out error)) return false;
+        if (!TryParseRingDesignNumber(ShoulderHeightMm, "shoulder height", out var shoulderHeight, out error)) return false;
+        if (!TryParseRingDesignNumber(ShoulderThicknessMm, "shoulder thickness", out var shoulderThickness, out error)) return false;
+        if (!TryParseRingDesignNumber(ShoulderHeadHeightMm, "shoulder head height", allowZero: true, out var shoulderHeadHeight, out error)) return false;
+        if (!TryParseRingDesignNumber(ShoulderHeadPosition, "shoulder head position", allowZero: true, out var headPosition, out error)) return false;
+        if (!TryParseRingDesignNumber(HeadHeightAboveShankMm, "head height above shank", allowZero: true, out var headHeight, out error)) return false;
+        if (!TryParseRingDesignNumber(BezelWallThicknessMm, "bezel wall thickness", out var bezelWall, out error)) return false;
+        if (!TryParseRingDesignNumber(StoneSpacingMm, "stone spacing", allowZero: true, out var spacing, out error)) return false;
+        if (!TryParseRingDesignNumber(StoneArcDegrees, "arc in degrees", out var arcDegrees, out error)) return false;
 
         if (!int.TryParse(StoneRowCount.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var rowCount) || rowCount is < 2 or > 15)
         {
@@ -680,8 +680,8 @@ public sealed partial class CustomerMainViewModel
     {
         stone = null;
         error = null;
-        if (!TryParseRingNumber(diameterText, $"{field} diameter", out var diameter, out error)) return false;
-        if (!TryParseRingNumber(heightText, $"{field} height", out var height, out error)) return false;
+        if (!TryParseRingDesignNumber(diameterText, $"{field} diameter", out var diameter, out error)) return false;
+        if (!TryParseRingDesignNumber(heightText, $"{field} height", out var height, out error)) return false;
         var width = cut == StoneCutKind.Round ? diameter : diameter * 0.72d;
         try
         {
@@ -699,10 +699,10 @@ public sealed partial class CustomerMainViewModel
         }
     }
 
-    private static bool TryParseRingNumber(string text, string field, out double value, out string? error) =>
-        TryParseRingNumber(text, field, false, out value, out error);
+    private static bool TryParseRingDesignNumber(string text, string field, out double value, out string? error) =>
+        TryParseRingDesignNumber(text, field, false, out value, out error);
 
-    private static bool TryParseRingNumber(string text, string field, bool allowZero, out double value, out string? error)
+    private static bool TryParseRingDesignNumber(string text, string field, bool allowZero, out double value, out string? error)
     {
         error = null;
         value = 0d;
@@ -756,7 +756,7 @@ public sealed partial class CustomerMainViewModel
         var document = await _documents.GetActiveDocumentAsync(cancellationToken).ConfigureAwait(true);
         if (document is null)
             throw new InvalidOperationException("Open a document in Rhino 8 before running an advanced ring operation.");
-        if (!TryParseRingIds(out var ids, out var idError))
+        if (!TryParseRingDesignIds(out var ids, out var idError))
         {
             Status = idError ?? "Design and component identifiers must be GUIDs.";
             RingDesignLastResult = Status;
@@ -809,7 +809,7 @@ public sealed partial class CustomerMainViewModel
         var document = await _documents.GetActiveDocumentAsync(cancellationToken).ConfigureAwait(true);
         if (document is null)
             throw new InvalidOperationException("Open a document in Rhino 8 before inspecting an advanced ring.");
-        if (!TryParseRingIds(out var ids, out var idError))
+        if (!TryParseRingDesignIds(out var ids, out var idError))
         {
             Status = idError ?? "Design and component identifiers must be GUIDs.";
             RingDesignLastResult = Status;

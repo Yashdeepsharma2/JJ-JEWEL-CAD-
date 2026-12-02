@@ -52,6 +52,8 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddSingleton<IRingBandModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IRingDesignModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IGemstoneModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<ISettingModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<SettingDesignService>();
         services.TryAddSingleton<IGemstoneCatalogueStore>(_ =>
         {
             var path = Path.Combine(

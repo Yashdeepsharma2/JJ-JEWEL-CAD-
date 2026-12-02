@@ -19,6 +19,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoJewelleryCommandService _jewellery;
     private readonly RhinoRingDesignCommandService _ringDesign;
     private readonly RhinoGemstoneCommandService _gemstone;
+    private readonly RhinoSettingCommandService _setting;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -29,6 +30,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoJewelleryCommandService jewellery,
         RhinoRingDesignCommandService ringDesign,
         RhinoGemstoneCommandService gemstone,
+        RhinoSettingCommandService setting,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -36,6 +38,7 @@ internal sealed class RhinoIpcDispatcher
         _jewellery = jewellery ?? throw new ArgumentNullException(nameof(jewellery));
         _ringDesign = ringDesign ?? throw new ArgumentNullException(nameof(ringDesign));
         _gemstone = gemstone ?? throw new ArgumentNullException(nameof(gemstone));
+        _setting = setting ?? throw new ArgumentNullException(nameof(setting));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -59,6 +62,9 @@ internal sealed class RhinoIpcDispatcher
         if (request.Operation == RhinoIpcOperations.GemstoneOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.GemstoneOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed gemstone operations require protocol minor version 4 or later.");
+        if (request.Operation == RhinoIpcOperations.SettingOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.SettingOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable", "Typed setting operations require protocol minor version 5 or later.");
 
         var payloadError = request.Payload.ValidateForOperation(request.Operation);
         if (payloadError is not null) return Failure(request, payloadError.Code, payloadError.Message);
@@ -137,6 +143,11 @@ internal sealed class RhinoIpcDispatcher
             gemstoneRequest.Operation is RhinoGemstoneOperationKind.CreateGemstone or RhinoGemstoneOperationKind.RegenerateGemstone &&
             !IsApprovalId(gemstoneRequest.ApprovalId))
             return Failure(request, "approval.required", "A valid, one-time gemstone approval identifier is required.");
+        if (request.Payload.Setting is { } settingRequest &&
+            settingRequest.Operation is RhinoSettingOperationKind.CreateSetting
+                or RhinoSettingOperationKind.RegenerateSetting or RhinoSettingOperationKind.RemoveSetting &&
+            !IsApprovalId(settingRequest.ApprovalId))
+            return Failure(request, "approval.required", "A valid, one-time setting approval identifier is required.");
 
         var result = command.Handler(this, request, document, cancellationToken);
         if (result.Succeeded)
@@ -171,6 +182,15 @@ internal sealed class RhinoIpcDispatcher
     {
         var result = _gemstone.Execute(request, document, cancellationToken);
         return Success(request, CreateResponse(document, gemstoneResult: result));
+    }
+
+    internal IpcResponse<RhinoToolResponse> ExecuteSetting(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var result = _setting.Execute(request, document, cancellationToken);
+        return Success(request, CreateResponse(document, settingResult: result));
     }
 
     internal IpcResponse<RhinoToolResponse> GetDocumentSnapshot(IpcEnvelope<RhinoToolRequest> request, RhinoDoc? document)
@@ -453,7 +473,8 @@ internal sealed class RhinoIpcDispatcher
         string[]? selectedObjectIds = null,
         RhinoJewelleryResult? jewelleryResult = null,
         RhinoRingDesignResult? ringDesignResult = null,
-        RhinoGemstoneResult? gemstoneResult = null)
+        RhinoGemstoneResult? gemstoneResult = null,
+        RhinoSettingResult? settingResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -469,7 +490,8 @@ internal sealed class RhinoIpcDispatcher
             selectedObjectIds: selectedObjectIds,
             jewelleryResult: jewelleryResult,
             ringDesignResult: ringDesignResult,
-            gemstoneResult: gemstoneResult);
+            gemstoneResult: gemstoneResult,
+            settingResult: settingResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -509,6 +531,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.JewelleryOperationExecute => payload.Jewellery?.DocumentId,
         RhinoIpcOperations.RingDesignOperationExecute => payload.RingDesign?.DocumentId,
         RhinoIpcOperations.GemstoneOperationExecute => payload.Gemstone?.DocumentId,
+        RhinoIpcOperations.SettingOperationExecute => payload.Setting?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

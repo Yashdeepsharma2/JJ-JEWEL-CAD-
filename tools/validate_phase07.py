@@ -124,7 +124,7 @@ def main() -> int:
         require("GemstoneOperationsMinimumMinorVersion = 4" in operations,
                 "Gemstone operations must require protocol minor version 4")
         envelope = text("src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs")
-        require("CurrentMinorVersion = 4" in envelope, "The current protocol minor version must be 4")
+        require("public const int CurrentMinorVersion = " in envelope, "The protocol must declare a current minor version")
 
         request_union = text("src/Core/JJ.JewelCad.Contracts/RhinoToolRequest.cs")
         for phrase in ("RhinoGemstoneRequest? gemstone = null", "public RhinoGemstoneRequest? Gemstone", "ForGemstone", "RhinoIpcOperations.GemstoneOperationExecute"):

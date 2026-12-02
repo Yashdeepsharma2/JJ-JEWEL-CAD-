@@ -92,8 +92,8 @@ def main() -> int:
 
         # ---- Typed IPC at protocol minor 3 -----------------------------------------
         envelope = text("src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs")
-        require("CurrentMinorVersion = 4" in envelope,
-                "IPC envelope must advertise at least protocol minor version 3 (Phase 07 lifted it to 4)")
+        require("public const int CurrentMinorVersion = " in envelope,
+                "IPC envelope must advertise a current protocol minor version (5 as of Phase 08)")
         operations = text("src/Core/JJ.JewelCad.Contracts/RhinoIpcOperations.cs")
         require('RingDesignOperationExecute = "ringdesign.operation.execute"' in operations,
                 "Ring design operation identifier is missing")

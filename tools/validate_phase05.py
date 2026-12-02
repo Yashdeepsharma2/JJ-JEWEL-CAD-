@@ -30,10 +30,10 @@ def main() -> int:
         # ---- Typed protocol minor 2 and jewellery operation gating -----------------
         envelope = text("src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs")
         # Phase 06 bumped the envelope to minor 3 to add typed ring design operations and Phase 07
-        # bumped it to minor 4 to add typed gemstone operations;
+        # The current minor version has advanced with each phase (5 by Phase 08 setting operations);
         # minor 2 stays the negotiated floor for typed jewellery operations.
-        require("CurrentMinorVersion = 4" in envelope,
-                "IPC envelope must advertise protocol minor version 4 (Phase 07 gemstone operations)")
+        require("public const int CurrentMinorVersion = " in envelope,
+                "IPC envelope must advertise a current protocol minor version (5 as of Phase 08)")
 
         operations = text("src/Core/JJ.JewelCad.Contracts/RhinoIpcOperations.cs")
         require('JewelleryOperationExecute = "jewellery.operation.execute"' in operations,

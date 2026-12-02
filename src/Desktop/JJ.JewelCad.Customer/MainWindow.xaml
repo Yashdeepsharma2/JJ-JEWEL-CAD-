@@ -654,6 +654,325 @@
                                 BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
                             <StackPanel>
                                 <DockPanel LastChildFill="True">
+                                    <TextBlock Text="SETTING DESIGN" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="Prong · bezel · channel · pavé · advanced"
+                                               Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Build a real metal setting around the outline and depth of a catalogue gemstone. Every family is validated for stone interference, wall thickness and closed solids before Rhino generates anything; a failed regeneration keeps the last valid model."
+                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="DESIGN ID" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding SettingDesignId, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Consolas" FontSize="10" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Setting design identifier" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="COMPONENT ID" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding SettingComponentId, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Consolas" FontSize="10" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Setting component identifier" />
+                                    </StackPanel>
+                                    <Button Grid.Column="4" Content="New identity" Command="{Binding NewSettingIdentityCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Generate new setting identity" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="11*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="SETTING NAME" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding SettingName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                                                 Margin="0,3,0,0" AutomationProperties.Name="Setting name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="STONE (FROM CATALOGUE)" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding GemstoneCatalogueEntries}"
+                                                  SelectedValue="{Binding SettingSelectedStoneId, UpdateSourceTrigger=PropertyChanged}"
+                                                  SelectedValuePath="Id" DisplayMemberPath="Definition.Name"
+                                                  Margin="0,3,0,0" AutomationProperties.Name="Setting source gemstone" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="FAMILY" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding SettingCategoryOptions}" SelectedItem="{Binding SettingCategory}"
+                                                  Margin="0,3,0,0" AutomationProperties.Name="Setting family" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="SEAT DEPTH (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding SettingSeatDepth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Setting seat depth in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="CLEARANCE (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding SettingClearance, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Setting stone clearance in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Visibility="{Binding SettingIsProng, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="PRONG SETTING" Style="{StaticResource EyebrowText}" Margin="0,4,0,4" />
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding SettingProngStyleOptions}" SelectedItem="{Binding SettingProngStyle}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Prong style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="PRONG COUNT" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding SettingProngCountOptions}" SelectedItem="{Binding SettingProngCount}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Prong count" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="TIP SHAPE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding SettingProngTipOptions}" SelectedItem="{Binding SettingProngTip}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Prong tip shape" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="PRONG DIAMETER (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingProngDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Prong diameter in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="BASE DIAMETER (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingProngBaseDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Prong base diameter in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="HEIGHT (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingProngHeight, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Prong height in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="ANGLE (DEG)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingProngAngle, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Prong angle in degrees" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding SettingIsBezel, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="BEZEL SETTING" Style="{StaticResource EyebrowText}" Margin="0,4,0,4" />
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="BEZEL STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding SettingBezelStyleOptions}" SelectedItem="{Binding SettingBezelStyle}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Bezel style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="WALL (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingBezelWall, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Bezel wall thickness in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="ARC (DEG)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingBezelArc, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Bezel arc in degrees" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding SettingIsChannel, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="CHANNEL SETTING" Style="{StaticResource EyebrowText}" Margin="0,4,0,4" />
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="CHANNEL STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding SettingChannelStyleOptions}" SelectedItem="{Binding SettingChannelStyle}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Channel style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="WALL (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingChannelWall, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Channel wall thickness in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="WALL HEIGHT (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingChannelWallHeight, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Channel wall height in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding SettingIsPave, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="PAVÉ FIELD" Style="{StaticResource EyebrowText}" Margin="0,4,0,4" />
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="PAVÉ STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding SettingPaveStyleOptions}" SelectedItem="{Binding SettingPaveStyle}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Pavé style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="ROWS" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingPaveRows, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pavé row count" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="STONES / ROW" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingPaveStonesPerRow, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pavé stones per row" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="BEAD (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingPaveBead, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pavé bead diameter in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding SettingIsAdvanced, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="ADVANCED SETTING" Style="{StaticResource EyebrowText}" Margin="0,4,0,4" />
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding SettingAdvancedStyleOptions}" SelectedItem="{Binding SettingAdvancedStyle}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Advanced setting style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="WALL (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingWallThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Setting wall thickness in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="HEIGHT (MM)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding SettingHeight, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Setting height in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="Tension settings reproduce the intended geometry only. No structural, fatigue or press-fit analysis is performed and no safety claim is made."
+                                               Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,8"
+                                               Visibility="{Binding SettingIsTension, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </StackPanel>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="TOLERANCE (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding SettingTolerance, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Setting manufacturing tolerance" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="BEARING WIDTH (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding SettingBearingWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Bearing width in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="BASE THICKNESS (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding SettingBaseThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Setting base thickness in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,4,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding SettingReadout}" TextWrapping="Wrap" FontSize="11"
+                                                   AutomationProperties.Name="Setting geometry readout" />
+                                        <TextBlock Text="{Binding SettingValidationSummary}" TextWrapping="Wrap" FontSize="10"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"
+                                                   AutomationProperties.Name="Setting validation summary" />
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Button Content="Refresh preview" Command="{Binding RefreshSettingPreviewCommand}"
+                                            Style="{StaticResource ToolbarButton}" Padding="10,4" Margin="0,0,8,0"
+                                            AutomationProperties.Name="Refresh setting preview" />
+                                    <CheckBox Content="I reviewed the setting and approve generating it in Rhino"
+                                              IsChecked="{Binding SettingApprovalConfirmed}" VerticalAlignment="Center" FontSize="11"
+                                              AutomationProperties.Name="Approve setting generation" />
+                                    <Button Content="Generate in Rhino" Command="{Binding GenerateSettingCommand}"
+                                            Style="{StaticResource PrimaryButton}" Padding="10,4" Margin="8,0,0,0"
+                                            AutomationProperties.Name="Generate setting in Rhino" />
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding SettingLastResult}" TextWrapping="Wrap" FontSize="10"
+                                           Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,6"
+                                           AutomationProperties.Name="Last setting operation result" />
+                                <TextBlock Text="{Binding SettingOperationHistory}" TextWrapping="Wrap" FontSize="10"
+                                           FontFamily="Consolas" Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Setting operation history" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
                                     <TextBlock Text="ADVANCED RING DESIGN" Style="{StaticResource EyebrowText}" />
                                     <TextBlock DockPanel.Dock="Right" Text="Parametric styles · template library"
                                                Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />

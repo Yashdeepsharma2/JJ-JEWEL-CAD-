@@ -55,6 +55,9 @@ internal sealed class RhinoCommandRegistry
             [RhinoIpcOperations.GemstoneOperationExecute] = new(
                 RhinoIpcOperations.GemstoneOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteGemstone(request, document!, token)),
+            [RhinoIpcOperations.SettingOperationExecute] = new(
+                RhinoIpcOperations.SettingOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteSetting(request, document!, token)),
 
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
