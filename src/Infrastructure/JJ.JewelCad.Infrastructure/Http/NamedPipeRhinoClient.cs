@@ -1191,6 +1191,18 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
                 error: new ServiceError("ipc.feature.unavailable", "The connected Rhino plugin does not support typed gemstone operations."),
                 sessionId: welcome.SessionId);
         }
+        if (request.Operation == RhinoIpcOperations.WristwearOperationExecute &&
+            welcome.MinorVersion < RhinoIpcOperations.WristwearOperationsMinimumMinorVersion)
+        {
+            return new IpcResponse<RhinoToolResponse>(
+                welcome.MajorVersion,
+                welcome.MinorVersion,
+                request.RequestId,
+                request.CorrelationId,
+                false,
+                error: new ServiceError("ipc.feature.unavailable", "The connected Rhino plugin does not support typed wristwear operations."),
+                sessionId: welcome.SessionId);
+        }
 
         var boundRequest = new IpcEnvelope<RhinoToolRequest>(
             welcome.MajorVersion,

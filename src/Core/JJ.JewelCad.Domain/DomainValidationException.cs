@@ -2,6 +2,17 @@ namespace JJ.JewelCad.Domain;
 
 public sealed class DomainValidationException : ArgumentException
 {
+    /// <summary>
+    /// A validation failure with no single offending parameter — for example "the swept band is not a closed
+    /// manifold", which is a property of the whole generated solid rather than of one input. This overload exists
+    /// because roughly a dozen generators legitimately fail that way; without it they would have to pass a
+    /// misleading parameter name to satisfy the compiler.
+    /// </summary>
+    public DomainValidationException(string message)
+        : base(message)
+    {
+    }
+
     public DomainValidationException(string message, string parameterName)
         : base(message, parameterName)
     {

@@ -8,6 +8,7 @@ their required public contracts. It cannot compile C# or execute tests; the Phas
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -32,6 +33,26 @@ def require(relative: str, needles: list[str], label: str) -> None:
     missing = [needle for needle in needles if needle not in text]
     if missing:
         fail(f"{label} ({relative}) is missing: " + ", ".join(repr(item) for item in missing))
+
+
+def require_min_minor_version(relative: str, minimum: int, label: str) -> None:
+    """Asserts the protocol minor version is at least `minimum`, never that it is exactly a value.
+
+    A phase validator that pins the current minor version fails the moment a later phase legitimately adds one,
+    which makes the whole suite red for the wrong reason. The contract is a floor.
+    """
+    global CHECKS
+    CHECKS += 1
+    text = read(relative)
+    if not text:
+        return
+    match = re.search(r"CurrentMinorVersion\s*=\s*(\d+)\s*;", text)
+    if match is None:
+        fail(f"{label} ({relative}) does not declare CurrentMinorVersion")
+        return
+    value = int(match.group(1))
+    if value < minimum:
+        fail(f"{label} ({relative}) declares CurrentMinorVersion {value}, expected at least {minimum}")
 
 
 def fail(message: str) -> None:
@@ -158,7 +179,10 @@ def main() -> int:
 
     # --- protocol minor 5 -------------------------------------------------------------------
     # Phase 09 lifted the minor version to 6; assert the declaration exists rather than pinning a number.
-    require("src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs", ["public const int CurrentMinorVersion = 6;"],
+    # Never pin the exact minor version: this validator asserts that the setting feature exists at minor 5 or
+    # later, not that no phase has bumped the protocol since. Pinning it here is what broke when Phase 10 added
+    # minor 7, and a phase validator that fails on a later phase's progress is testing the wrong thing.
+    require_min_minor_version("src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs", 5,
             "protocol minor version")
     require("src/Core/JJ.JewelCad.Contracts/RhinoIpcOperations.cs", [
         "SettingOperationExecute = \"setting.operation.execute\"", "SettingOperationsMinimumMinorVersion = 5"],

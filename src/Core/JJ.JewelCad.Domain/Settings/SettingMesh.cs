@@ -46,6 +46,29 @@ public sealed class SettingMesh
     public IReadOnlyList<int> TriangleIndices => Array.AsReadOnly((int[])_triangles.Clone());
     public int TriangleCount => _triangles.Length / 3;
 
+    /// <summary>
+    /// The signed volume in cubic millimetres (divergence theorem). <see cref="VolumeCubicMillimeters"/> takes
+    /// the absolute value, which cannot tell a correct solid from an inside-out one; body builders use this to
+    /// reject a part whose winding produces negative volume before it ever reaches Rhino.
+    /// </summary>
+    public double SignedVolumeCubicMillimeters()
+    {
+        var total = 0d;
+        for (var index = 0; index < _triangles.Length; index += 3)
+        {
+            var a = _vertices[_triangles[index]];
+            var b = _vertices[_triangles[index + 1]];
+            var c = _vertices[_triangles[index + 2]];
+            total += a.X * (b.Y * c.Z - b.Z * c.Y)
+                   - a.Y * (b.X * c.Z - b.Z * c.X)
+                   + a.Z * (b.X * c.Y - b.Y * c.X);
+        }
+        return total / 6d;
+    }
+
+    /// <summary>True when the solid is wound outward, so Rhino is handed a positive-volume Brep.</summary>
+    public bool IsOutwardWound() => SignedVolumeCubicMillimeters() > 0d;
+
     /// <summary>Absolute signed volume in cubic millimetres (divergence theorem).</summary>
     public double VolumeCubicMillimeters()
     {

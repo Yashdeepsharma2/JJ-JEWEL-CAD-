@@ -21,6 +21,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoGemstoneCommandService _gemstone;
     private readonly RhinoSettingCommandService _setting;
     private readonly RhinoOrnamentCommandService _ornament;
+    private readonly RhinoWristwearCommandService _wristwear;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -33,6 +34,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoGemstoneCommandService gemstone,
         RhinoSettingCommandService setting,
         RhinoOrnamentCommandService ornament,
+        RhinoWristwearCommandService wristwear,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -42,6 +44,7 @@ internal sealed class RhinoIpcDispatcher
         _gemstone = gemstone ?? throw new ArgumentNullException(nameof(gemstone));
         _setting = setting ?? throw new ArgumentNullException(nameof(setting));
         _ornament = ornament ?? throw new ArgumentNullException(nameof(ornament));
+        _wristwear = wristwear ?? throw new ArgumentNullException(nameof(wristwear));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -71,9 +74,20 @@ internal sealed class RhinoIpcDispatcher
         if (request.Operation == RhinoIpcOperations.OrnamentOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.OrnamentOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed ornament operations require protocol minor version 6 or later.");
+        if (request.Operation == RhinoIpcOperations.WristwearOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.WristwearOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable", "Typed wristwear operations require protocol minor version 7 or later.");
 
         var payloadError = request.Payload.ValidateForOperation(request.Operation);
-        if (payloadError is not null) return Failure(request, payloadError.Code, payloadError.Message);
+        if (payloadError is not null)
+        {
+            // A wristwear payload that fails its own validation must say so under a wristwear code as well as
+            // the generic shape code, so a client can tell which allow-listed command was rejected.
+            if (request.Payload.Wristwear is not null &&
+                payloadError.Code is "ipc.payload.shape" or "ipc.payload.invalid")
+                return Failure(request, "wristwear.request.invalid", payloadError.Message);
+            return Failure(request, payloadError.Code, payloadError.Message);
+        }
         cancellationToken.ThrowIfCancellationRequested();
 
         var completion = new TaskCompletionSource<IpcResponse<RhinoToolResponse>>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -154,6 +168,14 @@ internal sealed class RhinoIpcDispatcher
                 or RhinoSettingOperationKind.RegenerateSetting or RhinoSettingOperationKind.RemoveSetting &&
             !IsApprovalId(settingRequest.ApprovalId))
             return Failure(request, "approval.required", "A valid, one-time setting approval identifier is required.");
+        // Wristwear carries its own typed approval id; the generic geometry check does not see it.
+        if (request.Payload.Wristwear is { } wristwearRequest &&
+            wristwearRequest.Operation is RhinoWristwearOperationKind.CreateWristwear
+                or RhinoWristwearOperationKind.RegenerateComponent
+                or RhinoWristwearOperationKind.RemoveWristwear
+                or RhinoWristwearOperationKind.SimulateOpening &&
+            !IsApprovalId(wristwearRequest.ApprovalId))
+            return Failure(request, "approval.required", "A valid, one-time wristwear approval identifier is required.");
 
         var result = command.Handler(this, request, document, cancellationToken);
         if (result.Succeeded)
@@ -206,6 +228,15 @@ internal sealed class RhinoIpcDispatcher
     {
         var result = _ornament.Execute(request, document, cancellationToken);
         return Success(request, CreateResponse(document, ornamentResult: result));
+    }
+
+    internal IpcResponse<RhinoToolResponse> ExecuteWristwear(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var result = _wristwear.Execute(request, document, cancellationToken);
+        return Success(request, CreateResponse(document, wristwearResult: result));
     }
 
     internal IpcResponse<RhinoToolResponse> GetDocumentSnapshot(IpcEnvelope<RhinoToolRequest> request, RhinoDoc? document)
@@ -490,7 +521,8 @@ internal sealed class RhinoIpcDispatcher
         RhinoRingDesignResult? ringDesignResult = null,
         RhinoGemstoneResult? gemstoneResult = null,
         RhinoSettingResult? settingResult = null,
-        RhinoOrnamentResult? ornamentResult = null)
+        RhinoOrnamentResult? ornamentResult = null,
+        RhinoWristwearResult? wristwearResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -508,7 +540,8 @@ internal sealed class RhinoIpcDispatcher
             ringDesignResult: ringDesignResult,
             gemstoneResult: gemstoneResult,
             settingResult: settingResult,
-            ornamentResult: ornamentResult);
+            ornamentResult: ornamentResult,
+            wristwearResult: wristwearResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -550,6 +583,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.GemstoneOperationExecute => payload.Gemstone?.DocumentId,
         RhinoIpcOperations.SettingOperationExecute => payload.Setting?.DocumentId,
         RhinoIpcOperations.OrnamentOperationExecute => payload.Ornament?.DocumentId,
+        RhinoIpcOperations.WristwearOperationExecute => payload.Wristwear?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

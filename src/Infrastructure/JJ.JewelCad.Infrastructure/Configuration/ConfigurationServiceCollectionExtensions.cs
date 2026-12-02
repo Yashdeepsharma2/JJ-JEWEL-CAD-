@@ -56,6 +56,7 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddSingleton<ISettingModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<SettingDesignService>();
         services.TryAddSingleton<IOrnamentModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IWristwearModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<OrnamentComponentManager>(_ => new OrnamentComponentManager(OrnamentEngine.CreateDefault()));
         services.TryAddSingleton<OrnamentDesignService>();
         services.TryAddSingleton<OrnamentTemplateLibrary>();

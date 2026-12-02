@@ -1,8 +1,8 @@
 # Previous Phases — Outstanding Work
 
-**Report date:** 2026-12-02 (UTC)
-**Purpose:** Preserve work still open in request-specific Phases 01–08 while later separately authorized request-specific phases proceed.
-**Status:** Phases 01–08 remain **in progress**; none is marked complete here.
+**Report date:** 2026-12-01 (UTC)
+**Purpose:** Preserve work still open in request-specific Phases 01–09 while later separately authorized request-specific phases proceed.
+**Status:** Phases 01–09 remain **in progress**; none is marked complete here.
 
 ## Scope clarification
 
@@ -21,6 +21,7 @@ The request-specific implementation phases are distinct from the PDF-derived 100
 | Phase 07 — Gemstone database & advanced stone modelling engine | **In Progress — not verified complete** | Qualified Windows/Rhino 8 build (protocol minor 4); mesh→Brep conversion and measured-volume verification for every cut family; approval replay and rollback checks; catalogue import/export and corruption-recovery tests; C# topology/catalogue suites; gemstone studio end-to-end; completeness sweep. See `Phase-07-Report.md`. |
 | Phase 08 — Advanced gemstone setting & prong modelling engine | **In Progress — not verified complete** | Qualified Windows/Rhino 8 build at protocol minor 5; `SettingEngineTests` and `RhinoSettingProtocolTests` execution; real Rhino solid generation for all five setting families; stone↔setting link persistence across restart; scoped regeneration, invalid-config recovery, undo and save/restore checks; WPF→Rhino end-to-end; completeness sweep. See `Phase-08-Report.md`. |
 | Phase 09 — Advanced earrings, pendants & necklace CAD engine | **In Progress — not verified complete** | Qualified Windows/Rhino 8 build at protocol minor 6; `OrnamentEngineTests` and `RhinoOrnamentProtocolTests` execution; real Rhino solid generation for every earring style, both halves of a pair, a hollow locket, a 450 mm cable chain and every clasp; closure, volume and part user-string checks in a live document; undo, regeneration and approval-replay rejection; WPF→Rhino end-to-end including template load and save/reopen; `OrnamentRepetition.MirrorMeshX` consolidation is done, but the AlongPath/OnSurface patterns still need a live-curve exercise beyond the numerical harness. See `Phase-09-Report.md`. |
+| Phase 10 — Advanced bracelets, bangles & kada CAD engine | **In Progress — not verified complete** | Qualified Windows/Rhino 8 build at protocol minor 7; `WristwearEngineTests` (43 cases) and `RhinoWristwearProtocolTests` (25 cases) execution; real Rhino solid generation for every bangle, kada and bracelet style including a hollow kada whose cavity is a separate object and a measured wall; 36-link and 30-basket instanced bracelets in a live document; hinged kada and clasp generation with both opening states checked for interference; component-level regeneration leaving other components untouched; save/reopen from Rhino user strings; invalid-input recovery leaving the previous solids in place; inner-diameter measurement in Rhino matching the typed value. See `Phase-10-Report.md`. |
 
 ## Shared host-dependent evidence
 
@@ -30,4 +31,4 @@ Required qualified-host work is listed in `Build-Instructions.md`, `Environment-
 
 ## Authorization and sequencing
 
-The user has separately authorized request-specific Phase 04 integration work despite the unfinished Phase 01–03 evidence, has separately authorized request-specific Phase 05 (jewellery domain model & ring band studio), has separately authorized request-specific Phase 06 (advanced ring designing & ring creation tools), and and has separately authorized request-specific Phase 08 (advanced gemstone setting & prong modelling engine). Those authorizations permit Phase 04–09 source/static work; they do not assert the earlier phases passed their exit gates. Continue honest earlier-phase review and blockers in parallel. Phase 09 is authorized and its source is implemented; its host evidence is pending like the rest. Pending host evidence for Phases 06, 07, 08 and 09 is recorded in `Phase-06-Report.md`, `Phase-07-Report.md`, `Phase-08-Report.md` and `Phase-09-Report.md`.
+The user has separately authorized request-specific Phase 04 integration work despite the unfinished Phase 01–03 evidence, has separately authorized request-specific Phase 05 (jewellery domain model & ring band studio), has separately authorized request-specific Phase 06 (advanced ring designing & ring creation tools), has separately authorized request-specific Phase 08 (advanced gemstone setting & prong modelling engine). Those authorizations permit Phase 04–10 source/static work; they do not assert the earlier phases passed their exit gates. Continue honest earlier-phase review and blockers in parallel. Phase 09 and Phase 10 are authorized and their sources are implemented; their host evidence is pending like the rest. Pending host evidence for Phases 06, 07, 08, 09 and 10 is recorded in `Phase-06-Report.md`, `Phase-07-Report.md`, `Phase-08-Report.md`, `Phase-09-Report.md` and `Phase-10-Report.md`.

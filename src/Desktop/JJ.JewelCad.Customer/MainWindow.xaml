@@ -1328,6 +1328,409 @@
                                 BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
                             <StackPanel>
                                 <DockPanel LastChildFill="True">
+                                    <TextBlock Text="BANGLES · KADAS · BRACELETS" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="Parametric band solids · hinges · clasps · decoration"
+                                               Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Build a real Rhino 8 band solid from a style, a section profile and dimensions. Hollow kadas report their cavity separately from the metal. A failed regeneration keeps the last valid geometry in the document."
+                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding WristwearCategories}"
+                                              SelectedItem="{Binding WristwearCategoryName}"
+                                              AutomationProperties.Name="Wristwear category" />
+                                    <TextBox Grid.Column="2" Text="{Binding WristwearDesignName, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Wristwear design name" />
+                                    <Button Grid.Column="4" Content="New identity" Command="{Binding NewWristwearDesignCommand}"
+                                            Style="{StaticResource ToolbarButton}"
+                                            AutomationProperties.Name="Start a new wristwear design identity" />
+                                </Grid>
+
+                                <!-- Bangle controls -->
+                                <StackPanel Visibility="{Binding WristwearIsBangle, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="BANGLE" Style="{StaticResource EyebrowText}" Margin="0,0,0,3" />
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding BangleStyleList}" SelectedItem="{Binding BangleStyleValue}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Bangle style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="PROFILE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding BangleProfileList}" SelectedItem="{Binding BangleProfileValue}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Bangle band profile" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+                                            <CheckBox Content="Closed band" IsChecked="{Binding BangleClosed}"
+                                                      AutomationProperties.Name="Close the bangle band" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="INNER DIAMETER mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BangleInnerDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Bangle inner diameter in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="BAND WIDTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BangleWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Bangle band width in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="THICKNESS mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BangleThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Bangle band thickness in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="OVAL RATIO" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BangleOvalRatio, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding BangleUsesOvalRatio}"
+                                                     AutomationProperties.Name="Bangle oval minor to major ratio" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="TAPER RATIO" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BangleTaperRatio, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding BangleUsesTaperRatio}"
+                                                     AutomationProperties.Name="Bangle end to middle taper ratio" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Kada controls -->
+                                <StackPanel Visibility="{Binding WristwearIsKada, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="KADA" Style="{StaticResource EyebrowText}" Margin="0,0,0,3" />
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding KadaStyleList}" SelectedItem="{Binding KadaStyleValue}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Kada style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="WALL mm (HOLLOW)" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding KadaWall, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding KadaIsHollow}"
+                                                     AutomationProperties.Name="Kada cavity wall thickness in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+                                            <CheckBox Content="Closed band" IsChecked="{Binding KadaClosed}"
+                                                      AutomationProperties.Name="Close the kada band" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="INNER DIAMETER mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding KadaInnerDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Kada inner diameter in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="WIDTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding KadaWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Kada width in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="THICKNESS mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding KadaThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Kada thickness in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STONE COUNT" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding KadaStoneCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Number of stones on the kada" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="STONE DIAMETER mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding KadaStoneDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding KadaCarriesStones}"
+                                                     AutomationProperties.Name="Kada stone diameter in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+                                            <CheckBox Content="Add decoration" IsChecked="{Binding KadaDecorated}"
+                                                      AutomationProperties.Name="Add decoration to the kada" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Bracelet controls -->
+                                <StackPanel Visibility="{Binding WristwearIsBracelet, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="BRACELET" Style="{StaticResource EyebrowText}" Margin="0,0,0,3" />
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding BraceletStyleList}" SelectedItem="{Binding BraceletStyleValue}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Bracelet style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="FINISHED LENGTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletLength, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Finished bracelet length in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="FIT ALLOWANCE mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletFitAllowance, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Bracelet fit allowance in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="LINK LENGTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletLinkLength, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding BraceletUsesLinks}"
+                                                     AutomationProperties.Name="Bracelet link length in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="LINK WIDTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletLinkWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding BraceletUsesLinks}"
+                                                     AutomationProperties.Name="Bracelet link width in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="LINK THICKNESS mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletLinkThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding BraceletUsesLinks}"
+                                                     AutomationProperties.Name="Bracelet link thickness in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="LINK PITCH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletLinkPitch, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding BraceletUsesLinks}"
+                                                     AutomationProperties.Name="Bracelet link pitch in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="BAND WIDTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Bracelet band width in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="ROWS" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletRows, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding BraceletUsesRows}"
+                                                     AutomationProperties.Name="Bracelet rows" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="BEAD DIAMETER mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletBeadDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding BraceletUsesBeads}"
+                                                     AutomationProperties.Name="Bracelet bead diameter in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="STONE COUNT" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding BraceletStoneCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Number of stones in the bracelet" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,8,0,8" />
+
+                                <!-- Mechanisms -->
+                                <TextBlock Text="OPENING · CLOSURE" Style="{StaticResource EyebrowText}" Margin="0,0,0,3" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox Grid.Column="0" Content="Hinge" IsChecked="{Binding WristwearHasHinge}"
+                                              VerticalAlignment="Center" Margin="0,12,0,0"
+                                              AutomationProperties.Name="Add a hinge to the band" />
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="HINGE" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding HingeMechanismList}" SelectedItem="{Binding WristwearHingeMechanismValue}"
+                                                  Margin="0,3,0,0" IsEnabled="{Binding WristwearHasHinge}"
+                                                  AutomationProperties.Name="Hinge mechanism" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="KNUCKLE mm" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding WristwearKnuckleDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 IsEnabled="{Binding WristwearHasHinge}"
+                                                 AutomationProperties.Name="Hinge knuckle diameter in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="PIN mm" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding WristwearPinDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 IsEnabled="{Binding WristwearHasHinge}"
+                                                 AutomationProperties.Name="Hinge pin diameter in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="KNUCKLES" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding WristwearKnuckleCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 IsEnabled="{Binding WristwearHasHinge}"
+                                                 AutomationProperties.Name="Number of hinge knuckles" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="OPENING DEG" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding WristwearOpeningAngle, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 IsEnabled="{Binding WristwearHasHinge}"
+                                                 AutomationProperties.Name="Hinge opening angle in degrees" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="4" Content="Clasp" IsChecked="{Binding WristwearHasClasp}"
+                                              VerticalAlignment="Center" Margin="0,12,0,0"
+                                              AutomationProperties.Name="Add a clasp to the band" />
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="CLASP" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding ClaspMechanismList}" SelectedItem="{Binding WristwearClaspMechanismValue}"
+                                                  Margin="0,3,0,0" IsEnabled="{Binding WristwearHasClasp}"
+                                                  AutomationProperties.Name="Clasp mechanism" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="8">
+                                        <TextBlock Text="CLASP L x W mm" Style="{StaticResource EyebrowText}" />
+                                        <Grid Margin="0,3,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" /><ColumnDefinition Width="6" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Grid.Column="0" Text="{Binding WristwearClaspLength, UpdateSourceTrigger=PropertyChanged}"
+                                                     IsEnabled="{Binding WristwearHasClasp}"
+                                                     AutomationProperties.Name="Clasp length in millimetres" />
+                                            <TextBox Grid.Column="2" Text="{Binding WristwearClaspWidth, UpdateSourceTrigger=PropertyChanged}"
+                                                     IsEnabled="{Binding WristwearHasClasp}"
+                                                     AutomationProperties.Name="Clasp width in millimetres" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Decoration -->
+                                <TextBlock Text="DECORATION" Style="{StaticResource EyebrowText}" Margin="0,2,0,3" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="PATTERN" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding DecorationPatternList}" SelectedItem="{Binding DecorationPatternValue}"
+                                                  Margin="0,3,0,0" AutomationProperties.Name="Decoration pattern" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="DEPTH mm" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding DecorationDepth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Decoration depth in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="MOTIF COUNT (0 = BY SPACING)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding DecorationRepeatCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Decoration motif count, zero to derive from spacing" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="SPACING DEG" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding DecorationSpacingDegrees, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Decoration spacing in degrees" />
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="8" Content="Symmetric" IsChecked="{Binding DecorationSymmetric}"
+                                              VerticalAlignment="Center" Margin="0,12,0,0"
+                                              AutomationProperties.Name="Make the decoration symmetric" />
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,6,0,8" />
+
+                                <!-- Readouts -->
+                                <TextBlock Text="{Binding WristwearFitReadout}" TextWrapping="Wrap" FontSize="11" FontWeight="SemiBold"
+                                           AutomationProperties.Name="Wrist versus finished length readout" />
+                                <TextBlock Text="{Binding WristwearReadout}" TextWrapping="Wrap" FontSize="11" Margin="0,4,0,0"
+                                           AutomationProperties.Name="Wristwear geometry readout" />
+                                <TextBlock Text="{Binding WristwearValidation}" TextWrapping="Wrap" FontSize="11" Margin="0,4,0,0"
+                                           AutomationProperties.Name="Wristwear validation summary" />
+                                <TextBlock Text="{Binding WristwearStaging}" TextWrapping="Wrap" FontSize="10"
+                                           Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0"
+                                           AutomationProperties.Name="Wristwear instancing report" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="Refresh preview" Command="{Binding RefreshWristwearPreviewCommand}"
+                                            Style="{StaticResource ToolbarButton}"
+                                            AutomationProperties.Name="Refresh the wristwear preview" />
+                                    <CheckBox Content="Approve for Rhino" IsChecked="{Binding WristwearApprovalConfirmed}" Margin="12,0,0,0"
+                                              VerticalAlignment="Center"
+                                              AutomationProperties.Name="Approve the wristwear for Rhino generation" />
+                                    <Button Content="Generate in Rhino" Command="{Binding GenerateWristwearCommand}" Margin="12,0,0,0"
+                                            Style="{StaticResource PrimaryButton}"
+                                            AutomationProperties.Name="Generate the wristwear in Rhino" />
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding WristwearLastResult}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Last wristwear operation result" />
+                                <TextBlock Text="{Binding WristwearHistory}" TextWrapping="Wrap" FontSize="10" Margin="0,4,0,0"
+                                           FontFamily="Consolas" Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Wristwear operation history" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
                                     <TextBlock Text="ADVANCED RING DESIGN" Style="{StaticResource EyebrowText}" />
                                     <TextBlock DockPanel.Dock="Right" Text="Parametric styles · template library"
                                                Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />

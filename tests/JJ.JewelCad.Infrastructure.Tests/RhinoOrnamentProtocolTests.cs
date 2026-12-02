@@ -137,11 +137,11 @@ public sealed class RhinoOrnamentProtocolTests
     {
         // A 1.0 mm pitch on a 4.0 mm link would make consecutive links intersect; the guard is 40% of the link length.
         var overlapping = new RhinoNecklaceParameters(RhinoNecklaceStyle.Cable, 450d, 4d, 2.6d, 0.8d, 1.0d, 4,
-            true, RhinoClaspStyle.SpringRing, false, 72, 6d);
+            true, RhinoClaspStyle.SpringRing, 72, 6d);
         Assert.NotNull(overlapping.Validate());
 
         var acceptable = new RhinoNecklaceParameters(RhinoNecklaceStyle.Cable, 450d, 4d, 2.6d, 0.8d, 2.5d, 4,
-            true, RhinoClaspStyle.SpringRing, false, 72, 6d);
+            true, RhinoClaspStyle.SpringRing, 72, 6d);
         Assert.Null(acceptable.Validate());
     }
 

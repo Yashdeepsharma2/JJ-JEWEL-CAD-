@@ -247,4 +247,36 @@ public static class OutlineShapes
 
     /// <summary>A counter-clockwise circle outline centred at the origin.</summary>
     public static IReadOnlyList<OutlinePoint> Round(double radius, int samples) => Circle(radius, samples);
+
+    /// <summary>A regular hexagon, counter-clockwise. Used as a default custom band profile.</summary>
+    public static IReadOnlyList<OutlinePoint> Hexagonal(double radius, double halfWidth)
+    {
+        if (!Guard.IsFiniteValue(radius) || radius <= 0d)
+            throw new DomainValidationException("A hexagon requires a positive radius.", nameof(radius));
+        if (!Guard.IsFiniteValue(halfWidth) || halfWidth <= 0d)
+            throw new DomainValidationException("A hexagon requires a positive half width.", nameof(halfWidth));
+        var points = new List<OutlinePoint>(6);
+        for (var index = 0; index < 6; index++)
+        {
+            var angle = Math.PI * 2d * index / 6d + Math.PI / 6d;
+            points.Add(new OutlinePoint(radius * Math.Cos(angle), halfWidth * Math.Sin(angle)));
+        }
+        return points.AsReadOnly();
+    }
+
+    /// <summary>A regular octagon, counter-clockwise. Used as a default custom band profile.</summary>
+    public static IReadOnlyList<OutlinePoint> Octagonal(double radius, double halfWidth)
+    {
+        if (!Guard.IsFiniteValue(radius) || radius <= 0d)
+            throw new DomainValidationException("An octagon requires a positive radius.", nameof(radius));
+        if (!Guard.IsFiniteValue(halfWidth) || halfWidth <= 0d)
+            throw new DomainValidationException("An octagon requires a positive half width.", nameof(halfWidth));
+        var points = new List<OutlinePoint>(8);
+        for (var index = 0; index < 8; index++)
+        {
+            var angle = Math.PI * 2d * index / 8d + Math.PI / 8d;
+            points.Add(new OutlinePoint(radius * Math.Cos(angle), halfWidth * Math.Sin(angle)));
+        }
+        return points.AsReadOnly();
+    }
 }
