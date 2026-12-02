@@ -353,6 +353,91 @@ public sealed class OrnamentEngineTests
     }
 
     [Fact]
+    public void Repetition_AlongPath_SpacesByArcLength_NotByPointIndex()
+    {
+        // An L-shaped path: a naive walk over the point list bunches every instance at the corner.
+        var path = new[]
+        {
+            new OutlinePoint(0d, 0d), new OutlinePoint(50d, 0d), new OutlinePoint(50d, 50d)
+        };
+
+        var placements = OrnamentRepetition.AlongPath("component", path, 10);
+
+        Assert.Equal(10, placements.Count);
+        // Ten instances over 100 mm of path are 10 mm apart, including across the corner.
+        for (var index = 1; index < placements.Count; index++)
+        {
+            var dx = placements[index].XMillimeters - placements[index - 1].XMillimeters;
+            var dy = placements[index].YMillimeters - placements[index - 1].YMillimeters;
+            Assert.Equal(10d, Math.Sqrt(dx * dx + dy * dy), 6);
+        }
+        // No instance may overshoot the path.
+        Assert.All(placements, placement =>
+        {
+            Assert.InRange(placement.XMillimeters, 0d, 50d);
+            Assert.InRange(placement.YMillimeters, 0d, 50d);
+        });
+    }
+
+    [Fact]
+    public void Repetition_AlongPath_OnAClosedLoop_DoesNotDuplicateTheFirstInstance()
+    {
+        const double radius = 30d;
+        var loop = Enumerable.Range(0, 65)
+            .Select(index => new OutlinePoint(
+                radius * Math.Cos(2d * Math.PI * index / 64d),
+                radius * Math.Sin(2d * Math.PI * index / 64d)))
+            .ToArray();
+
+        var placements = OrnamentRepetition.AlongPath("component", loop, 24);
+
+        // 24 instances on a closed path: the last must be one step short of the first, not on top of it.
+        var dx = placements[0].XMillimeters - placements[^1].XMillimeters;
+        var dy = placements[0].YMillimeters - placements[^1].YMillimeters;
+        Assert.True(Math.Sqrt(dx * dx + dy * dy) > 1d);
+    }
+
+    [Fact]
+    public void Repetition_AlongPath_RefusesADegeneratePath()
+    {
+        Assert.Throws<DomainValidationException>(() => OrnamentRepetition.AlongPath("component",
+            new[] { new OutlinePoint(5d, 5d), new OutlinePoint(5d, 5d) }, 4));
+        Assert.Throws<DomainValidationException>(() => OrnamentRepetition.AlongPath("component",
+            new[] { new OutlinePoint(0d, 0d) }, 4));
+    }
+
+    [Fact]
+    public void Repetition_OnSurface_FollowsTheRealSurfaceHeight()
+    {
+        // A spherical cap: every instance must sit on it, not on a flat plate.
+        static double Dome(double x, double y) => Math.Sqrt(Math.Max(0d, 900d - x * x - y * y));
+
+        var placements = OrnamentRepetition.OnSurface("component", 7, 7, 4d, heightAt: Dome);
+
+        Assert.Equal(49, placements.Count);
+        Assert.All(placements, placement =>
+            Assert.Equal(Dome(placement.XMillimeters, placement.YMillimeters), placement.ZMillimeters, 9));
+        Assert.True(placements.Max(p => p.ZMillimeters) - placements.Min(p => p.ZMillimeters) > 1d);
+    }
+
+    [Fact]
+    public void Repetition_OnSurface_BrickOffsetsAlternateRows()
+    {
+        var placements = OrnamentRepetition.OnSurface("component", 4, 2, 5d);
+
+        var firstRow = placements.Take(4).Select(p => p.XMillimeters).ToArray();
+        var secondRow = placements.Skip(4).Select(p => p.XMillimeters).ToArray();
+        // Half a 5 mm spacing between the rows so the field never lines up into visible grooves.
+        Assert.Equal(2.5d, secondRow[0] - firstRow[0], 9);
+    }
+
+    [Fact]
+    public void Repetition_OnSurface_RefusesAZeroSpacing()
+    {
+        Assert.Throws<DomainValidationException>(() => OrnamentRepetition.OnSurface("component", 4, 4, 0d));
+    }
+
+    [Fact]
     public void Repetition_OverTheInstanceCap_IsRefused()
     {
         Assert.Throws<DomainValidationException>(() => OrnamentRepetition.Linear("component", 5000, 3d));

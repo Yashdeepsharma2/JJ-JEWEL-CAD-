@@ -263,20 +263,15 @@ public static class OrnamentRepetition
     }
 
     /// <summary>Reflects a mesh across the YZ plane and re-winds its triangles so the result stays outward-facing.</summary>
+    /// <summary>
+    /// Mirrors a mesh across X. This used to carry its own copy of the transform, which meant two winding-reversal
+    /// rules had to be kept in step by hand; it now delegates to the single implementation in
+    /// <see cref="OrnamentMeshPrimitives.MirrorX"/>. The name is kept because the repetition engine's callers use it.
+    /// </summary>
     public static SettingMesh MirrorMeshX(SettingMesh mesh)
     {
         if (mesh is null) throw new ArgumentNullException(nameof(mesh));
-        var vertices = new List<SettingMesh.Vertex>(mesh.Vertices.Count);
-        foreach (var vertex in mesh.Vertices) vertices.Add(new SettingMesh.Vertex(-vertex.X, vertex.Y, vertex.Z));
-        var indices = mesh.TriangleIndices.ToArray();
-        // Reflection flips handedness: reverse each triangle's winding to keep normals pointing out.
-        for (var index = 0; index < indices.Length; index += 3)
-        {
-            var swap = indices[index + 1];
-            indices[index + 1] = indices[index + 2];
-            indices[index + 2] = swap;
-        }
-        return new SettingMesh(vertices, indices);
+        return OrnamentMeshPrimitives.MirrorX(mesh);
     }
 
     private static void ValidateCount(int count)

@@ -21,6 +21,7 @@ VALIDATORS = (
     "validate_phase06.py",
     "validate_phase07.py",
     "validate_phase08.py",
+    "validate_phase09.py",
     "validate_project_foundation.py",
 )
 
@@ -42,7 +43,8 @@ def main() -> int:
         print("FAIL: repository checks failed: " + ", ".join(failures), file=sys.stderr)
         return 1
 
-    print("PASS: Phase 01–08 and project-foundation static validators")
+    phases = [name for name in VALIDATORS if name.startswith("validate_phase")]
+    print(f"PASS: {len(phases)} phase validators ({phases[0][9:-3]}-{phases[-1][9:-3]}) and project-foundation static validators")
     print("NOTE: static validators do not compile C#, run C# tests, launch WPF, or load Rhino")
     return 0
 
