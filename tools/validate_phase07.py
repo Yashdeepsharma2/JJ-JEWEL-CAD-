@@ -251,8 +251,13 @@ def main() -> int:
         require("FindPotentialDuplicates" in text("src/Core/JJ.JewelCad.Application/Services/GemstoneCatalogue.cs")
                 and "NearDuplicate" in catalogue_tests, "Catalogue duplicate behaviour must be covered")
         protocol_tests = text("tests/JJ.JewelCad.Infrastructure.Tests/RhinoIpcProtocolTests.cs")
-        require("Assert.Equal(4, IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion)" in protocol_tests,
-                "The protocol test must assert minor version 4")
+        # The envelope's current minor version advances with every phase, so this must not pin a literal (it was
+        # pinned to 4 and broke when Phase 09 bumped the envelope to 6). What matters is that the test asserts the
+        # envelope can still carry the gemstone operation's own minimum, which is what Phase 07 actually introduced.
+        require("GemstoneOperationsMinimumMinorVersion" in protocol_tests,
+                "The protocol test must still assert the gemstone operation's minimum minor version")
+        require("IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion" in protocol_tests,
+                "The protocol test must still assert the envelope's current minor version")
 
         # ---- Docs and report -------------------------------------------------------
         report = text("docs/development/Phase-07-Report.md").lower()
