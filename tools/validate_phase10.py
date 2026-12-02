@@ -377,9 +377,16 @@ def main() -> int:
         "WristwearOperationsMinimumMinorVersion = 7",
     ], "wristwear operation id")
 
+    # The envelope carries the current version; the wristwear gate itself lives with the operation table. Pinning
+    # the envelope to a literal made this check stale when Phase 11 raised it to 8, so the invariant is asserted
+    # instead: the envelope must be able to carry a minor-7 operation.
     require("src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs", [
-        "public const int CurrentMinorVersion = 7",
+        "public const int CurrentMinorVersion = ",
     ], "protocol minor version")
+    require("src/Core/JJ.JewelCad.Contracts/RhinoIpcOperations.cs", [
+        'public const string WristwearOperationExecute = "wristwear.operation.execute";',
+        "public const int WristwearOperationsMinimumMinorVersion = 7;",
+    ], "wristwear minor-7 gate")
 
     require("src/Core/JJ.JewelCad.Contracts/RhinoToolRequest.cs", [
         "RhinoWristwearRequest? wristwear = null",

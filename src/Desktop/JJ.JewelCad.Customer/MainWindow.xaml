@@ -1731,6 +1731,133 @@
                                 BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
                             <StackPanel>
                                 <DockPanel LastChildFill="True">
+                                    <TextBlock Text="ADVANCED MODELLING" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="NURBS · SubD · relief · Booleans"
+                                               Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Describe a form, or set it directly. The preview is measured locally by the same kernel the Rhino host builds from; nothing is sent to Rhino until you confirm."
+                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10" />
+
+                                <TextBlock Text="Request" FontSize="11" Margin="0,0,0,2" />
+                                <TextBox Text="{Binding SurfaceAiRequest, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" MaxHeight="90"
+                                         VerticalScrollBarVisibility="Auto"
+                                         AutomationProperties.Name="Advanced geometry request" />
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button Content="Interpret and preview" Command="{Binding InterpretSurfaceRequestCommand}"
+                                            Style="{StaticResource ToolbarButton}"
+                                            AutomationProperties.Name="Interpret the advanced geometry request" />
+                                    <Button Content="New identity" Command="{Binding NewSurfaceDesignCommand}" Margin="8,0,0,0"
+                                            Style="{StaticResource ToolbarButton}"
+                                            AutomationProperties.Name="Create a new advanced geometry identity" />
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding SurfacePlanRestatement}" TextWrapping="Wrap" FontSize="11"
+                                           Margin="0,8,0,0" AutomationProperties.Name="Advanced geometry restatement" />
+                                <TextBlock Text="{Binding SurfacePlanSummary}" TextWrapping="Wrap" FontSize="11"
+                                           Margin="0,4,0,0" AutomationProperties.Name="Advanced geometry plan summary" />
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Category" FontSize="11" Margin="0,0,8,6"
+                                               VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding SurfaceCategoryList}"
+                                              SelectedItem="{Binding SurfaceCategory}" Margin="0,0,12,6"
+                                              AutomationProperties.Name="Advanced geometry category" />
+                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Size (mm)" FontSize="11" Margin="0,0,8,6"
+                                               VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding SurfaceSize, UpdateSourceTrigger=PropertyChanged}"
+                                             Margin="0,0,0,6" AutomationProperties.Name="Advanced geometry size" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="SubD form" FontSize="11" Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding SurfaceSubdPrimitiveList}"
+                                              SelectedItem="{Binding SurfaceSubdPrimitive}" Margin="0,0,12,0"
+                                              IsEnabled="{Binding SurfaceIsSubd}"
+                                              AutomationProperties.Name="SubD primitive" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Decoration" FontSize="11" Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="1" Grid.Column="3" ItemsSource="{Binding SurfaceDecorationList}"
+                                              SelectedItem="{Binding SurfaceDecoration}"
+                                              AutomationProperties.Name="Surface decoration" />
+                                </Grid>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Relief (mm)" FontSize="11" Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding SurfaceDepth, UpdateSourceTrigger=PropertyChanged}"
+                                             Margin="0,0,12,0" AutomationProperties.Name="Relief depth" />
+                                    <TextBlock Grid.Column="2" Text="Repeats" FontSize="11" Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="3" Text="{Binding SurfaceRepeats, UpdateSourceTrigger=PropertyChanged}"
+                                             Margin="0,0,12,0" AutomationProperties.Name="Decoration repeats" />
+                                    <CheckBox Grid.Column="4" Grid.ColumnSpan="2" Content="Symmetric" VerticalAlignment="Center"
+                                              IsChecked="{Binding SurfaceSymmetric}" Margin="0,0,0,0"
+                                              AutomationProperties.Name="Symmetric decoration" />
+                                </Grid>
+
+                                <TextBlock Text="{Binding SurfaceValidationStatus}" TextWrapping="Wrap" FontSize="11"
+                                           Margin="0,10,0,0" AutomationProperties.Name="Advanced geometry validation" />
+                                <TextBlock Text="{Binding SurfaceVolumeReadout}" FontSize="11" Margin="0,4,0,0"
+                                           AutomationProperties.Name="Measured advanced geometry volume" />
+                                <TextBlock Text="{Binding SurfaceSolidReadout}" FontSize="11" Margin="0,2,0,0"
+                                           AutomationProperties.Name="Advanced geometry solid count" />
+                                <TextBlock Text="{Binding SurfaceContinuityReadout}" FontSize="11" Margin="0,2,0,0"
+                                           AutomationProperties.Name="Continuity measurement" />
+                                <TextBlock Text="{Binding SurfaceEngineReadout}" FontSize="10"
+                                           Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0"
+                                           AutomationProperties.Name="Advanced geometry engine version" />
+
+                                <ItemsControl ItemsSource="{Binding SurfaceIssues}" Margin="0,6,0,0"
+                                              AutomationProperties.Name="Advanced geometry issues">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock FontSize="10" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource MutedTextBrush}">
+                                                <Run Text="{Binding Code}" FontFamily="Consolas" />
+                                                <Run Text=" " />
+                                                <Run Text="{Binding Message}" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button Content="Generate in Rhino" Command="{Binding GenerateSurfaceCommand}"
+                                            Style="{StaticResource PrimaryButton}"
+                                            AutomationProperties.Name="Generate the advanced geometry in Rhino" />
+                                    <Button Content="Regenerate" Command="{Binding RegenerateSurfaceCommand}" Margin="8,0,0,0"
+                                            Style="{StaticResource ToolbarButton}"
+                                            AutomationProperties.Name="Regenerate the advanced geometry in Rhino" />
+                                    <Button Content="Inspect" Command="{Binding InspectSurfaceCommand}" Margin="8,0,0,0"
+                                            Style="{StaticResource ToolbarButton}"
+                                            AutomationProperties.Name="Inspect the advanced geometry in Rhino" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
                                     <TextBlock Text="ADVANCED RING DESIGN" Style="{StaticResource EyebrowText}" />
                                     <TextBlock DockPanel.Dock="Right" Text="Parametric styles · template library"
                                                Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />

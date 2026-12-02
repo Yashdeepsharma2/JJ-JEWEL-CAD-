@@ -21,7 +21,8 @@ public sealed class RhinoToolResponse
         RhinoGemstoneResult? gemstoneResult = null,
         RhinoSettingResult? settingResult = null,
         RhinoOrnamentResult? ornamentResult = null,
-        RhinoWristwearResult? wristwearResult = null)
+        RhinoWristwearResult? wristwearResult = null,
+        RhinoSurfaceResult? surfaceResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -41,6 +42,7 @@ public sealed class RhinoToolResponse
         SettingResult = settingResult;
         OrnamentResult = ornamentResult;
         WristwearResult = wristwearResult;
+        SurfaceResult = surfaceResult;
     }
 
     public string? DocumentId { get; }
@@ -61,4 +63,5 @@ public sealed class RhinoToolResponse
     public RhinoSettingResult? SettingResult { get; }
     public RhinoOrnamentResult? OrnamentResult { get; }
     public RhinoWristwearResult? WristwearResult { get; }
+    public RhinoSurfaceResult? SurfaceResult { get; }
 }

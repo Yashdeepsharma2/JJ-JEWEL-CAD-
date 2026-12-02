@@ -245,6 +245,11 @@ def main(argv: list[str]) -> int:
             params = balanced_args(text, m.end() - 1)
             if params is None:
                 continue
+            # `record Foo : Base(...)` and `record Foo<T>(...)` are declarations, not calls; the balanced scan
+            # starting at the first '(' would otherwise capture the base-type list.
+            after_name = text[m.start(1) + len(name):m.end() - 1]
+            if ":" in after_name and after_name.strip().startswith(":"):
+                continue
             # A real declaration has a body brace, an expression body, or a
             # `where` constraint after the parameter list; a *call* does not.
             tail = text[m.end() - 1 + len(params) + 2:m.end() - 1 + len(params) + 60]

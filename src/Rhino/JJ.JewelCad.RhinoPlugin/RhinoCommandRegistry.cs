@@ -66,6 +66,10 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.WristwearOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteWristwear(request, document!, token)),
 
+            [RhinoIpcOperations.SurfaceOperationExecute] = new(
+                RhinoIpcOperations.SurfaceOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteSurface(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

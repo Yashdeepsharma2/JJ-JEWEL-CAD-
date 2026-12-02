@@ -18,6 +18,8 @@ public static class RhinoIpcOperations
     public const int OrnamentOperationsMinimumMinorVersion = 6;
     public const string WristwearOperationExecute = "wristwear.operation.execute";
     public const int WristwearOperationsMinimumMinorVersion = 7;
+    public const string SurfaceOperationExecute = "surface.operation.execute";
+    public const int SurfaceOperationsMinimumMinorVersion = 8;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

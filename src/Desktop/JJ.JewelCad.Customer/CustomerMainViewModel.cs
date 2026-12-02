@@ -92,6 +92,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         OrnamentDesignService ornamentDesign,
         OrnamentTemplateLibrary ornamentTemplates,
         IWristwearModellingService wristwear,
+        IAdvancedGeometryModellingService advancedGeometry,
         IAuditLog auditLog,
         IUserInteractionService userInteraction,
         ITextAttachmentPicker attachmentPicker,
@@ -117,6 +118,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InitializeSetting(settings, auditLog);
         InitializeOrnament(ornaments, ornamentDesign, ornamentTemplates, auditLog);
         InitializeWristwear(wristwear, auditLog);
+        InitializeSurface(advancedGeometry);
 
         _availableProviders = _modelCatalog.GetProviders();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
