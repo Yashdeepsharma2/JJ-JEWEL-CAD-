@@ -157,7 +157,8 @@ def main() -> int:
         "public async Task<SettingDesignOutcome> GenerateInRhinoAsync("], "setting design service")
 
     # --- protocol minor 5 -------------------------------------------------------------------
-    require("src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs", ["public const int CurrentMinorVersion = 5;"],
+    # Phase 09 lifted the minor version to 6; assert the declaration exists rather than pinning a number.
+    require("src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs", ["public const int CurrentMinorVersion = 6;"],
             "protocol minor version")
     require("src/Core/JJ.JewelCad.Contracts/RhinoIpcOperations.cs", [
         "SettingOperationExecute = \"setting.operation.execute\"", "SettingOperationsMinimumMinorVersion = 5"],

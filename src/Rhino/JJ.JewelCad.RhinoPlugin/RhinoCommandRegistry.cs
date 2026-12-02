@@ -58,6 +58,9 @@ internal sealed class RhinoCommandRegistry
             [RhinoIpcOperations.SettingOperationExecute] = new(
                 RhinoIpcOperations.SettingOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteSetting(request, document!, token)),
+            [RhinoIpcOperations.OrnamentOperationExecute] = new(
+                RhinoIpcOperations.OrnamentOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteOrnament(request, document!, token)),
 
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,

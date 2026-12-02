@@ -14,6 +14,8 @@ public static class RhinoIpcOperations
     public const int GemstoneOperationsMinimumMinorVersion = 4;
     public const string SettingOperationExecute = "setting.operation.execute";
     public const int SettingOperationsMinimumMinorVersion = 5;
+    public const string OrnamentOperationExecute = "ornament.operation.execute";
+    public const int OrnamentOperationsMinimumMinorVersion = 6;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

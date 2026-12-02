@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 
 namespace JJ.JewelCad.Infrastructure.Http;
 
-public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDocumentService, IGeometryOperationService, IRhinoToolDispatcher, IRingBandModellingService, IRingDesignModellingService, IGemstoneModellingService, ISettingModellingService
+public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDocumentService, IGeometryOperationService, IRhinoToolDispatcher, IRingBandModellingService, IRingDesignModellingService, IGemstoneModellingService, ISettingModellingService, IOrnamentModellingService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {

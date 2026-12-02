@@ -1,5 +1,6 @@
 using JJ.JewelCad.Application.Abstractions;
 using JJ.JewelCad.Application.Services;
+using JJ.JewelCad.Domain;
 using JJ.JewelCad.Infrastructure.Auditing;
 using JJ.JewelCad.Infrastructure.Diagnostics;
 using JJ.JewelCad.Infrastructure.Files;
@@ -54,6 +55,10 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddSingleton<IGemstoneModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<ISettingModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<SettingDesignService>();
+        services.TryAddSingleton<IOrnamentModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<OrnamentComponentManager>(_ => new OrnamentComponentManager(OrnamentEngine.CreateDefault()));
+        services.TryAddSingleton<OrnamentDesignService>();
+        services.TryAddSingleton<OrnamentTemplateLibrary>();
         services.TryAddSingleton<IGemstoneCatalogueStore>(_ =>
         {
             var path = Path.Combine(
