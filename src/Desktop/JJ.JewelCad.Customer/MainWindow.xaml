@@ -973,6 +973,361 @@
                                 BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
                             <StackPanel>
                                 <DockPanel LastChildFill="True">
+                                    <TextBlock Text="EARRINGS · PENDANTS · NECKLACES" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="Earring · pendant · necklace &amp; chain"
+                                               Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Build earrings, pendants and lockets, or chains and clasps from proven styles. Each family has its own modelling logic, so a jhumka is a domed cap over hanging bells rather than a resized stud. A failed regeneration always keeps the last valid model."
+                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="WORKSPACE" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox Width="150" Margin="0,3,0,0"
+                                                  ItemsSource="{Binding OrnamentWorkspaces}"
+                                                  SelectedItem="{Binding OrnamentCategoryName}"
+                                                  AutomationProperties.Name="Ornament workspace" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="DESIGN NAME" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding OrnamentDesignName, UpdateSourceTrigger=PropertyChanged}"
+                                                 Margin="0,3,0,0" MaxLength="80"
+                                                 AutomationProperties.Name="Ornament design name" />
+                                    </StackPanel>
+                                    <Button Grid.Column="4" Content="New identity" Command="{Binding NewOrnamentDesignCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Start a new ornament design" />
+                                </Grid>
+
+                                <TextBlock Text="TEMPLATE LIBRARY" Style="{StaticResource EyebrowText}" Margin="0,4,0,3" />
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" Height="26"
+                                              ItemsSource="{Binding OrnamentTemplates}"
+                                              SelectedItem="{Binding SelectedOrnamentTemplate}"
+                                              DisplayMemberPath="Name"
+                                              AutomationProperties.Name="Ornament template" />
+                                    <Button Grid.Column="1" Content="Load" Command="{Binding LoadOrnamentTemplateCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            AutomationProperties.Name="Load the selected ornament template" />
+                                    <Button Grid.Column="2" Content="Save as template" Command="{Binding SaveOrnamentTemplateCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            AutomationProperties.Name="Save the previewed ornament as a template" />
+                                </Grid>
+
+                                <!-- Earring controls -->
+                                <StackPanel Visibility="{Binding OrnamentIsEarring, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="EARRING" Style="{StaticResource EyebrowText}" Margin="0,0,0,3" />
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding EarringStyles}" SelectedItem="{Binding EarringStyleValue}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Earring style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="BACK FITTING" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding EarringBacks}" SelectedItem="{Binding EarringBack}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Earring back fitting" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="STONE COUNT" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringStoneCount, UpdateSourceTrigger=PropertyChanged}"
+                                                     Margin="0,3,0,0" AutomationProperties.Name="Earring stone count" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="WIDTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Earring width in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="HEIGHT mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringHeight, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Earring height in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="THICKNESS mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Earring thickness in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="WALL mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringWall, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Earring wall thickness in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="PROFILE RADIUS mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringProfileRadius, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Earring profile radius in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="STONE DIAMETER mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringStoneDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Earring stone diameter in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="POST LENGTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringPostLength, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Earring post length in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="HOOP DIAMETER mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding EarringHoopDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding EarringUsesHoopDiameter}"
+                                                     AutomationProperties.Name="Earring hoop diameter in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <CheckBox Content="Build and verify the left/right pair (mirrored, independently editable)"
+                                              IsChecked="{Binding EarringPair}" Margin="0,2,0,0"
+                                              AutomationProperties.Name="Build the earring pair" />
+                                </StackPanel>
+
+                                <!-- Pendant controls -->
+                                <StackPanel Visibility="{Binding OrnamentIsPendant, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="PENDANT · LOCKET" Style="{StaticResource EyebrowText}" Margin="0,0,0,3" />
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding PendantStyles}" SelectedItem="{Binding PendantStyleValue}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Pendant style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="WIDTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant width in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="HEIGHT mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantHeight, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant height in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="THICKNESS mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant thickness in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="WALL mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantWall, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant wall thickness in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="STONE DIAMETER mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantStoneDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant stone diameter in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="BAIL BORE mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantBailInner, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant bail bore in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="BAIL WIRE mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantBailWire, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant bail wire in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="STONE COUNT" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantStoneCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant stone count" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="CAVITY DEPTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantCavityDepth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant cavity depth in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="PROFILE RADIUS mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantProfileRadius, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Pendant profile radius in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="INITIAL / NAME" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding PendantText, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0" MaxLength="4"
+                                                     AutomationProperties.Name="Pendant initial or name text" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal">
+                                        <CheckBox Content="Hollow / locket construction" IsChecked="{Binding PendantHollow}"
+                                                  AutomationProperties.Name="Build the pendant hollow" />
+                                        <CheckBox Content="Raised bezel" IsChecked="{Binding PendantRaisedBezel}" Margin="16,0,0,0"
+                                                  AutomationProperties.Name="Build a raised bezel" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Necklace and chain controls -->
+                                <StackPanel Visibility="{Binding OrnamentIsNecklace, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="NECKLACE · CHAIN" Style="{StaticResource EyebrowText}" Margin="0,0,0,3" />
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="CHAIN STYLE" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding NecklaceStyles}" SelectedItem="{Binding NecklaceStyleValue}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Necklace chain style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="LENGTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding NecklaceLength, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Necklace length in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="LINK LENGTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding NecklaceLinkLength, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Necklace link length in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="LINK WIDTH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding NecklaceLinkWidth, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Necklace link width in millimetres" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="LINK THICKNESS mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding NecklaceLinkThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Necklace link thickness in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="LINK PITCH mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding NecklaceLinkPitch, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="Necklace link pitch in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="FIGARO REPEAT" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding NecklaceFigaroRepeat, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding NecklaceUsesFigaroRepeat}"
+                                                     AutomationProperties.Name="Figure-eight repeat count" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="6">
+                                            <TextBlock Text="BEAD COUNT" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding NecklaceBeadCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding NecklaceUsesBeads}"
+                                                     AutomationProperties.Name="Bead count" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="BEAD DIAMETER mm" Style="{StaticResource EyebrowText}" />
+                                            <TextBox Text="{Binding NecklaceBeadDiameter, UpdateSourceTrigger=PropertyChanged}" Margin="0,3,0,0"
+                                                     IsEnabled="{Binding NecklaceUsesBeads}"
+                                                     AutomationProperties.Name="Bead diameter in millimetres" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="CLASP" Style="{StaticResource EyebrowText}" />
+                                            <ComboBox ItemsSource="{Binding NecklaceClasps}" SelectedItem="{Binding NecklaceClasp}"
+                                                      Margin="0,3,0,0" AutomationProperties.Name="Necklace clasp style" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+                                            <CheckBox Content="Add clasp" IsChecked="{Binding NecklaceAddClasp}"
+                                                      AutomationProperties.Name="Add a clasp to the necklace" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding OrnamentStaging}" TextWrapping="Wrap" FontSize="10"
+                                               Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0"
+                                               AutomationProperties.Name="Necklace instancing report" />
+                                </StackPanel>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10,0,8" />
+                                <TextBlock Text="{Binding OrnamentReadout}" TextWrapping="Wrap" FontSize="11"
+                                           AutomationProperties.Name="Ornament geometry readout" />
+                                <TextBlock Text="{Binding OrnamentValidation}" TextWrapping="Wrap" FontSize="11" Margin="0,4,0,0"
+                                           AutomationProperties.Name="Ornament validation summary" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="Refresh preview" Command="{Binding RefreshOrnamentPreviewCommand}"
+                                            Style="{StaticResource ToolbarButton}"
+                                            AutomationProperties.Name="Refresh the ornament preview" />
+                                    <CheckBox Content="Approve for Rhino" IsChecked="{Binding OrnamentApprovalConfirmed}" Margin="12,0,0,0"
+                                              VerticalAlignment="Center"
+                                              AutomationProperties.Name="Approve the ornament for Rhino generation" />
+                                    <Button Content="Generate in Rhino" Command="{Binding GenerateOrnamentCommand}" Margin="12,0,0,0"
+                                            Style="{StaticResource PrimaryButton}"
+                                            AutomationProperties.Name="Generate the ornament in Rhino" />
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding OrnamentLastResult}" TextWrapping="Wrap" FontSize="10" Margin="0,8,0,0"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Last ornament operation result" />
+                                <TextBlock Text="{Binding OrnamentHistory}" TextWrapping="Wrap" FontSize="10" Margin="0,4,0,0"
+                                           FontFamily="Consolas" Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Ornament operation history" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
                                     <TextBlock Text="ADVANCED RING DESIGN" Style="{StaticResource EyebrowText}" />
                                     <TextBlock DockPanel.Dock="Right" Text="Parametric styles · template library"
                                                Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />

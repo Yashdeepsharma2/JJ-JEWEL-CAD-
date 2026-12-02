@@ -119,12 +119,12 @@ internal static class RhinoOrnamentGeometryEngine
     private static EarringConfiguration ToEarring(RhinoEarringParameters block, OrnamentDimensions dimensions) =>
         new(ToEarringStyle(block.Style), dimensions, ToBackStyle(block.BackStyle), ToSide(block.Side),
             block.StoneCount, block.StoneDiameterMillimeters, block.AddDropConnector, block.AddDecorativeFrame,
-            block.PostLengthMillimeters, block.HoopDiameterMillimeters);
+            block.PostLengthMillimeters, block.HoopDiameterMillimeters, ToStoneSeat(block.Seat));
 
     private static PendantConfiguration ToPendant(RhinoPendantParameters block, OrnamentDimensions dimensions) =>
         new(ToPendantStyle(block.Style), dimensions, block.StoneCount, block.StoneDiameterMillimeters,
             block.HollowConstruction, block.CavityDepthMillimeters, block.BailInnerDiameterMillimeters,
-            block.BailWireMillimeters, block.RaisedBezel, block.RecessedCentre, block.InitialText);
+            block.BailWireMillimeters, block.RaisedBezel, block.RecessedCentre, block.InitialText, ToStoneSeat(block.Seat));
 
     private static NecklaceConfiguration ToNecklace(RhinoNecklaceParameters block, OrnamentDimensions dimensions)
     {
@@ -135,6 +135,21 @@ internal static class RhinoOrnamentGeometryEngine
             block.LinkThicknessMillimeters < block.LinkWidthMillimeters * 0.45d, block.BeadCount,
             block.BeadDiameterMillimeters);
     }
+
+    /// <summary>
+    /// Wire seat shape to domain seat shape. Explicit and exhaustive on purpose: a new domain outline cannot silently
+    /// fall through to Round, and the contract enum ordinals match the domain so the mapping is auditable at a glance.
+    /// </summary>
+    internal static StoneSeatShape ToStoneSeat(RhinoStoneSeatShape seat) => seat switch
+    {
+        RhinoStoneSeatShape.Round => StoneSeatShape.Round,
+        RhinoStoneSeatShape.Oval => StoneSeatShape.Oval,
+        RhinoStoneSeatShape.Pear => StoneSeatShape.Pear,
+        RhinoStoneSeatShape.Marquise => StoneSeatShape.Marquise,
+        RhinoStoneSeatShape.Cushion => StoneSeatShape.Cushion,
+        RhinoStoneSeatShape.Heart => StoneSeatShape.Heart,
+        _ => throw new ArgumentOutOfRangeException(nameof(seat), seat, "Unsupported stone seat shape.")
+    };
 
     internal static EarringStyle ToEarringStyle(RhinoEarringStyle style) => style switch
     {

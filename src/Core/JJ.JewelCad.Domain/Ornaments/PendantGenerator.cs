@@ -119,8 +119,15 @@ public sealed class PendantGenerator : IOrnamentGenerator
         var radius = configuration.StoneDiameterMillimeters * 0.5d;
         var dimensions = configuration.Dimensions;
         var height = configuration.RaisedBezel ? dimensions.ThicknessMillimeters * 0.75d : dimensions.ThicknessMillimeters * 0.3d;
-        var seat = OrnamentMeshPrimitives.Annulus(radius * 1.12d, radius * 0.98d,
-            dimensions.ThicknessMillimeters * 0.5d, dimensions.ThicknessMillimeters * 0.5d + height, 40);
+        // The seat follows the requested stone outline: a round stone gets the circular annulus, an oval or marquise
+        // stone gets a genuine elliptical wall rather than a circle with a different label.
+        var circular = configuration.StoneAspectRatio >= 1d;
+        var seatBottom = dimensions.ThicknessMillimeters * 0.5d;
+        var seatTop = seatBottom + height;
+        var seat = circular
+            ? OrnamentMeshPrimitives.Annulus(radius * 1.12d, radius * 0.98d, seatBottom, seatTop, 40)
+            : OrnamentMeshPrimitives.EllipticAnnulus(radius, radius * configuration.StoneAspectRatio, 1.14d,
+                seatBottom, seatTop, 48);
         parts.Add(new OrnamentPart(OrnamentPartKind.Setting, "Bezel seat", component.ComponentId, seat));
         var required = radius * 1.12d * 2d;
         if (required > Math.Min(dimensions.WidthMillimeters, dimensions.HeightMillimeters) * 0.95d)

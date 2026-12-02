@@ -91,7 +91,8 @@ public sealed class RhinoEarringParameters
         double postLengthMillimeters,
         double hoopDiameterMillimeters,
         bool addDropConnector,
-        bool addDecorativeFrame)
+        bool addDecorativeFrame,
+        RhinoStoneSeatShape seat = RhinoStoneSeatShape.Round)
     {
         Style = style;
         BackStyle = backStyle;
@@ -102,6 +103,7 @@ public sealed class RhinoEarringParameters
         HoopDiameterMillimeters = hoopDiameterMillimeters;
         AddDropConnector = addDropConnector;
         AddDecorativeFrame = addDecorativeFrame;
+        Seat = seat;
     }
 
     public RhinoEarringStyle Style { get; }
@@ -114,9 +116,13 @@ public sealed class RhinoEarringParameters
     public bool AddDropConnector { get; }
     public bool AddDecorativeFrame { get; }
 
+    /// <summary>The stone seat outline. Round is the historical behaviour and the transport-safe default.</summary>
+    public RhinoStoneSeatShape Seat { get; }
+
     public string? Validate()
     {
         if (!Enum.IsDefined(typeof(RhinoEarringStyle), Style)) return "The earring style is unsupported.";
+        if (!Enum.IsDefined(typeof(RhinoStoneSeatShape), Seat)) return "The stone seat shape is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoEarringBackStyle), BackStyle)) return "The earring back style is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoOrnamentSide), Side)) return "The earring side is unsupported.";
         if (StoneCount is < 0 or > 64) return "An earring supports 0 to 64 stones.";
@@ -143,7 +149,8 @@ public sealed class RhinoPendantParameters
         double bailWireMillimeters,
         bool raisedBezel,
         bool recessedCentre,
-        string? initialText)
+        string? initialText,
+        RhinoStoneSeatShape seat = RhinoStoneSeatShape.Round)
     {
         Style = style;
         StoneCount = stoneCount;
@@ -155,6 +162,7 @@ public sealed class RhinoPendantParameters
         RaisedBezel = raisedBezel;
         RecessedCentre = recessedCentre;
         InitialText = initialText;
+        Seat = seat;
     }
 
     public RhinoPendantStyle Style { get; }
@@ -168,9 +176,13 @@ public sealed class RhinoPendantParameters
     public bool RecessedCentre { get; }
     public string? InitialText { get; }
 
+    /// <summary>The stone seat outline. Round is the historical behaviour and the transport-safe default.</summary>
+    public RhinoStoneSeatShape Seat { get; }
+
     public string? Validate()
     {
         if (!Enum.IsDefined(typeof(RhinoPendantStyle), Style)) return "The pendant style is unsupported.";
+        if (!Enum.IsDefined(typeof(RhinoStoneSeatShape), Seat)) return "The stone seat shape is unsupported.";
         if (StoneCount is < 0 or > 64) return "A pendant supports 0 to 64 stones.";
         if (StoneCount > 0 && !RhinoOrnamentParameters.IsMillimetres(StoneDiameterMillimeters, 0.3d, 40d))
             return "The pendant stone diameter must be within [0.3, 40] mm.";

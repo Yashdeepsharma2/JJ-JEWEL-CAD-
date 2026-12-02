@@ -560,7 +560,12 @@ public sealed class EarringGenerator : IOrnamentGenerator
             var angle = count == 1 ? 0d : Math.PI * 2d * index / count;
             var x = count == 1 ? 0d : ringRadius * 0.55d * Math.Cos(angle);
             var y = count == 1 ? 0d : ringRadius * 0.55d * Math.Sin(angle);
-            var seat = OrnamentMeshPrimitives.Annulus(stoneRadius * 1.05d, stoneRadius * 0.92d, z, z + stoneRadius * 0.3d, 24);
+            // A non-round stone gets a genuine elliptical seat; a round or cushion stone keeps the circular one.
+            var circular = configuration.StoneAspectRatio >= 1d;
+            var seat = circular
+                ? OrnamentMeshPrimitives.Annulus(stoneRadius * 1.05d, stoneRadius * 0.92d, z, z + stoneRadius * 0.3d, 24)
+                : OrnamentMeshPrimitives.EllipticAnnulus(stoneRadius, stoneRadius * configuration.StoneAspectRatio,
+                    1.09d, z, z + stoneRadius * 0.3d, 32);
             parts.Add(new OrnamentPart(OrnamentPartKind.Setting, $"Stone seat {index + 1}", string.Empty, seat.Translate(x, y, 0d)));
         }
         return parts;

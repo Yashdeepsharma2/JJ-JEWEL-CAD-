@@ -1,6 +1,20 @@
 namespace JJ.JewelCad.Domain;
 
 /// <summary>Which ornament family a design belongs to. Drives the generator that is dispatched.</summary>
+/// <summary>
+/// The face-on outline of a gemstone seat. Only the outlines the generators can genuinely build are listed, so a
+/// requested shape either changes the geometry or is refused; it is never silently ignored.
+/// </summary>
+public enum StoneSeatShape
+{
+    Round = 0,
+    Oval = 1,
+    Pear = 2,
+    Marquise = 3,
+    Cushion = 4,
+    Heart = 5
+}
+
 public enum OrnamentCategory
 {
     Earring = 0,

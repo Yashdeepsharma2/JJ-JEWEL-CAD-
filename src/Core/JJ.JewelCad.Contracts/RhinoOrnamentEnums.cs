@@ -8,6 +8,17 @@ public enum RhinoOrnamentCategory
     Necklace = 2
 }
 
+/// <summary>Face-on outline of a stone seat. Mirrors the domain <c>StoneSeatShape</c> ordinals one-for-one.</summary>
+public enum RhinoStoneSeatShape
+{
+    Round = 0,
+    Oval = 1,
+    Pear = 2,
+    Marquise = 3,
+    Cushion = 4,
+    Heart = 5
+}
+
 public enum RhinoEarringStyle
 {
     Stud = 0, Drop = 1, Dangle = 2, Hoop = 3, Huggie = 4,

@@ -52,6 +52,46 @@ public static class OrnamentMeshPrimitives
     }
 
     /// <summary>
+    /// An annular ring with an elliptical bore, used for oval, pear and marquise stone seats. The outer wall follows
+    /// the same ellipse scaled by <paramref name="outerScale"/>, so a seat is a true oval rather than a circle with an
+    /// oval drawn on it. Winding matches <see cref="Annulus"/>, which was verified closed and positively wound.
+    /// </summary>
+    public static SettingMesh EllipticAnnulus(
+        double outerRadiusX, double outerRadiusY, double outerScale, double zBottom, double zTop,
+        int segments = DefaultSegments, double centreX = 0d, double centreY = 0d)
+    {
+        if (!Guard.IsFiniteValue(outerRadiusX) || outerRadiusX <= 0d)
+            throw new DomainValidationException("An elliptical seat requires a positive X radius.", nameof(outerRadiusX));
+        if (!Guard.IsFiniteValue(outerRadiusY) || outerRadiusY <= 0d)
+            throw new DomainValidationException("An elliptical seat requires a positive Y radius.", nameof(outerRadiusY));
+        if (!Guard.IsFiniteValue(outerScale) || outerScale <= 1d)
+            throw new DomainValidationException("The outer scale must exceed 1.", nameof(outerScale));
+        if (!Guard.IsFiniteValue(zTop - zBottom) || zTop <= zBottom)
+            throw new DomainValidationException("An elliptical seat requires zTop > zBottom.", nameof(zTop));
+        segments = Clamp(segments);
+
+        var builder = new SettingMeshBuilder();
+        var outerBottom = EllipseRing(builder, centreX, centreY, outerRadiusX * outerScale, outerRadiusY * outerScale, zBottom, segments);
+        var outerTop = EllipseRing(builder, centreX, centreY, outerRadiusX * outerScale, outerRadiusY * outerScale, zTop, segments);
+        var innerBottom = EllipseRing(builder, centreX, centreY, outerRadiusX, outerRadiusY, zBottom, segments);
+        var innerTop = EllipseRing(builder, centreX, centreY, outerRadiusX, outerRadiusY, zTop, segments);
+
+        for (var index = 0; index < segments; index++)
+        {
+            var next = (index + 1) % segments;
+            builder.Triangle(outerBottom[index], outerBottom[next], outerTop[next]);
+            builder.Triangle(outerBottom[index], outerTop[next], outerTop[index]);
+            builder.Triangle(innerBottom[next], innerBottom[index], innerTop[index]);
+            builder.Triangle(innerBottom[next], innerTop[index], innerTop[next]);
+            builder.Triangle(outerTop[index], outerTop[next], innerTop[next]);
+            builder.Triangle(outerTop[index], innerTop[next], innerTop[index]);
+            builder.Triangle(outerBottom[next], outerBottom[index], innerBottom[index]);
+            builder.Triangle(outerBottom[next], innerBottom[index], innerBottom[next]);
+        }
+        return builder.Build();
+    }
+
+    /// <summary>
     /// A full torus. Winding verified numerically: quad <c>(i,j) → (i+1,j) → (i+1,j+1)</c> then
     /// <c>(i,j) → (i+1,j+1) → (i,j+1)</c> yields positive volume; the opposite order yields a negative, inside-out
     /// sphere. Used for snake bodies, rope strands, chain rings and ball-chain joints.
@@ -373,6 +413,19 @@ public static class OrnamentMeshPrimitives
             var angle = Math.PI * 2d * index / segments;
             ring[index] = builder.Add(new SettingMesh.Vertex(
                 centreX + radius * Math.Cos(angle), centreY + radius * Math.Sin(angle), z));
+        }
+        return ring;
+    }
+
+    private static int[] EllipseRing(SettingMeshBuilder builder, double centreX, double centreY,
+        double radiusX, double radiusY, double z, int segments)
+    {
+        var ring = new int[segments];
+        for (var index = 0; index < segments; index++)
+        {
+            var angle = Math.PI * 2d * index / segments;
+            ring[index] = builder.Add(new SettingMesh.Vertex(
+                centreX + radiusX * Math.Cos(angle), centreY + radiusY * Math.Sin(angle), z));
         }
         return ring;
     }

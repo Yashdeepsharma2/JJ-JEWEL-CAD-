@@ -88,6 +88,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         IGemstoneModellingService gemstone,
         GemstoneCatalogue gemstoneCatalogue,
         ISettingModellingService settings,
+        IOrnamentModellingService ornaments,
+        OrnamentDesignService ornamentDesign,
+        OrnamentTemplateLibrary ornamentTemplates,
         IAuditLog auditLog,
         IUserInteractionService userInteraction,
         ITextAttachmentPicker attachmentPicker,
@@ -111,6 +114,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InitializeRingDesign(ringDesign, ringDesignTemplates, auditLog);
         InitializeGemstone(gemstone, gemstoneCatalogue, auditLog);
         InitializeSetting(settings, auditLog);
+        InitializeOrnament(ornaments, ornamentDesign, ornamentTemplates, auditLog);
 
         _availableProviders = _modelCatalog.GetProviders();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);

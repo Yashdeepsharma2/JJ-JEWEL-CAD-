@@ -70,9 +70,15 @@ public sealed record EarringConfiguration(
     bool AddDropConnector,
     bool AddDecorativeFrame,
     double PostLengthMillimeters,
-    double HoopDiameterMillimeters) : IOrnamentConfiguration
+    double HoopDiameterMillimeters,
+    StoneSeatShape StoneSeat = StoneSeatShape.Round) : IOrnamentConfiguration
 {
     public OrnamentCategory Category => OrnamentCategory.Earring;
+
+    /// <summary>The face-on shape of every stone seat. Round is the circular seat the generator has always built.</summary>
+    public double StoneAspectRatio => StoneSeat is StoneSeatShape.Round or StoneSeatShape.Cushion
+        ? 1d
+        : StoneSeat is StoneSeatShape.Oval ? 0.66d : 0.5d;
 
     public IReadOnlyList<GeometryValidationIssue> Validate()
     {
@@ -81,6 +87,8 @@ public sealed record EarringConfiguration(
             issues.Add(Error("ornament.earring.style", "The earring style is unsupported."));
         if (!Enum.IsDefined(typeof(EarringBackStyle), BackStyle))
             issues.Add(Error("ornament.earring.back", "The earring back style is unsupported."));
+        if (!Enum.IsDefined(typeof(StoneSeatShape), StoneSeat))
+            issues.Add(Error("ornament.earring.stone_outline", "The stone outline is unsupported."));
         if (!Enum.IsDefined(typeof(OrnamentSide), Side))
             issues.Add(Error("ornament.earring.side", "The earring side is unsupported."));
         if (StoneCount < 0 || StoneCount > 64)
@@ -125,7 +133,8 @@ public sealed record PendantConfiguration(
     double BailWireMillimeters,
     bool RaisedBezel,
     bool RecessedCentre,
-    string? InitialText) : IOrnamentConfiguration
+    string? InitialText,
+    StoneSeatShape StoneSeat = StoneSeatShape.Round) : IOrnamentConfiguration
 {
     /// <summary>Feature-name limits keep the initial/name pendants inside the engraved-plate budget.</summary>
     public const int MaximumFeatureCharacters = 4;

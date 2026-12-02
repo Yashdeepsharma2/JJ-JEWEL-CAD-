@@ -190,7 +190,11 @@ public sealed class OrnamentComponentBlueprint
                         ["decorativeFrame"] = earring.AddDecorativeFrame
                     },
                     new Dictionary<string, int> { ["stoneCount"] = earring.StoneCount },
-                    new Dictionary<string, string> { ["backStyle"] = earring.BackStyle.ToString() });
+                    new Dictionary<string, string>
+                    {
+                        ["backStyle"] = earring.BackStyle.ToString(),
+                        ["stoneSeat"] = earring.StoneSeat.ToString()
+                    });
                 return null;
             case PendantConfiguration pendant:
                 blueprint = new OrnamentComponentBlueprint(component.Role, component.Side, component.DisplayName,
@@ -210,7 +214,8 @@ public sealed class OrnamentComponentBlueprint
                         ["raisedBezel"] = pendant.RaisedBezel,
                         ["recessedCentre"] = pendant.RecessedCentre
                     },
-                    new Dictionary<string, int> { ["stoneCount"] = pendant.StoneCount });
+                    new Dictionary<string, int> { ["stoneCount"] = pendant.StoneCount },
+                    new Dictionary<string, string> { ["stoneSeat"] = pendant.StoneSeat.ToString() });
                 return null;
             case NecklaceConfiguration necklace:
                 blueprint = new OrnamentComponentBlueprint(component.Role, component.Side, component.DisplayName,
@@ -282,7 +287,10 @@ public sealed class OrnamentComponentBlueprint
                 return new EarringConfiguration(style, Dimensions, back, Side,
                     GetCount("stoneCount"), GetNumber("stoneDiameter"),
                     GetFlag("dropConnector"), GetFlag("decorativeFrame"),
-                    GetNumber("postLength", 10.5d), GetNumber("hoopDiameter", 22d));
+                    GetNumber("postLength", 10.5d), GetNumber("hoopDiameter", 22d),
+                    TextParameters.TryGetValue("stoneSeat", out var earringSeat)
+                        ? ParseEnum(StoneSeatShape.Round, earringSeat)
+                        : StoneSeatShape.Round);
             }
             case OrnamentCategory.Pendant:
             {
@@ -290,7 +298,10 @@ public sealed class OrnamentComponentBlueprint
                 return new PendantConfiguration(style, Dimensions, GetCount("stoneCount"), GetNumber("stoneDiameter"),
                     GetFlag("hollow"), GetNumber("cavityDepth"), GetNumber("bailInner", 4d),
                     GetNumber("bailWire", 0.9d), GetFlag("raisedBezel"), GetFlag("recessedCentre"),
-                    TextParameters.TryGetValue("text", out var text) ? text : null);
+                    TextParameters.TryGetValue("text", out var text) ? text : null,
+                    TextParameters.TryGetValue("stoneSeat", out var pendantSeat)
+                        ? ParseEnum(StoneSeatShape.Round, pendantSeat)
+                        : StoneSeatShape.Round);
             }
             default:
             {

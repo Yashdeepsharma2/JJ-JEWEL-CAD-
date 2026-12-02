@@ -151,7 +151,8 @@ public sealed partial class NamedPipeRhinoClient : IOrnamentModellingService
                     earring: new RhinoEarringParameters(
                         ToContractEarringStyle(earring.Style), ToContractBackStyle(earring.BackStyle), side,
                         earring.StoneCount, earring.StoneDiameterMillimeters, earring.PostLengthMillimeters,
-                        earring.HoopDiameterMillimeters, earring.AddDropConnector, earring.AddDecorativeFrame));
+                        earring.HoopDiameterMillimeters, earring.AddDropConnector, earring.AddDecorativeFrame,
+                        ToContractStoneSeat(earring.StoneSeat)));
             case PendantConfiguration pendant:
                 return new RhinoOrnamentParameters(RhinoOrnamentCategory.Pendant, component.DisplayName, role, side,
                     dimensions.WidthMillimeters, dimensions.HeightMillimeters, dimensions.ThicknessMillimeters,
@@ -160,7 +161,8 @@ public sealed partial class NamedPipeRhinoClient : IOrnamentModellingService
                         ToContractPendantStyle(pendant.Style), pendant.StoneCount, pendant.StoneDiameterMillimeters,
                         pendant.HollowConstruction, pendant.CavityDepthMillimeters, pendant.BailInnerDiameterMillimeters,
                         pendant.BailWireMillimeters, pendant.RaisedBezel, pendant.RecessedCentre,
-                        string.IsNullOrEmpty(pendant.InitialText) ? null : pendant.InitialText));
+                        string.IsNullOrEmpty(pendant.InitialText) ? null : pendant.InitialText,
+                        ToContractStoneSeat(pendant.StoneSeat)));
             case NecklaceConfiguration necklace:
                 return new RhinoOrnamentParameters(RhinoOrnamentCategory.Necklace, component.DisplayName, role, side,
                     dimensions.WidthMillimeters, dimensions.HeightMillimeters, dimensions.ThicknessMillimeters,
@@ -197,6 +199,17 @@ public sealed partial class NamedPipeRhinoClient : IOrnamentModellingService
         OrnamentSide.Left => RhinoOrnamentSide.Left,
         OrnamentSide.Right => RhinoOrnamentSide.Right,
         _ => RhinoOrnamentSide.Centre
+    };
+
+    private static RhinoStoneSeatShape ToContractStoneSeat(StoneSeatShape seat) => seat switch
+    {
+        StoneSeatShape.Round => RhinoStoneSeatShape.Round,
+        StoneSeatShape.Oval => RhinoStoneSeatShape.Oval,
+        StoneSeatShape.Pear => RhinoStoneSeatShape.Pear,
+        StoneSeatShape.Marquise => RhinoStoneSeatShape.Marquise,
+        StoneSeatShape.Cushion => RhinoStoneSeatShape.Cushion,
+        StoneSeatShape.Heart => RhinoStoneSeatShape.Heart,
+        _ => throw new ArgumentOutOfRangeException(nameof(seat), seat, "Unsupported stone seat shape.")
     };
 
     private static RhinoEarringStyle ToContractEarringStyle(EarringStyle style) => style switch
