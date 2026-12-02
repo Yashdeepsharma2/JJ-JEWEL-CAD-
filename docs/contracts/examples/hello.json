@@ -1,0 +1,14 @@
+{
+  "kind": "hello",
+  "messageId": "00000000-0000-4000-8000-000000000001",
+  "sentAt": "2026-12-01T00:00:00Z",
+  "clientRole": "customerApp",
+  "supportedProtocols": [
+    {
+      "major": 1,
+      "minMinor": 0,
+      "maxMinor": 0
+    }
+  ],
+  "capabilities": []
+}

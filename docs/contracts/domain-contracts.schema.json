@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jj-jewel-cad:domain-contracts:v1",
+  "title": "JJ-JEWEL-CAD domain contracts — draft v1",
+  "description": "Provisional structural schemas for shared domain values. They do not implement C# validation, security policy, provider routing, or Rhino behavior.",
+  "oneOf": [
+    { "$ref": "#/$defs/UserProfile" },
+    { "$ref": "#/$defs/Project" },
+    { "$ref": "#/$defs/DocumentReference" },
+    { "$ref": "#/$defs/Device" },
+    { "$ref": "#/$defs/DocumentMetadata" },
+    { "$ref": "#/$defs/ProviderDescriptor" },
+    { "$ref": "#/$defs/ModelDescriptor" },
+    { "$ref": "#/$defs/DesignPlan" },
+    { "$ref": "#/$defs/ExecutionResult" },
+    { "$ref": "#/$defs/LicensePlan" },
+    { "$ref": "#/$defs/Activation" },
+    { "$ref": "#/$defs/SignedEntitlement" }
+  ],
+  "$defs": {
+    "Uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "DisplayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "\\S"
+    },
+    "Extensions": {
+      "type": "object",
+      "maxProperties": 32,
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*)*$": {}
+      },
+      "additionalProperties": false
+    },
+    "UnitDefinition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["system"],
+          "properties": {
+            "system": {
+              "enum": ["micrometers", "millimeters", "centimeters", "meters", "inches", "feet", "unknown"]
+            },
+            "symbol": { "type": "string", "maxLength": 16 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["system", "symbol", "scaleToMillimeters"],
+          "properties": {
+            "system": { "const": "custom" },
+            "symbol": { "type": "string", "minLength": 1, "maxLength": 16 },
+            "scaleToMillimeters": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "UserProfile": {
+      "type": "object",
+      "required": ["userId", "createdAt", "updatedAt"],
+      "properties": {
+        "userId": { "$ref": "#/$defs/Uuid" },
+        "displayName": { "$ref": "#/$defs/DisplayName" },
+        "createdAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "Project": {
+      "type": "object",
+      "required": ["projectId", "ownerUserId", "displayName", "createdAt", "updatedAt"],
+      "properties": {
+        "projectId": { "$ref": "#/$defs/Uuid" },
+        "ownerUserId": { "$ref": "#/$defs/Uuid" },
+        "displayName": { "$ref": "#/$defs/DisplayName" },
+        "activeDocumentId": { "$ref": "#/$defs/Uuid" },
+        "createdAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "DocumentReference": {
+      "type": "object",
+      "required": ["documentId", "projectId", "rhinoDocumentId", "revision", "unit", "absoluteTolerance"],
+      "properties": {
+        "documentId": { "$ref": "#/$defs/Uuid" },
+        "projectId": { "$ref": "#/$defs/Uuid" },
+        "rhinoDocumentId": { "$ref": "#/$defs/Uuid" },
+        "revision": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "unit": { "$ref": "#/$defs/UnitDefinition" },
+        "absoluteTolerance": { "type": "number", "minimum": 0 },
+        "lastSyncedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "Device": {
+      "type": "object",
+      "required": ["deviceId", "ownerUserId", "label", "status", "createdAt"],
+      "properties": {
+        "deviceId": { "$ref": "#/$defs/Uuid" },
+        "ownerUserId": { "$ref": "#/$defs/Uuid" },
+        "label": { "$ref": "#/$defs/DisplayName" },
+        "status": { "type": "string", "enum": ["pending", "active", "suspended", "revoked", "expired"] },
+        "createdAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "activatedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "lastSeenAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "GeometryKind": {
+      "type": "string",
+      "enum": ["brep", "mesh", "curve", "surface", "subd", "point", "text", "instance", "unknown"]
+    },
+    "GeometryCounts": {
+      "type": "object",
+      "properties": {
+        "brep": { "type": "integer", "minimum": 0 },
+        "mesh": { "type": "integer", "minimum": 0 },
+        "curve": { "type": "integer", "minimum": 0 },
+        "surface": { "type": "integer", "minimum": 0 },
+        "subd": { "type": "integer", "minimum": 0 },
+        "point": { "type": "integer", "minimum": 0 },
+        "text": { "type": "integer", "minimum": 0 },
+        "instance": { "type": "integer", "minimum": 0 },
+        "unknown": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "Vector3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Bounds": {
+      "type": "object",
+      "required": ["minimum", "maximum", "unit"],
+      "properties": {
+        "minimum": { "$ref": "#/$defs/Vector3" },
+        "maximum": { "$ref": "#/$defs/Vector3" },
+        "unit": { "$ref": "#/$defs/UnitDefinition" }
+      },
+      "additionalProperties": false
+    },
+    "DocumentMetadata": {
+      "type": "object",
+      "required": ["documentId", "revision", "unit", "absoluteTolerance", "objectCount", "geometryCounts"],
+      "properties": {
+        "documentId": { "$ref": "#/$defs/Uuid" },
+        "revision": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "unit": { "$ref": "#/$defs/UnitDefinition" },
+        "absoluteTolerance": { "type": "number", "minimum": 0 },
+        "objectCount": { "type": "integer", "minimum": 0 },
+        "geometryCounts": { "$ref": "#/$defs/GeometryCounts" },
+        "bounds": { "$ref": "#/$defs/Bounds" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "CapabilityObservation": {
+      "type": "object",
+      "required": ["capability", "state"],
+      "properties": {
+        "capability": {
+          "type": "string",
+          "enum": ["text", "vision", "structuredOutput", "toolCalling", "imageTo3D", "textTo3D"]
+        },
+        "state": { "type": "string", "enum": ["unknown", "available", "unavailable", "disabled"] },
+        "verifiedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "source": { "type": "string", "format": "uri", "maxLength": 2048 },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "enum": ["available", "unavailable"] } }, "required": ["state"] },
+          "then": { "required": ["verifiedAt", "source"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "ProviderDescriptor": {
+      "type": "object",
+      "required": ["providerId", "displayName", "verificationState", "capabilities"],
+      "properties": {
+        "providerId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
+        "displayName": { "$ref": "#/$defs/DisplayName" },
+        "verificationState": { "type": "string", "enum": ["unverified", "verified", "disabled"] },
+        "verifiedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "source": { "type": "string", "format": "uri", "maxLength": 2048 },
+        "capabilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CapabilityObservation" },
+          "uniqueItems": true,
+          "maxItems": 32
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "verificationState": { "const": "verified" } }, "required": ["verificationState"] },
+          "then": { "required": ["verifiedAt", "source"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "ModelDescriptor": {
+      "type": "object",
+      "required": ["providerId", "modelId", "verificationState", "capabilities"],
+      "properties": {
+        "providerId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "displayName": { "$ref": "#/$defs/DisplayName" },
+        "verificationState": { "type": "string", "enum": ["unverified", "verified", "disabled"] },
+        "verifiedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "capabilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CapabilityObservation" },
+          "uniqueItems": true,
+          "maxItems": 32
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "verificationState": { "const": "verified" } }, "required": ["verificationState"] },
+          "then": { "required": ["verifiedAt"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "Condition": {
+      "type": "object",
+      "required": ["ruleId", "parameters"],
+      "properties": {
+        "ruleId": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*){1,7}$" },
+        "parameters": { "type": "object", "maxProperties": 32 },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "PlanStep": {
+      "type": "object",
+      "required": ["stepId", "operationId", "parameters", "dependsOn", "risk", "requiresApproval", "preconditions", "postconditions"],
+      "properties": {
+        "stepId": { "$ref": "#/$defs/Uuid" },
+        "operationId": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*){1,7}$" },
+        "parameters": { "type": "object", "maxProperties": 64 },
+        "dependsOn": { "type": "array", "items": { "$ref": "#/$defs/Uuid" }, "uniqueItems": true, "maxItems": 256 },
+        "risk": { "type": "string", "enum": ["low", "medium", "high", "destructive"] },
+        "requiresApproval": { "const": true },
+        "preconditions": { "type": "array", "items": { "$ref": "#/$defs/Condition" }, "maxItems": 64 },
+        "postconditions": { "type": "array", "items": { "$ref": "#/$defs/Condition" }, "maxItems": 64 },
+        "expectedObjectIds": { "type": "array", "items": { "$ref": "#/$defs/Uuid" }, "uniqueItems": true, "maxItems": 10000 },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "ApprovalRecord": {
+      "type": "object",
+      "required": ["approvedByUserId", "approvedAt", "documentRevision"],
+      "properties": {
+        "approvedByUserId": { "$ref": "#/$defs/Uuid" },
+        "approvedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "documentRevision": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "DesignPlan": {
+      "type": "object",
+      "required": ["planId", "projectId", "documentId", "documentRevision", "createdAt", "providerId", "modelId", "title", "status", "steps"],
+      "properties": {
+        "planId": { "$ref": "#/$defs/Uuid" },
+        "projectId": { "$ref": "#/$defs/Uuid" },
+        "documentId": { "$ref": "#/$defs/Uuid" },
+        "documentRevision": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "createdAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "providerId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "title": { "$ref": "#/$defs/DisplayName" },
+        "assumptions": { "type": "array", "items": { "type": "string", "maxLength": 1024 }, "maxItems": 64 },
+        "status": { "type": "string", "enum": ["proposed", "awaitingApproval", "approved", "running", "completed", "rejected", "cancelled", "stale", "failed"] },
+        "steps": { "type": "array", "minItems": 1, "maxItems": 1000, "items": { "$ref": "#/$defs/PlanStep" } },
+        "approval": { "$ref": "#/$defs/ApprovalRecord" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["approved", "running", "completed"] } }, "required": ["status"] },
+          "then": { "required": ["approval"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "ValidationFinding": {
+      "type": "object",
+      "required": ["ruleId", "severity", "status", "message"],
+      "properties": {
+        "ruleId": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*){1,7}$" },
+        "severity": { "type": "string", "enum": ["info", "warning", "error", "critical"] },
+        "status": { "type": "string", "enum": ["passed", "failed", "notEvaluated", "notApplicable"] },
+        "message": { "type": "string", "maxLength": 1024 },
+        "measuredValue": { "type": "number" },
+        "unit": { "$ref": "#/$defs/UnitDefinition" },
+        "evidence": { "type": "object", "maxProperties": 32 },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "ExecutionStepResult": {
+      "type": "object",
+      "required": ["stepId", "status", "affectedObjectIds", "validationFindings"],
+      "properties": {
+        "stepId": { "$ref": "#/$defs/Uuid" },
+        "status": { "type": "string", "enum": ["queued", "awaitingApproval", "approved", "running", "succeeded", "failed", "cancelled", "stale"] },
+        "affectedObjectIds": { "type": "array", "items": { "$ref": "#/$defs/Uuid" }, "uniqueItems": true, "maxItems": 10000 },
+        "validationFindings": { "type": "array", "items": { "$ref": "#/$defs/ValidationFinding" }, "maxItems": 1000 },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "ExecutionResult": {
+      "type": "object",
+      "required": ["executionId", "planId", "documentId", "baseRevision", "status", "startedAt", "steps"],
+      "properties": {
+        "executionId": { "$ref": "#/$defs/Uuid" },
+        "planId": { "$ref": "#/$defs/Uuid" },
+        "documentId": { "$ref": "#/$defs/Uuid" },
+        "baseRevision": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "status": { "type": "string", "enum": ["running", "succeeded", "failed", "cancelled", "stale", "partial"] },
+        "startedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "finishedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/ExecutionStepResult" }, "maxItems": 1000 },
+        "affectedObjectIds": { "type": "array", "items": { "$ref": "#/$defs/Uuid" }, "uniqueItems": true, "maxItems": 10000 },
+        "validationFindings": { "type": "array", "items": { "$ref": "#/$defs/ValidationFinding" }, "maxItems": 1000 },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "running" } }, "required": ["status"] },
+          "then": { "not": { "required": ["finishedAt"] } },
+          "else": { "required": ["finishedAt"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "LicensePlan": {
+      "type": "object",
+      "required": ["planId", "displayName", "featureIds", "deviceLimit", "active", "createdAt"],
+      "properties": {
+        "planId": { "$ref": "#/$defs/Uuid" },
+        "displayName": { "$ref": "#/$defs/DisplayName" },
+        "featureIds": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*)*$" }, "uniqueItems": true, "maxItems": 128 },
+        "deviceLimit": { "const": 1 },
+        "active": { "type": "boolean" },
+        "createdAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "Activation": {
+      "type": "object",
+      "required": ["activationId", "userId", "deviceId", "planId", "status", "activatedAt"],
+      "properties": {
+        "activationId": { "$ref": "#/$defs/Uuid" },
+        "userId": { "$ref": "#/$defs/Uuid" },
+        "deviceId": { "$ref": "#/$defs/Uuid" },
+        "planId": { "$ref": "#/$defs/Uuid" },
+        "status": { "type": "string", "enum": ["active", "suspended", "revoked", "expired"] },
+        "activatedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "expiresAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "lastVerifiedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "EntitlementClaims": {
+      "type": "object",
+      "required": ["issuer", "subjectUserId", "deviceId", "planId", "featureIds", "issuedAt", "notBefore", "expiresAt", "keyId"],
+      "properties": {
+        "issuer": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "subjectUserId": { "$ref": "#/$defs/Uuid" },
+        "deviceId": { "$ref": "#/$defs/Uuid" },
+        "planId": { "$ref": "#/$defs/Uuid" },
+        "featureIds": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*)*$" }, "uniqueItems": true, "maxItems": 128 },
+        "issuedAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "notBefore": { "$ref": "#/$defs/UtcTimestamp" },
+        "expiresAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "keyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "SignedEntitlement": {
+      "type": "object",
+      "required": ["claims", "signature"],
+      "properties": {
+        "claims": { "$ref": "#/$defs/EntitlementClaims" },
+        "signature": {
+          "type": "object",
+          "required": ["value"],
+          "properties": {
+            "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$", "maxLength": 8192 }
+          },
+          "additionalProperties": false
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

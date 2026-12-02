@@ -1,0 +1,17 @@
+namespace JJ.JewelCad.Infrastructure.Configuration;
+
+public sealed class AiProviderOptions
+{
+    public const string SectionName = "AiProviders";
+    public List<AiProviderEndpointOptions> Providers { get; set; } = new();
+}
+
+public sealed class AiProviderEndpointOptions
+{
+    public string Id { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+    public string Endpoint { get; set; } = string.Empty;
+    public string Model { get; set; } = string.Empty;
+    public string SecretReference { get; set; } = string.Empty;
+    public bool Enabled { get; set; }
+}

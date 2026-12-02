@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>JJ.JewelCad.AI</AssemblyName>
+    <RootNamespace>JJ.JewelCad.AI</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
+    <ProjectReference Include="../Core/JJ.JewelCad.Domain/JJ.JewelCad.Domain.csproj" />
+    <ProjectReference Include="../Core/JJ.JewelCad.Contracts/JJ.JewelCad.Contracts.csproj" />
+    <ProjectReference Include="../Infrastructure/JJ.JewelCad.Infrastructure/JJ.JewelCad.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>

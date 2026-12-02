@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>JJ.JewelCad.RhinoPlugin</AssemblyName>
+    <RootNamespace>JJ.JewelCad.RhinoPlugin</RootNamespace>
+    <RhinoSystemDir Condition="'$(RhinoSystemDir)' == '' and Exists('C:\Program Files\Rhino 8\System\RhinoCommon.dll')">C:\Program Files\Rhino 8\System</RhinoSystemDir>
+    <RhinoSystemDir Condition="'$(RhinoSystemDir)' == '' and Exists('C:\Program Files\McNeel\Rhinoceros 8.0\System\RhinoCommon.dll')">C:\Program Files\McNeel\Rhinoceros 8.0\System</RhinoSystemDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Core/JJ.JewelCad.Contracts/JJ.JewelCad.Contracts.csproj" />
+    <ProjectReference Include="../../Core/JJ.JewelCad.Domain/JJ.JewelCad.Domain.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <Reference Include="RhinoCommon" Condition="'$(RhinoSystemDir)' != '' and Exists('$(RhinoSystemDir)\RhinoCommon.dll')">
+      <HintPath>$(RhinoSystemDir)\RhinoCommon.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="PackageRhinoPlugin" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(TargetDir)JJ.JewelCad.RhinoPlugin.rhp" />
+  </Target>
+</Project>

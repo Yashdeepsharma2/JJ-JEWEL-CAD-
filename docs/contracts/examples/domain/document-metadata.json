@@ -1,0 +1,22 @@
+{
+  "documentId": "00000000-0000-4000-8000-000000000103",
+  "revision": "fixture-revision-1",
+  "unit": {
+    "system": "millimeters",
+    "symbol": "mm"
+  },
+  "absoluteTolerance": 0.01,
+  "objectCount": 2,
+  "geometryCounts": {
+    "brep": 1,
+    "curve": 1
+  },
+  "bounds": {
+    "minimum": [0, 0, 0],
+    "maximum": [10, 8, 4],
+    "unit": {
+      "system": "millimeters",
+      "symbol": "mm"
+    }
+  }
+}

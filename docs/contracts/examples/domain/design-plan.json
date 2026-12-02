@@ -1,0 +1,26 @@
+{
+  "planId": "00000000-0000-4000-8000-000000000106",
+  "projectId": "00000000-0000-4000-8000-000000000102",
+  "documentId": "00000000-0000-4000-8000-000000000103",
+  "documentRevision": "fixture-revision-1",
+  "createdAt": "2026-12-01T00:00:03Z",
+  "providerId": "sample-provider",
+  "modelId": "sample-model-identifier",
+  "title": "Synthetic Plan Fixture",
+  "assumptions": ["Fixture only; not an executable product operation."],
+  "status": "proposed",
+  "steps": [
+    {
+      "stepId": "00000000-0000-4000-8000-000000000107",
+      "operationId": "geometry.preview.describe",
+      "parameters": {
+        "fixtureOnly": true
+      },
+      "dependsOn": [],
+      "risk": "low",
+      "requiresApproval": true,
+      "preconditions": [],
+      "postconditions": []
+    }
+  ]
+}

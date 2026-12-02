@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "JJ-JEWEL-OWNER": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

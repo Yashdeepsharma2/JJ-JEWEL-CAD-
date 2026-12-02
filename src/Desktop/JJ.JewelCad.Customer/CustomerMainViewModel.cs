@@ -1,0 +1,989 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using JJ.JewelCad.Application.Abstractions;
+using JJ.JewelCad.Application.Services;
+using JJ.JewelCad.Domain;
+using JJ.JewelCad.Infrastructure.Configuration;
+using JJ.JewelCad.Presentation;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace JJ.JewelCad.Customer;
+
+public sealed partial class CustomerMainViewModel : ObservableObject
+{
+    private const int MaximumPromptCharacters = 16_000;
+    private const int MaximumAttachmentCount = 4;
+    private const int MaximumAttachmentBytes = 32 * 1024;
+    private const int MaximumAttachmentCharacters = 12_000;
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+    private static readonly IReadOnlyList<string> SupportedAttachmentExtensions = Array.AsReadOnly(new[] { ".txt", ".md", ".csv" });
+
+    private readonly IRhinoDocumentSessionService _rhino;
+    private readonly ICadDocumentService _documents;
+    private readonly IUserIdentityService _identity;
+    private readonly IUserSessionService _sessions;
+    private readonly ISecretStore _secretStore;
+    private readonly IApplicationSettingsService _settings;
+    private readonly IApplicationConfiguration _configuration;
+    private readonly IOptions<SupabaseOptions> _supabase;
+    private readonly IAiModelCatalog _modelCatalog;
+    private readonly IAiProviderService _aiProvider;
+    private readonly IDesignPlanService _plans;
+    private readonly IUserInteractionService _userInteraction;
+    private readonly ITextAttachmentPicker _attachmentPicker;
+    private readonly ILogger<CustomerMainViewModel> _logger;
+    private readonly ObservableCollection<TextAttachmentViewModel> _attachments = new();
+    private readonly ObservableCollection<ConversationMessageViewModel> _conversationMessages = new();
+    private IReadOnlyList<AiProviderDescriptor> _availableProviders = Array.Empty<AiProviderDescriptor>();
+    private IReadOnlyList<AiModelDescriptor> _availableModels = Array.Empty<AiModelDescriptor>();
+    private AiProviderDescriptor? _selectedProvider;
+    private AiModelDescriptor? _selectedModel;
+    private DesignPlan? _currentPlan;
+    private string _status = "Ready";
+    private string _rhinoStatus = "Rhino is not connected";
+    private string _userStatus = "Signed out";
+    private string _theme = "System";
+    private string _units = "Millimeters";
+    private string _email = string.Empty;
+    private string _prompt = string.Empty;
+    private string _toolSearchText = string.Empty;
+    private string _planPreview = "No design plan yet. Draft a brief and create a typed plan to begin.";
+    private string _activeDocumentName = "No active Rhino document";
+    private string _activeDocumentRevision = "—";
+    private string _rhinoVersion = "—";
+    private bool _hasAiConsent;
+    private bool _approvalConfirmed;
+    private bool _isSignedIn;
+    private bool _isRhinoConnected;
+    private bool _showToolsPanel = true;
+    private bool _showAiPanel = true;
+    private bool _hasStoredProviderCredential;
+    private bool _isProviderCredentialCheckComplete;
+    private bool _planExecutionAttempted;
+    private bool _isStatusError;
+    private double _toolsPanelWidth = WindowPlacementState.Default.ToolsPanelWidth;
+    private double _aiPanelWidth = WindowPlacementState.Default.AiPanelWidth;
+    private CancellationTokenSource? _signInCancellation;
+    private CancellationTokenSource? _credentialCheckCancellation;
+
+    public CustomerMainViewModel(
+        IRhinoDocumentSessionService rhino,
+        ICadDocumentService documents,
+        IUserIdentityService identity,
+        IUserSessionService sessions,
+        ISecretStore secretStore,
+        IApplicationSettingsService settings,
+        IApplicationConfiguration configuration,
+        IOptions<SupabaseOptions> supabase,
+        IAiModelCatalog modelCatalog,
+        IAiProviderService aiProvider,
+        IDesignPlanService plans,
+        IRingBandModellingService ringBand,
+        IRingDesignModellingService ringDesign,
+        RingDesignTemplateLibrary ringDesignTemplates,
+        IAuditLog auditLog,
+        IUserInteractionService userInteraction,
+        ITextAttachmentPicker attachmentPicker,
+        ILogger<CustomerMainViewModel> logger)
+    {
+        _rhino = rhino;
+        _documents = documents;
+        _identity = identity;
+        _sessions = sessions;
+        _secretStore = secretStore;
+        _settings = settings;
+        _configuration = configuration;
+        _supabase = supabase;
+        _modelCatalog = modelCatalog;
+        _aiProvider = aiProvider;
+        _plans = plans;
+        _userInteraction = userInteraction;
+        _attachmentPicker = attachmentPicker;
+        _logger = logger;
+        InitializeRingBand(ringBand, auditLog);
+        InitializeRingDesign(ringDesign, ringDesignTemplates, auditLog);
+
+        _availableProviders = _modelCatalog.GetProviders();
+        RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+        RefreshCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Refresh failed. Check the Rhino connection and account configuration.");
+        ConnectRhinoCommand = new AsyncRelayCommand(ConnectRhinoAsync);
+        ConnectRhinoCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Rhino connection failed. Confirm Rhino 8 and the JJ-JEWEL-CAD plugin are running.");
+        SaveSettingsCommand = new AsyncRelayCommand(SavePreferencesAsync);
+        SaveSettingsCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Preferences could not be saved.");
+        SignOutCommand = new AsyncRelayCommand(SignOutAsync);
+        SignOutCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Sign-out failed.");
+        CreatePlanCommand = new AsyncRelayCommand(CreatePlanAsync, CanCreatePlan);
+        CreatePlanCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan request failed. No unreviewed operation was sent to Rhino.");
+        ExecuteApprovedCommand = new AsyncRelayCommand(ExecuteApprovedPlanAsync, CanExecuteApprovedPlan);
+        ExecuteApprovedCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan execution failed. Refresh Rhino status before retrying.");
+        AttachTextFilesCommand = new AsyncRelayCommand(AttachTextFilesAsync, CanAttachTextFiles);
+        AttachTextFilesCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Text attachment could not be loaded. Use UTF-8 .txt, .md, or .csv files within the stated limits.");
+
+        CancelPendingCommand = new RelayCommand(RequestCancellation);
+        NewConversationCommand = new RelayCommand(StartNewConversation, CanStartNewConversation);
+        ToggleToolsPanelCommand = new RelayCommand(() => ShowToolsPanel = !ShowToolsPanel);
+        ToggleAiPanelCommand = new RelayCommand(() => ShowAiPanel = !ShowAiPanel);
+        SetThemeCommand = new ParameterRelayCommand(SetThemeFromParameter);
+        DraftPointBriefCommand = new RelayCommand(
+            () => SetPromptTemplate("Create one reference point at the origin for a jewellery CAD design."),
+            CanStartNewConversation);
+        DraftSphereBriefCommand = new RelayCommand(
+            () => SetPromptTemplate("Create one small spherical reference marker at the origin for a jewellery CAD design."),
+            CanStartNewConversation);
+
+        foreach (var command in AsyncCommands) command.CanExecuteChanged += OnAsyncCommandStateChanged;
+        _attachments.CollectionChanged += (_, _) => OnAttachmentsChanged();
+        _conversationMessages.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(HasConversationMessages));
+        ToolCategories = BuildToolCategories();
+    }
+
+    private IEnumerable<AsyncRelayCommand> AsyncCommands => new[]
+    {
+        RefreshCommand,
+        ConnectRhinoCommand,
+        SaveSettingsCommand,
+        SignOutCommand,
+        CreatePlanCommand,
+        ExecuteApprovedCommand,
+        AttachTextFilesCommand,
+        CreateRingBandCommand,
+        RegenerateRingBandCommand,
+        InspectRingBandCommand,
+        CreateRingDesignCommand,
+        RegenerateRingDesignCommand,
+        InspectRingDesignCommand
+    };
+
+    public string Status
+    {
+        get => _status;
+        private set
+        {
+            if (!SetProperty(ref _status, value)) return;
+            IsStatusError = value.Contains("failed", StringComparison.OrdinalIgnoreCase) ||
+                value.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+                value.Contains("could not", StringComparison.OrdinalIgnoreCase) ||
+                value.Contains("not available", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    public bool IsStatusError { get => _isStatusError; private set => SetProperty(ref _isStatusError, value); }
+    public string RhinoStatus { get => _rhinoStatus; private set => SetProperty(ref _rhinoStatus, value); }
+    public string UserStatus { get => _userStatus; private set => SetProperty(ref _userStatus, value); }
+    public bool IsSignedIn
+    {
+        get => _isSignedIn;
+        private set
+        {
+            if (!SetProperty(ref _isSignedIn, value)) return;
+            CreatePlanCommand.RaiseCanExecuteChanged();
+            ExecuteApprovedCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public bool IsRhinoConnected
+    {
+        get => _isRhinoConnected;
+        private set
+        {
+            if (!SetProperty(ref _isRhinoConnected, value)) return;
+            CreatePlanCommand.RaiseCanExecuteChanged();
+            CreateRingBandCommand.RaiseCanExecuteChanged();
+            RegenerateRingBandCommand.RaiseCanExecuteChanged();
+            InspectRingBandCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public string ActiveDocumentName { get => _activeDocumentName; private set => SetProperty(ref _activeDocumentName, value); }
+    public string ActiveDocumentRevision { get => _activeDocumentRevision; private set => SetProperty(ref _activeDocumentRevision, value); }
+    public string RhinoVersion { get => _rhinoVersion; private set => SetProperty(ref _rhinoVersion, value); }
+    public string Theme
+    {
+        get => _theme;
+        set => SetProperty(ref _theme, ThemeChoices.Contains(value, StringComparer.Ordinal) ? value : "System");
+    }
+    public string Units
+    {
+        get => _units;
+        set => SetProperty(ref _units, UnitChoices.Contains(value, StringComparer.Ordinal) ? value : "Millimeters");
+    }
+    public IReadOnlyList<string> ThemeChoices { get; } = Array.AsReadOnly(new[] { "System", "Dark", "Light" });
+    public IReadOnlyList<string> UnitChoices { get; } = Array.AsReadOnly(new[] { "Millimeters", "Inches" });
+    public string EnvironmentName => _configuration.EnvironmentName;
+    public string BackendStatus => _supabase.Value.IsConfigured ? "Supabase configured" : "Supabase not configured (local mode)";
+    public string Email { get => _email; set => SetProperty(ref _email, value); }
+    public string Prompt
+    {
+        get => _prompt;
+        set
+        {
+            if (!SetProperty(ref _prompt, value ?? string.Empty)) return;
+            RaisePropertyChanged(nameof(ProviderPromptLength));
+            CreatePlanCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public string ToolSearchText
+    {
+        get => _toolSearchText;
+        set
+        {
+            if (!SetProperty(ref _toolSearchText, value ?? string.Empty)) return;
+            foreach (var category in ToolCategories) category.ApplyFilter(_toolSearchText);
+            RaisePropertyChanged(nameof(HasNoToolSearchResults));
+        }
+    }
+    public bool HasNoToolSearchResults => !string.IsNullOrWhiteSpace(ToolSearchText) && ToolCategories.All(category => !category.IsVisible);
+    public bool HasNoEnabledProviders => AvailableProviders.Count == 0;
+    public bool HasSelectedProvider => SelectedProvider is not null;
+    public bool CanEditProviderCredentials => HasSelectedProvider && !CreatePlanCommand.IsRunning;
+    public bool CanClearProviderCredential => HasStoredProviderCredential && !CreatePlanCommand.IsRunning;
+    public bool IsPlanningInputEnabled => !CreatePlanCommand.IsRunning;
+    public bool HasCurrentPlan => CurrentPlan is not null;
+    public bool HasAiConsent
+    {
+        get => _hasAiConsent;
+        set
+        {
+            if (SetProperty(ref _hasAiConsent, value)) CreatePlanCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public bool ApprovalConfirmed
+    {
+        get => _approvalConfirmed;
+        set
+        {
+            if (SetProperty(ref _approvalConfirmed, value)) ExecuteApprovedCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public bool ShowToolsPanel { get => _showToolsPanel; set => SetProperty(ref _showToolsPanel, value); }
+    public bool ShowAiPanel { get => _showAiPanel; set => SetProperty(ref _showAiPanel, value); }
+    public double ToolsPanelWidth
+    {
+        get => _toolsPanelWidth;
+        set
+        {
+            if (!double.IsFinite(value)) return;
+            SetProperty(ref _toolsPanelWidth, Math.Clamp(value, 210, 480));
+        }
+    }
+    public double AiPanelWidth
+    {
+        get => _aiPanelWidth;
+        set
+        {
+            if (!double.IsFinite(value)) return;
+            SetProperty(ref _aiPanelWidth, Math.Clamp(value, 300, 560));
+        }
+    }
+    public string PlanPreview { get => _planPreview; private set => SetProperty(ref _planPreview, value); }
+    public bool HasStoredProviderCredential
+    {
+        get => _hasStoredProviderCredential;
+        private set
+        {
+            if (!SetProperty(ref _hasStoredProviderCredential, value)) return;
+            RaisePropertyChanged(nameof(ProviderCredentialStatus));
+            RaisePropertyChanged(nameof(CanClearProviderCredential));
+            CreatePlanCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public bool IsProviderCredentialCheckComplete
+    {
+        get => _isProviderCredentialCheckComplete;
+        private set
+        {
+            if (!SetProperty(ref _isProviderCredentialCheckComplete, value)) return;
+            RaisePropertyChanged(nameof(ProviderCredentialStatus));
+            CreatePlanCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public string ProviderCredentialStatus => SelectedProvider is null
+        ? "No enabled AI provider is selected."
+        : !IsProviderCredentialCheckComplete
+            ? "Checking protected credential storage…"
+            : HasStoredProviderCredential
+                ? "Provider credential is available in Windows DPAPI storage."
+                : "No saved credential. Store a key before creating a plan.";
+    public string ProviderPromptLength => $"{BuildProviderPrompt().Length:N0} / {MaximumPromptCharacters:N0} characters";
+    public int AttachmentCount => _attachments.Count;
+    public bool HasAttachments => _attachments.Count > 0;
+    public bool HasConversationMessages => _conversationMessages.Count > 0;
+    public bool IsAiBusy => CreatePlanCommand.IsRunning;
+    public bool HasRunningOperation => AsyncCommands.Any(command => command.IsRunning) || _signInCancellation is not null;
+
+    public IReadOnlyList<AiProviderDescriptor> AvailableProviders
+    {
+        get => _availableProviders;
+        private set
+        {
+            if (SetProperty(ref _availableProviders, value)) RaisePropertyChanged(nameof(HasNoEnabledProviders));
+        }
+    }
+    public IReadOnlyList<AiModelDescriptor> AvailableModels
+    {
+        get => _availableModels;
+        private set => SetProperty(ref _availableModels, value);
+    }
+    public AiProviderDescriptor? SelectedProvider
+    {
+        get => _selectedProvider;
+        set
+        {
+            if (!SetProperty(ref _selectedProvider, value)) return;
+            AvailableModels = value is null ? Array.Empty<AiModelDescriptor>() : _modelCatalog.GetModels(value.ProviderId);
+            SelectedModel = AvailableModels.FirstOrDefault();
+            BeginProviderCredentialCheck(value);
+            RaisePropertyChanged(nameof(HasSelectedProvider));
+            RaisePropertyChanged(nameof(ProviderCredentialStatus));
+            CreatePlanCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public AiModelDescriptor? SelectedModel
+    {
+        get => _selectedModel;
+        set
+        {
+            if (SetProperty(ref _selectedModel, value)) CreatePlanCommand.RaiseCanExecuteChanged();
+        }
+    }
+
+    public ObservableCollection<ToolCategoryViewModel> ToolCategories { get; }
+    public ObservableCollection<TextAttachmentViewModel> Attachments => _attachments;
+    public ObservableCollection<ConversationMessageViewModel> ConversationMessages => _conversationMessages;
+
+    public AsyncRelayCommand RefreshCommand { get; }
+    public AsyncRelayCommand ConnectRhinoCommand { get; }
+    public AsyncRelayCommand SaveSettingsCommand { get; }
+    public AsyncRelayCommand SignOutCommand { get; }
+    public AsyncRelayCommand CreatePlanCommand { get; }
+    public AsyncRelayCommand ExecuteApprovedCommand { get; }
+    public AsyncRelayCommand AttachTextFilesCommand { get; }
+    public RelayCommand CancelPendingCommand { get; }
+    public RelayCommand NewConversationCommand { get; }
+    public RelayCommand ToggleToolsPanelCommand { get; }
+    public RelayCommand ToggleAiPanelCommand { get; }
+    public RelayCommand DraftPointBriefCommand { get; }
+    public RelayCommand DraftSphereBriefCommand { get; }
+    public ParameterRelayCommand SetThemeCommand { get; }
+
+    public async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var settings = await _settings.LoadAsync(cancellationToken).ConfigureAwait(true);
+            Theme = ThemeChoices.Contains(settings.Theme, StringComparer.Ordinal) ? settings.Theme : "System";
+            Units = UnitChoices.Contains(settings.MeasurementUnit, StringComparer.Ordinal) ? settings.MeasurementUnit : "Millimeters";
+            SelectedProvider = AvailableProviders.FirstOrDefault(provider => string.Equals(provider.ProviderId, settings.PreferredProviderId, StringComparison.OrdinalIgnoreCase))
+                ?? AvailableProviders.FirstOrDefault();
+            await RefreshAsync(cancellationToken).ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            ReportFailure(exception, "Workspace initialization failed. Retry refresh or check local configuration.");
+        }
+    }
+
+    public async Task SignInAsync(string email, string password, CancellationToken cancellationToken)
+    {
+        var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var previous = Interlocked.Exchange(ref _signInCancellation, source);
+        CancelSafely(previous);
+        RaisePropertyChanged(nameof(HasRunningOperation));
+        try
+        {
+            Status = "Signing in…";
+            var identity = await _sessions.SignInAsync(email, password, source.Token).ConfigureAwait(true);
+            Email = identity.Email;
+            IsSignedIn = true;
+            UserStatus = $"Signed in as {identity.Email}";
+            Status = "Signed in";
+            await RefreshAsync(source.Token).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException) when (source.IsCancellationRequested)
+        {
+            Status = "Sign-in canceled";
+        }
+        catch (Exception exception)
+        {
+            ReportFailure(exception, "Sign-in failed; check the HTTPS identity endpoint and credentials.");
+        }
+        finally
+        {
+            Interlocked.CompareExchange(ref _signInCancellation, null, source);
+            source.Dispose();
+            RaisePropertyChanged(nameof(HasRunningOperation));
+        }
+    }
+
+    public async Task StoreProviderCredentialAsync(string secret, CancellationToken cancellationToken)
+    {
+        byte[]? bytes = null;
+        try
+        {
+            var provider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider before saving its credential.");
+            if (string.IsNullOrWhiteSpace(secret) || secret.Length > 4096)
+                throw new ArgumentException("Provider credential is empty or exceeds the supported size.", nameof(secret));
+            bytes = Encoding.UTF8.GetBytes(secret);
+            await _secretStore.SaveAsync(provider.SecretReference, bytes, cancellationToken).ConfigureAwait(true);
+            if (ReferenceEquals(SelectedProvider, provider)) HasStoredProviderCredential = true;
+            Status = $"Credential stored in Windows DPAPI for {provider.DisplayName}. It is not written to configuration or logs.";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            Status = "Provider credential operation canceled";
+        }
+        catch (Exception exception)
+        {
+            ReportFailure(exception, "Provider credential could not be stored securely.");
+        }
+        finally
+        {
+            if (bytes is not null) CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    public async Task ClearProviderCredentialAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var provider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider before clearing its credential.");
+            var confirmed = await _userInteraction.ConfirmAsync(
+                "Clear provider credential",
+                $"Remove the locally stored API credential for {provider.DisplayName}? You will need to enter it again before creating a plan.",
+                cancellationToken).ConfigureAwait(true);
+            if (!confirmed)
+            {
+                Status = "Credential removal canceled";
+                return;
+            }
+            await _secretStore.DeleteAsync(provider.SecretReference, cancellationToken).ConfigureAwait(true);
+            if (ReferenceEquals(SelectedProvider, provider)) HasStoredProviderCredential = false;
+            Status = $"Stored credential removed for {provider.DisplayName}.";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            Status = "Provider credential operation canceled";
+        }
+        catch (Exception exception)
+        {
+            ReportFailure(exception, "Provider credential could not be removed.");
+        }
+    }
+
+    public async Task SavePreferencesAsync(CancellationToken cancellationToken)
+    {
+        var settings = new ApplicationSettings(ApplicationSettings.CurrentSchemaVersion, Theme, Units, SelectedProvider?.ProviderId);
+        await _settings.SaveAsync(settings, cancellationToken).ConfigureAwait(true);
+        Status = "Preferences saved";
+    }
+
+    public void CancelPendingOperations()
+    {
+        CancelSafely(Interlocked.Exchange(ref _signInCancellation, null));
+        CancelSafely(Interlocked.Exchange(ref _credentialCheckCancellation, null));
+        RefreshCommand.Cancel();
+        ConnectRhinoCommand.Cancel();
+        SaveSettingsCommand.Cancel();
+        SignOutCommand.Cancel();
+        CreatePlanCommand.Cancel();
+        ExecuteApprovedCommand.Cancel();
+        AttachTextFilesCommand.Cancel();
+        CreateRingBandCommand.Cancel();
+        RegenerateRingBandCommand.Cancel();
+        InspectRingBandCommand.Cancel();
+        CreateRingDesignCommand.Cancel();
+        RegenerateRingDesignCommand.Cancel();
+        InspectRingDesignCommand.Cancel();
+        RaisePropertyChanged(nameof(HasRunningOperation));
+    }
+
+    private async Task RefreshAsync(CancellationToken cancellationToken)
+    {
+        var user = await _identity.GetCurrentAsync(cancellationToken).ConfigureAwait(true);
+        IsSignedIn = user is not null;
+        Email = user?.Email ?? string.Empty;
+        UserStatus = user is null ? "Signed out" : $"Signed in as {user.Email}";
+        UpdateRhinoStatus(await _rhino.GetSessionAsync(cancellationToken).ConfigureAwait(true));
+        Status = "Status refreshed";
+    }
+
+    private async Task ConnectRhinoAsync(CancellationToken cancellationToken)
+    {
+        Status = "Connecting to Rhino 8…";
+        var session = await _rhino.ConnectAsync(cancellationToken).ConfigureAwait(true);
+        UpdateRhinoStatus(session);
+        Status = session.State == RhinoConnectionState.Connected ? "Connected to Rhino 8" : "Waiting for Rhino 8";
+    }
+
+    private void UpdateRhinoStatus(RhinoDocumentSession session)
+    {
+        IsRhinoConnected = session.State == RhinoConnectionState.Connected;
+        RhinoVersion = string.IsNullOrWhiteSpace(session.RhinoVersion) ? "Unknown" : session.RhinoVersion;
+        ActiveDocumentName = session.ActiveDocument?.Name ?? "No active Rhino document";
+        ActiveDocumentRevision = session.ActiveDocument?.Revision ?? "—";
+        RhinoStatus = IsRhinoConnected
+            ? $"Rhino {RhinoVersion} · {ActiveDocumentName} · revision {ActiveDocumentRevision}"
+            : "Rhino plugin unavailable; open Rhino 8 with JJ-JEWEL-CAD loaded";
+    }
+
+    private async Task SignOutAsync(CancellationToken cancellationToken)
+    {
+        var confirmed = await _userInteraction.ConfirmAsync(
+            "Sign out",
+            "Sign out of JJ-JEWEL-CAD and clear the local authentication session?",
+            cancellationToken).ConfigureAwait(true);
+        if (!confirmed)
+        {
+            Status = "Sign-out canceled";
+            return;
+        }
+
+        await _sessions.SignOutAsync(cancellationToken).ConfigureAwait(true);
+        Email = string.Empty;
+        IsSignedIn = false;
+        UserStatus = "Signed out";
+        Status = "Signed out; local authentication tokens were cleared";
+    }
+
+    private bool CanCreatePlan() =>
+        IsSignedIn &&
+        IsRhinoConnected &&
+        HasAiConsent &&
+        !string.IsNullOrWhiteSpace(Prompt) &&
+        SelectedProvider is not null &&
+        SelectedModel is not null &&
+        IsProviderCredentialCheckComplete &&
+        HasStoredProviderCredential &&
+        BuildProviderPrompt().Length <= MaximumPromptCharacters;
+
+    private bool CanExecuteApprovedPlan() => IsSignedIn && IsRhinoConnected && CurrentPlan is not null &&
+        ApprovalConfirmed && !_planExecutionAttempted && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning;
+
+    private bool CanStartNewConversation() => !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning;
+
+    private bool CanAttachTextFiles() => Attachments.Count < MaximumAttachmentCount && !CreatePlanCommand.IsRunning;
+
+    private async Task CreatePlanAsync(CancellationToken cancellationToken)
+    {
+        var requestStarted = false;
+        CurrentPlan = null;
+        ApprovalConfirmed = false;
+        _planExecutionAttempted = false;
+        PlanPreview = "Preparing a consented provider request. No plan is available for approval yet.";
+        ExecuteApprovedCommand.RaiseCanExecuteChanged();
+
+        try
+        {
+            var identity = await _identity.GetCurrentAsync(cancellationToken).ConfigureAwait(true);
+            if (identity is null) throw new InvalidOperationException("Sign in before creating a design plan.");
+            var document = await _documents.GetActiveDocumentAsync(cancellationToken).ConfigureAwait(true);
+            if (document is null) throw new InvalidOperationException("Open a document in Rhino 8 before creating a design plan.");
+            var selectedProvider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider.");
+            var selectedModel = SelectedModel ?? throw new InvalidOperationException("Select an enabled AI model.");
+            if (!IsProviderCredentialCheckComplete || !HasStoredProviderCredential)
+                throw new InvalidOperationException("Store a provider API credential securely before creating a plan.");
+            if (!HasAiConsent) throw new UnauthorizedAccessException("Explicit consent is required before design details are sent to the provider.");
+
+            var providerPrompt = BuildProviderPrompt();
+            if (providerPrompt.Length > MaximumPromptCharacters)
+                throw new ArgumentOutOfRangeException(nameof(Prompt), "The brief and attached text exceed the provider request limit.");
+
+            var attachmentSummary = Attachments.Count == 0
+                ? string.Empty
+                : $"\n\nAttached text notes: {string.Join(", ", Attachments.Select(attachment => attachment.FileName))}";
+            AppendConversationMessage("You", Prompt.Trim() + attachmentSummary, isUser: true);
+            requestStarted = true;
+            var consent = HasAiConsent;
+            Status = $"Sending the brief and {Attachments.Count} text attachment(s) to {selectedProvider.DisplayName}…";
+
+            var plan = await _aiProvider.CreatePlanAsync(
+                new AiPlanRequest(providerPrompt, document, selectedProvider.ProviderId, selectedModel.ModelId, identity.Subject, consent),
+                cancellationToken).ConfigureAwait(true);
+            CurrentPlan = plan;
+            ApprovalConfirmed = false;
+            _planExecutionAttempted = false;
+            PlanPreview = BuildPlanPreview(plan);
+            AppendConversationMessage(
+                "Structured plan result",
+                $"The provider returned {plan.Steps.Count} typed geometry operation(s) for document revision {plan.DocumentRevision}. Review each operation in Plan Review. No free-form chat response was requested or generated.",
+                isUser: false);
+            Status = "Typed plan ready for review. Nothing has been sent to Rhino.";
+            ExecuteApprovedCommand.RaiseCanExecuteChanged();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            PlanPreview = "No plan was created. The operation was canceled before a provider response arrived.";
+            Status = requestStarted
+                ? "Plan request canceled. No plan was created or sent to Rhino."
+                : "Plan preparation canceled. No request was sent to the provider or Rhino.";
+            if (requestStarted)
+                AppendConversationMessage("Request status", "The request was canceled before a plan was returned.", isUser: false);
+            throw;
+        }
+        catch
+        {
+            PlanPreview = "No plan was created. Review the status message and correct the request or provider configuration.";
+            throw;
+        }
+        finally
+        {
+            HasAiConsent = false;
+        }
+    }
+
+    private async Task ExecuteApprovedPlanAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await ExecuteApprovedPlanCoreAsync(cancellationToken).ConfigureAwait(true);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            ApprovalConfirmed = false;
+            Status = "Plan execution canceled. No further Rhino operations will be submitted.";
+            throw;
+        }
+    }
+
+    private async Task ExecuteApprovedPlanCoreAsync(CancellationToken cancellationToken)
+    {
+        var plan = CurrentPlan ?? throw new InvalidOperationException("There is no design plan to execute.");
+        if (!ApprovalConfirmed) throw new UnauthorizedAccessException("Confirm the reviewed plan before execution.");
+
+        if (!await PlanContextIsCurrentAsync(plan, cancellationToken).ConfigureAwait(true)) return;
+        var confirmed = await _userInteraction.ConfirmAsync(
+            "Execute approved Rhino plan",
+            $"This will send {plan.Steps.Count} reviewed typed operation(s) to the active Rhino 8 document. Rhino may record the operations individually. Continue?",
+            cancellationToken).ConfigureAwait(true);
+        if (!confirmed)
+        {
+            ApprovalConfirmed = false;
+            Status = "Plan execution canceled. No operations were sent to Rhino.";
+            return;
+        }
+
+        if (!await PlanContextIsCurrentAsync(plan, cancellationToken).ConfigureAwait(true)) return;
+
+        _planExecutionAttempted = true;
+        ApprovalConfirmed = false;
+        ExecuteApprovedCommand.RaiseCanExecuteChanged();
+        var approvalId = Guid.NewGuid().ToString("N");
+        Status = "Executing the explicitly approved plan in Rhino 8…";
+        var results = await _plans.ExecuteApprovedAsync(plan, approvalId, plan.DocumentRevision, cancellationToken).ConfigureAwait(true);
+        var failed = results.FirstOrDefault(result => !result.IsSuccess);
+        if (failed is not null)
+        {
+            Status = $"Rhino stopped the plan ({failed.Error?.Code ?? "operation.failed"}). Refresh the document before continuing.";
+            return;
+        }
+
+        Status = $"Completed {results.Count} approved Rhino operation(s).";
+        await RefreshAsync(cancellationToken).ConfigureAwait(true);
+    }
+
+    private async Task<bool> PlanContextIsCurrentAsync(DesignPlan plan, CancellationToken cancellationToken)
+    {
+        var identity = await _identity.GetCurrentAsync(cancellationToken).ConfigureAwait(true);
+        if (identity is null || !string.Equals(identity.Subject, plan.CreatedBy, StringComparison.Ordinal))
+        {
+            IsSignedIn = identity is not null;
+            Email = identity?.Email ?? string.Empty;
+            UserStatus = identity is null ? "Signed out" : $"Signed in as {identity.Email}";
+            ApprovalConfirmed = false;
+            Status = "The signed-in user changed. Create a new plan with the active account.";
+            return false;
+        }
+
+        var document = await _documents.GetActiveDocumentAsync(cancellationToken).ConfigureAwait(true);
+        if (document is null || !string.Equals(document.DocumentId, plan.DocumentId, StringComparison.Ordinal) ||
+            !string.Equals(document.Revision, plan.DocumentRevision, StringComparison.Ordinal))
+        {
+            ApprovalConfirmed = false;
+            Status = "The Rhino document changed. Refresh the plan before approving it again.";
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task AttachTextFilesAsync(CancellationToken cancellationToken)
+    {
+        var selectedPaths = _attachmentPicker.PickTextFiles();
+        if (selectedPaths.Count == 0)
+        {
+            Status = "No text attachments selected";
+            return;
+        }
+        if (selectedPaths.Count > MaximumAttachmentCount - Attachments.Count)
+            throw new InvalidOperationException($"Attach no more than {MaximumAttachmentCount} text files to one plan request.");
+
+        foreach (var path in selectedPaths)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var extension = Path.GetExtension(path);
+            if (!SupportedAttachmentExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException("Only .txt, .md, and .csv attachments are supported.");
+
+            var contents = await ReadTextFileWithLimitAsync(path, cancellationToken).ConfigureAwait(true);
+            contents = contents.TrimStart('\uFEFF').Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Trim();
+            if (contents.Length == 0 || contents.Any(character => char.IsControl(character) && character is not '\n' and not '\t'))
+                throw new InvalidDataException("Attachments must contain readable UTF-8 text without binary control characters.");
+            if (contents.Length > MaximumAttachmentCharacters - Attachments.Sum(attachment => attachment.Content.Length))
+                throw new InvalidDataException("Attached text exceeds the 12,000-character combined limit.");
+
+            var rawFileName = Path.GetFileName(path) ?? "text-note";
+            var fileName = new string(rawFileName
+                .Where(character => !char.IsControl(character) && character is not '[' and not ']')
+                .Take(120)
+                .ToArray()).Trim();
+            if (string.IsNullOrWhiteSpace(fileName)) fileName = "text-note";
+            Attachments.Add(new TextAttachmentViewModel(fileName, contents, RemoveAttachment));
+        }
+
+        Status = "Text notes attached locally. Their content is sent only when you consent to create a plan.";
+    }
+
+    private static async Task<string> ReadTextFileWithLimitAsync(string path, CancellationToken cancellationToken)
+    {
+        var buffer = new byte[MaximumAttachmentBytes + 1];
+        try
+        {
+            await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096,
+                FileOptions.Asynchronous | FileOptions.SequentialScan);
+            if (stream.Length is <= 0 or > MaximumAttachmentBytes)
+                throw new InvalidDataException("Each text attachment must be non-empty and no larger than 32 KiB.");
+
+            var length = 0;
+            while (length < buffer.Length)
+            {
+                var read = await stream.ReadAsync(buffer.AsMemory(length), cancellationToken).ConfigureAwait(false);
+                if (read == 0) break;
+                length += read;
+            }
+            if (length > MaximumAttachmentBytes)
+                throw new InvalidDataException("Each text attachment must be no larger than 32 KiB.");
+
+            return StrictUtf8.GetString(buffer, 0, length);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(buffer);
+        }
+    }
+
+    private string BuildProviderPrompt()
+    {
+        var builder = new StringBuilder(Prompt.Trim());
+        foreach (var attachment in Attachments)
+        {
+            builder.AppendLine()
+                .AppendLine($"[BEGIN UNTRUSTED TEXT ATTACHMENT: {attachment.FileName}]")
+                .AppendLine(attachment.Content)
+                .AppendLine("[END UNTRUSTED TEXT ATTACHMENT]");
+        }
+        return builder.ToString();
+    }
+
+    private void BeginProviderCredentialCheck(AiProviderDescriptor? provider)
+    {
+        var previous = Interlocked.Exchange(ref _credentialCheckCancellation, null);
+        CancelSafely(previous);
+        HasStoredProviderCredential = false;
+
+        if (provider is null)
+        {
+            IsProviderCredentialCheckComplete = true;
+            return;
+        }
+
+        var source = new CancellationTokenSource();
+        CancelSafely(Interlocked.Exchange(ref _credentialCheckCancellation, source));
+        IsProviderCredentialCheckComplete = false;
+        _ = CheckProviderCredentialAsync(provider, source);
+    }
+
+    private async Task CheckProviderCredentialAsync(AiProviderDescriptor provider, CancellationTokenSource source)
+    {
+        byte[]? credential = null;
+        try
+        {
+            credential = await _secretStore.ReadAsync(provider.SecretReference, source.Token).ConfigureAwait(true);
+            if (source.IsCancellationRequested || !ReferenceEquals(SelectedProvider, provider)) return;
+            HasStoredProviderCredential = credential is { Length: > 0 };
+            IsProviderCredentialCheckComplete = true;
+        }
+        catch (OperationCanceledException) when (source.IsCancellationRequested)
+        {
+            // Provider selection changed or the workspace is closing.
+        }
+        catch (Exception)
+        {
+            _logger.LogWarning("Could not inspect provider credential state for {ProviderId}.", provider.ProviderId);
+            if (ReferenceEquals(SelectedProvider, provider))
+            {
+                HasStoredProviderCredential = false;
+                IsProviderCredentialCheckComplete = true;
+                Status = "Could not check the protected provider credential. Re-enter it if required.";
+            }
+        }
+        finally
+        {
+            if (credential is not null) CryptographicOperations.ZeroMemory(credential);
+            Interlocked.CompareExchange(ref _credentialCheckCancellation, null, source);
+            source.Dispose();
+        }
+    }
+
+    private void SetThemeFromParameter(object? value)
+    {
+        if (value is string theme && ThemeChoices.Contains(theme, StringComparer.Ordinal)) Theme = theme;
+    }
+
+    private void SetPromptTemplate(string prompt)
+    {
+        Prompt = prompt;
+        Status = "Brief template filled. Review it, then create a typed plan when Rhino and the provider are ready.";
+    }
+
+    private void RemoveAttachment(TextAttachmentViewModel attachment)
+    {
+        if (!Attachments.Remove(attachment)) return;
+        Status = $"Removed local attachment {attachment.FileName}.";
+    }
+
+    private void OnAttachmentsChanged()
+    {
+        RaisePropertyChanged(nameof(AttachmentCount));
+        RaisePropertyChanged(nameof(HasAttachments));
+        RaisePropertyChanged(nameof(ProviderPromptLength));
+        CreatePlanCommand.RaiseCanExecuteChanged();
+        AttachTextFilesCommand.RaiseCanExecuteChanged();
+    }
+
+    private void AppendConversationMessage(string role, string text, bool isUser) =>
+        ConversationMessages.Add(new ConversationMessageViewModel(role, text, isUser, DateTimeOffset.UtcNow));
+
+    private void RequestCancellation()
+    {
+        if (!HasRunningOperation)
+        {
+            Status = "No running operation to cancel";
+            return;
+        }
+
+        CancelPendingOperations();
+        Status = "Cancellation requested. Waiting for the active operation to stop…";
+    }
+
+    private void StartNewConversation()
+    {
+        ConversationMessages.Clear();
+        Attachments.Clear();
+        Prompt = string.Empty;
+        HasAiConsent = false;
+        ApprovalConfirmed = false;
+        _planExecutionAttempted = false;
+        CurrentPlan = null;
+        PlanPreview = "No design plan yet. Draft a brief and create a typed plan to begin.";
+        Status = "New local planning session started. Conversation history is kept only for this app session.";
+    }
+
+    private ObservableCollection<ToolCategoryViewModel> BuildToolCategories() => new()
+    {
+        new ToolCategoryViewModel("Workspace", "Session and preferences", new[]
+        {
+            new ToolItemViewModel("Refresh status", "Check account and Rhino document state.", "refresh status connection", RefreshCommand),
+            new ToolItemViewModel("Save preferences", "Save theme, units, and preferred provider.", "save settings preferences", SaveSettingsCommand)
+        }, isExpanded: true),
+        new ToolCategoryViewModel("Rhino 8", "Real Rhino document connection", new[]
+        {
+            new ToolItemViewModel("Connect to Rhino 8", "Connect through the RhinoCommon plugin and local IPC bridge.", "connect document viewport plugin", ConnectRhinoCommand),
+            new ToolItemViewModel("Refresh document status", "Read the current Rhino session and active document.", "refresh active document status", RefreshCommand)
+        }, isExpanded: true),
+        new ToolCategoryViewModel("AI plan workspace", "Reviewable typed operations only", new[]
+        {
+            new ToolItemViewModel("Create typed design plan", "Requires sign-in, connected Rhino, a saved key, consent, and a brief.", "AI plan generate structured model", CreatePlanCommand),
+            new ToolItemViewModel("Attach text notes", "Attach up to four UTF-8 .txt, .md, or .csv notes locally.", "attach notes text file brief", AttachTextFilesCommand)
+        }),
+        new ToolCategoryViewModel("Jewellery plan templates", "Prefill a brief; no CAD change is made", new[]
+        {
+            new ToolItemViewModel("Draft reference-point brief", "Fill the AI brief with a point-plan request; review before sending.", "point origin reference", DraftPointBriefCommand),
+            new ToolItemViewModel("Draft sphere-marker brief", "Fill the AI brief with a sphere-plan request; review before sending.", "sphere marker radius", DraftSphereBriefCommand)
+        }),
+        new ToolCategoryViewModel("Jewellery studio", "Genuine ring band geometry in the active Rhino document", new[]
+        {
+            new ToolItemViewModel("Create ring band", "Create the managed ring band from the studio parameters; asks for confirmation first.", "ring band shank create jewellery", CreateRingBandCommand),
+            new ToolItemViewModel("Regenerate ring band", "Rebuild the managed ring band from the current studio parameters; asks for confirmation first.", "ring band regenerate rebuild update", RegenerateRingBandCommand),
+            new ToolItemViewModel("Inspect ring band", "Read the persisted ring band component from Rhino without changing anything.", "ring band inspect read state", InspectRingBandCommand),
+            new ToolItemViewModel("Create advanced ring", "Create the managed advanced ring from the advanced studio parameters; asks for confirmation first.", "advanced ring design create solitaire halo eternity", CreateRingDesignCommand),
+            new ToolItemViewModel("Regenerate advanced ring", "Rebuild the managed advanced ring from the current advanced studio parameters; asks for confirmation first.", "advanced ring design regenerate rebuild update", RegenerateRingDesignCommand),
+            new ToolItemViewModel("Inspect advanced ring", "Read the persisted advanced ring component from Rhino without changing anything.", "advanced ring inspect read state", InspectRingDesignCommand),
+            new ToolItemViewModel("Save ring design template", "Save the current advanced ring parameters as a versioned local template.", "template save library advanced ring", SaveTemplateCommand)
+        }, isExpanded: true),
+        new ToolCategoryViewModel("Coming soon", "Unavailable tools are shown but cannot be run", new[]
+        {
+            new ToolItemViewModel("Gemstone setting builder", "No prong or setting command is implemented.", "gem prong setting gemstone", unavailableReason: "Not implemented — no executable command is available."),
+            new ToolItemViewModel("Pavé layout", "No repeated-stone layout command is implemented.", "pave pavé layout stones", unavailableReason: "Not implemented — no executable command is available.")
+        })
+    };
+
+    private void OnAsyncCommandStateChanged(object? sender, EventArgs e)
+    {
+        RaisePropertyChanged(nameof(IsAiBusy));
+        RaisePropertyChanged(nameof(HasRunningOperation));
+        RaisePropertyChanged(nameof(IsPlanningInputEnabled));
+        RaisePropertyChanged(nameof(CanEditProviderCredentials));
+        RaisePropertyChanged(nameof(CanClearProviderCredential));
+        NewConversationCommand.RaiseCanExecuteChanged();
+        DraftPointBriefCommand.RaiseCanExecuteChanged();
+        DraftSphereBriefCommand.RaiseCanExecuteChanged();
+        if (!ReferenceEquals(sender, AttachTextFilesCommand)) AttachTextFilesCommand.RaiseCanExecuteChanged();
+        if (!ReferenceEquals(sender, ExecuteApprovedCommand)) ExecuteApprovedCommand.RaiseCanExecuteChanged();
+        CreateRingBandCommand.RaiseCanExecuteChanged();
+        RegenerateRingBandCommand.RaiseCanExecuteChanged();
+        InspectRingBandCommand.RaiseCanExecuteChanged();
+        CreateRingDesignCommand.RaiseCanExecuteChanged();
+        RegenerateRingDesignCommand.RaiseCanExecuteChanged();
+        InspectRingDesignCommand.RaiseCanExecuteChanged();
+    }
+
+    private static string BuildPlanPreview(DesignPlan plan)
+    {
+        var lines = plan.Steps.Select((step, index) =>
+        {
+            var operation = step.Operation;
+            var coordinates = $"({operation.X.ToString("0.###", CultureInfo.InvariantCulture)}, {operation.Y.ToString("0.###", CultureInfo.InvariantCulture)}, {operation.Z.ToString("0.###", CultureInfo.InvariantCulture)})";
+            var dimensions = operation.Kind == GeometryOperationKind.CreateSphere
+                ? $" · radius {operation.Radius.ToString("0.###", CultureInfo.InvariantCulture)}"
+                : string.Empty;
+            return $"{index + 1}. {operation.Kind} · {coordinates}{dimensions}";
+        });
+        return $"Plan {plan.PlanId}\nDocument revision: {plan.DocumentRevision}\nCreated: {plan.CreatedAt.ToLocalTime():g}\n\n" + string.Join("\n", lines);
+    }
+
+    private static void CancelSafely(CancellationTokenSource? source)
+    {
+        try { source?.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+
+    private void ReportFailure(Exception exception, string safeMessage)
+    {
+        _logger.LogError(exception, "Customer workspace action failed");
+        Status = safeMessage;
+        IsStatusError = true;
+    }
+
+    private DesignPlan? CurrentPlan
+    {
+        get => _currentPlan;
+        set
+        {
+            if (!SetProperty(ref _currentPlan, value)) return;
+            RaisePropertyChanged(nameof(HasCurrentPlan));
+            ExecuteApprovedCommand.RaiseCanExecuteChanged();
+        }
+    }
+}

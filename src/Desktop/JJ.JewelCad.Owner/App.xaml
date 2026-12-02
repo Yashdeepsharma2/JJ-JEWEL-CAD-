@@ -1,0 +1,11 @@
+<Application x:Class="JJ.JewelCad.Owner.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#FFB9824A" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#FF17191E" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#FF22252B" />
+        <SolidColorBrush x:Key="TextBrush" Color="#FFF3F0EA" />
+    </Application.Resources>
+</Application>

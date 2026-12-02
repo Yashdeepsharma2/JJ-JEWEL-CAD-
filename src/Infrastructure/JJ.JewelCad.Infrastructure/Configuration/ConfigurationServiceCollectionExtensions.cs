@@ -1,0 +1,111 @@
+using JJ.JewelCad.Application.Abstractions;
+using JJ.JewelCad.Application.Services;
+using JJ.JewelCad.Infrastructure.Auditing;
+using JJ.JewelCad.Infrastructure.Diagnostics;
+using JJ.JewelCad.Infrastructure.Files;
+using JJ.JewelCad.Infrastructure.Http;
+using JJ.JewelCad.Infrastructure.Logging;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace JJ.JewelCad.Infrastructure.Configuration;
+
+public static class ConfigurationServiceCollectionExtensions
+{
+    public static IServiceCollection AddJewelCadInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string applicationName,
+        string environmentName)
+    {
+        if (services is null) throw new ArgumentNullException(nameof(services));
+        if (configuration is null) throw new ArgumentNullException(nameof(configuration));
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(JewelCadInfrastructureRegistered))) return services;
+        services.AddSingleton<JewelCadInfrastructureRegistered>();
+        services.TryAddSingleton(configuration);
+        services.TryAddSingleton<IConfigurationService>(sp => new ConfigurationService(configuration, environmentName, applicationName));
+        services.TryAddSingleton<IApplicationConfiguration>(sp => (IApplicationConfiguration)sp.GetRequiredService<IConfigurationService>());
+
+        services.AddOptions<JewelCadOptions>().Bind(configuration.GetSection(JewelCadOptions.SectionName)).ValidateOnStart();
+        services.AddOptions<SupabaseOptions>().Bind(configuration.GetSection(SupabaseOptions.SectionName)).ValidateOnStart();
+        services.AddOptions<AiProviderOptions>().Bind(configuration.GetSection(AiProviderOptions.SectionName)).ValidateOnStart();
+        services.AddOptions<RhinoOptions>().Bind(configuration.GetSection(RhinoOptions.SectionName)).ValidateOnStart();
+        services.AddOptions<HttpPipelineOptions>().Bind(configuration.GetSection(HttpPipelineOptions.SectionName)).ValidateOnStart();
+        services.AddOptions<DiagnosticOptions>().Bind(configuration.GetSection(DiagnosticOptions.SectionName)).ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<JewelCadOptions>, JewelCadOptionsValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<SupabaseOptions>>(_ => new SupabaseOptionsValidator(environmentName)));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<AiProviderOptions>, AiProviderOptionsValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<RhinoOptions>, RhinoOptionsValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<HttpPipelineOptions>, HttpPipelineOptionsValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<DiagnosticOptions>, DiagnosticOptionsValidator>());
+
+        services.TryAddSingleton<DesignPlanValidationService>();
+        services.TryAddSingleton<IDesignPlanService, DesignPlanService>();
+        services.TryAddSingleton<NamedPipeRhinoClient>();
+        services.TryAddSingleton<IRhinoDocumentSessionService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IRhinoToolDispatcher>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<ICadDocumentService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IGeometryOperationService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IRingBandModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IRingDesignModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IRingDesignTemplateStore>(_ =>
+        {
+            var path = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                applicationName,
+                "ring-design-templates.json");
+            return new JsonFileRingDesignTemplateStore(path);
+        });
+        services.TryAddSingleton<RingDesignTemplateLibrary>();
+        services.TryAddSingleton<IApplicationSettingsService>(sp =>
+        {
+            var options = sp.GetRequiredService<IOptions<JewelCadOptions>>().Value;
+            var path = options.SettingsFilePath;
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), applicationName, "settings.json");
+            }
+
+            return new MigratingJsonSettingsService(path);
+        });
+        services.TryAddSingleton<IFileExchangeService, LocalFileExchangeService>();
+        services.TryAddSingleton<IAuditLog, JsonLinesAuditLog>();
+        services.TryAddSingleton<IDiagnosticsExportService>(sp => new DiagnosticsExportService(sp.GetRequiredService<IOptions<DiagnosticOptions>>().Value));
+        services.TryAddSingleton<SensitiveDataRedactor>();
+        services.TryAddTransient<SafeRetryHandler>();
+        services.TryAddTransient<CorrelationHttpHandler>();
+        services.TryAddTransient<HttpDiagnosticsHandler>();
+        services.TryAddSingleton<HttpJsonClientFactory>();
+
+        services.AddHttpClient("JewelCad.Api")
+            .AddHttpMessageHandler<SafeRetryHandler>()
+            .AddHttpMessageHandler<CorrelationHttpHandler>()
+            .AddHttpMessageHandler<HttpDiagnosticsHandler>()
+            .ConfigureHttpClient((sp, client) => client.Timeout = TimeSpan.FromSeconds(sp.GetRequiredService<IOptions<HttpPipelineOptions>>().Value.TimeoutSeconds));
+        services.AddHttpClient("JewelCad.Supabase")
+            .AddHttpMessageHandler<SafeRetryHandler>()
+            .AddHttpMessageHandler<CorrelationHttpHandler>()
+            .AddHttpMessageHandler<HttpDiagnosticsHandler>()
+            .ConfigureHttpClient((sp, client) => client.Timeout = TimeSpan.FromSeconds(sp.GetRequiredService<IOptions<HttpPipelineOptions>>().Value.TimeoutSeconds));
+        services.AddHttpClient("JewelCad.AI")
+            .AddHttpMessageHandler<SafeRetryHandler>()
+            .AddHttpMessageHandler<CorrelationHttpHandler>()
+            .AddHttpMessageHandler<HttpDiagnosticsHandler>()
+            .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromMinutes(2));
+
+        services.AddLogging(builder =>
+        {
+            builder.ClearProviders();
+            builder.SetMinimumLevel(LogLevel.Information);
+            builder.AddProvider(new RedactedJsonLoggerProvider(
+                configuration.GetSection(DiagnosticOptions.SectionName).Get<DiagnosticOptions>() ?? new DiagnosticOptions(),
+                new SensitiveDataRedactor(),
+                applicationName));
+        });
+
+        return services;
+    }
+}

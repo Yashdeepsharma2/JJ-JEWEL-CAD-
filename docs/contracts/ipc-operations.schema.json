@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jj-jewel-cad:ipc-operations:v1",
+  "title": "JJ-JEWEL-CAD IPC operation request/result projections — draft v1 slice",
+  "description": "A deny-by-default draft operation slice. It validates request payloads and successful result projections after generic envelope validation; it is not a runtime dispatcher or authorization policy.",
+  "oneOf": [
+    { "$ref": "#/$defs/DocumentSnapshotGetRequest" },
+    { "$ref": "#/$defs/DocumentSnapshotGetSuccess" }
+  ],
+  "$defs": {
+    "Uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "Revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "DocumentSnapshotGetPayload": {
+      "type": "object",
+      "required": ["documentId", "expectedRevision"],
+      "properties": {
+        "documentId": { "$ref": "#/$defs/Uuid" },
+        "expectedRevision": { "$ref": "#/$defs/Revision" }
+      },
+      "additionalProperties": false
+    },
+    "DocumentSnapshotGetRequest": {
+      "description": "Read-only, revision-checked request for bounded document metadata; it does not authorize access or include CAD bytes.",
+      "type": "object",
+      "required": ["operation", "payload"],
+      "properties": {
+        "operation": { "const": "document.snapshot.get" },
+        "payload": { "$ref": "#/$defs/DocumentSnapshotGetPayload" }
+      },
+      "additionalProperties": false
+    },
+    "DocumentSnapshotGetSuccess": {
+      "description": "Operation-specific successful result projection. The result is the shared domain DocumentMetadata contract.",
+      "type": "object",
+      "required": ["operation", "outcome", "result"],
+      "properties": {
+        "operation": { "const": "document.snapshot.get" },
+        "outcome": { "const": "success" },
+        "result": { "$ref": "urn:jj-jewel-cad:domain-contracts:v1#/$defs/DocumentMetadata" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

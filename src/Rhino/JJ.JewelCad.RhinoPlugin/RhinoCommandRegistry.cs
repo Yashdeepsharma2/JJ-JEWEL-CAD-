@@ -1,0 +1,76 @@
+using System.Collections.ObjectModel;
+using JJ.JewelCad.Contracts;
+using Rhino;
+
+namespace JJ.JewelCad.RhinoPlugin;
+
+internal delegate IpcResponse<RhinoToolResponse> RhinoCommandHandler(
+    RhinoIpcDispatcher dispatcher,
+    IpcEnvelope<RhinoToolRequest> request,
+    RhinoDoc? document,
+    CancellationToken cancellationToken);
+
+internal sealed class RhinoCommandDefinition
+{
+    public RhinoCommandDefinition(string operation, bool requiresDocument, bool allowActiveDocument, bool requiresApproval, RhinoCommandHandler handler)
+    {
+        Operation = operation;
+        RequiresDocument = requiresDocument;
+        AllowActiveDocument = allowActiveDocument;
+        RequiresApproval = requiresApproval;
+        Handler = handler;
+    }
+
+    public string Operation { get; }
+    public bool RequiresDocument { get; }
+    public bool AllowActiveDocument { get; }
+    public bool RequiresApproval { get; }
+    public RhinoCommandHandler Handler { get; }
+}
+
+/// <summary>Explicit registration table. No request text is forwarded to Rhino command/script execution.</summary>
+internal sealed class RhinoCommandRegistry
+{
+    private readonly IReadOnlyDictionary<string, RhinoCommandDefinition> _commands;
+
+    public RhinoCommandRegistry()
+    {
+        var commands = new Dictionary<string, RhinoCommandDefinition>(StringComparer.Ordinal)
+        {
+            [RhinoIpcOperations.DocumentSnapshotGet] = new(
+                RhinoIpcOperations.DocumentSnapshotGet, requiresDocument: true, allowActiveDocument: true, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.GetDocumentSnapshot(request, document)),
+            [RhinoIpcOperations.DocumentList] = new(
+                RhinoIpcOperations.DocumentList, requiresDocument: false, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.GetOpenDocuments(request)),
+            [RhinoIpcOperations.GeometryOperationExecute] = new(
+                RhinoIpcOperations.GeometryOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: true,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteGeometry(request, document!, token)),
+            [RhinoIpcOperations.JewelleryOperationExecute] = new(
+                RhinoIpcOperations.JewelleryOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteJewellery(request, document!, token)),
+            [RhinoIpcOperations.RingDesignOperationExecute] = new(
+                RhinoIpcOperations.RingDesignOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteRingDesign(request, document!, token)),
+
+            [RhinoIpcOperations.ObjectsList] = new(
+                RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),
+            [RhinoIpcOperations.ObjectInspect] = new(
+                RhinoIpcOperations.ObjectInspect, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.InspectObject(request, document!)),
+            [RhinoIpcOperations.SelectionGet] = new(
+                RhinoIpcOperations.SelectionGet, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.GetSelection(request, document!)),
+            [RhinoIpcOperations.SelectionSet] = new(
+                RhinoIpcOperations.SelectionSet, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.SetSelection(request, document!)),
+            [RhinoIpcOperations.DocumentChangesGet] = new(
+                RhinoIpcOperations.DocumentChangesGet, requiresDocument: false, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.GetChanges(request))
+        };
+        _commands = new ReadOnlyDictionary<string, RhinoCommandDefinition>(commands);
+    }
+
+    public bool TryGet(string operation, out RhinoCommandDefinition definition) => _commands.TryGetValue(operation, out definition!);
+}

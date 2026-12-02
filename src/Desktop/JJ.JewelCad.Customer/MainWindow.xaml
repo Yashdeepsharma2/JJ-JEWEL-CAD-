@@ -1,0 +1,1027 @@
+<Window x:Class="JJ.JewelCad.Customer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:JJ.JewelCad.Customer.Controls"
+        xmlns:vm="clr-namespace:JJ.JewelCad.Customer"
+        Title="JJ-JEWEL-CAD · Customer Workspace"
+        Width="1380" Height="820" MinWidth="960" MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SurfaceBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:ConversationMessageViewModel}">
+            <Border x:Name="MessageBubble" Background="{DynamicResource PanelRaisedBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="6" Padding="9,7" Margin="0,3">
+                <StackPanel>
+                    <DockPanel LastChildFill="True">
+                        <TextBlock Text="{Binding TimeLabel}" DockPanel.Dock="Right"
+                                   Style="{StaticResource MutedText}" FontSize="10" Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding Role}" Style="{StaticResource EyebrowText}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               FontSize="11" Foreground="{DynamicResource TextBrush}" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsUser}" Value="True">
+                    <Setter TargetName="MessageBubble" Property="Background" Value="{DynamicResource SelectionBrush}" />
+                    <Setter TargetName="MessageBubble" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveSettingsCommand}" />
+        <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
+        <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding CreatePlanCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConversationCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding CancelPendingCommand}" />
+        <KeyBinding Key="K" Modifiers="Control" Command="{x:Static ApplicationCommands.Find}" />
+        <KeyBinding Key="D1" Modifiers="Control" Command="{Binding ToggleToolsPanelCommand}" />
+        <KeyBinding Key="D2" Modifiers="Control" Command="{Binding ToggleAiPanelCommand}" />
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.Find}"
+                        CanExecute="FindTools_CanExecute" Executed="FindTools_Executed" />
+    </Window.CommandBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="50" />
+            <RowDefinition Height="42" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="34" />
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0" Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+              AutomationProperties.Name="Application menu">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New planning session" Command="{Binding NewConversationCommand}" InputGestureText="Ctrl+N" />
+                <MenuItem Header="_Save preferences" Command="{Binding SaveSettingsCommand}" InputGestureText="Ctrl+S" />
+                <Separator />
+                <MenuItem Header="E_xit" Click="Exit_Click" InputGestureText="Alt+F4" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="Tool library" IsCheckable="True" IsChecked="{Binding ShowToolsPanel, Mode=TwoWay}" />
+                <MenuItem Header="AI plan workspace" IsCheckable="True" IsChecked="{Binding ShowAiPanel, Mode=TwoWay}" />
+                <MenuItem Header="Find a tool…" Command="{x:Static ApplicationCommands.Find}" InputGestureText="Ctrl+K" />
+                <Separator />
+                <MenuItem Header="_Theme">
+                    <MenuItem Header="System" Command="{Binding SetThemeCommand}" CommandParameter="System" />
+                    <MenuItem Header="Dark" Command="{Binding SetThemeCommand}" CommandParameter="Dark" />
+                    <MenuItem Header="Light" Command="{Binding SetThemeCommand}" CommandParameter="Light" />
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Rhino 8">
+                <MenuItem Header="Connect to Rhino 8" Command="{Binding ConnectRhinoCommand}" />
+                <MenuItem Header="Refresh status" Command="{Binding RefreshCommand}" InputGestureText="F5" />
+            </MenuItem>
+            <MenuItem Header="_AI planning">
+                <MenuItem Header="Create typed design plan" Command="{Binding CreatePlanCommand}" InputGestureText="Ctrl+Enter" />
+                <MenuItem Header="Attach text notes" Command="{Binding AttachTextFilesCommand}" />
+                <MenuItem Header="New planning session" Command="{Binding NewConversationCommand}" InputGestureText="Ctrl+N" />
+                <MenuItem Header="Cancel active operation" Command="{Binding CancelPendingCommand}" InputGestureText="Esc" />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="About this workspace…" Click="About_Click" />
+            </MenuItem>
+        </Menu>
+
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="16,0" LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="34" Height="34" CornerRadius="8" Background="{DynamicResource PanelRaisedBrush}"
+                            BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center">
+                        <TextBlock Text="JJ" Foreground="{DynamicResource AccentBrush}" FontSize="16"
+                                   FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="JEWEL CAD" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Text="CUSTOMER WORKSPACE" Style="{StaticResource EyebrowText}" FontSize="9" />
+                    </StackPanel>
+                    <Border Width="1" Height="26" Background="{DynamicResource BorderBrush}" Margin="18,0" />
+                    <TextBlock Text="Structured planning · Rhino 8 companion" VerticalAlignment="Center"
+                               Style="{StaticResource MutedText}" FontSize="11" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource PanelRaisedBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="14" Padding="10,5" MaxWidth="300">
+                        <TextBlock Text="{Binding UserStatus}" TextTrimming="CharacterEllipsis"
+                                   AutomationProperties.Name="Account status" FontSize="11" />
+                    </Border>
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource ToolbarButton}"
+                            Margin="8,0,0,0" ToolTip="Refresh account and Rhino status (F5)" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="12,0" LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Tool Library" Command="{Binding ToggleToolsPanelCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Show or hide the tool library (Ctrl+1)" />
+                    <Button Content="Connect Rhino" Command="{Binding ConnectRhinoCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Connect to the genuine Rhino 8 session" />
+                    <Button Content="New Plan" Command="{Binding NewConversationCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Start a fresh local planning session (Ctrl+N)" />
+                    <Button Content="Create Typed Plan" Command="{Binding CreatePlanCommand}"
+                            Style="{StaticResource PrimaryButton}" Margin="4,0,8,0"
+                            ToolTip="Send a consented brief to the selected provider (Ctrl+Enter)" />
+                    <Button Content="AI Workspace" Command="{Binding ToggleAiPanelCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Show or hide the AI plan workspace (Ctrl+2)" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="THEME" Style="{StaticResource EyebrowText}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <ComboBox Width="106" ItemsSource="{Binding ThemeChoices}"
+                              SelectedItem="{Binding Theme, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              AutomationProperties.Name="Theme preference" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="12,10,12,10" ClipToBounds="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ToolsPanelColumn" Width="252" MinWidth="0" />
+                <ColumnDefinition x:Name="ToolsSplitterColumn" Width="5" MinWidth="0" />
+                <ColumnDefinition Width="*" MinWidth="280" />
+                <ColumnDefinition x:Name="AiSplitterColumn" Width="5" MinWidth="0" />
+                <ColumnDefinition x:Name="AiPanelColumn" Width="376" MinWidth="0" />
+            </Grid.ColumnDefinitions>
+
+            <controls:ToolCategoryPanel x:Name="ToolLibraryPanel" Grid.Column="0" />
+            <GridSplitter x:Name="ToolsGridSplitter" Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                          DragCompleted="ToolsGridSplitter_DragCompleted"
+                          AutomationProperties.Name="Resize tool library panel" />
+
+            <Border Grid.Column="2" Margin="12,0" Style="{StaticResource PanelBorder}"
+                    Background="{DynamicResource AppBackgroundBrush}" Padding="26">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" LastChildFill="True">
+                        <StackPanel DockPanel.Dock="Left">
+                            <TextBlock Text="RHINO DOCUMENT" Style="{StaticResource EyebrowText}" />
+                            <TextBlock Text="Live workspace connection" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,0" />
+                        </StackPanel>
+                        <Border x:Name="ConnectionBadge" DockPanel.Dock="Right" CornerRadius="12"
+                                BorderThickness="1" Padding="10,5" VerticalAlignment="Top">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource PanelRaisedBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRhinoConnected}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock x:Name="ConnectionBadgeText" FontSize="9" FontWeight="Bold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="NOT CONNECTED" />
+                                        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRhinoConnected}" Value="True">
+                                                <Setter Property="Text" Value="CONNECTED" />
+                                                <Setter Property="Foreground" Value="{DynamicResource AppBackgroundBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="620" Margin="0,12,0,12">
+                        <Border Width="74" Height="74" CornerRadius="18" Background="{DynamicResource PanelRaisedBrush}"
+                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" HorizontalAlignment="Center"
+                                Margin="0,0,0,18">
+                            <TextBlock Text="R8" Foreground="{DynamicResource AccentBrush}" FontSize="24" FontWeight="Light"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="The genuine Rhino 8 viewport stays in Rhino"
+                                   FontSize="26" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Text="This companion connects to Rhino's active document through the RhinoCommon plugin and local bridge. It does not embed, draw, or simulate a CAD viewport."
+                                   Margin="0,12,0,18" TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{DynamicResource MutedTextBrush}" FontSize="13" />
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Rhino version" Style="{StaticResource MutedText}" Margin="0,2,16,8" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding RhinoVersion}" FontWeight="SemiBold" Margin="0,2,0,8" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Active document" Style="{StaticResource MutedText}" Margin="0,2,16,8" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ActiveDocumentName}" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" Margin="0,2,0,8" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Document revision" Style="{StaticResource MutedText}" Margin="0,2,16,0" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ActiveDocumentRevision}" FontFamily="Consolas"
+                                           FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </Grid>
+                        </Border>
+
+                        <Button Content="Connect to Rhino 8" Command="{Binding ConnectRhinoCommand}"
+                                Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Padding="18,9" />
+                        <TextBlock Text="{Binding RhinoStatus}" TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,10,0,0" />
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock Text="RING BAND STUDIO" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="Typed IPC · genuine Rhino solid"
+                                               Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Create and regenerate a managed ring band. Parameters persist inside the Rhino component; the last valid solid is kept if validation fails."
+                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="DESIGN ID" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingDesignId, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Consolas" FontSize="10" Margin="0,3,0,0"
+                                                 ToolTip="Stable identifier of the owning design (GUID)"
+                                                 AutomationProperties.Name="Ring design identifier" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="COMPONENT ID" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingComponentId, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Consolas" FontSize="10" Margin="0,3,0,0"
+                                                 ToolTip="Stable identifier of this managed ring band component (GUID)"
+                                                 AutomationProperties.Name="Ring component identifier" />
+                                    </StackPanel>
+                                    <Button Grid.Column="3" Content="New identity" Command="{Binding NewRingIdentityCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            ToolTip="Generate new design and component identifiers"
+                                            AutomationProperties.Name="Generate new ring identity" />
+                                </Grid>
+
+                                <TextBlock Text="DISPLAY NAME" Style="{StaticResource EyebrowText}" />
+                                <TextBox Text="{Binding RingDisplayName, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="160" Margin="0,3,0,8"
+                                         AutomationProperties.Name="Ring display name" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="INNER Ø (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingInnerDiameterMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0"
+                                                 ToolTip="Inner diameter in millimetres (for example 17.0 for a US size 6)"
+                                                 AutomationProperties.Name="Inner diameter in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="WIDTH (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingBandWidthMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Band width in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="THICKNESS (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingRadialThicknessMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Radial thickness in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="130" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="PROFILE" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding RingProfiles}"
+                                                  SelectedItem="{Binding SelectedRingProfile}"
+                                                  DisplayMemberPath="DisplayName"
+                                                  Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Ring cross-section profile" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="TAPER" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingTaperRatio, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0"
+                                                 IsEnabled="{Binding IsRingTaperRatioEnabled}"
+                                                 ToolTip="Taper ratio in (0, 0.9); used only by the tapered profile"
+                                                 AutomationProperties.Name="Taper ratio" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding RingReadout}" FontFamily="Consolas" FontSize="11"
+                                           TextWrapping="Wrap" Margin="0,0,0,4"
+                                           AutomationProperties.Name="Computed ring size preview" />
+                                <TextBlock Text="{Binding RingPreflightMessage}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource WarningBrush}" FontSize="11" Margin="0,0,0,4">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasRingPreflightMessage}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
+                                    <Button Content="Create ring band" Command="{Binding CreateRingBandCommand}"
+                                            Style="{StaticResource PrimaryButton}" Padding="14,7"
+                                            ToolTip="Create the managed ring band in Rhino; asks for confirmation first" />
+                                    <Button Content="Regenerate" Command="{Binding RegenerateRingBandCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"
+                                            ToolTip="Rebuild the managed component from the current parameters; asks for confirmation first" />
+                                    <Button Content="Inspect" Command="{Binding InspectRingBandCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"
+                                            ToolTip="Read the persisted component state without changing the Rhino document" />
+                                </StackPanel>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding RingLastResult}" TextWrapping="Wrap"
+                                           FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Last ring band operation result" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock Text="ADVANCED RING DESIGN" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="Parametric styles · template library"
+                                               Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Design a complete ring from a style preset, or compose shank, shoulders, head, stones and arrangement yourself. Genuine Rhino 8 solid; the last valid component is preserved on failure."
+                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="DESIGN ID" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingDesignDesignId, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Consolas" FontSize="10" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Advanced ring design identifier" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="COMPONENT ID" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingDesignComponentId, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Consolas" FontSize="10" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Advanced ring component identifier" />
+                                    </StackPanel>
+                                    <Button Grid.Column="4" Content="New identity" Command="{Binding NewRingDesignIdentityCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Generate new advanced ring identity" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="DISPLAY NAME" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingDesignDisplayName, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="160" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Advanced ring display name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="INNER Ø (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingDesignInnerDiameterMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Advanced ring inner diameter in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="MATERIAL" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding RingDesignMaterial, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="80" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Ring material" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="STYLE" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding RingStyleOptions}"
+                                                  SelectedItem="{Binding SelectedRingStyle}"
+                                                  Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Ring style" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="SHANK" Style="{StaticResource EyebrowText}" Margin="0,2,0,2" />
+                                <ComboBox ItemsSource="{Binding RingShankOptions}"
+                                          SelectedItem="{Binding SelectedShankKind}"
+                                          Margin="0,0,0,6"
+                                          AutomationProperties.Name="Shank construction" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="WIDTH (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShankWidthMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" AutomationProperties.Name="Shank width in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="THICKNESS (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShankThicknessMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" AutomationProperties.Name="Shank thickness in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="TAPER" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShankTaperRatio, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" IsEnabled="{Binding IsTaperedShank}"
+                                                 ToolTip="Taper ratio in (0, 0.9); tapered shanks only"
+                                                 AutomationProperties.Name="Taper ratio" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="SPLIT (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShankSplitDistanceMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" IsEnabled="{Binding IsSplitShank}"
+                                                 ToolTip="Gap between sub-bands; split and double shanks only"
+                                                 AutomationProperties.Name="Split distance in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="TWIST °" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShankTwistDegrees, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" IsEnabled="{Binding IsTwistedShank}"
+                                                 ToolTip="Total twist around the band within ±360°"
+                                                 AutomationProperties.Name="Twist in degrees" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="CURVATURE RATIO" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShankCurvatureRatio, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" IsEnabled="{Binding IsCurvedShank}"
+                                                 ToolTip="Arch amount in [0, 1]; cathedral and bypass shanks"
+                                                 AutomationProperties.Name="Curvature ratio" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="SHOULDER" Style="{StaticResource EyebrowText}" Margin="0,2,0,2" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding RingShoulderOptions}"
+                                              SelectedItem="{Binding SelectedShoulderKind}"
+                                              AutomationProperties.Name="Shoulder treatment" />
+                                    <ComboBox Grid.Column="2" ItemsSource="{Binding RingSideOptions}"
+                                              SelectedItem="{Binding SelectedRingSide}"
+                                              AutomationProperties.Name="Shoulder side" />
+                                </Grid>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="WIDTH (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShoulderWidthMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" AutomationProperties.Name="Shoulder width in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="HEIGHT (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShoulderHeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" AutomationProperties.Name="Shoulder height in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="THICKNESS (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShoulderThicknessMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" AutomationProperties.Name="Shoulder thickness in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="SHOULDER RISE (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShoulderHeadHeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" AutomationProperties.Name="Shoulder head height in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="HEAD POSITION" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ShoulderHeadPosition, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0"
+                                                 ToolTip="Normalized offset along the band top arc in [-1, 1]"
+                                                 AutomationProperties.Name="Shoulder head position" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="HEAD" Style="{StaticResource EyebrowText}" Margin="0,2,0,2" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding RingHeadOptions}"
+                                              SelectedItem="{Binding SelectedHeadKind}"
+                                              AutomationProperties.Name="Head construction" />
+                                    <ComboBox Grid.Column="2" ItemsSource="{Binding ProngCountOptions}"
+                                              SelectedItem="{Binding SelectedProngCount}"
+                                              IsEnabled="{Binding HeadUsesProngs}"
+                                              AutomationProperties.Name="Prong count" />
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="HEAD HEIGHT (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding HeadHeightAboveShankMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" IsEnabled="{Binding HasCentreStoneButtons}"
+                                                 AutomationProperties.Name="Head height above shank in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="BEZEL WALL (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding BezelWallThicknessMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" IsEnabled="{Binding HeadUsesBezelWall}"
+                                                 AutomationProperties.Name="Bezel wall thickness in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="STONES" Style="{StaticResource EyebrowText}" Margin="0,2,0,2" />
+                                <ComboBox ItemsSource="{Binding StoneArrangementOptions}"
+                                          SelectedItem="{Binding SelectedStoneArrangement}"
+                                          Margin="0,0,0,6"
+                                          AutomationProperties.Name="Stone arrangement" />
+                                <Grid Margin="0,0,0,6" IsEnabled="{Binding RequiresCentreStone}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding StoneCutOptions}"
+                                              SelectedItem="{Binding SelectedCenterCut}"
+                                              AutomationProperties.Name="Centre stone cut" />
+                                    <TextBox Grid.Column="2" Text="{Binding CenterStoneDiameterMm, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="32" ToolTip="Centre stone diameter in millimetres"
+                                             AutomationProperties.Name="Centre stone diameter in millimetres" />
+                                    <TextBox Grid.Column="4" Text="{Binding CenterStoneHeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="32" ToolTip="Centre stone height in millimetres"
+                                             AutomationProperties.Name="Centre stone height in millimetres" />
+                                </Grid>
+                                <Grid Margin="0,0,0,6" IsEnabled="{Binding RequiresSideStones}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding StoneCutOptions}"
+                                              SelectedItem="{Binding SelectedSideCut}"
+                                              AutomationProperties.Name="Side stone cut" />
+                                    <TextBox Grid.Column="2" Text="{Binding SideStoneDiameterMm, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="32" ToolTip="Side stone diameter in millimetres"
+                                             AutomationProperties.Name="Side stone diameter in millimetres" />
+                                    <TextBox Grid.Column="4" Text="{Binding SideStoneHeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="32" ToolTip="Side stone height in millimetres"
+                                             AutomationProperties.Name="Side stone height in millimetres" />
+                                </Grid>
+                                <Grid Margin="0,0,0,6" IsEnabled="{Binding RequiresHaloStones}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding StoneCutOptions}"
+                                              SelectedItem="{Binding SelectedHaloCut}"
+                                              AutomationProperties.Name="Halo stone cut" />
+                                    <TextBox Grid.Column="2" Text="{Binding HaloStoneDiameterMm, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="32" ToolTip="Halo stone diameter in millimetres"
+                                             AutomationProperties.Name="Halo stone diameter in millimetres" />
+                                    <TextBox Grid.Column="4" Text="{Binding HaloStoneHeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="32" ToolTip="Halo stone height in millimetres"
+                                             AutomationProperties.Name="Halo stone height in millimetres" />
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="SPACING (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding StoneSpacingMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" AutomationProperties.Name="Stone spacing in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" IsEnabled="{Binding RequiresHaloStones}">
+                                        <TextBlock Text="HALO COUNT" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding HaloCountText, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="8" Margin="0,3,0,0" AutomationProperties.Name="Halo stone count" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4" IsEnabled="{Binding RequiresArcDegrees}">
+                                        <TextBlock Text="ARC (DEG)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding StoneArcDegrees, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="32" Margin="0,3,0,0" AutomationProperties.Name="Arrangement arc in degrees" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,6" IsEnabled="{Binding RequiresRowCount}">
+                                    <StackPanel>
+                                        <TextBlock Text="ROW COUNT" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding StoneRowCount, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="8" Width="70" HorizontalAlignment="Left" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Row stone count" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding RingDesignReadout}" FontFamily="Consolas" FontSize="11"
+                                           TextWrapping="Wrap" Margin="0,0,0,4"
+                                           AutomationProperties.Name="Advanced ring computed preview" />
+                                <TextBlock Text="{Binding RingDesignPreflightMessage}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource WarningBrush}" FontSize="11" Margin="0,0,0,4">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasRingDesignPreflightMessage}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
+                                    <Button Content="Create advanced ring" Command="{Binding CreateRingDesignCommand}"
+                                            Style="{StaticResource PrimaryButton}" Padding="14,7"
+                                            ToolTip="Create the managed advanced ring in Rhino; asks for confirmation first" />
+                                    <Button Content="Regenerate" Command="{Binding RegenerateRingDesignCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"
+                                            ToolTip="Rebuild the managed advanced ring from the current parameters; asks for confirmation first" />
+                                    <Button Content="Inspect" Command="{Binding InspectRingDesignCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"
+                                            ToolTip="Read the persisted advanced ring component without changing the Rhino document" />
+                                </StackPanel>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="TEMPLATE LIBRARY" Style="{StaticResource EyebrowText}" />
+                                <TextBlock Text="Save the current design as a versioned local template; applying a template only fills this editor — Rhino changes only when you create or regenerate."
+                                           Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,3,0,6" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding TemplateName, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="120" ToolTip="Template name"
+                                             AutomationProperties.Name="Template name" />
+                                    <TextBox Grid.Column="2" Text="{Binding TemplateCategory, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="80" ToolTip="Template category (for example Solitaire or Wedding)"
+                                             AutomationProperties.Name="Template category" />
+                                </Grid>
+                                <TextBox Text="{Binding TemplateSearch, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="80" Margin="0,0,0,6"
+                                         ToolTip="Search saved templates by name, category, or style"
+                                         AutomationProperties.Name="Search templates" />
+                                <ListBox ItemsSource="{Binding Templates}"
+                                         SelectedItem="{Binding SelectedTemplate}"
+                                         MaxHeight="112" Margin="0,0,0,6"
+                                         AutomationProperties.Name="Saved ring design templates">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="2,2,2,2">
+                                                <TextBlock FontWeight="SemiBold" FontSize="11">
+                                                    <Run Text="{Binding Name, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource MutedText}" FontSize="9">
+                                                    <Run Text="{Binding Category, Mode=OneWay}" />
+                                                    <Run Text=" · v" />
+                                                    <Run Text="{Binding Version, Mode=OneWay}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding Parameters.Style, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Button Content="Apply" Command="{Binding ApplyTemplateCommand}"
+                                            Style="{StaticResource ToolbarButton}" ToolTip="Fill the editor from the selected template" />
+                                    <Button Content="Duplicate" Command="{Binding DuplicateTemplateCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            ToolTip="Save the selected template under the name in the name box" />
+                                    <Button Content="Delete" Command="{Binding DeleteTemplateCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            ToolTip="Permanently delete the selected template" />
+                                    <Button Content="Refresh" Command="{Binding RefreshTemplatesCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            ToolTip="Reload the template list from disk" />
+                                    <Button Content="Save as template" Command="{Binding SaveTemplateCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            ToolTip="Save the current editor parameters as a new versioned template" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding TemplateLibraryStatus}" TextWrapping="Wrap"
+                                           FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,6"
+                                           AutomationProperties.Name="Template library status" />
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding RingDesignLastResult}" TextWrapping="Wrap"
+                                           FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Last advanced ring operation result" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,14,0,0">
+                        <TextBlock Text="CAD actions are available only through the loaded Rhino plugin: approved typed design plans and the explicitly confirmed ring band and advanced ring design studios. No UI-only geometry is presented as Rhino data."
+                                   TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}" FontSize="10" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <GridSplitter x:Name="AiGridSplitter" Grid.Column="3" Width="5" HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                          DragCompleted="AiGridSplitter_DragCompleted"
+                          AutomationProperties.Name="Resize AI workspace panel" />
+
+            <Border x:Name="AiWorkspacePanel" Grid.Column="4" Style="{StaticResource PanelBorder}"
+                    Padding="0" MinWidth="300" MaxWidth="560">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="0,0,0,1" Padding="15,13">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Attach" Command="{Binding AttachTextFilesCommand}"
+                                        Style="{StaticResource ToolbarButton}" ToolTip="Attach up to four text notes" />
+                                <Button Content="New" Command="{Binding NewConversationCommand}"
+                                        Style="{StaticResource ToolbarButton}" ToolTip="Clear this session's local history" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="AI PLAN STUDIO" Style="{StaticResource EyebrowText}" />
+                                <TextBlock Text="Structured design planning" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="14,12,14,18">
+                            <TextBlock Text="This is a plan workspace, not general-purpose chat. The provider returns validated typed geometry operations; review them before any Rhino execution."
+                                       Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                            <TextBlock Text="PROVIDER" Style="{StaticResource EyebrowText}" />
+                            <ComboBox ItemsSource="{Binding AvailableProviders}" SelectedItem="{Binding SelectedProvider}"
+                                      IsEnabled="{Binding IsPlanningInputEnabled}"
+                                      DisplayMemberPath="DisplayName" AutomationProperties.Name="AI provider"
+                                      Margin="0,4,0,8" />
+                            <TextBlock Text="No AI provider is enabled in the current configuration."
+                                       Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,7">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasNoEnabledProviders}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <TextBlock Text="MODEL" Style="{StaticResource EyebrowText}" />
+                            <ComboBox ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel}"
+                                      IsEnabled="{Binding IsPlanningInputEnabled}"
+                                      DisplayMemberPath="DisplayName" AutomationProperties.Name="AI model"
+                                      Margin="0,4,0,9" />
+
+                            <TextBlock Text="PROVIDER CREDENTIAL" Style="{StaticResource EyebrowText}" />
+                            <PasswordBox x:Name="ProviderApiKeyBox" IsEnabled="{Binding CanEditProviderCredentials}"
+                                         AutomationProperties.Name="Provider API credential"
+                                         ToolTip="Stored using Windows CurrentUser DPAPI; never included in the prompt or logs." />
+                            <TextBlock Text="{Binding ProviderCredentialStatus}" Style="{StaticResource MutedText}"
+                                       FontSize="10" TextWrapping="Wrap" Margin="0,5,0,6" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button Content="Store securely" Click="StoreProviderCredential_Click"
+                                        IsEnabled="{Binding CanEditProviderCredentials}" Padding="8,5" Margin="0,0,6,0" />
+                                <Button Content="Clear stored key" Click="ClearProviderCredential_Click"
+                                        IsEnabled="{Binding CanClearProviderCredential}" Padding="8,5" />
+                            </StackPanel>
+
+                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,11" />
+                            <DockPanel Margin="0,0,0,4">
+                                <TextBlock Text="DESIGN BRIEF" Style="{StaticResource EyebrowText}" />
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding ProviderPromptLength}"
+                                           Style="{StaticResource MutedText}" FontSize="9" />
+                            </DockPanel>
+                            <TextBox Text="{Binding Prompt, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding IsPlanningInputEnabled}"
+                                     MinHeight="82" MaxHeight="150" MaxLength="16000"
+                                     AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto"
+                                     AutomationProperties.Name="Jewellery design brief"
+                                     ToolTip="Describe the intended design. Keep the prompt within the displayed limit." />
+
+                            <ItemsControl ItemsSource="{Binding Attachments}" IsEnabled="{Binding IsPlanningInputEnabled}"
+                                          Margin="0,5,0,2">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:TextAttachmentViewModel}">
+                                        <Border Background="{DynamicResource PanelRaisedBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="1" CornerRadius="5" Padding="7,5" Margin="0,2">
+                                            <DockPanel LastChildFill="True">
+                                                <Button DockPanel.Dock="Right" Content="Remove" Command="{Binding RemoveCommand}"
+                                                        Style="{StaticResource QuietButton}" Padding="5,2"
+                                                        AutomationProperties.Name="Remove text attachment" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="10"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource MutedText}" FontSize="9" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <CheckBox IsChecked="{Binding HasAiConsent}" IsEnabled="{Binding IsPlanningInputEnabled}"
+                                      Margin="0,7,0,4"
+                                      AutomationProperties.Name="Consent to send the brief, attachments, and document metadata">
+                                <TextBlock Text="For this request, I consent to send the brief, attached text contents, and active-document metadata to the selected provider. Attachments stay local until I create the plan."
+                                           TextWrapping="Wrap" FontSize="10" />
+                            </CheckBox>
+                            <Button Content="Create typed plan" Command="{Binding CreatePlanCommand}"
+                                    Style="{StaticResource PrimaryButton}" Margin="0,5,0,4"
+                                    ToolTip="Returns only supported typed geometry operations; nothing is executed yet." />
+                            <ProgressBar IsIndeterminate="True" Visibility="{Binding IsAiBusy, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                         AutomationProperties.Name="AI plan request in progress" Margin="0,5,0,4" />
+
+                            <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="9" Margin="0,9,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="SESSION HISTORY" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock Text="History is session-only. A plan result is shown only after a real provider response; no chat text is fabricated."
+                                               Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,5" />
+                                    <ScrollViewer x:Name="ConversationScrollViewer" MaxHeight="170"
+                                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <Grid>
+                                            <ItemsControl ItemsSource="{Binding ConversationMessages}" />
+                                            <TextBlock Text="No provider request has completed in this session."
+                                                       Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="2,4"
+                                                       IsHitTestVisible="False">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasConversationMessages}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </ScrollViewer>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1" CornerRadius="6" Padding="9" Margin="0,10,0,0">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock Text="PLAN REVIEW" Style="{StaticResource EyebrowText}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="NO CAD CHANGES YET"
+                                                   Style="{StaticResource MutedText}" FontSize="9" />
+                                    </DockPanel>
+                                    <TextBox Text="{Binding PlanPreview}" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                                             TextWrapping="Wrap" VerticalContentAlignment="Top" FontFamily="Consolas"
+                                             FontSize="10" MaxHeight="150" VerticalScrollBarVisibility="Auto"
+                                             Background="{DynamicResource PanelRaisedBrush}" Margin="0,6,0,4"
+                                             AutomationProperties.Name="Typed design plan review" />
+                                    <CheckBox IsChecked="{Binding ApprovalConfirmed}" IsEnabled="{Binding HasCurrentPlan}"
+                                              Margin="0,4,0,4" AutomationProperties.Name="Approve the reviewed typed plan">
+                                        <TextBlock Text="I reviewed this exact plan for the active Rhino document and approve execution."
+                                                   TextWrapping="Wrap" FontSize="10" />
+                                    </CheckBox>
+                                    <Button Content="Approve and execute in Rhino" Command="{Binding ExecuteApprovedCommand}"
+                                            Style="{StaticResource PrimaryButton}" Margin="0,3,0,0"
+                                            ToolTip="Requires explicit approval and revalidates the account and Rhino document before execution." />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="{Binding BackendStatus}" Style="{StaticResource MutedText}"
+                                       FontSize="10" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="4" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ProgressBar Grid.Column="0" Width="50" IsIndeterminate="True"
+                             Visibility="{Binding HasRunningOperation, Converter={StaticResource BooleanToVisibilityConverter}}"
+                             VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center" FontSize="11"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Button Grid.Column="2" Content="Cancel" Command="{Binding CancelPendingCommand}"
+                        IsEnabled="{Binding HasRunningOperation}" Style="{StaticResource ToolbarButton}"
+                        Margin="8,0" ToolTip="Cancel active requests and operations (Esc)" />
+                <TextBlock Grid.Column="3" Text="{Binding EnvironmentName}" VerticalAlignment="Center"
+                           Style="{StaticResource MutedText}" FontSize="10" Margin="8,0,0,0" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

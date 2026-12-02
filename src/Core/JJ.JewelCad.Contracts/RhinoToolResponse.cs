@@ -1,0 +1,52 @@
+namespace JJ.JewelCad.Contracts;
+
+/// <summary>Operation result union. Every collection is bounded by the operation that produced it.</summary>
+public sealed class RhinoToolResponse
+{
+    public RhinoToolResponse(
+        string? documentId,
+        string? documentName,
+        string? documentRevision,
+        string? fileName,
+        DateTimeOffset? modifiedAt,
+        string? createdObjectId = null,
+        string? rhinoVersion = null,
+        RhinoDocumentSnapshot? snapshot = null,
+        RhinoDocumentSnapshot[]? documents = null,
+        RhinoObjectSummary[]? objects = null,
+        string[]? selectedObjectIds = null,
+        RhinoChangeFeed? changeFeed = null,
+        RhinoJewelleryResult? jewelleryResult = null,
+        RhinoRingDesignResult? ringDesignResult = null)
+    {
+        DocumentId = documentId;
+        DocumentName = documentName;
+        DocumentRevision = documentRevision;
+        FileName = fileName;
+        ModifiedAt = modifiedAt;
+        CreatedObjectId = createdObjectId;
+        RhinoVersion = rhinoVersion;
+        Snapshot = snapshot;
+        Documents = documents is null ? Array.Empty<RhinoDocumentSnapshot>() : (RhinoDocumentSnapshot[])documents.Clone();
+        Objects = objects is null ? Array.Empty<RhinoObjectSummary>() : (RhinoObjectSummary[])objects.Clone();
+        SelectedObjectIds = selectedObjectIds is null ? Array.Empty<string>() : (string[])selectedObjectIds.Clone();
+        ChangeFeed = changeFeed;
+        JewelleryResult = jewelleryResult;
+        RingDesignResult = ringDesignResult;
+    }
+
+    public string? DocumentId { get; }
+    public string? DocumentName { get; }
+    public string? DocumentRevision { get; }
+    public string? FileName { get; }
+    public DateTimeOffset? ModifiedAt { get; }
+    public string? CreatedObjectId { get; }
+    public string? RhinoVersion { get; }
+    public RhinoDocumentSnapshot? Snapshot { get; }
+    public RhinoDocumentSnapshot[] Documents { get; }
+    public RhinoObjectSummary[] Objects { get; }
+    public string[] SelectedObjectIds { get; }
+    public RhinoChangeFeed? ChangeFeed { get; }
+    public RhinoJewelleryResult? JewelleryResult { get; }
+    public RhinoRingDesignResult? RingDesignResult { get; }
+}

@@ -1,0 +1,18 @@
+namespace JJ.JewelCad.Contracts;
+
+/// <summary>Closed operation identifiers understood by the Rhino plugin. No command/script pass-through exists.</summary>
+public static class RhinoIpcOperations
+{
+    public const string DocumentSnapshotGet = "document.snapshot.get";
+    public const string DocumentList = "document.list";
+    public const string GeometryOperationExecute = "geometry.operation.execute";
+    public const string JewelleryOperationExecute = "jewellery.operation.execute";
+    public const int JewelleryOperationsMinimumMinorVersion = 2;
+    public const string RingDesignOperationExecute = "ringdesign.operation.execute";
+    public const int RingDesignOperationsMinimumMinorVersion = 3;
+    public const string ObjectsList = "objects.list";
+    public const string ObjectInspect = "object.inspect";
+    public const string SelectionGet = "selection.get";
+    public const string SelectionSet = "selection.set";
+    public const string DocumentChangesGet = "document.changes.get";
+}

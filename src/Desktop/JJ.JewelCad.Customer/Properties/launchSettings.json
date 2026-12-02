@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "JJ-JEWEL-CAD": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+# .NET build outputs
+**/bin/
+**/obj/
+TestResults/
+artifacts/
+packages/
+.nuget/
+
+# IDE and local machine state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.cache
+*.sln.docstates
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/appsettings.*.local.json
+**/supabase/.env
+**/supabase/.temp/
+
+# Local signing material and private-key files; public certificates require review.
+*.pfx
+*.p12
+*.snk
+*.key
+*.pem
+
+# Generated installers, native outputs, and diagnostics
+/dist/
+/out/
+/build/artifacts/
+*.msi
+*.exe
+*.dmp
+*.log
+*.etl
+*.3dm.autosave
+*.3dm.autosave.*
+*.3dmbak
+*.rhp
+*.rhi
+*.yak
+
+# Test and temporary files
+coverage/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.tmp
+*.bak
+*.orig
+.DS_Store
+Thumbs.db

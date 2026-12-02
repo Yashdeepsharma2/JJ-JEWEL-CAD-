@@ -1,0 +1,12 @@
+{
+  "providerId": "sample-provider",
+  "modelId": "sample-model-identifier",
+  "displayName": "Synthetic Model Fixture",
+  "verificationState": "unverified",
+  "capabilities": [
+    {
+      "capability": "vision",
+      "state": "unknown"
+    }
+  ]
+}

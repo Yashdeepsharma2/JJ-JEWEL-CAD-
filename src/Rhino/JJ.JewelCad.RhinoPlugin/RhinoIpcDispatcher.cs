@@ -1,0 +1,550 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using JJ.JewelCad.Contracts;
+using Microsoft.Extensions.Logging;
+using Rhino;
+using Rhino.DocObjects;
+using Rhino.Geometry;
+
+namespace JJ.JewelCad.RhinoPlugin;
+
+internal sealed class RhinoIpcDispatcher
+{
+    private const int ProtocolMajorVersion = 1;
+    private const int MaximumCachedApprovals = 1024;
+    private const int MaximumDeadlineSeconds = 30;
+    private readonly DocumentRevisionTracker _revisions;
+    private readonly RhinoCommandRegistry _commands;
+    private readonly RhinoJewelleryCommandService _jewellery;
+    private readonly RhinoRingDesignCommandService _ringDesign;
+    private readonly ILogger<RhinoIpcDispatcher> _logger;
+    private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
+    private readonly Queue<string> _approvalOrder = new();
+
+    public RhinoIpcDispatcher(
+        DocumentRevisionTracker revisions,
+        RhinoCommandRegistry commands,
+        RhinoJewelleryCommandService jewellery,
+        RhinoRingDesignCommandService ringDesign,
+        ILogger<RhinoIpcDispatcher> logger)
+    {
+        _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
+        _commands = commands ?? throw new ArgumentNullException(nameof(commands));
+        _jewellery = jewellery ?? throw new ArgumentNullException(nameof(jewellery));
+        _ringDesign = ringDesign ?? throw new ArgumentNullException(nameof(ringDesign));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
+
+    public async Task<IpcResponse<RhinoToolResponse>> DispatchAsync(IpcEnvelope<RhinoToolRequest> request, CancellationToken cancellationToken)
+    {
+        if (request is null) throw new ArgumentNullException(nameof(request));
+        var envelopeError = request.Validate();
+        if (envelopeError is not null) return Failure(request, "ipc.envelope.invalid", envelopeError);
+        if (request.MajorVersion != ProtocolMajorVersion)
+            return Failure(request, "ipc.version.unsupported", "The negotiated IPC major version is not supported by Rhino.");
+        if (request.Deadline <= DateTimeOffset.UtcNow)
+            return Failure(request, "ipc.deadline.expired", "The request expired before it reached Rhino.");
+        if (request.Deadline > DateTimeOffset.UtcNow.AddSeconds(MaximumDeadlineSeconds))
+            return Failure(request, "ipc.deadline.invalid", "The request deadline exceeds the supported maximum.");
+        if (request.Operation == RhinoIpcOperations.JewelleryOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.JewelleryOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable", "Typed jewellery operations require protocol minor version 2 or later.");
+        if (request.Operation == RhinoIpcOperations.RingDesignOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.RingDesignOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable", "Typed ring design operations require protocol minor version 3 or later.");
+
+        var payloadError = request.Payload.ValidateForOperation(request.Operation);
+        if (payloadError is not null) return Failure(request, payloadError.Code, payloadError.Message);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var completion = new TaskCompletionSource<IpcResponse<RhinoToolResponse>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var registration = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
+        try
+        {
+            RhinoApp.InvokeOnUiThread((Action)(() =>
+            {
+                if (cancellationToken.IsCancellationRequested) return;
+                try
+                {
+                    if (request.Deadline <= DateTimeOffset.UtcNow)
+                    {
+                        completion.TrySetResult(Failure(request, "ipc.deadline.expired", "The request expired before Rhino executed it."));
+                        return;
+                    }
+                    completion.TrySetResult(DispatchOnRhinoThread(request, cancellationToken));
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    completion.TrySetCanceled(cancellationToken);
+                }
+                catch (Exception exception)
+                {
+                    _logger.LogError(new EventId(2101, "RhinoCommandFailed"), exception, "A registered Rhino command failed.");
+                    completion.TrySetResult(Failure(request, "rhino.operation.failed", "Rhino could not complete the requested operation."));
+                }
+            }));
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(new EventId(2102, "UiThreadDispatchUnavailable"), exception, "Rhino rejected a queued document operation.");
+            completion.TrySetResult(Failure(request, "rhino.dispatch.unavailable", "Rhino could not accept the operation on its document thread."));
+        }
+
+        return await completion.Task.ConfigureAwait(false);
+    }
+
+    private IpcResponse<RhinoToolResponse> DispatchOnRhinoThread(IpcEnvelope<RhinoToolRequest> request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!_commands.TryGet(request.Operation, out var command))
+            return Failure(request, "ipc.operation.unsupported", "The requested Rhino operation is not allow-listed.");
+
+        RhinoDoc? document = null;
+        if (command.RequiresDocument)
+        {
+            var documentId = GetRequestedDocumentId(request.Payload, request.Operation);
+            if (string.IsNullOrWhiteSpace(documentId) && command.AllowActiveDocument)
+                document = RhinoDoc.ActiveDoc;
+            else if (!TryResolveDocument(documentId, out document))
+                return Failure(request, "rhino.document.unavailable", "The requested Rhino document is no longer open.");
+
+            if (document is null)
+                return Failure(request, "rhino.document.unavailable", "Open a Rhino document before using the companion.");
+        }
+
+        if (command.RequiresApproval && !IsApprovalId(request.Payload.Geometry?.ApprovalId))
+            return Failure(request, "approval.required", "A valid, one-time plan approval identifier is required.");
+
+        // Defense in depth: jewellery mutations carry a distinct typed approval id that the geometry
+        // check above does not inspect. Refuse at the dispatch layer as well; the typed payload validation
+        // and the service's one-time replay cache still apply behind this gate.
+        if (request.Payload.Jewellery is { } jewellery &&
+            jewellery.Operation is RhinoJewelleryOperationKind.CreateRingBand or RhinoJewelleryOperationKind.RegenerateRingBand &&
+            !IsApprovalId(jewellery.ApprovalId))
+            return Failure(request, "approval.required", "A valid, one-time jewellery approval identifier is required.");
+        if (request.Payload.RingDesign is { } ringDesignRequest &&
+            ringDesignRequest.Operation is RhinoRingDesignOperationKind.CreateRingDesign or RhinoRingDesignOperationKind.RegenerateRingDesign &&
+            !IsApprovalId(ringDesignRequest.ApprovalId))
+            return Failure(request, "approval.required", "A valid, one-time ring design approval identifier is required.");
+
+        var result = command.Handler(this, request, document, cancellationToken);
+        if (result.Succeeded)
+            _logger.LogInformation(new EventId(2100, "RhinoCommandCompleted"), "A registered Rhino command completed.");
+        else
+            _logger.LogWarning(new EventId(2103, "RhinoCommandRejected"), "A registered Rhino command was rejected by a precondition.");
+        return result;
+    }
+
+    internal IpcResponse<RhinoToolResponse> ExecuteJewellery(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var result = _jewellery.Execute(request, document, cancellationToken);
+        return Success(request, CreateResponse(document, jewelleryResult: result));
+    }
+
+    internal IpcResponse<RhinoToolResponse> ExecuteRingDesign(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var result = _ringDesign.Execute(request, document, cancellationToken);
+        return Success(request, CreateResponse(document, ringDesignResult: result));
+    }
+
+    internal IpcResponse<RhinoToolResponse> GetDocumentSnapshot(IpcEnvelope<RhinoToolRequest> request, RhinoDoc? document)
+    {
+        if (document is null) return Failure(request, "rhino.document.unavailable", "Open a Rhino document before requesting a snapshot.");
+        return Success(request, CreateResponse(document));
+    }
+
+    internal IpcResponse<RhinoToolResponse> GetOpenDocuments(IpcEnvelope<RhinoToolRequest> request)
+    {
+        var activeDocument = RhinoDoc.ActiveDoc;
+        var documents = _revisions.GetKnownDocumentSerialNumbers(activeDocument)
+            .Select(RhinoDoc.FromRuntimeSerialNumber)
+            .Where(document => document is not null)
+            .Select(document => CreateSnapshot(document!, IsActiveDocument(document!)))
+            .OrderBy(document => document.DocumentName, StringComparer.OrdinalIgnoreCase)
+            .Take(100)
+            .ToArray();
+        var activeSnapshot = activeDocument is null ? null : CreateSnapshot(activeDocument, isActive: true);
+        return Success(request, new RhinoToolResponse(
+            activeSnapshot?.DocumentId,
+            activeSnapshot?.DocumentName,
+            activeSnapshot?.DocumentRevision,
+            activeSnapshot?.FileName,
+            modifiedAt: null,
+            rhinoVersion: activeSnapshot?.RhinoVersion ?? GetRhinoVersion(),
+            snapshot: activeSnapshot,
+            documents: documents));
+    }
+
+    internal IpcResponse<RhinoToolResponse> ListObjects(IpcEnvelope<RhinoToolRequest> request, RhinoDoc document)
+    {
+        var query = request.Payload.ObjectQuery!;
+        var objects = EnumerateObjects(document)
+            .Skip(query.Offset)
+            .Take(query.Limit)
+            .Select(item => CreateObjectSummary(document, item))
+            .ToArray();
+        return Success(request, CreateResponse(document, objects: objects));
+    }
+
+    internal IpcResponse<RhinoToolResponse> InspectObject(IpcEnvelope<RhinoToolRequest> request, RhinoDoc document)
+    {
+        var query = request.Payload.ObjectQuery!;
+        if (!Guid.TryParse(query.ObjectId, out var objectId))
+            return Failure(request, "rhino.object.id.invalid", "The requested Rhino object identifier is invalid.");
+        var item = document.Objects.FindId(objectId);
+        if (item is null)
+            return Failure(request, "rhino.object.not_found", "The requested Rhino object is not present in this document.");
+        return Success(request, CreateResponse(document, objects: new[] { CreateObjectSummary(document, item) }));
+    }
+
+    internal IpcResponse<RhinoToolResponse> GetSelection(IpcEnvelope<RhinoToolRequest> request, RhinoDoc document)
+    {
+        var selected = EnumerateObjects(document)
+            .Where(item => item.IsSelected(false) != 0)
+            .Select(item => item.Id.ToString("D"))
+            .OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        return Success(request, CreateResponse(document, selectedObjectIds: selected));
+    }
+
+    internal IpcResponse<RhinoToolResponse> SetSelection(IpcEnvelope<RhinoToolRequest> request, RhinoDoc document)
+    {
+        var selection = request.Payload.Selection!;
+        var requested = new List<RhinoObject>(selection.ObjectIds.Length);
+        foreach (var objectIdText in selection.ObjectIds)
+        {
+            if (!Guid.TryParse(objectIdText, out var objectId))
+                return Failure(request, "rhino.object.id.invalid", "A selection object identifier is invalid.");
+            var item = document.Objects.FindId(objectId);
+            if (item is null)
+                return Failure(request, "rhino.object.not_found", "A selection object is no longer present in the requested document.");
+            if (selection.Mode is not RhinoSelectionMode.Remove && !item.IsSelectable())
+                return Failure(request, "rhino.object.not_selectable", "A requested Rhino object cannot be selected in its current state.");
+            requested.Add(item);
+        }
+
+        var revisionBefore = _revisions.GetRevision(document);
+        var sequenceBefore = _revisions.GetCurrentSequence();
+        if (selection.Mode is RhinoSelectionMode.Replace or RhinoSelectionMode.Clear)
+            document.Objects.UnselectAll();
+        if (selection.Mode is RhinoSelectionMode.Replace or RhinoSelectionMode.Add)
+        {
+            foreach (var item in requested) item.Select(true);
+        }
+        else if (selection.Mode == RhinoSelectionMode.Remove)
+        {
+            foreach (var item in requested) item.Select(false);
+        }
+
+        _revisions.RecordChangeIfUnchanged(
+            document,
+            revisionBefore,
+            sequenceBefore,
+            "selection.changed",
+            selection.ObjectIds,
+            incrementsRevision: false);
+        try { document.Views.Redraw(); }
+        catch (Exception exception) { _logger.LogDebug(new EventId(2110, "SelectionRedrawFailed"), exception, "The Rhino selection changed but redraw failed."); }
+
+        var selectedIds = EnumerateObjects(document)
+            .Where(item => item.IsSelected(false) != 0)
+            .Select(item => item.Id.ToString("D"))
+            .OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        return Success(request, CreateResponse(document, selectedObjectIds: selectedIds));
+    }
+
+    internal IpcResponse<RhinoToolResponse> GetChanges(IpcEnvelope<RhinoToolRequest> request)
+    {
+        var query = request.Payload.Changes!;
+        var feed = _revisions.ReadChanges(query.DocumentId!, query.AfterSequence, query.Limit);
+        return Success(request, new RhinoToolResponse(
+            documentId: query.DocumentId,
+            documentName: null,
+            documentRevision: null,
+            fileName: null,
+            modifiedAt: null,
+            rhinoVersion: GetRhinoVersion(),
+            changeFeed: feed));
+    }
+
+    internal IpcResponse<RhinoToolResponse> ExecuteGeometry(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var geometry = request.Payload.Geometry!;
+        var documentId = GetDocumentId(document);
+        if (!string.Equals(geometry.DocumentId, documentId, StringComparison.Ordinal))
+            return Failure(request, "approval.document.mismatch", "The approved plan targets a different Rhino document.");
+
+        var fingerprint = CreateFingerprint(request, geometry, documentId);
+        if (_completedApprovals.TryGetValue(geometry.ApprovalId!, out var completed))
+        {
+            if (!string.Equals(completed.DocumentId, documentId, StringComparison.Ordinal))
+                return Failure(request, "approval.document.mismatch", "This approval belongs to a different Rhino document.");
+            return string.Equals(completed.Fingerprint, fingerprint, StringComparison.Ordinal)
+                ? Failure(request, "approval.already_used", "This approved operation was already processed. Refresh the Rhino document before continuing.")
+                : Failure(request, "approval.reused", "An approval identifier cannot be reused for a different operation.");
+        }
+
+        var currentRevision = _revisions.GetRevision(document);
+        if (!string.Equals(request.DocumentRevision, currentRevision, StringComparison.Ordinal))
+            return Failure(request, "document.revision_changed", "The Rhino document changed after the plan was approved.");
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "operation.canceled", "The operation was canceled before Rhino began the change.");
+
+        if (!IsFiniteCoordinate(geometry.X) || !IsFiniteCoordinate(geometry.Y) || !IsFiniteCoordinate(geometry.Z))
+            return Failure(request, "geometry.coordinate.invalid", "Geometry coordinates are outside the supported range.");
+        if (geometry.GeometryKind == RhinoGeometryKind.Sphere &&
+            (!double.IsFinite(geometry.Radius) || geometry.Radius <= 0 || geometry.Radius > 1_000_000))
+            return Failure(request, "geometry.radius.invalid", "Sphere radius is outside the supported range.");
+        if (geometry.GeometryKind == RhinoGeometryKind.Line &&
+            (!IsFiniteCoordinate(geometry.EndX) || !IsFiniteCoordinate(geometry.EndY) || !IsFiniteCoordinate(geometry.EndZ)))
+            return Failure(request, "geometry.coordinate.invalid", "Line endpoint coordinates are outside the supported range.");
+
+        if (geometry.GeometryKind == RhinoGeometryKind.Line)
+        {
+            var dx = geometry.EndX - geometry.X;
+            var dy = geometry.EndY - geometry.Y;
+            var dz = geometry.EndZ - geometry.Z;
+            var tolerance = document.ModelAbsoluteTolerance;
+            if (!double.IsFinite(tolerance) || tolerance <= 0 || dx * dx + dy * dy + dz * dz <= tolerance * tolerance)
+                return Failure(request, "geometry.line.degenerate", "Line endpoints must be separated by more than the document tolerance.");
+        }
+
+        var priorRevision = _revisions.GetRevision(document);
+        var priorSequence = _revisions.GetCurrentSequence();
+        var undoRecord = document.BeginUndoRecord("JJ-JEWEL-CAD approved plan step");
+        if (undoRecord == 0)
+            return Failure(request, "rhino.undo.unavailable", "Rhino could not open an undo record; no geometry was created.");
+        var createdObjectId = Guid.Empty;
+        Exception? undoFailure = null;
+        try
+        {
+            switch (geometry.GeometryKind)
+            {
+                case RhinoGeometryKind.Point:
+                    createdObjectId = document.Objects.AddPoint(new Point3d(geometry.X, geometry.Y, geometry.Z));
+                    break;
+                case RhinoGeometryKind.Sphere:
+                    createdObjectId = document.Objects.AddSphere(new Sphere(new Point3d(geometry.X, geometry.Y, geometry.Z), geometry.Radius));
+                    break;
+                case RhinoGeometryKind.Line:
+                    createdObjectId = document.Objects.AddLine(new Line(
+                        new Point3d(geometry.X, geometry.Y, geometry.Z),
+                        new Point3d(geometry.EndX, geometry.EndY, geometry.EndZ)));
+                    break;
+                default:
+                    return Failure(request, "geometry.kind.unsupported", "Only approved point, sphere, and line operations are supported.");
+            }
+        }
+        finally
+        {
+            if (undoRecord != 0)
+            {
+                try { document.EndUndoRecord(undoRecord); }
+                catch (Exception exception) { undoFailure = exception; }
+            }
+        }
+
+        if (createdObjectId == Guid.Empty)
+            return Failure(request, "geometry.create.failed", "Rhino did not create the requested object.");
+
+        RememberApproval(geometry.ApprovalId!, fingerprint, documentId);
+        _revisions.RecordChangeIfUnchanged(
+            document,
+            priorRevision,
+            priorSequence,
+            "geometry.created",
+            new[] { createdObjectId.ToString("D") },
+            incrementsRevision: true);
+        if (undoFailure is not null)
+            _logger.LogError(new EventId(2111, "UndoRecordCloseFailed"), undoFailure, "Geometry was created but Rhino reported an undo-record finalization failure.");
+
+        try { document.Views.Redraw(); }
+        catch (Exception exception) { _logger.LogDebug(new EventId(2112, "GeometryRedrawFailed"), exception, "Geometry was created but viewport redraw failed."); }
+
+        var response = CreateResponse(document, createdObjectId.ToString("D"));
+        return Success(request, response);
+    }
+
+    private void RememberApproval(string approvalId, string fingerprint, string documentId)
+    {
+        _completedApprovals[approvalId] = new CachedOperation(fingerprint, documentId);
+        _approvalOrder.Enqueue(approvalId);
+        while (_approvalOrder.Count > MaximumCachedApprovals)
+        {
+            var expired = _approvalOrder.Dequeue();
+            _completedApprovals.Remove(expired);
+        }
+    }
+
+    private IEnumerable<RhinoObject> EnumerateObjects(RhinoDoc document)
+    {
+        var settings = new ObjectEnumeratorSettings
+        {
+            NormalObjects = true,
+            LockedObjects = true,
+            HiddenObjects = true,
+            ActiveObjects = true,
+            ReferenceObjects = true,
+            IncludeLights = false,
+            IncludeGrips = false
+        };
+        return document.Objects.GetObjectList(settings);
+    }
+
+    private static RhinoObjectSummary CreateObjectSummary(RhinoDoc document, RhinoObject item)
+    {
+        RhinoBoundingBox? bounds = null;
+        var geometry = item.Geometry;
+        if (geometry is not null)
+        {
+            var box = geometry.GetBoundingBox(true);
+            if (box.IsValid)
+                bounds = new RhinoBoundingBox(box.Min.X, box.Min.Y, box.Min.Z, box.Max.X, box.Max.Y, box.Max.Z);
+        }
+
+        string? layerName = null;
+        var layerIndex = item.Attributes.LayerIndex;
+        if (layerIndex >= 0 && layerIndex < document.Layers.Count)
+            layerName = document.Layers[layerIndex].FullPath;
+
+        return new RhinoObjectSummary(
+            item.Id.ToString("D"),
+            item.ObjectType.ToString(),
+            item.Attributes.Name,
+            layerName,
+            item.IsSelected(false) != 0,
+            bounds);
+    }
+
+    private RhinoToolResponse CreateResponse(
+        RhinoDoc document,
+        string? createdObjectId = null,
+        RhinoObjectSummary[]? objects = null,
+        string[]? selectedObjectIds = null,
+        RhinoJewelleryResult? jewelleryResult = null,
+        RhinoRingDesignResult? ringDesignResult = null)
+    {
+        var snapshot = CreateSnapshot(document, IsActiveDocument(document));
+        return new RhinoToolResponse(
+            snapshot.DocumentId,
+            snapshot.DocumentName,
+            snapshot.DocumentRevision,
+            snapshot.FileName,
+            modifiedAt: null,
+            createdObjectId: createdObjectId,
+            rhinoVersion: snapshot.RhinoVersion,
+            snapshot: snapshot,
+            objects: objects,
+            selectedObjectIds: selectedObjectIds,
+            jewelleryResult: jewelleryResult,
+            ringDesignResult: ringDesignResult);
+    }
+
+    private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
+
+    private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive, string revision)
+    {
+        var name = string.IsNullOrWhiteSpace(document.Name) ? "Untitled" : document.Name;
+        var fileName = string.IsNullOrWhiteSpace(document.Path) ? null : Path.GetFileName(document.Path);
+        return new RhinoDocumentSnapshot(
+            GetDocumentId(document),
+            name,
+            revision,
+            fileName,
+            GetRhinoVersion(),
+            document.ModelUnitSystem.ToString(),
+            document.ModelAbsoluteTolerance,
+            document.Modified,
+            isActive);
+    }
+
+    private static bool IsActiveDocument(RhinoDoc document) =>
+        RhinoDoc.ActiveDoc is { } active && active.RuntimeSerialNumber == document.RuntimeSerialNumber;
+
+    private static bool TryResolveDocument(string? documentId, out RhinoDoc? document)
+    {
+        document = null;
+        if (!uint.TryParse(documentId, NumberStyles.None, CultureInfo.InvariantCulture, out var serial) || serial == 0)
+            return false;
+        document = RhinoDoc.FromRuntimeSerialNumber(serial);
+        return document is not null;
+    }
+
+    private static string? GetRequestedDocumentId(RhinoToolRequest payload, string operation) => operation switch
+    {
+        RhinoIpcOperations.DocumentSnapshotGet => payload.Document?.DocumentId,
+        RhinoIpcOperations.GeometryOperationExecute => payload.Geometry?.DocumentId,
+        RhinoIpcOperations.JewelleryOperationExecute => payload.Jewellery?.DocumentId,
+        RhinoIpcOperations.RingDesignOperationExecute => payload.RingDesign?.DocumentId,
+        RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
+        RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
+        _ => null
+    };
+
+    private static string GetDocumentId(RhinoDoc document) =>
+        document.RuntimeSerialNumber.ToString(CultureInfo.InvariantCulture);
+
+    private static string GetRhinoVersion() => RhinoApp.Version.ToString();
+
+    private static bool IsFiniteCoordinate(double value) =>
+        double.IsFinite(value) && Math.Abs(value) <= 1_000_000;
+
+    private static bool IsApprovalId(string? value) =>
+        value is { Length: 64 } && value.All(Uri.IsHexDigit);
+
+    private static string CreateFingerprint(IpcEnvelope<RhinoToolRequest> request, RhinoGeometryRequest payload, string documentId)
+    {
+        var text = string.Join("|",
+            request.Operation,
+            documentId,
+            request.DocumentRevision,
+            payload.GeometryKind.ToString(),
+            payload.X.ToString("R", CultureInfo.InvariantCulture),
+            payload.Y.ToString("R", CultureInfo.InvariantCulture),
+            payload.Z.ToString("R", CultureInfo.InvariantCulture),
+            payload.Radius.ToString("R", CultureInfo.InvariantCulture),
+            payload.EndX.ToString("R", CultureInfo.InvariantCulture),
+            payload.EndY.ToString("R", CultureInfo.InvariantCulture),
+            payload.EndZ.ToString("R", CultureInfo.InvariantCulture));
+        var bytes = Encoding.UTF8.GetBytes(text);
+        try { return Convert.ToHexString(SHA256.HashData(bytes)); }
+        finally { CryptographicOperations.ZeroMemory(bytes); }
+    }
+
+    private static IpcResponse<RhinoToolResponse> Success(IpcEnvelope<RhinoToolRequest> request, RhinoToolResponse result) =>
+        new(request.MajorVersion, request.MinorVersion, request.RequestId, request.CorrelationId, true, result, sessionId: request.SessionId);
+
+    private static IpcResponse<RhinoToolResponse> Failure(IpcEnvelope<RhinoToolRequest> request, string code, string message)
+    {
+        var requestId = IsBounded(request.RequestId, 160) ? request.RequestId : Guid.NewGuid().ToString("N");
+        var correlationId = IsBounded(request.CorrelationId, 160) ? request.CorrelationId : Guid.NewGuid().ToString("N");
+        var sessionId = IsBounded(request.SessionId, 128) ? request.SessionId : "unbound";
+        var minorVersion = request.MinorVersion is >= 0 and <= IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion
+            ? request.MinorVersion
+            : IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion;
+        return new IpcResponse<RhinoToolResponse>(
+            ProtocolMajorVersion,
+            minorVersion,
+            requestId,
+            correlationId,
+            false,
+            error: new ServiceError(code, message, correlationId: IsBounded(request.CorrelationId, 160) ? request.CorrelationId : null),
+            sessionId: sessionId);
+    }
+
+    private static bool IsBounded(string? value, int maximumLength) =>
+        !string.IsNullOrWhiteSpace(value) && value.Length <= maximumLength && !value.Any(char.IsControl);
+
+    private sealed record CachedOperation(string Fingerprint, string DocumentId);
+}

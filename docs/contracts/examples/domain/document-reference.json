@@ -1,0 +1,12 @@
+{
+  "documentId": "00000000-0000-4000-8000-000000000103",
+  "projectId": "00000000-0000-4000-8000-000000000102",
+  "rhinoDocumentId": "00000000-0000-4000-8000-000000000104",
+  "revision": "fixture-revision-1",
+  "unit": {
+    "system": "millimeters",
+    "symbol": "mm"
+  },
+  "absoluteTolerance": 0.01,
+  "lastSyncedAt": "2026-12-01T00:00:01Z"
+}
