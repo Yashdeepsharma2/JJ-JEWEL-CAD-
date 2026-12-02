@@ -10,6 +10,8 @@ public static class RhinoIpcOperations
     public const int JewelleryOperationsMinimumMinorVersion = 2;
     public const string RingDesignOperationExecute = "ringdesign.operation.execute";
     public const int RingDesignOperationsMinimumMinorVersion = 3;
+    public const string GemstoneOperationExecute = "gemstone.operation.execute";
+    public const int GemstoneOperationsMinimumMinorVersion = 4;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

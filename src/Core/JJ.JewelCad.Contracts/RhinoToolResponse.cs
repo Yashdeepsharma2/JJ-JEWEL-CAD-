@@ -17,7 +17,8 @@ public sealed class RhinoToolResponse
         string[]? selectedObjectIds = null,
         RhinoChangeFeed? changeFeed = null,
         RhinoJewelleryResult? jewelleryResult = null,
-        RhinoRingDesignResult? ringDesignResult = null)
+        RhinoRingDesignResult? ringDesignResult = null,
+        RhinoGemstoneResult? gemstoneResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -33,6 +34,7 @@ public sealed class RhinoToolResponse
         ChangeFeed = changeFeed;
         JewelleryResult = jewelleryResult;
         RingDesignResult = ringDesignResult;
+        GemstoneResult = gemstoneResult;
     }
 
     public string? DocumentId { get; }
@@ -49,4 +51,5 @@ public sealed class RhinoToolResponse
     public RhinoChangeFeed? ChangeFeed { get; }
     public RhinoJewelleryResult? JewelleryResult { get; }
     public RhinoRingDesignResult? RingDesignResult { get; }
+    public RhinoGemstoneResult? GemstoneResult { get; }
 }

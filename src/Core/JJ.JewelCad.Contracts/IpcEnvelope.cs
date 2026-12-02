@@ -41,7 +41,7 @@ public sealed class IpcEnvelope<TPayload>
     }
 
     public const int CurrentMajorVersion = 1;
-    public const int CurrentMinorVersion = 3;
+    public const int CurrentMinorVersion = 4;
 
     public int MajorVersion { get; set; }
     public int MinorVersion { get; set; }

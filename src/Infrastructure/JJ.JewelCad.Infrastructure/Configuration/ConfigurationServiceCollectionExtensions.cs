@@ -51,6 +51,16 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddSingleton<IGeometryOperationService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IRingBandModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IRingDesignModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IGemstoneModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IGemstoneCatalogueStore>(_ =>
+        {
+            var path = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                applicationName,
+                "gemstone-catalogue.json");
+            return new JsonFileGemstoneCatalogueStore(path);
+        });
+        services.TryAddSingleton<GemstoneCatalogue>();
         services.TryAddSingleton<IRingDesignTemplateStore>(_ =>
         {
             var path = Path.Combine(

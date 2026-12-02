@@ -46,6 +46,7 @@ public sealed class JJJewelCadPlugin : PlugIn
             services.AddSingleton<RhinoCommandRegistry>();
             services.AddSingleton<RhinoJewelleryCommandService>();
             services.AddSingleton<RhinoRingDesignCommandService>();
+            services.AddSingleton<RhinoGemstoneCommandService>();
             services.AddSingleton<RhinoIpcDispatcher>();
             services.AddSingleton<RhinoIpcServer>();
 

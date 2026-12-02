@@ -384,6 +384,276 @@
                                 BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
                             <StackPanel>
                                 <DockPanel LastChildFill="True">
+                                    <TextBlock Text="GEMSTONE STUDIO" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="Faceted solids · local catalogue"
+                                               Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Build a genuine faceted Rhino 8 solid from cut parameters, measure its volume, and reuse the stone from a local catalogue. Carat figures are density-based estimates, never certification."
+                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="DESIGN ID" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneDesignId, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Consolas" FontSize="10" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Gemstone design identifier" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="COMPONENT ID" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneComponentId, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Consolas" FontSize="10" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Gemstone component identifier" />
+                                    </StackPanel>
+                                    <Button Grid.Column="4" Content="New identity" Command="{Binding NewGemstoneIdentityCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Generate new gemstone identity" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="DISPLAY NAME" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneName, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="120" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Gemstone display name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="SPECIES" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding GemstoneCategoryOptions}"
+                                                  SelectedItem="{Binding SelectedGemstoneCategory}"
+                                                  Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Gemstone species" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="SHAPE" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding GemstoneShapeOptions}"
+                                                  SelectedItem="{Binding SelectedGemstoneShape}"
+                                                  Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Gemstone shape" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="CUT" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding GemstoneCutOptions}"
+                                                  SelectedItem="{Binding SelectedGemstoneCut}"
+                                                  Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Gemstone cut" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="MATERIAL" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding GemstoneMaterialOptions}"
+                                                  SelectedItem="{Binding SelectedGemstoneMaterial}"
+                                                  DisplayMemberPath="Name"
+                                                  Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Gemstone material preset" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="LENGTH (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneLengthMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Gemstone length in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="WIDTH (MM)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneWidthMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Gemstone width in millimetres" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="HEIGHT (MM, ADVISORY)" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneHeightMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 ToolTip="Depth is derived from the cut envelope; a divergent height produces a validation warning"
+                                                 AutomationProperties.Name="Gemstone height in millimetres" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="CUT PARAMETERS (PERCENT OF GIRDLE DIAMETER)" Style="{StaticResource EyebrowText}" Margin="0,2,0,3" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="TABLE %" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneTablePercentage, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Table percentage" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="CROWN HEIGHT %" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneCrownHeightPercentage, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Crown height percentage" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="PAVILION DEPTH %" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstonePavilionDepthPercentage, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Pavilion depth percentage" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="6">
+                                        <TextBlock Text="GIRDLE %" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneGirdlePercentage, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Girdle thickness percentage" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="CROWN ANGLE °" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneCrownAngleDegrees, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Crown angle in degrees" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="PAVILION ANGLE °" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstonePavilionAngleDegrees, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Pavilion angle in degrees" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="CULET %" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding GemstoneCuletPercentage, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="24" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Culet percentage" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding GemstoneReadout}" FontFamily="Consolas" FontSize="11"
+                                           TextWrapping="Wrap" Margin="0,0,0,4"
+                                           AutomationProperties.Name="Gemstone computed preview" />
+                                <TextBlock Text="{Binding GemstonePreflightMessage}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource WarningBrush}" FontSize="11" Margin="0,0,0,4">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasGemstonePreflightMessage}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
+                                    <Button Content="Create gemstone" Command="{Binding CreateGemstoneCommand}"
+                                            Style="{StaticResource PrimaryButton}" Padding="14,7"
+                                            ToolTip="Create the managed gemstone in Rhino; asks for confirmation first" />
+                                    <Button Content="Regenerate" Command="{Binding RegenerateGemstoneCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"
+                                            ToolTip="Rebuild the managed gemstone from the current parameters; asks for confirmation first" />
+                                    <Button Content="Inspect" Command="{Binding InspectGemstoneCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"
+                                            ToolTip="Read the persisted gemstone component and measured volume without changing the Rhino document" />
+                                </StackPanel>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="STONE CATALOGUE" Style="{StaticResource EyebrowText}" />
+                                <TextBlock Text="The catalogue stores parameters locally (never artwork). Loading an entry only fills this editor; Rhino changes only when you create or regenerate."
+                                           Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,3,0,6" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding GemstoneCatalogueSearch, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="80" ToolTip="Search the local catalogue by name, species, shape, or cut"
+                                             AutomationProperties.Name="Search gemstone catalogue" />
+                                    <Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshGemstoneCatalogueCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            ToolTip="Reload the catalogue from disk" />
+                                </Grid>
+                                <ListBox ItemsSource="{Binding GemstoneCatalogueEntries}"
+                                         SelectedItem="{Binding SelectedGemstoneCatalogueEntry}"
+                                         MaxHeight="112" Margin="0,0,0,6"
+                                         AutomationProperties.Name="Stored gemstones">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="2,2,2,2">
+                                                <TextBlock FontWeight="SemiBold" FontSize="11">
+                                                    <Run Text="{Binding Definition.Name, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource MutedText}" FontSize="9">
+                                                    <Run Text="{Binding Definition.Category, Mode=OneWay}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding Definition.Shape, Mode=OneWay}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding Definition.Cut, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <Button Content="Save stone" Command="{Binding SaveGemstoneToCatalogueCommand}"
+                                            Style="{StaticResource ToolbarButton}"
+                                            ToolTip="Save the current editor parameters to the local catalogue" />
+                                    <Button Content="Load" Command="{Binding LoadGemstoneFromCatalogueEntryCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            ToolTip="Fill the editor from the selected catalogue stone" />
+                                    <Button Content="Delete" Command="{Binding DeleteGemstoneCatalogueEntryCommand}"
+                                            Style="{StaticResource ToolbarButton}" Margin="6,0,0,0"
+                                            ToolTip="Permanently delete the selected catalogue stone" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding GemstoneCatalogueStatus}" TextWrapping="Wrap"
+                                           FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,6"
+                                           AutomationProperties.Name="Gemstone catalogue status" />
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding GemstoneLastResult}" TextWrapping="Wrap"
+                                           FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Last gemstone operation result" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
                                     <TextBlock Text="ADVANCED RING DESIGN" Style="{StaticResource EyebrowText}" />
                                     <TextBlock DockPanel.Dock="Right" Text="Parametric styles · template library"
                                                Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
