@@ -186,7 +186,10 @@ public sealed class RhinoIpcProtocolTests
         Assert.True(RhinoIpcOperations.JewelleryOperationsMinimumMinorVersion >= 2);
         Assert.Equal(3, RhinoIpcOperations.RingDesignOperationsMinimumMinorVersion);
         Assert.Equal(4, RhinoIpcOperations.GemstoneOperationsMinimumMinorVersion);
-        Assert.Equal(4, IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion);
+        // The envelope's current version advances with every phase. Pinning it here made this test stale twice;
+        // assert the invariant instead - the envelope must be able to carry every registered operation.
+        Assert.True(IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion >=
+                    RhinoIpcOperations.GemstoneOperationsMinimumMinorVersion);
 
         var legacyRange = new IpcProtocolVersionRange(1, 1, 0, 1);
         Assert.False(legacyRange.Contains(1, RhinoIpcOperations.JewelleryOperationsMinimumMinorVersion));

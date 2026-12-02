@@ -143,6 +143,11 @@ public sealed record PendantConfiguration(
 
     public bool IsLocket => Style is PendantStyle.PhotoLocket or PendantStyle.HeartLocket;
 
+    /// <summary>The face-on shape of the centre stone seat. Round and cushion are built as circles.</summary>
+    public double StoneAspectRatio => StoneSeat is StoneSeatShape.Round or StoneSeatShape.Cushion
+        ? 1d
+        : StoneSeat is StoneSeatShape.Oval ? 0.66d : 0.5d;
+
     public IReadOnlyList<GeometryValidationIssue> Validate()
     {
         var issues = new List<GeometryValidationIssue>();

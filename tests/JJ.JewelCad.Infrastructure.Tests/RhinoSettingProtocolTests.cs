@@ -17,8 +17,11 @@ public sealed class RhinoSettingProtocolTests
     [Fact]
     public void MinorVersion_IsFiveAndTheSettingOperationIsRegistered()
     {
-        Assert.Equal(5, IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion);
+        // The operation keeps its own minimum; the envelope advances per phase, so it is only required to be at least
+        // that minimum. Pinning the envelope to 5 broke the moment Phase 09 bumped it to 6.
         Assert.Equal(5, RhinoIpcOperations.SettingOperationsMinimumMinorVersion);
+        Assert.True(IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion >=
+                    RhinoIpcOperations.SettingOperationsMinimumMinorVersion);
         Assert.Equal("setting.operation.execute", RhinoIpcOperations.SettingOperationExecute);
     }
 
