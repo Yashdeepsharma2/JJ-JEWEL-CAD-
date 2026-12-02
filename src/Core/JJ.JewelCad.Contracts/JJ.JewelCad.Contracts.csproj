@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>JJ.JewelCad.Contracts</AssemblyName>
+    <RootNamespace>JJ.JewelCad.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>

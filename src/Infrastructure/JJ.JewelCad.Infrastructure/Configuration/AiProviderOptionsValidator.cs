@@ -1,0 +1,26 @@
+using Microsoft.Extensions.Options;
+
+namespace JJ.JewelCad.Infrastructure.Configuration;
+
+public sealed class AiProviderOptionsValidator : IValidateOptions<AiProviderOptions>
+{
+    public ValidateOptionsResult Validate(string? name, AiProviderOptions options)
+    {
+        var errors = new List<string>();
+        if (options.Providers.Count > 32) errors.Add("At most 32 AI providers may be configured.");
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var provider in options.Providers)
+        {
+            if (string.IsNullOrWhiteSpace(provider.Id) || !ids.Add(provider.Id.Trim())) errors.Add("AI provider IDs must be present and unique.");
+            if (!provider.Enabled) continue;
+            if (string.IsNullOrWhiteSpace(provider.Model)) errors.Add($"Enabled AI provider '{provider.Id}' requires a model ID.");
+            if (!Uri.TryCreate(provider.Endpoint, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps)
+                errors.Add($"Enabled AI provider '{provider.Id}' must use an absolute HTTPS endpoint.");
+            if (string.IsNullOrWhiteSpace(provider.SecretReference)) errors.Add($"Enabled AI provider '{provider.Id}' requires an OS secret reference, not a key in configuration.");
+            if (provider.SecretReference.Contains("key=", StringComparison.OrdinalIgnoreCase) || provider.SecretReference.StartsWith("sk-", StringComparison.OrdinalIgnoreCase))
+                errors.Add($"AI provider '{provider.Id}' must use an opaque secret reference; credential values are forbidden in configuration.");
+        }
+
+        return errors.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(errors);
+    }
+}

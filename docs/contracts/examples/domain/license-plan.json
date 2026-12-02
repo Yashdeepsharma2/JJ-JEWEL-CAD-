@@ -1,0 +1,8 @@
+{
+  "planId": "00000000-0000-4000-8000-000000000109",
+  "displayName": "Synthetic License Plan Fixture",
+  "featureIds": ["cad.basic"],
+  "deviceLimit": 1,
+  "active": true,
+  "createdAt": "2026-12-01T00:00:00Z"
+}

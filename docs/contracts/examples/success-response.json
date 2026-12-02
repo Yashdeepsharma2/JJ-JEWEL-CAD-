@@ -1,0 +1,34 @@
+{
+  "kind": "response",
+  "protocol": {
+    "major": 1,
+    "minor": 0
+  },
+  "messageId": "00000000-0000-4000-8000-000000000006",
+  "correlationId": "00000000-0000-4000-8000-000000000003",
+  "sessionId": "00000000-0000-4000-8000-000000000004",
+  "sentAt": "2026-12-01T00:00:02Z",
+  "inReplyTo": "00000000-0000-4000-8000-000000000002",
+  "outcome": "success",
+  "result": {
+    "documentId": "00000000-0000-4000-8000-000000000005",
+    "revision": "revision-token-example",
+    "unit": {
+      "system": "millimeters",
+      "symbol": "mm"
+    },
+    "absoluteTolerance": 0.01,
+    "objectCount": 0,
+    "geometryCounts": {
+      "brep": 0,
+      "mesh": 0,
+      "curve": 0,
+      "surface": 0,
+      "subd": 0,
+      "point": 0,
+      "text": 0,
+      "instance": 0,
+      "unknown": 0
+    }
+  }
+}

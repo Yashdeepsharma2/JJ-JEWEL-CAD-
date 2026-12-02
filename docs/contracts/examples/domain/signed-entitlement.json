@@ -1,0 +1,16 @@
+{
+  "claims": {
+    "issuer": "fixture-issuer",
+    "subjectUserId": "00000000-0000-4000-8000-000000000101",
+    "deviceId": "00000000-0000-4000-8000-000000000105",
+    "planId": "00000000-0000-4000-8000-000000000109",
+    "featureIds": ["cad.basic"],
+    "issuedAt": "2026-12-01T00:00:00Z",
+    "notBefore": "2026-12-01T00:00:00Z",
+    "expiresAt": "2026-12-02T00:00:00Z",
+    "keyId": "fixture-key-id"
+  },
+  "signature": {
+    "value": "AA"
+  }
+}

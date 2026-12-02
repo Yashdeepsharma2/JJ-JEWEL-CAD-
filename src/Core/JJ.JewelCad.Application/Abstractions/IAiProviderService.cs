@@ -1,0 +1,29 @@
+using JJ.JewelCad.Domain;
+
+namespace JJ.JewelCad.Application.Abstractions;
+
+public sealed class AiPlanRequest
+{
+    public AiPlanRequest(string userPrompt, CadDocument document, string providerId, string modelId, string actorId, bool userConsented)
+    {
+        UserPrompt = string.IsNullOrWhiteSpace(userPrompt) ? throw new ArgumentException("Prompt is required.", nameof(userPrompt)) : userPrompt.Trim();
+        if (UserPrompt.Length > 16_000) throw new ArgumentOutOfRangeException(nameof(userPrompt));
+        Document = document ?? throw new ArgumentNullException(nameof(document));
+        ProviderId = string.IsNullOrWhiteSpace(providerId) ? throw new ArgumentException("Provider is required.", nameof(providerId)) : providerId.Trim();
+        ModelId = string.IsNullOrWhiteSpace(modelId) ? throw new ArgumentException("Model is required.", nameof(modelId)) : modelId.Trim();
+        ActorId = string.IsNullOrWhiteSpace(actorId) ? throw new ArgumentException("Actor is required.", nameof(actorId)) : actorId.Trim();
+        UserConsented = userConsented;
+    }
+
+    public string UserPrompt { get; }
+    public CadDocument Document { get; }
+    public string ProviderId { get; }
+    public string ModelId { get; }
+    public string ActorId { get; }
+    public bool UserConsented { get; }
+}
+
+public interface IAiProviderService
+{
+    Task<DesignPlan> CreatePlanAsync(AiPlanRequest request, CancellationToken cancellationToken);
+}

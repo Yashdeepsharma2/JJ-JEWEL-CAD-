@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jj-jewel-cad:ipc-envelope:v1",
+  "title": "JJ-JEWEL-CAD local IPC envelope — draft v1",
+  "description": "Provisional wire-envelope schema. It does not authorize operations or replace operation-specific payload validation.",
+  "oneOf": [
+    { "$ref": "#/$defs/Hello" },
+    { "$ref": "#/$defs/Request" },
+    { "$ref": "#/$defs/SuccessResponse" },
+    { "$ref": "#/$defs/ErrorResponse" },
+    { "$ref": "#/$defs/Event" }
+  ],
+  "$defs": {
+    "Uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "ProtocolVersion": {
+      "type": "object",
+      "required": ["major", "minor"],
+      "properties": {
+        "major": { "const": 1 },
+        "minor": { "type": "integer", "minimum": 0, "maximum": 65535 }
+      },
+      "additionalProperties": false
+    },
+    "ProtocolRange": {
+      "type": "object",
+      "required": ["major", "minMinor", "maxMinor"],
+      "properties": {
+        "major": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "minMinor": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "maxMinor": { "type": "integer", "minimum": 0, "maximum": 65535 }
+      },
+      "additionalProperties": false
+    },
+    "Extensions": {
+      "type": "object",
+      "maxProperties": 32,
+      "patternProperties": {
+        "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*)*$": {}
+      },
+      "additionalProperties": false
+    },
+    "JsonObject": {
+      "type": "object",
+      "maxProperties": 128
+    },
+    "Error": {
+      "type": "object",
+      "required": ["code", "category", "message", "retryable"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "validation",
+            "authentication",
+            "authorization",
+            "conflict",
+            "not_found",
+            "dependency_unavailable",
+            "rate_limited",
+            "timeout",
+            "cancelled",
+            "unsupported_version",
+            "internal"
+          ]
+        },
+        "message": { "type": "string", "maxLength": 512 },
+        "retryable": { "type": "boolean" },
+        "correlationId": { "$ref": "#/$defs/Uuid" },
+        "details": { "$ref": "#/$defs/JsonObject" }
+      },
+      "additionalProperties": false
+    },
+    "Hello": {
+      "type": "object",
+      "required": ["kind", "messageId", "sentAt", "clientRole", "supportedProtocols"],
+      "properties": {
+        "kind": { "const": "hello" },
+        "messageId": { "$ref": "#/$defs/Uuid" },
+        "sentAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "clientRole": { "type": "string", "enum": ["customerApp", "rhinoPlugin"] },
+        "supportedProtocols": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/ProtocolRange" }
+        },
+        "capabilities": {
+          "type": "array",
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*)*$" }
+        },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "Request": {
+      "type": "object",
+      "required": ["kind", "protocol", "messageId", "correlationId", "sessionId", "sentAt", "operation", "payload"],
+      "properties": {
+        "kind": { "const": "request" },
+        "protocol": { "$ref": "#/$defs/ProtocolVersion" },
+        "messageId": { "$ref": "#/$defs/Uuid" },
+        "correlationId": { "$ref": "#/$defs/Uuid" },
+        "sessionId": { "$ref": "#/$defs/Uuid" },
+        "sentAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "operation": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*){1,7}$" },
+        "payload": { "$ref": "#/$defs/JsonObject" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "SuccessResponse": {
+      "type": "object",
+      "required": ["kind", "protocol", "messageId", "correlationId", "sessionId", "sentAt", "inReplyTo", "outcome", "result"],
+      "properties": {
+        "kind": { "const": "response" },
+        "protocol": { "$ref": "#/$defs/ProtocolVersion" },
+        "messageId": { "$ref": "#/$defs/Uuid" },
+        "correlationId": { "$ref": "#/$defs/Uuid" },
+        "sessionId": { "$ref": "#/$defs/Uuid" },
+        "sentAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "inReplyTo": { "$ref": "#/$defs/Uuid" },
+        "outcome": { "const": "success" },
+        "result": {},
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "required": ["kind", "protocol", "messageId", "correlationId", "sessionId", "sentAt", "inReplyTo", "outcome", "error"],
+      "properties": {
+        "kind": { "const": "response" },
+        "protocol": { "$ref": "#/$defs/ProtocolVersion" },
+        "messageId": { "$ref": "#/$defs/Uuid" },
+        "correlationId": { "$ref": "#/$defs/Uuid" },
+        "sessionId": { "$ref": "#/$defs/Uuid" },
+        "sentAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "inReplyTo": { "$ref": "#/$defs/Uuid" },
+        "outcome": { "const": "error" },
+        "error": { "$ref": "#/$defs/Error" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    },
+    "Event": {
+      "type": "object",
+      "required": ["kind", "protocol", "messageId", "correlationId", "sessionId", "sentAt", "eventType", "payload"],
+      "properties": {
+        "kind": { "const": "event" },
+        "protocol": { "$ref": "#/$defs/ProtocolVersion" },
+        "messageId": { "$ref": "#/$defs/Uuid" },
+        "correlationId": { "$ref": "#/$defs/Uuid" },
+        "sessionId": { "$ref": "#/$defs/Uuid" },
+        "sentAt": { "$ref": "#/$defs/UtcTimestamp" },
+        "eventType": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*){1,7}$" },
+        "payload": { "$ref": "#/$defs/JsonObject" },
+        "extensions": { "$ref": "#/$defs/Extensions" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

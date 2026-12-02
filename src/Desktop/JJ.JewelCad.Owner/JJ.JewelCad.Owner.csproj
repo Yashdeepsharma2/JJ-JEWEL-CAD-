@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>JJ-JEWEL-OWNER</AssemblyName>
+    <RootNamespace>JJ.JewelCad.Owner</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Hosting/JJ.JewelCad.Hosting/JJ.JewelCad.Hosting.csproj" />
+    <ProjectReference Include="../JJ.JewelCad.Presentation/JJ.JewelCad.Presentation.csproj" />
+    <ProjectReference Include="../../Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
+    <ProjectReference Include="../../Licensing/JJ.JewelCad.Licensing/JJ.JewelCad.Licensing.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

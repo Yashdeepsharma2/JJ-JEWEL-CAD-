@@ -1,0 +1,19 @@
+{
+  "executionId": "00000000-0000-4000-8000-000000000108",
+  "planId": "00000000-0000-4000-8000-000000000106",
+  "documentId": "00000000-0000-4000-8000-000000000103",
+  "baseRevision": "fixture-revision-1",
+  "status": "succeeded",
+  "startedAt": "2026-12-01T00:00:04Z",
+  "finishedAt": "2026-12-01T00:00:05Z",
+  "steps": [
+    {
+      "stepId": "00000000-0000-4000-8000-000000000107",
+      "status": "succeeded",
+      "affectedObjectIds": [],
+      "validationFindings": []
+    }
+  ],
+  "affectedObjectIds": [],
+  "validationFindings": []
+}

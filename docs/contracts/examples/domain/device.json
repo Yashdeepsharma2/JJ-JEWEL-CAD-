@@ -1,0 +1,9 @@
+{
+  "deviceId": "00000000-0000-4000-8000-000000000105",
+  "ownerUserId": "00000000-0000-4000-8000-000000000101",
+  "label": "Schema Fixture Device",
+  "status": "active",
+  "createdAt": "2026-12-01T00:00:00Z",
+  "activatedAt": "2026-12-01T00:00:01Z",
+  "lastSeenAt": "2026-12-01T00:00:02Z"
+}

@@ -1,0 +1,108 @@
+using System.Runtime.InteropServices;
+using JJ.JewelCad.RhinoPlugin.Commands;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Rhino;
+using Rhino.PlugIns;
+
+namespace JJ.JewelCad.RhinoPlugin;
+
+[Guid("6C3671F2-0D88-4F98-ADA6-C2F703B62002")]
+public sealed class JJJewelCadPlugin : PlugIn
+{
+    private IServiceProvider? _services;
+    private RhinoIpcServer? _ipcServer;
+    private DocumentRevisionTracker? _revisionTracker;
+    private ILogger<JJJewelCadPlugin>? _logger;
+    private RhinoJsonLoggerProvider? _jsonLoggerProvider;
+
+    public JJJewelCadPlugin() => Instance = this;
+
+    public static JJJewelCadPlugin? Instance { get; private set; }
+    public bool IsIpcRunning => _ipcServer?.IsRunning == true;
+    public string DiagnosticsLogPath => _jsonLoggerProvider?.LogPath ?? string.Empty;
+
+    protected override LoadReturnCode OnLoad(ref string errorMessage)
+    {
+        try
+        {
+            var versionText = RhinoApp.Version.ToString();
+            if (!Version.TryParse(versionText, out var version) || version.Major != 8)
+            {
+                errorMessage = "JJ-JEWEL-CAD requires a Rhino 8 host. The plugin did not start.";
+                return LoadReturnCode.ErrorShowDialog;
+            }
+
+            var services = new ServiceCollection();
+            _jsonLoggerProvider = new RhinoJsonLoggerProvider();
+            services.AddLogging(builder =>
+            {
+                builder.ClearProviders();
+                builder.SetMinimumLevel(LogLevel.Information);
+                builder.AddProvider(_jsonLoggerProvider);
+            });
+            services.AddSingleton<RhinoPluginOptions>();
+            services.AddSingleton<DocumentRevisionTracker>();
+            services.AddSingleton<RhinoCommandRegistry>();
+            services.AddSingleton<RhinoJewelleryCommandService>();
+            services.AddSingleton<RhinoRingDesignCommandService>();
+            services.AddSingleton<RhinoIpcDispatcher>();
+            services.AddSingleton<RhinoIpcServer>();
+
+            _services = services.BuildServiceProvider(new ServiceProviderOptions
+            {
+                ValidateOnBuild = true,
+                ValidateScopes = true
+            });
+            _logger = _services.GetRequiredService<ILogger<JJJewelCadPlugin>>();
+            _revisionTracker = _services.GetRequiredService<DocumentRevisionTracker>();
+            _ipcServer = _services.GetRequiredService<RhinoIpcServer>();
+            _revisionTracker.Start();
+            _ipcServer.Start();
+
+            _logger.LogInformation(new EventId(1000, "PluginLoaded"), "JJ-JEWEL-CAD Rhino plugin lifecycle started.");
+            RhinoApp.WriteLine("JJ-JEWEL-CAD Rhino 8 companion loaded. Current-user local IPC is listening.");
+            return LoadReturnCode.Success;
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogError(new EventId(1001, "PluginLoadFailed"), exception, "JJ-JEWEL-CAD Rhino plugin startup failed.");
+            StopServicesBestEffort();
+            errorMessage = "JJ-JEWEL-CAD could not start its current-user local IPC service. Check redacted plugin diagnostics.";
+            return LoadReturnCode.ErrorShowDialog;
+        }
+    }
+
+    protected override void OnShutdown()
+    {
+        _logger?.LogInformation(new EventId(1002, "PluginShutdown"), "JJ-JEWEL-CAD Rhino plugin lifecycle is stopping.");
+        StopServicesBestEffort();
+        Instance = null;
+        base.OnShutdown();
+    }
+
+    private void StopServicesBestEffort()
+    {
+        try
+        {
+            if (_ipcServer is not null)
+                _ipcServer.StopAsync(TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogWarning(new EventId(1003, "ListenerShutdownFailed"), exception, "Rhino IPC listener shutdown was not clean.");
+        }
+
+        try { _revisionTracker?.Stop(); }
+        catch (Exception exception) { _logger?.LogWarning(new EventId(1004, "TrackerShutdownFailed"), exception, "Rhino document event unsubscription was not clean."); }
+
+        try { _services?.Dispose(); }
+        catch (Exception exception) { _logger?.LogWarning(new EventId(1005, "ContainerShutdownFailed"), exception, "Rhino plugin dependency container did not dispose cleanly."); }
+
+        _ipcServer = null;
+        _revisionTracker = null;
+        _logger = null;
+        _services = null;
+        _jsonLoggerProvider = null;
+    }
+}
