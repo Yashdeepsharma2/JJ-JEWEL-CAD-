@@ -128,11 +128,68 @@ public sealed class RhinoIpcProtocolTests
     }
 
     [Fact]
+    public void GemstoneOperations_RequireProtocolMinorVersionFourAndAClosedPayload()
+    {
+        Assert.Equal(4, RhinoIpcOperations.GemstoneOperationsMinimumMinorVersion);
+        Assert.Equal("gemstone.operation.execute", RhinoIpcOperations.GemstoneOperationExecute);
+
+        // An inspect request needs no approval and must validate against the gemstone case.
+        var designId = Guid.NewGuid().ToString("D");
+        var componentId = Guid.NewGuid().ToString("D");
+        var inspect = new RhinoGemstoneRequest(
+            RhinoGemstoneOperationKind.InspectGemstone, "doc-1", designId, componentId, approvalId: null);
+        var payload = RhinoToolRequest.ForGemstone(inspect);
+        Assert.Null(payload.ValidateForOperation(RhinoIpcOperations.GemstoneOperationExecute));
+
+        // The same payload is a shape error on every other operation.
+        Assert.Equal("ipc.payload.shape", payload.ValidateForOperation(RhinoIpcOperations.RingDesignOperationExecute)?.Code);
+        Assert.Equal("ipc.payload.shape", payload.ValidateForOperation(RhinoIpcOperations.DocumentSnapshotGet)?.Code);
+
+        // A mixed union (gemstone plus ring design) is never accepted.
+        var mixed = new RhinoToolRequest(
+            gemstone: inspect,
+            ringDesign: new RhinoRingDesignRequest(
+                RhinoRingDesignOperationKind.InspectRingDesign, "doc-1", designId, componentId, approvalId: null));
+        Assert.Equal("ipc.payload.shape", mixed.ValidateForOperation(RhinoIpcOperations.GemstoneOperationExecute)?.Code);
+
+        // A mutation without an approval identifier is rejected by the typed payload validation.
+        var mutation = new RhinoGemstoneRequest(
+            RhinoGemstoneOperationKind.CreateGemstone, "doc-1", designId, componentId, approvalId: null,
+            gemstoneParameters: CreateGemstoneDefinition());
+        Assert.NotNull(mutation.Validate());
+        Assert.Equal("gemstone.request.invalid",
+            RhinoToolRequest.ForGemstone(mutation).ValidateForOperation(RhinoIpcOperations.GemstoneOperationExecute)?.Code);
+
+        // A pre-minor-4 range does not contain the gemstone operation's minimum version.
+        Assert.False(new IpcProtocolVersionRange(1, 1, 0, 3).Contains(1, RhinoIpcOperations.GemstoneOperationsMinimumMinorVersion));
+    }
+
+    private static RhinoGemstoneDefinitionParameters CreateGemstoneDefinition()
+    {
+        var facets = new RhinoGemstoneFacetArrangement(8, 8, 8, 16, 16, 1);
+        var cut = new RhinoGemstoneCutParameters(57d, 15d, 34.5d, 43d, 40.8d, 3d, 0d, facets);
+        return new RhinoGemstoneDefinitionParameters(
+            RhinoGemstoneCategoryKind.Diamond,
+            RhinoGemstoneShapeKind.Round,
+            RhinoGemstoneCutKind.RoundBrilliant,
+            "Test brilliant",
+            6.5d,
+            6.5d,
+            3.95d,
+            cut,
+            materialPresetId: null);
+    }
+
+    [Fact]
     public void JewelleryOperations_RequireProtocolMinorVersionTwo()
     {
         Assert.True(RhinoIpcOperations.JewelleryOperationsMinimumMinorVersion >= 2);
         Assert.Equal(3, RhinoIpcOperations.RingDesignOperationsMinimumMinorVersion);
-        Assert.Equal(3, IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion);
+        Assert.Equal(4, RhinoIpcOperations.GemstoneOperationsMinimumMinorVersion);
+        // The envelope's current version advances with every phase. Pinning it here made this test stale twice;
+        // assert the invariant instead - the envelope must be able to carry every registered operation.
+        Assert.True(IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion >=
+                    RhinoIpcOperations.GemstoneOperationsMinimumMinorVersion);
 
         var legacyRange = new IpcProtocolVersionRange(1, 1, 0, 1);
         Assert.False(legacyRange.Contains(1, RhinoIpcOperations.JewelleryOperationsMinimumMinorVersion));

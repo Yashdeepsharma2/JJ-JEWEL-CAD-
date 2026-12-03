@@ -12,8 +12,10 @@ using Microsoft.Extensions.Options;
 
 namespace JJ.JewelCad.Infrastructure.Http;
 
-public sealed class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDocumentService, IGeometryOperationService, IRhinoToolDispatcher, IRingBandModellingService, IRingDesignModellingService
+public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDocumentService, IGeometryOperationService, IRhinoToolDispatcher, IRingBandModellingService, IRingDesignModellingService, IGemstoneModellingService, ISettingModellingService, IOrnamentModellingService
 {
+    // IWristwearModellingService, IAdvancedGeometryModellingService and IComponentInsertionService are declared on the
+    // sibling partial files that implement them.
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         PropertyNameCaseInsensitive = true,
@@ -462,6 +464,332 @@ public sealed class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDoc
         }
     }
 
+    public async Task<GemstoneModellingResult> ExecuteAsync(GemstoneModellingRequest request, CancellationToken cancellationToken)
+    {
+        if (request is null) throw new ArgumentNullException(nameof(request));
+
+        RhinoGemstoneRequest payload;
+        try
+        {
+            payload = ToContractGemstoneRequest(request);
+        }
+        catch (DomainValidationException exception)
+        {
+            return GemstoneModellingResult.Failure(Guid.NewGuid().ToString("N"), "gemstone.request.invalid", exception.Message);
+        }
+
+        if (payload.Validate() is not null)
+        {
+            return GemstoneModellingResult.Failure(
+                Guid.NewGuid().ToString("N"),
+                "gemstone.request.invalid",
+                "The gemstone request failed local validation and was not sent to Rhino.");
+        }
+
+        IpcResponse<RhinoToolResponse> response;
+        try
+        {
+            response = await SendAsync(
+                RhinoIpcOperations.GemstoneOperationExecute,
+                request.DocumentRevision,
+                RhinoToolRequest.ForGemstone(payload),
+                cancellationToken,
+                lifetimeSeconds: 30).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning(exception, "Rhino gemstone IPC timed out without a confirmed outcome for document {DocumentId}; correlation {CorrelationId}", request.DocumentId, CorrelationContext.Current);
+            return GemstoneModellingResult.Failure(
+                Guid.NewGuid().ToString("N"),
+                "ipc.transport.uncertain",
+                "Rhino did not return a confirmed gemstone outcome within the allowed time. Inspect the Rhino document before requesting another operation.",
+                outcomeKnown: false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception) when (exception is IOException or TimeoutException or UnauthorizedAccessException
+            or InvalidDataException or JsonException or CryptographicException)
+        {
+            _logger.LogWarning(exception, "Rhino gemstone IPC did not return a confirmed outcome for document {DocumentId}; correlation {CorrelationId}", request.DocumentId, CorrelationContext.Current);
+            return GemstoneModellingResult.Failure(
+                Guid.NewGuid().ToString("N"),
+                "ipc.transport.uncertain",
+                "Rhino did not return a confirmed gemstone outcome. Inspect the Rhino document before requesting another operation.",
+                outcomeKnown: false);
+        }
+
+        var result = response.Payload?.GemstoneResult;
+        if (result is not null && result.Succeeded && result.Validate() is not null)
+        {
+            return GemstoneModellingResult.Failure(
+                response.RequestId,
+                "ipc.response.invalid",
+                "Rhino reported success with an invalid gemstone result; inspect the document before retrying.",
+                outcomeKnown: false);
+        }
+        if (result is null)
+        {
+            return !response.Succeeded
+                ? GemstoneModellingResult.Failure(
+                    response.RequestId,
+                    response.Error?.Code ?? "rhino.operation.failed",
+                    response.Error?.Message ?? "Rhino rejected the gemstone operation.")
+                : GemstoneModellingResult.Failure(
+                    response.RequestId,
+                    "ipc.response.invalid",
+                    "Rhino reported success without a gemstone result; inspect the document before retrying.",
+                    outcomeKnown: false);
+        }
+
+        try
+        {
+            var references = result.GeometryReferences
+                .Select(reference => ToDomainGemstoneReference(request, reference))
+                .ToArray();
+            var validation = ToDomainValidation(result.ValidationIssues);
+            if (result.Succeeded)
+            {
+                if (string.IsNullOrWhiteSpace(result.DocumentRevision))
+                    return GemstoneModellingResult.Failure(
+                        result.OperationId ?? response.RequestId,
+                        "ipc.response.invalid",
+                        "Rhino reported success without a resulting document revision; inspect the document before retrying.",
+                        validation, references, outcomeKnown: false, geometryChanged: result.GeometryChanged);
+                return GemstoneModellingResult.Success(
+                    result.OperationId!,
+                    result.DocumentRevision,
+                    references,
+                    validation,
+                    result.GeometryChanged,
+                    ToDomainGemstoneDefinition(result.PersistedParameters),
+                    result.MeasuredVolumeCubicMillimeters);
+            }
+
+            return GemstoneModellingResult.Failure(
+                result.OperationId ?? response.RequestId,
+                result.ErrorCode ?? "rhino.operation.failed",
+                result.Message ?? "Rhino rejected the gemstone operation.",
+                validation,
+                references,
+                documentRevision: result.DocumentRevision,
+                geometryChanged: result.GeometryChanged,
+                outcomeKnown: true);
+        }
+        catch (Exception exception) when (exception is DomainValidationException or ArgumentException or InvalidOperationException)
+        {
+            _logger.LogWarning(exception, "Rhino gemstone result could not be mapped to the domain model; correlation {CorrelationId}", CorrelationContext.Current);
+            return GemstoneModellingResult.Failure(
+                response.RequestId,
+                "ipc.response.invalid",
+                "Rhino returned a gemstone result that could not be interpreted; inspect the document before retrying.",
+                outcomeKnown: false,
+                documentRevision: result.DocumentRevision);
+        }
+    }
+
+    private static GeometryReference ToDomainGemstoneReference(GemstoneModellingRequest request, RhinoGeometryReferenceDto reference) =>
+        new(
+            request.DocumentId,
+            reference.ObjectId,
+            reference.GeometryKind switch
+            {
+                "Curve" => GeometryRepresentationKind.Curve,
+                "Surface" => GeometryRepresentationKind.Surface,
+                "Solid" => GeometryRepresentationKind.Solid,
+                "Mesh" => GeometryRepresentationKind.Mesh,
+                _ => throw new InvalidOperationException($"Unsupported geometry kind '{reference.GeometryKind}' returned by Rhino.")
+            },
+            request.ComponentId,
+            DateTimeOffset.UtcNow);
+
+    private static RhinoGemstoneRequest ToContractGemstoneRequest(GemstoneModellingRequest request)
+    {
+        var operation = request.Operation switch
+        {
+            GemstoneModellingOperationKind.CreateGemstone => RhinoGemstoneOperationKind.CreateGemstone,
+            GemstoneModellingOperationKind.RegenerateGemstone => RhinoGemstoneOperationKind.RegenerateGemstone,
+            GemstoneModellingOperationKind.InspectGemstone => RhinoGemstoneOperationKind.InspectGemstone,
+            _ => throw new DomainValidationException("Gemstone operation is unsupported.", nameof(request))
+        };
+        if (operation == RhinoGemstoneOperationKind.InspectGemstone)
+            return new RhinoGemstoneRequest(operation, request.DocumentId, request.DesignId, request.ComponentId, null, null);
+        return new RhinoGemstoneRequest(
+            operation,
+            request.DocumentId,
+            request.DesignId,
+            request.ComponentId,
+            request.ApprovalId,
+            ToContractGemstoneParameters(request.Definition!));
+    }
+
+    private static RhinoGemstoneDefinitionParameters ToContractGemstoneParameters(GemstoneDefinition definition)
+    {
+        var cut = definition.CutParameters;
+        var facets = new RhinoGemstoneFacetArrangement(
+            cut.Facets.MainFacetCount,
+            cut.Facets.StarFacetCount,
+            cut.Facets.BezelFacetCount,
+            cut.Facets.UpperGirdleFacetCount,
+            cut.Facets.LowerGirdleFacetCount,
+            cut.Facets.CuletFacetCount);
+        var cutParameters = new RhinoGemstoneCutParameters(
+            cut.TablePercentage,
+            cut.CrownHeightPercentage,
+            cut.CrownAngleDegrees,
+            cut.PavilionDepthPercentage,
+            cut.PavilionAngleDegrees,
+            cut.GirdleThicknessPercentage,
+            cut.CuletPercentage,
+            facets);
+        var outline = definition.CustomOutline;
+        return new RhinoGemstoneDefinitionParameters(
+            ToContractGemstoneCategory(definition.Category),
+            ToContractGemstoneShape(definition.Shape),
+            ToContractGemstoneCut(definition.Cut),
+            definition.Name,
+            definition.Dimensions.LengthMillimeters,
+            definition.Dimensions.WidthMillimeters,
+            definition.Dimensions.HeightMillimeters,
+            cutParameters,
+            definition.MaterialPresetId,
+            outline?.Select(point => point.X).ToArray(),
+            outline?.Select(point => point.Y).ToArray(),
+            parameterVersion: 1);
+    }
+
+    private static RhinoGemstoneCategoryKind ToContractGemstoneCategory(GemstoneCategory category) => category switch
+    {
+        GemstoneCategory.Diamond => RhinoGemstoneCategoryKind.Diamond,
+        GemstoneCategory.Ruby => RhinoGemstoneCategoryKind.Ruby,
+        GemstoneCategory.Sapphire => RhinoGemstoneCategoryKind.Sapphire,
+        GemstoneCategory.Emerald => RhinoGemstoneCategoryKind.Emerald,
+        GemstoneCategory.Amethyst => RhinoGemstoneCategoryKind.Amethyst,
+        GemstoneCategory.Topaz => RhinoGemstoneCategoryKind.Topaz,
+        GemstoneCategory.Garnet => RhinoGemstoneCategoryKind.Garnet,
+        GemstoneCategory.Aquamarine => RhinoGemstoneCategoryKind.Aquamarine,
+        GemstoneCategory.Tourmaline => RhinoGemstoneCategoryKind.Tourmaline,
+        _ => RhinoGemstoneCategoryKind.Other
+    };
+
+    private static RhinoGemstoneShapeKind ToContractGemstoneShape(GemstoneShape shape) => shape switch
+    {
+        GemstoneShape.Round => RhinoGemstoneShapeKind.Round,
+        GemstoneShape.Oval => RhinoGemstoneShapeKind.Oval,
+        GemstoneShape.Princess => RhinoGemstoneShapeKind.Princess,
+        GemstoneShape.Emerald => RhinoGemstoneShapeKind.Emerald,
+        GemstoneShape.Asscher => RhinoGemstoneShapeKind.Asscher,
+        GemstoneShape.Radiant => RhinoGemstoneShapeKind.Radiant,
+        GemstoneShape.Baguette => RhinoGemstoneShapeKind.Baguette,
+        GemstoneShape.Marquise => RhinoGemstoneShapeKind.Marquise,
+        GemstoneShape.Pear => RhinoGemstoneShapeKind.Pear,
+        GemstoneShape.Cushion => RhinoGemstoneShapeKind.Cushion,
+        GemstoneShape.Heart => RhinoGemstoneShapeKind.Heart,
+        GemstoneShape.Trillion => RhinoGemstoneShapeKind.Trillion,
+        GemstoneShape.Hexagonal => RhinoGemstoneShapeKind.Hexagonal,
+        GemstoneShape.Octagonal => RhinoGemstoneShapeKind.Octagonal,
+        _ => RhinoGemstoneShapeKind.Custom
+    };
+
+    private static RhinoGemstoneCutKind ToContractGemstoneCut(GemstoneCut cut) => cut switch
+    {
+        GemstoneCut.StepCut => RhinoGemstoneCutKind.StepCut,
+        GemstoneCut.MixedCut => RhinoGemstoneCutKind.MixedCut,
+        GemstoneCut.RoseCut => RhinoGemstoneCutKind.RoseCut,
+        GemstoneCut.SingleCut => RhinoGemstoneCutKind.SingleCut,
+        GemstoneCut.Cabochon => RhinoGemstoneCutKind.Cabochon,
+        _ => RhinoGemstoneCutKind.RoundBrilliant
+    };
+
+    /// <summary>
+    /// Rebuilds the advised definition from persisted wire parameters. A null result means the host did not
+    /// persist a definition (inspection of foreign geometry); it is never fabricated from defaults.
+    /// </summary>
+    private static GemstoneDefinition? ToDomainGemstoneDefinition(RhinoGemstoneDefinitionParameters? parameters)
+    {
+        if (parameters is null) return null;
+        if (parameters.Validate() is not null)
+            throw new DomainValidationException("Rhino returned gemstone parameters that failed wire validation.", nameof(parameters));
+
+        var facets = new FacetArrangement(
+            parameters.CutParameters.Facets.MainFacetCount,
+            parameters.CutParameters.Facets.StarFacetCount,
+            parameters.CutParameters.Facets.BezelFacetCount,
+            parameters.CutParameters.Facets.UpperGirdleFacetCount,
+            parameters.CutParameters.Facets.LowerGirdleFacetCount,
+            parameters.CutParameters.Facets.CuletFacetCount);
+        var cutParameters = new GemstoneCutParameters(
+            parameters.CutParameters.TablePercentage,
+            parameters.CutParameters.CrownHeightPercentage,
+            parameters.CutParameters.CrownAngleDegrees,
+            parameters.CutParameters.PavilionDepthPercentage,
+            parameters.CutParameters.PavilionAngleDegrees,
+            parameters.CutParameters.GirdleThicknessPercentage,
+            parameters.CutParameters.CuletPercentage,
+            facets);
+        IReadOnlyList<OutlinePoint>? outline = null;
+        if (parameters.Shape == RhinoGemstoneShapeKind.Custom && parameters.CustomOutlineX is not null && parameters.CustomOutlineY is not null)
+        {
+            var points = new List<OutlinePoint>(parameters.CustomOutlineX.Length);
+            for (var index = 0; index < parameters.CustomOutlineX.Length; index++)
+                points.Add(new OutlinePoint(parameters.CustomOutlineX[index], parameters.CustomOutlineY[index]));
+            outline = points;
+        }
+        return GemstoneDefinition.Create(
+            parameters.DisplayName,
+            FromContractGemstoneCategory(parameters.Category),
+            FromContractGemstoneShape(parameters.Shape),
+            FromContractGemstoneCut(parameters.Cut),
+            GemstoneDimensions.FromMillimeters(parameters.LengthMillimeters, parameters.WidthMillimeters, parameters.HeightMillimeters),
+            cutParameters,
+            parameters.MaterialPresetId,
+            outline);
+    }
+
+    private static GemstoneCategory FromContractGemstoneCategory(RhinoGemstoneCategoryKind kind) => kind switch
+    {
+        RhinoGemstoneCategoryKind.Diamond => GemstoneCategory.Diamond,
+        RhinoGemstoneCategoryKind.Ruby => GemstoneCategory.Ruby,
+        RhinoGemstoneCategoryKind.Sapphire => GemstoneCategory.Sapphire,
+        RhinoGemstoneCategoryKind.Emerald => GemstoneCategory.Emerald,
+        RhinoGemstoneCategoryKind.Amethyst => GemstoneCategory.Amethyst,
+        RhinoGemstoneCategoryKind.Topaz => GemstoneCategory.Topaz,
+        RhinoGemstoneCategoryKind.Garnet => GemstoneCategory.Garnet,
+        RhinoGemstoneCategoryKind.Aquamarine => GemstoneCategory.Aquamarine,
+        RhinoGemstoneCategoryKind.Tourmaline => GemstoneCategory.Tourmaline,
+        _ => GemstoneCategory.Other
+    };
+
+    private static GemstoneShape FromContractGemstoneShape(RhinoGemstoneShapeKind kind) => kind switch
+    {
+        RhinoGemstoneShapeKind.Round => GemstoneShape.Round,
+        RhinoGemstoneShapeKind.Oval => GemstoneShape.Oval,
+        RhinoGemstoneShapeKind.Princess => GemstoneShape.Princess,
+        RhinoGemstoneShapeKind.Emerald => GemstoneShape.Emerald,
+        RhinoGemstoneShapeKind.Asscher => GemstoneShape.Asscher,
+        RhinoGemstoneShapeKind.Radiant => GemstoneShape.Radiant,
+        RhinoGemstoneShapeKind.Baguette => GemstoneShape.Baguette,
+        RhinoGemstoneShapeKind.Marquise => GemstoneShape.Marquise,
+        RhinoGemstoneShapeKind.Pear => GemstoneShape.Pear,
+        RhinoGemstoneShapeKind.Cushion => GemstoneShape.Cushion,
+        RhinoGemstoneShapeKind.Heart => GemstoneShape.Heart,
+        RhinoGemstoneShapeKind.Trillion => GemstoneShape.Trillion,
+        RhinoGemstoneShapeKind.Hexagonal => GemstoneShape.Hexagonal,
+        RhinoGemstoneShapeKind.Octagonal => GemstoneShape.Octagonal,
+        _ => GemstoneShape.Custom
+    };
+
+    private static GemstoneCut FromContractGemstoneCut(RhinoGemstoneCutKind kind) => kind switch
+    {
+        RhinoGemstoneCutKind.StepCut => GemstoneCut.StepCut,
+        RhinoGemstoneCutKind.MixedCut => GemstoneCut.MixedCut,
+        RhinoGemstoneCutKind.RoseCut => GemstoneCut.RoseCut,
+        RhinoGemstoneCutKind.SingleCut => GemstoneCut.SingleCut,
+        RhinoGemstoneCutKind.Cabochon => GemstoneCut.Cabochon,
+        _ => GemstoneCut.RoundBrilliant
+    };
+
     private static RhinoJewelleryRequest ToContractJewelleryRequest(JewelleryModellingRequest request)
     {
         var operation = request.Operation switch
@@ -851,6 +1179,30 @@ public sealed class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDoc
                 request.CorrelationId,
                 false,
                 error: new ServiceError("ipc.feature.unavailable", "The connected Rhino plugin does not support typed ring design operations."),
+                sessionId: welcome.SessionId);
+        }
+        if (request.Operation == RhinoIpcOperations.GemstoneOperationExecute &&
+            welcome.MinorVersion < RhinoIpcOperations.GemstoneOperationsMinimumMinorVersion)
+        {
+            return new IpcResponse<RhinoToolResponse>(
+                welcome.MajorVersion,
+                welcome.MinorVersion,
+                request.RequestId,
+                request.CorrelationId,
+                false,
+                error: new ServiceError("ipc.feature.unavailable", "The connected Rhino plugin does not support typed gemstone operations."),
+                sessionId: welcome.SessionId);
+        }
+        if (request.Operation == RhinoIpcOperations.WristwearOperationExecute &&
+            welcome.MinorVersion < RhinoIpcOperations.WristwearOperationsMinimumMinorVersion)
+        {
+            return new IpcResponse<RhinoToolResponse>(
+                welcome.MajorVersion,
+                welcome.MinorVersion,
+                request.RequestId,
+                request.CorrelationId,
+                false,
+                error: new ServiceError("ipc.feature.unavailable", "The connected Rhino plugin does not support typed wristwear operations."),
                 sessionId: welcome.SessionId);
         }
 

@@ -85,6 +85,19 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         IRingBandModellingService ringBand,
         IRingDesignModellingService ringDesign,
         RingDesignTemplateLibrary ringDesignTemplates,
+        IGemstoneModellingService gemstone,
+        GemstoneCatalogue gemstoneCatalogue,
+        ISettingModellingService settings,
+        IOrnamentModellingService ornaments,
+        OrnamentDesignService ornamentDesign,
+        OrnamentTemplateLibrary ornamentTemplates,
+        IWristwearModellingService wristwear,
+        IAdvancedGeometryModellingService advancedGeometry,
+        ComponentLibraryService componentLibrary,
+        ComponentAiAdvisor componentAdvisor,
+        IComponentInsertionService componentInsertion,
+        IComponentLibraryStore componentStore,
+        IComponentLibraryFilePicker componentFilePicker,
         IAuditLog auditLog,
         IUserInteractionService userInteraction,
         ITextAttachmentPicker attachmentPicker,
@@ -106,6 +119,13 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         _logger = logger;
         InitializeRingBand(ringBand, auditLog);
         InitializeRingDesign(ringDesign, ringDesignTemplates, auditLog);
+        InitializeGemstone(gemstone, gemstoneCatalogue, auditLog);
+        InitializeSetting(settings, auditLog);
+        InitializeOrnament(ornaments, ornamentDesign, ornamentTemplates, auditLog);
+        InitializeWristwear(wristwear, auditLog);
+        InitializeSurface(advancedGeometry);
+        InitializeComponentLibrary(componentLibrary, componentAdvisor, componentInsertion, componentStore,
+            componentFilePicker, auditLog);
 
         _availableProviders = _modelCatalog.GetProviders();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
@@ -155,7 +175,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InspectRingBandCommand,
         CreateRingDesignCommand,
         RegenerateRingDesignCommand,
-        InspectRingDesignCommand
+        InspectRingDesignCommand,
+        CreateGemstoneCommand,
+        RegenerateGemstoneCommand,
+        InspectGemstoneCommand
     };
 
     public string Status
@@ -194,6 +217,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             CreateRingBandCommand.RaiseCanExecuteChanged();
             RegenerateRingBandCommand.RaiseCanExecuteChanged();
             InspectRingBandCommand.RaiseCanExecuteChanged();
+            RaiseComponentConnectionDependentCommands();
         }
     }
     public string ActiveDocumentName { get => _activeDocumentName; private set => SetProperty(ref _activeDocumentName, value); }
@@ -496,6 +520,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         CreateRingDesignCommand.Cancel();
         RegenerateRingDesignCommand.Cancel();
         InspectRingDesignCommand.Cancel();
+        CreateGemstoneCommand.Cancel();
+        RegenerateGemstoneCommand.Cancel();
+        InspectGemstoneCommand.Cancel();
         RaisePropertyChanged(nameof(HasRunningOperation));
     }
 
@@ -922,9 +949,15 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             new ToolItemViewModel("Inspect advanced ring", "Read the persisted advanced ring component from Rhino without changing anything.", "advanced ring inspect read state", InspectRingDesignCommand),
             new ToolItemViewModel("Save ring design template", "Save the current advanced ring parameters as a versioned local template.", "template save library advanced ring", SaveTemplateCommand)
         }, isExpanded: true),
+        new ToolCategoryViewModel("Gemstones", "Genuine faceted gemstone solids and a local drill-down catalogue", new[]
+        {
+            new ToolItemViewModel("Create gemstone", "Create the managed gemstone solid from the faceted topology engine; asks for confirmation first.", "gemstone gem faceted create brilliant", CreateGemstoneCommand),
+            new ToolItemViewModel("Regenerate gemstone", "Rebuild the managed gemstone from the current cut parameters; asks for confirmation first.", "gemstone gem regenerate rebuild", RegenerateGemstoneCommand),
+            new ToolItemViewModel("Inspect gemstone", "Read the persisted gemstone component and its measured volume without changing anything.", "gemstone gem inspect volume carat", InspectGemstoneCommand),
+            new ToolItemViewModel("Save to catalogue", "Save the current gemstone parameters to the local reusable catalogue.", "catalogue library stone save gem", SaveGemstoneToCatalogueCommand)
+        }, isExpanded: true),
         new ToolCategoryViewModel("Coming soon", "Unavailable tools are shown but cannot be run", new[]
         {
-            new ToolItemViewModel("Gemstone setting builder", "No prong or setting command is implemented.", "gem prong setting gemstone", unavailableReason: "Not implemented — no executable command is available."),
             new ToolItemViewModel("Pavé layout", "No repeated-stone layout command is implemented.", "pave pavé layout stones", unavailableReason: "Not implemented — no executable command is available.")
         })
     };

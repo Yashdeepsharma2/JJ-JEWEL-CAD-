@@ -47,6 +47,11 @@ packages/
 *.rhi
 *.yak
 
+# Scratch harnesses and checkers used during development.
+# These are workspace tooling, not product source: keeping them out of the
+# repository is why they are lost on every re-clone. See .scratch/README.md.
+.scratch/
+
 # Test and temporary files
 coverage/
 .pytest_cache/

@@ -46,7 +46,7 @@ After a successful build, capture actual results for each item; do not mark a ch
 
 After a successful product build and the Phase 04 checklist, verify the typed ring-band operations in a disposable Rhino 8 session. Record exact Windows, .NET SDK, Rhino service-release, and `RhinoCommon.dll` versions. The current code is not verified by source inspection.
 
-1. Reconnect after negotiation at protocol minor 3 (Phase 06; Phase 05 ring-band operations negotiate at minor 2); confirm a pre-minor-3 peer is refused with `ipc.feature.unavailable` for ring design operations before any geometry work.
+1. Reconnect after negotiation at protocol minor 4 (Phase 07); confirm a pre-minor-2 peer is refused for ring-band operations, a pre-minor-3 peer is refused for ring design operations, and a pre-minor-4 peer is refused for gemstone operations, each with `ipc.feature.unavailable` and before any geometry work.
 2. Create all eight ring profiles (flat, rounded, round, half-round, square, rectangular, oval, tapered) with realistic dimensions; confirm each yields one closed solid Brep with finite positive volume.
 3. Regenerate an existing managed component; confirm the new solid is created and the previous object is removed only after the replacement exists, as one undoable step.
 4. Inspect the managed component; confirm persisted parameter round-trip (display name, parameter version, JSON payload, fingerprint) and refusal on tampered or inconsistent fingerprint/version state.
@@ -54,6 +54,19 @@ After a successful product build and the Phase 04 checklist, verify the typed ri
 6. Force a staged replacement failure (for example, by deleting the previous object between checks); confirm partial-failure reporting with explicit geometry references and revision.
 7. Disconnect or lose the pipe response after mutation; confirm the desktop reports an uncertain outcome and does not retry automatically; confirm undo restores the previous state as one action.
 8. Verify the customer UI: dimension validation messages, ISO/US size preview, confirmation dialog content (document and revision), DPI at 100/150/200%, keyboard navigation to all ring-studio controls, and that cancel sends nothing to Rhino.
+
+## Manual Phase 07 verification checklist (qualified Windows + Rhino 8)
+
+After a successful build and the Phase 05/06 checklists, verify the typed gemstone operations in a disposable Rhino 8 session. Record exact Windows, .NET SDK, Rhino service-release, and `RhinoCommon.dll` versions. The current source is not verified by inspection alone.
+
+1. Negotiate protocol minor 4 and confirm a pre-minor-4 peer is refused with `ipc.feature.unavailable` before any geometry work.
+2. Create one gemstone per cut family (round brilliant, step, mixed, rose, single, cabochon) across several shapes; confirm each yields exactly one closed solid Brep with a finite positive measured volume and no degenerate faces.
+3. Compare the reported `MeasuredVolumeCubicMillimeters` and the advisory carat estimate against an independent volume calculation; confirm the estimate is labelled as an approximation and that its density source is displayed.
+4. Regenerate a managed gemstone; confirm staged add-then-swap, single undo step, and that a failed regeneration leaves the previous solid untouched.
+5. Inspect the component; confirm persisted parameters, version, fingerprint, and volume round-trip, and that a tampered fingerprint or version is refused.
+6. Attempt a second mutation with a replayed approval ID; confirm `approval.already_used` and no geometry change.
+7. Exercise the catalogue: save, search, load, duplicate detection, delete, export, import (merge and replace), a corrupted file (moved aside, entries skipped, diagnostics shown), an oversized file (refused), and a newer schema version (refused).
+8. Verify the customer UI: per-field numeric validation, derived-depth readout, estimate labelling, confirmation dialog content, DPI 100/150/200 %, keyboard access to every gemstone control, and that cancel sends nothing to Rhino.
 
 ## Manual Phase 04 verification checklist (qualified Windows + Rhino 8)
 

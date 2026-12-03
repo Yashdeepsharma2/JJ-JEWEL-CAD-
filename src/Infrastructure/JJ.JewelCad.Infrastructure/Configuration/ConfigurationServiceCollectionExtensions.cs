@@ -1,5 +1,6 @@
 using JJ.JewelCad.Application.Abstractions;
 using JJ.JewelCad.Application.Services;
+using JJ.JewelCad.Domain;
 using JJ.JewelCad.Infrastructure.Auditing;
 using JJ.JewelCad.Infrastructure.Diagnostics;
 using JJ.JewelCad.Infrastructure.Files;
@@ -51,6 +52,47 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddSingleton<IGeometryOperationService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IRingBandModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IRingDesignModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IGemstoneModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<ISettingModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<SettingDesignService>();
+        services.TryAddSingleton<IOrnamentModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IWristwearModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IAdvancedGeometryModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IComponentInsertionService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<ComponentBuilderRegistry>();
+        services.TryAddSingleton<IComponentLibraryStore>(sp =>
+        {
+            var path = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                applicationName,
+                "component-library.json");
+            // Resolved from the container rather than constructed here: a second registry would be a second copy of the
+            // standard collection, and a stored component rebuilt from it would not be reference-equal to the component
+            // of the same id that the application already holds.
+            var registry = sp.GetRequiredService<ComponentBuilderRegistry>();
+            return new JsonFileComponentLibraryStore(path, registry.MaterialiseAll);
+        });
+        services.TryAddSingleton<ComponentLibraryService>(sp =>
+            // The registry is resolved rather than left to the constructor's default: a second instance would be a
+            // second copy of the standard collection, so a component rebuilt through the store would not be the same
+            // object as the component the application already holds.
+            new ComponentLibraryService(
+                sp.GetRequiredService<IComponentLibraryStore>(),
+                sp.GetRequiredService<ComponentBuilderRegistry>()));
+        services.TryAddSingleton<ComponentAiAdvisor>();
+        services.TryAddSingleton<AdvancedGeometryEngine>();
+        services.TryAddSingleton<OrnamentComponentManager>(_ => new OrnamentComponentManager(OrnamentEngine.CreateDefault()));
+        services.TryAddSingleton<OrnamentDesignService>();
+        services.TryAddSingleton<OrnamentTemplateLibrary>();
+        services.TryAddSingleton<IGemstoneCatalogueStore>(_ =>
+        {
+            var path = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                applicationName,
+                "gemstone-catalogue.json");
+            return new JsonFileGemstoneCatalogueStore(path);
+        });
+        services.TryAddSingleton<GemstoneCatalogue>();
         services.TryAddSingleton<IRingDesignTemplateStore>(_ =>
         {
             var path = Path.Combine(

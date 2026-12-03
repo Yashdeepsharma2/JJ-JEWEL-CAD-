@@ -52,6 +52,27 @@ internal sealed class RhinoCommandRegistry
             [RhinoIpcOperations.RingDesignOperationExecute] = new(
                 RhinoIpcOperations.RingDesignOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteRingDesign(request, document!, token)),
+            [RhinoIpcOperations.GemstoneOperationExecute] = new(
+                RhinoIpcOperations.GemstoneOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteGemstone(request, document!, token)),
+            [RhinoIpcOperations.SettingOperationExecute] = new(
+                RhinoIpcOperations.SettingOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteSetting(request, document!, token)),
+            [RhinoIpcOperations.OrnamentOperationExecute] = new(
+                RhinoIpcOperations.OrnamentOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteOrnament(request, document!, token)),
+
+            [RhinoIpcOperations.WristwearOperationExecute] = new(
+                RhinoIpcOperations.WristwearOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteWristwear(request, document!, token)),
+
+            [RhinoIpcOperations.SurfaceOperationExecute] = new(
+                RhinoIpcOperations.SurfaceOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteSurface(request, document!, token)),
+
+            [RhinoIpcOperations.ComponentOperationExecute] = new(
+                RhinoIpcOperations.ComponentOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteComponent(request, document!, token)),
 
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,

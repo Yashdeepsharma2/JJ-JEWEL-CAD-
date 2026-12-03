@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the authorized Phase 01–06 and project-foundation static validators.
+"""Run the authorized Phase 01–07 and project-foundation static validators.
 
 These checks inspect repository content only; they are not a C# build, test run,
 Windows/WPF launch, Rhino plugin load, or Supabase/provider integration test.
@@ -19,7 +19,21 @@ VALIDATORS = (
     "validate_phase04.py",
     "validate_phase05.py",
     "validate_phase06.py",
+    "validate_phase07.py",
+    "validate_phase08.py",
+    "validate_phase09.py",
+    "validate_phase10.py",
+    "validate_phase11.py",
+    "validate_phase12.py",
+    "validate_phase12_backend.py",
+    "validate_phase13.py",
     "validate_project_foundation.py",
+    # Not phase validators: cross-file C# checks that a per-file parse cannot
+    # perform. A duplicate member across partial parts (CS0111) and a wrong
+    # argument or tuple arity at a call site (CS1729/CS8132) both parse cleanly
+    # in isolation, so they are checked here.
+    "check_csharp_duplicates.py",
+    "check_csharp_arity.py",
 )
 
 
@@ -40,7 +54,11 @@ def main() -> int:
         print("FAIL: repository checks failed: " + ", ".join(failures), file=sys.stderr)
         return 1
 
-    print("PASS: Phase 01–06 and project-foundation static validators")
+    phases = [name for name in VALIDATORS if name.startswith("validate_phase")]
+    checks = [name for name in VALIDATORS if name.startswith("check_")]
+    print(f"PASS: {len(phases)} phase validators ({phases[0][9:-3]}-{phases[-1][9:-3]}), "
+          f"project-foundation static validators, and {len(checks)} cross-file C# checks "
+          f"({', '.join(n[:-3] for n in checks)})")
     print("NOTE: static validators do not compile C#, run C# tests, launch WPF, or load Rhino")
     return 0
 

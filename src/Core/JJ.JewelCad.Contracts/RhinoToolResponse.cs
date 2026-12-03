@@ -17,7 +17,13 @@ public sealed class RhinoToolResponse
         string[]? selectedObjectIds = null,
         RhinoChangeFeed? changeFeed = null,
         RhinoJewelleryResult? jewelleryResult = null,
-        RhinoRingDesignResult? ringDesignResult = null)
+        RhinoRingDesignResult? ringDesignResult = null,
+        RhinoGemstoneResult? gemstoneResult = null,
+        RhinoSettingResult? settingResult = null,
+        RhinoOrnamentResult? ornamentResult = null,
+        RhinoWristwearResult? wristwearResult = null,
+        RhinoSurfaceResult? surfaceResult = null,
+        RhinoComponentResult? componentResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -33,6 +39,12 @@ public sealed class RhinoToolResponse
         ChangeFeed = changeFeed;
         JewelleryResult = jewelleryResult;
         RingDesignResult = ringDesignResult;
+        GemstoneResult = gemstoneResult;
+        SettingResult = settingResult;
+        OrnamentResult = ornamentResult;
+        WristwearResult = wristwearResult;
+        SurfaceResult = surfaceResult;
+        ComponentResult = componentResult;
     }
 
     public string? DocumentId { get; }
@@ -49,4 +61,12 @@ public sealed class RhinoToolResponse
     public RhinoChangeFeed? ChangeFeed { get; }
     public RhinoJewelleryResult? JewelleryResult { get; }
     public RhinoRingDesignResult? RingDesignResult { get; }
+    public RhinoGemstoneResult? GemstoneResult { get; }
+    public RhinoSettingResult? SettingResult { get; }
+    public RhinoOrnamentResult? OrnamentResult { get; }
+    public RhinoWristwearResult? WristwearResult { get; }
+    public RhinoSurfaceResult? SurfaceResult { get; }
+
+    /// <summary>The component-library result, when the operation was <c>component.operation.execute</c>.</summary>
+    public RhinoComponentResult? ComponentResult { get; }
 }

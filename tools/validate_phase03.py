@@ -141,7 +141,7 @@ def main() -> int:
         require(phrase in window_xaml, f"Customer window is missing UI feature/evidence string: {phrase}")
     for phrase in (
         "ToolCategories", "ApplyFilter", "no executable command is available", "Create ring band",
-        "Regenerate ring band", "Inspect ring band", "Gemstone setting builder", "Pavé layout", "Connect to Rhino 8",
+        "Regenerate ring band", "Inspect ring band", "Create gemstone", "Inspect gemstone", "Pavé layout", "Connect to Rhino 8",
     ):
         require(phrase in tool_panel or phrase in view_model, f"Searchable tool library is missing: {phrase}")
     for phrase in (
