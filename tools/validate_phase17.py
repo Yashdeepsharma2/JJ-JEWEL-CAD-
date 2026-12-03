@@ -91,6 +91,9 @@ REQUIRED = [
     "LightingScene.cs",
     "PresentationScene.cs",
     "RenderJob.cs",
+    "MaterialAssistant.cs",
+    "PresentationPresets.cs",
+    "PresentationComposer.cs",
 ]
 
 print("=== domain files ===")
@@ -510,6 +513,39 @@ check("null removes a texture rather than leaving the old one",
 check("every copy forwards the texture",
       appearance.count("Transmission, Texture") + appearance.count("Transmission, texture") >= 5,
       "a pass-through that drops the texture silently loses the finish's surface")
+
+# ============================================================== group 10: a saved scene reproduces the approved picture
+
+print("\n=== presentation is reproducible ===")
+
+composer = read(MATERIALS / "PresentationComposer.cs")
+
+check("an assignment is recorded with its exact version",
+      "PresentationScene.Encode" in composer,
+      "an id alone restores whatever is latest, which is not the picture that was approved")
+check("a missing version is reported rather than substituted",
+      "Resolve(" in composer and "MissingAppearances" in composer,
+      "Resolve distinguishes 'no such appearance' from 'not at that version'; a fallback would hide both")
+check("an unknown camera says the frame is not the approved one",
+      "not the exact frame" in composer)
+check("an unknown rig says the lighting is not the approved lighting",
+      "not the lighting that was approved" in composer)
+check("the composer prefers a rig that separates the piece from its background",
+      "RecommendRigFor" in composer,
+      "a white-gold piece on a white sweep is a rendering of nothing")
+# Assert the substance rather than the phrasing: the composer must give a texture's path and say the file can move.
+check("a texture is called out because the file can move",
+      "texture.Path" in composer and "moved" in composer and "render untextured" in composer,
+      "a moved texture silently changes the surface, so the picture would not be the one approved")
+check("a scene can be reopened, not only created",
+      "public static PresentationPlan Reopen(" in composer)
+
+presentation = read(MATERIALS / "PresentationPresets.cs")
+check("the presets are framed on the piece's size",
+      presentation.count("radiusMillimeters") >= 3)
+check("every rig is a three-light setup or a stated exception",
+      presentation.count("LightRole.Key") >= 3,
+      "a single key light leaves a black side and reads as a modelling error")
 
 # ================================================================== summary
 
