@@ -136,6 +136,7 @@ public sealed class JewelleryComponentDefinition
     private readonly ComponentAnchor[] _anchors;
     private readonly ParametricParameterDefinition[] _parameters;
     private readonly Func<SettingMesh> _build;
+    private readonly Func<IReadOnlyDictionary<string, ParametricParameterValue>, SettingMesh>? _buildAt;
 
     public JewelleryComponentDefinition(
         ComponentMetadata metadata,
@@ -145,10 +146,12 @@ public sealed class JewelleryComponentDefinition
         IEnumerable<ParametricParameterDefinition>? parameters = null,
         IReadOnlyDictionary<string, ParametricParameterValue>? defaultValues = null,
         IEnumerable<string>? dependencies = null,
-        string? assemblySummary = null)
+        string? assemblySummary = null,
+        Func<IReadOnlyDictionary<string, ParametricParameterValue>, SettingMesh>? buildAt = null)
     {
         Metadata = metadata ?? throw new ArgumentNullException(nameof(metadata));
         _build = build ?? throw new ArgumentNullException(nameof(build));
+        _buildAt = buildAt;
 
         _dimensions = (dimensions ?? Array.Empty<ComponentDimension>()).ToArray();
         if (_dimensions.Length > MaximumDimensions)
@@ -267,6 +270,36 @@ public sealed class JewelleryComponentDefinition
         if (!mesh.IsClosedManifold() || !mesh.HasNoDegenerateTriangles())
             throw new InvalidOperationException(
                 $"Component '{Metadata.ComponentId}' rebuilt geometry that is not a closed solid manifold.");
+        return mesh;
+    }
+
+    /// <summary>
+    /// Builds the component at supplied parameter values. This is what makes an edited parameter change the geometry
+    /// rather than only the stored value.
+    ///
+    /// A static component has no editable path, so calling this is refused rather than silently returning the default
+    /// mesh: a caller that believes it regenerated something must be told when it did not.
+    /// </summary>
+    public SettingMesh BuildAt(IReadOnlyDictionary<string, ParametricParameterValue> values)
+    {
+        if (values is null) throw new ArgumentNullException(nameof(values));
+        if (_buildAt is null)
+            throw new DomainValidationException(
+                $"Component '{Metadata.ComponentId}' is {Metadata.Kind} and cannot be built at supplied values.",
+                nameof(values));
+
+        var mesh = _buildAt(values)
+                   ?? throw new InvalidOperationException(
+                       $"Component '{Metadata.ComponentId}' returned no geometry when built at supplied values.");
+        if (!mesh.IsClosedManifold())
+            throw new InvalidOperationException(
+                $"Component '{Metadata.ComponentId}' built geometry that is not a closed manifold at these values.");
+        if (!mesh.HasNoDegenerateTriangles())
+            throw new InvalidOperationException(
+                $"Component '{Metadata.ComponentId}' built degenerate triangles at these values.");
+        if (Math.Abs(mesh.SignedVolumeCubicMillimeters()) < 1e-9d)
+            throw new InvalidOperationException(
+                $"Component '{Metadata.ComponentId}' built zero volume at these values.");
         return mesh;
     }
 

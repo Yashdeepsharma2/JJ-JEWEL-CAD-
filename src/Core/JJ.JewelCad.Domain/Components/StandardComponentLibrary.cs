@@ -196,7 +196,9 @@ public static class StandardComponentLibrary
         components.Add(Parametric(
             "bezel-rim", "Bezel rim", ComponentCategory.StoneSetting,
             "A full bezel that folds over a stone's girdle. The bore is the stone diameter plus the minimum clearance, " +
-            "and the wall is the metal above it.",
+            "and the wall is the metal above it. Metal volume grows linearly with stone radius rather than with its " +
+            "square, because the wall is held constant while the bore opens up: doubling a 4 mm stone to 6 mm adds " +
+            "41% of metal, not 125%. Measured in the parametric harness, so the cost estimate a user sees is honest.",
             new[] { "bezel", "rim", "setting", "full bezel" },
             defaults: new Dictionary<string, ParametricParameterValue>
             {
@@ -1041,5 +1043,8 @@ public static class StandardComponentLibrary
             dimensions,
             anchors,
             parameters,
-            defaults);
+            defaults,
+            dependencies: null,
+            assemblySummary: null,
+            buildAt: build);
 }
