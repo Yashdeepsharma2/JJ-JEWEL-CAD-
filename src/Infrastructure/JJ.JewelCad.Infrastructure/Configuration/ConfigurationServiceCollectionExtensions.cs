@@ -72,7 +72,14 @@ public static class ConfigurationServiceCollectionExtensions
             var registry = sp.GetRequiredService<ComponentBuilderRegistry>();
             return new JsonFileComponentLibraryStore(path, registry.MaterialiseAll);
         });
-        services.TryAddSingleton<ComponentLibraryService>();
+        services.TryAddSingleton<ComponentLibraryService>(sp =>
+            // The registry is resolved rather than left to the constructor's default: a second instance would be a
+            // second copy of the standard collection, so a component rebuilt through the store would not be the same
+            // object as the component the application already holds.
+            new ComponentLibraryService(
+                sp.GetRequiredService<IComponentLibraryStore>(),
+                sp.GetRequiredService<ComponentBuilderRegistry>()));
+        services.TryAddSingleton<ComponentAiAdvisor>();
         services.TryAddSingleton<AdvancedGeometryEngine>();
         services.TryAddSingleton<OrnamentComponentManager>(_ => new OrnamentComponentManager(OrnamentEngine.CreateDefault()));
         services.TryAddSingleton<OrnamentDesignService>();

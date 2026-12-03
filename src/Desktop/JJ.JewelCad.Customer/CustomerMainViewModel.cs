@@ -93,6 +93,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         OrnamentTemplateLibrary ornamentTemplates,
         IWristwearModellingService wristwear,
         IAdvancedGeometryModellingService advancedGeometry,
+        ComponentLibraryService componentLibrary,
+        ComponentAiAdvisor componentAdvisor,
+        IComponentInsertionService componentInsertion,
+        IComponentLibraryStore componentStore,
         IAuditLog auditLog,
         IUserInteractionService userInteraction,
         ITextAttachmentPicker attachmentPicker,
@@ -119,6 +123,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InitializeOrnament(ornaments, ornamentDesign, ornamentTemplates, auditLog);
         InitializeWristwear(wristwear, auditLog);
         InitializeSurface(advancedGeometry);
+        InitializeComponentLibrary(componentLibrary, componentAdvisor, componentInsertion, componentStore, auditLog);
 
         _availableProviders = _modelCatalog.GetProviders();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
@@ -210,6 +215,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             CreateRingBandCommand.RaiseCanExecuteChanged();
             RegenerateRingBandCommand.RaiseCanExecuteChanged();
             InspectRingBandCommand.RaiseCanExecuteChanged();
+            RaiseComponentConnectionDependentCommands();
         }
     }
     public string ActiveDocumentName { get => _activeDocumentName; private set => SetProperty(ref _activeDocumentName, value); }

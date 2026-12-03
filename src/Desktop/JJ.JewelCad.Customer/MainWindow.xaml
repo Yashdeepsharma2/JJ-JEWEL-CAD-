@@ -650,6 +650,350 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- COMPONENT LIBRARY. Every button here is bound to a command with a handler that either
+                             mutates the persisted library or sends a typed operation to Rhino; the panel has no
+                             decorative actions. Insertion is gated behind a confirmation dialog that names the
+                             component, document, revision and measured size. -->
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock Text="COMPONENT LIBRARY" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="Reusable parts · real geometry"
+                                               Style="{StaticResource MutedText}" FontSize="10" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="Search the shipped component collection, edit a parametric part, and insert the exact geometry into Rhino. Previews are measured from the real mesh, not a thumbnail, so the size shown is the size you get."
+                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,10" />
+
+                                <!-- search and filters -->
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="SEARCH" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ComponentSearch, UpdateSourceTrigger=PropertyChanged}"
+                                                 Margin="0,3,0,0" AutomationProperties.Name="Search components"
+                                                 ToolTip="Matches name, tags, description and component id" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="Clear" Command="{Binding ClearComponentSearchCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Clear component search" />
+                                    <Button Grid.Column="4" Content="Refresh" Command="{Binding RefreshComponentLibraryCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Reload the component library from disk"
+                                            ToolTip="Reload from disk and report any stored entry that could not be read" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="FAMILY" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding ComponentCategoryOptions}"
+                                                  SelectedItem="{Binding SelectedComponentCategory}" Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Filter components by family" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="KIND" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding ComponentKindFilterOptions}"
+                                                  SelectedItem="{Binding SelectedComponentKind}" Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Filter components by kind" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="SORT" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding ComponentSortOptions}"
+                                                  SelectedItem="{Binding SelectedComponentSort}" Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Sort components" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- the list -->
+                                <ListBox ItemsSource="{Binding ComponentEntries}" SelectedItem="{Binding SelectedComponentEntry}"
+                                         Height="190" Margin="0,0,0,8"
+                                         AutomationProperties.Name="Component library list"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,2,0,2">
+                                                <DockPanel LastChildFill="True">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="11" />
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding KindText}"
+                                                               Style="{DynamicResource MutedText}" FontSize="9" />
+                                                </DockPanel>
+                                                <TextBlock FontSize="9" TextWrapping="Wrap"
+                                                           Style="{DynamicResource MutedText}">
+                                                    <Run Text="{Binding CategoryText, Mode=OneWay}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding DimensionsText, Mode=OneWay}" />
+                                                    <Run Text=" · " />
+                                                    <Run Text="{Binding VersionText, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <TextBlock Text="No component matches the current search." FontSize="10"
+                                           Style="{DynamicResource MutedText}" Margin="0,0,0,8">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasNoComponentResults}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!-- detail and parameters -->
+                                <Border Background="{DynamicResource PanelRaisedBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,8"
+                                        Visibility="{Binding HasComponentSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <StackPanel>
+                                        <DockPanel LastChildFill="True">
+                                            <TextBlock Text="{Binding SelectedComponentEntry.Name}" FontWeight="SemiBold" FontSize="12" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedComponentEntry.VolumeText}"
+                                                       Style="{DynamicResource MutedText}" FontSize="9" />
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding SelectedComponentEntry.Description}" TextWrapping="Wrap"
+                                                   FontSize="10" Style="{DynamicResource MutedText}" Margin="0,4,0,6" />
+                                        <TextBlock FontSize="9" Style="{DynamicResource MutedText}" Margin="0,0,0,8">
+                                            <Run Text="Tags: " />
+                                            <Run Text="{Binding SelectedComponentEntry.TagsText, Mode=OneWay}" />
+                                            <Run Text="   Created " />
+                                            <Run Text="{Binding SelectedComponentEntry.CreatedText, Mode=OneWay}" />
+                                        </TextBlock>
+
+                                        <ItemsControl ItemsSource="{Binding ComponentParameters}"
+                                                      Visibility="{Binding HasComponentParameters, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="150" />
+                                                            <ColumnDefinition Width="90" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Label}" FontSize="10" />
+                                                            <TextBlock Text="{Binding RangeText}" FontSize="8"
+                                                                       Style="{DynamicResource MutedText}" />
+                                                        </StackPanel>
+                                                        <Grid Grid.Column="1">
+                                                            <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                                                                     IsEnabled="{Binding IsEditable}" FontSize="10"
+                                                                     AutomationProperties.Name="{Binding Label}">
+                                                                <TextBox.Style>
+                                                                    <Style TargetType="TextBox">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsNumeric}" Value="False">
+                                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBox.Style>
+                                                            </TextBox>
+                                                            <CheckBox IsChecked="{Binding Boolean}" FontSize="10"
+                                                                      AutomationProperties.Name="{Binding Label}">
+                                                                <CheckBox.Style>
+                                                                    <Style TargetType="CheckBox">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsBoolean}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </CheckBox.Style>
+                                                            </CheckBox>
+                                                            <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}"
+                                                                      FontSize="10" AutomationProperties.Name="{Binding Label}">
+                                                                <ComboBox.Style>
+                                                                    <Style TargetType="ComboBox">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsChoice}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </ComboBox.Style>
+                                                            </ComboBox>
+                                                        </Grid>
+                                                        <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding UnitSuffix}" FontSize="9"
+                                                                       Style="{DynamicResource MutedText}" />
+                                                            <TextBlock Text="{Binding Error}" FontSize="9" Foreground="#D9534F"
+                                                                       TextWrapping="Wrap">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsValid}" Value="False">
+                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <TextBlock Text="{Binding ComponentDetailStatus}" TextWrapping="Wrap" FontSize="10"
+                                                   Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"
+                                                   AutomationProperties.Name="Component geometry readout" />
+
+                                        <TextBlock Text="Static component · no editable parameters" FontSize="10"
+                                                   Style="{DynamicResource MutedText}" Margin="0,4,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasComponentParameters}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- actions -->
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Content="Preview" Command="{Binding PreviewComponentCommand}"
+                                            Style="{StaticResource ToolbarButton}" Padding="8,4"
+                                            AutomationProperties.Name="Measure the selected component without inserting it"
+                                            ToolTip="Builds the real mesh and reports its measured size and volume. Inserts nothing." />
+                                    <Button Grid.Column="2" Content="Insert into Rhino" Command="{Binding InsertComponentCommand}"
+                                            Style="{StaticResource ToolbarButton}" Padding="8,4"
+                                            AutomationProperties.Name="Insert the selected component into Rhino"
+                                            ToolTip="Requires a confirmation naming the document, revision and measured size" />
+                                    <Button Grid.Column="4" Content="Regenerate" Command="{Binding RegenerateComponentCommand}"
+                                            Style="{StaticResource ToolbarButton}" Padding="8,4"
+                                            AutomationProperties.Name="Regenerate the inserted component with the current parameters"
+                                            ToolTip="Replaces the managed objects for the inserted instance; the new geometry is validated before the old is removed" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="RENAME TO" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ComponentRenameText, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="120" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="New component name" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="Rename" Command="{Binding RenameComponentCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Rename the selected component" />
+                                    <Button Grid.Column="4" Content="Duplicate" Command="{Binding DuplicateComponentCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Duplicate the selected component under a new id" />
+                                    <Button Grid.Column="6" Content="Delete" Command="{Binding DeleteComponentCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Delete the selected component from the library"
+                                            ToolTip="Stored parts only; shipped components cannot be deleted" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="PLACEMENT" Style="{StaticResource EyebrowText}" />
+                                        <ComboBox ItemsSource="{Binding ComponentPlacementOptions}"
+                                                  SelectedItem="{Binding SelectedComponentPlacement}" Margin="0,3,0,0"
+                                                  AutomationProperties.Name="Component insertion placement" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="Save version" Command="{Binding SaveComponentCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Save the current parameters as a new component version"
+                                            ToolTip="Publishes a new version so designs already saved resolve to the earlier geometry" />
+                                    <Button Grid.Column="4" Content="Inspect document" Command="{Binding InspectComponentsCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="List library components already in the Rhino document" />
+                                </Grid>
+
+                                <TextBlock Text="{Binding ComponentLibraryStatus}" TextWrapping="Wrap" FontSize="10"
+                                           Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,6"
+                                           AutomationProperties.Name="Component library status" />
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding ComponentLastResult}" TextWrapping="Wrap"
+                                           FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
+                                           AutomationProperties.Name="Last component operation result" />
+
+                                <!-- assistant -->
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10,0,8" />
+                                <TextBlock Text="ASK FOR A PART" Style="{StaticResource EyebrowText}" />
+                                <TextBlock Text="Describe what you need. The assistant recommends components from this library and never inserts anything: insertion always needs your confirmation."
+                                           Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,3,0,6" />
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Text="{Binding ComponentAiRequest, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="400" AutomationProperties.Name="Describe the component you need"
+                                             ToolTip="For example: four claw setting for a round stone" />
+                                    <Button Grid.Column="2" Content="Suggest" Command="{Binding RecommendComponentsCommand}"
+                                            Style="{StaticResource ToolbarButton}" Padding="8,4"
+                                            AutomationProperties.Name="Recommend components for the request" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding ComponentRecommendations}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource PanelRaisedBrush}" CornerRadius="4"
+                                                    Padding="8,4" Margin="0,0,0,4">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Component.Metadata.Name}" FontSize="10" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Reason}" FontSize="9" TextWrapping="Wrap"
+                                                               Style="{DynamicResource MutedText}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,16,0,0">
                             <StackPanel>
