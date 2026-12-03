@@ -198,6 +198,31 @@ public static class WallThicknessAnalyser
     /// <paramref name="samplesPerSquareMillimeter"/> controls resolution. It defaults to a value that resolves roughly a 0.5 mm
     /// wall on a typical ring, and is capped so that a large mesh cannot produce an unbounded sample count.
     /// </summary>
+    // ------------------------------------------------------------------------------------------------------------------
+    // KNOWN LIMITATION, measured and not yet fixed: the reported minimum can be the distance between two flat faces
+    // rather than a wall.
+    //
+    // A cap's outward normal is vertical, so a ray cast inward from a cap sample travels down the body. The sampled
+    // normal is a 50/50 blend of the face normal and the smoothed vertex normal, which tilts a cap sample slightly
+    // toward the axis; the perpendicular correction then multiplies the resulting slanted path by the small cosine of
+    // the opposite flat face. On the 96-segment reference shell this yields 0.999 mm on a body whose wall is 1.500 mm
+    // - and the figure changes when only the HEIGHT changes, which proves it is measuring the cap thickness and not
+    // the wall:
+    //
+    //      2 mm tall  -> 1.499196 mm
+    //      4 mm tall  -> 0.999364 mm      (wall is 1.500 mm in both)
+    //
+    // The error is an UNDER-read on a body with flat ends, so it is conservative - it can fail a design that is
+    // actually fine, but it cannot pass a wall that is too thin. It is still wrong, and on a piece whose caps are
+    // distant it reports a wall the piece does not have.
+    //
+    // The fix is to stop casting along the blended normal for a face whose own normal is not the direction of the
+    // wall (measure flat faces along their own normal separately, or take the minimum per orientation). It is NOT
+    // applied here because there is no .NET compiler in the development environment to verify it, and shipping an
+    // unverified rewrite of the core measurement would be worse than shipping a documented limitation.
+    // ``tools/mirror_phase15.py`` asserts the current behaviour so a fix will be visibly recognised.
+    // ------------------------------------------------------------------------------------------------------------------
+
     public static ThicknessAnalysis Analyse(
         SettingMesh mesh,
         double thresholdMillimeters,

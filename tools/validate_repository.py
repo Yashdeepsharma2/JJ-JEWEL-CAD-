@@ -29,6 +29,11 @@ VALIDATORS = (
     "validate_phase13.py",
     "validate_phase14.py",
     "validate_phase15.py",
+    # Not a static check: a Python port of the Phase 15 geometry and rules that actually executes, because there is no
+    # .NET toolchain here. It was previously kept in a gitignored scratch directory and was destroyed by an environment
+    # reset, which silently removed the only behavioural evidence the phase had. It lives here now so it runs on every
+    # repository check and cannot be lost again.
+    "mirror_phase15.py",
     "validate_project_foundation.py",
     # Not phase validators: cross-file C# checks that a per-file parse cannot
     # perform. A duplicate member across partial parts (CS0111) and a wrong

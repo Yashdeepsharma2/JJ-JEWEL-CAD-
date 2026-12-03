@@ -74,3 +74,63 @@ The validator was itself mutation-tested: eleven defect classes were injected on
 It found twenty-plus real defects while the phase was being written — invalid enum names in four choice lists, an empty
 `Bracelet` category, seventeen controls that no renderer read, and a ring band that closed perfectly but was inside-out.
 No .NET SDK, WPF or Rhino is present, so no build, execution or geometry claim is made.
+
+## Phase 14 progress (request-specific, separate from the PDF plan)
+
+| Task | Status | Evidence | Not done |
+|---:|---|---|---|
+| T01–T05 | Source | Text engine: font parsing, counter resolution by nesting, raised/recessed/flush solids, validated closed curves, placement on planar/cylindrical/arc geometry with arc-length fidelity, nameplate sizing from measured lettering | No compile, no Rhino execution |
+| T06–T09 | Source | `text.operation.execute` at protocol minor version 10, typed request/result contracts, approval gate for destructive operations, client and host version gates | Not executed in a live session |
+| T10 | Not complete | `validate_phase14.py` passes; gaps listed below | Full sweep requires a toolchain |
+
+Gaps recorded at close: engrave/recessed paths are planar only; `ImportLogo` is refused rather than implemented; there is no
+dedicated WPF text workspace; the Phase-14 report document was not written.
+
+## Phase 15 progress (request-specific, separate from the PDF plan)
+
+**Manufacturing parameters and CAD design validation engine.** The distinguishing requirement of this phase is that four
+different claims stay separate: geometrically valid CAD, satisfying configured constraints, appearing suitable for a chosen
+manufacturing workflow, and requiring expert inspection. The engine never raises the third claim on its own, and every report
+carries a disclaimer stating what it is not.
+
+| Task | Status | Evidence | Not done |
+|---:|---|---|---|
+| T01 | Source | `Manufacturing/ValidationFinding.cs`, `ManufacturingRule.cs`, `ManufacturingProfile.cs`, `ManufacturingValidationEngine.cs`: severity/category model, versioned rules, coverage gaps, reproducibility key and digest, record of every parameter and rule version used, selection-or-document scope | No compile |
+| T02 | Source | `JewelleryMaterial.cs`: gold (yellow/white/rose by karat), silver, platinum, palladium and custom; density is unit-aware (g/cm³ in, mm³→g out); nominal-versus-certified confidence with a required source for certified figures; catalogue with plausibility screening; versioning | No supplier data available, so all 11 shipped materials are `NominalReference` |
+| T03 | Source | `StandardProfiles.cs` (6 guidance profiles), `WallThicknessAnalyser.cs`: 0.8/0.7/0.5/0.9/0.6 mm walls per category, prong diameters, clearance, channel and pavé spacing, measured-versus-limit on every finding | No `dotnet test` |
+| T04 | Source | `GeometryIntegrityInspector.cs`: open edges, non-manifold edges, degenerate triangles, self-intersections (with an honest `-1` = not checked), duplicates, signed volume, winding; `RhinoManufacturingInspector.cs` defers to `Brep.IsValid`/`Brep.IsSolid` | Safe repair with rollback is **not implemented** |
+| T05 | Source | `StoneSettingValidator.cs`: seat bearing and coverage, prong contact, bezel wall, channel depth, pavé spacing, collisions and unsupported contacts, aggregated worst-case across stones with per-feature gating | No visual markers; no representative ring/pendant/earring/bracelet test geometry |
+| T06 | Source | `WeightEstimation.cs`: model metal, gemstone (null not zero), model total, production metal, measured weight, each with a `BasisStatement`; documented formula and unit conversion | No uncertainty interval beyond the stated assumptions |
+| T07 | Source | Six `ApplicationDefault` guidance profiles; authority statements; effective dates; provenance keys; `profile.not_current` and `profile.no_rules` findings | Admin-published org profiles, customer private profiles with permissions, and import/export are **not implemented** |
+| T08 | Source | `ValidationWorkspaceViewModel.cs` and `CustomerMainViewModel.Validation.cs`: findings list, severity filters, measured-versus-limit display, before/after comparison, honest unavailable state; `validation.operation.execute` at protocol minor 11 | Locate-in-Rhino and marker/highlighting are **not wired**; never rendered |
+| T09 | Not started | — | AI-assisted corrections: explain, propose, approve, allow-listed ops, revalidate, undo |
+| T10 | Not complete | This table, the validator and the test suite below | Full sweep requires a toolchain |
+
+Static: `validate_phase15.py` runs ~110 checks over the ten domain files plus the wire path and the workspace,
+including test-suite presence and the specific claim-ladder assertions. It is wired into `validate_repository.py` alongside
+the fifteen earlier phase validators and the two cross-file C# checks, all passing.
+
+Mirrored behaviour (no .NET toolchain, so these are Python ports of the C# logic, not the C# itself):
+`tools/mirror_phase15.py`, **38 checks, 0 failures**, now committed and executed by `validate_repository.py` on every run.
+It previously lived in a gitignored `.scratch/` directory and was erased by an environment reset — a measurement that cannot
+be re-run is not a measurement, so it lives in `tools/` now.
+
+Rebuilding it from scratch found a real defect: on the reference shell the reported minimum wall **changes when only the
+height changes** (2 mm tall reads 1.499196 mm, 4 mm tall reads 0.999364 mm, wall is 1.5 mm in both). The figure tracks the
+cap thickness, not the wall, because a cap's vertical normal is blended with the smoothed vertex normal and the resulting
+slanted ray is corrected against the opposite flat face. It is a conservative under-read, documented in the analyser source,
+asserted by the mirror, and **not fixed** — there is no .NET compiler here to verify a rewrite of the core measurement.
+
+Written but never compiled: 61 domain tests and 24 workspace tests. They have been reconciled member by member against the
+committed sources — every constructor, property and method they call was dumped from the source rather than assumed — but no
+compiler has seen them.
+
+The validator was mutation-tested: a consolidated sweep of **ten defect classes** injected one at a time, all **10 caught**.
+Getting there exposed three faults in the checks and the tests themselves rather than in the code they were meant to guard:
+
+- a shell-winding check that encoded the *old* buggy pattern, so reverting the fix still passed;
+- an unavailable-transport check that matched a phrase in a different method, so gutting the command into a silent no-op
+  still passed;
+- a mutation script whose replacement left the code uncompilable rather than wrong, which made a working check look broken.
+
+Each was fixed and re-verified. The sweep is now a single script so a future phase can re-run all ten in one command.

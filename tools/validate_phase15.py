@@ -477,6 +477,38 @@ if not re.search(r'public bool IsValidationAvailable', partial):
 if not re.search(r'_validationIncludeAssembly\s*\?\s*RhinoValidationOperationKind\.ValidateAssembly', partial):
     fail("the validation request does not derive its scope and operation from the same choice")
 
+# ---------------------------------------------------------------- the behavioural evidence is committed
+#
+# The Phase 15 geometry mirrors were once kept in a gitignored .scratch directory. An environment reset erased it and the
+# only behavioural evidence this phase had disappeared without a single failing check. These assert that cannot recur: the
+# mirror must exist in tools/, must be executable, and must be wired into the repository validator.
+mirror = ROOT / "tools" / "mirror_phase15.py"
+if not mirror.exists():
+    fail("the behavioural mirror tools/mirror_phase15.py is missing; without a .NET toolchain it is the only thing that "
+         "executes the phase's geometry")
+else:
+    mirror_text = mirror.read_text(encoding="utf-8")
+    for required in ("def test_thickness", "def test_integrity", "def test_settings"):
+        if required not in mirror_text:
+            fail(f"the mirror does not define {required.split()[-1]}; a group of checks has been dropped")
+    # The known wall-thickness defect must stay recorded, not quietly asserted away when it is fixed.
+    if "KNOWN DEFECT" not in mirror_text:
+        fail("the mirror no longer records the known cap-versus-wall defect in the thickness analyser")
+    if "measured wall does not exceed the true wall" not in mirror_text:
+        fail("the mirror no longer asserts that a measured wall never exceeds the true wall, which is the check that "
+             "stops an over-read from passing a thin wall")
+
+repository = (ROOT / "tools" / "validate_repository.py").read_text()
+if "mirror_phase15.py" not in repository:
+    fail("the behavioural mirror is not wired into validate_repository.py, so it would stop running and nothing would "
+         "notice")
+
+# The limitation must be recorded where a maintainer will see it, not only in a report.
+analyser = (MF / "WallThicknessAnalyser.cs").read_text()
+if "KNOWN LIMITATION" not in analyser:
+    fail("the cap-versus-wall limitation is not recorded in WallThicknessAnalyser.cs, so the next maintainer would see "
+         "the behaviour as correct")
+
 for problem in FAIL:
     print("  - " + problem)
 print(f"Phase 15 checks: {len(FAIL)} problems across {len(sources)} domain files")
