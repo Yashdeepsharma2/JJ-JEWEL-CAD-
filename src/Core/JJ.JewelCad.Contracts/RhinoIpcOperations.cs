@@ -26,6 +26,8 @@ public static class RhinoIpcOperations
     public const int TextOperationsMinimumMinorVersion = 10;
     public const string ValidationOperationExecute = "validation.operation.execute";
     public const int ValidationOperationsMinimumMinorVersion = 11;
+    public const string MeasurementOperationExecute = "measurement.operation.execute";
+    public const int MeasurementOperationsMinimumMinorVersion = 12;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

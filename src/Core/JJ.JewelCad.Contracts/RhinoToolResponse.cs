@@ -25,7 +25,8 @@ public sealed class RhinoToolResponse
         RhinoSurfaceResult? surfaceResult = null,
         RhinoComponentResult? componentResult = null,
         RhinoTextResult? textResult = null,
-        RhinoValidationResult? validationResult = null)
+        RhinoValidationResult? validationResult = null,
+        RhinoMeasurementResult? measurementResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -49,6 +50,7 @@ public sealed class RhinoToolResponse
         ComponentResult = componentResult;
         TextResult = textResult;
         ValidationResult = validationResult;
+        MeasurementResult = measurementResult;
     }
 
     public string? DocumentId { get; }
@@ -79,4 +81,7 @@ public sealed class RhinoToolResponse
 
     /// <summary>The manufacturing-validation result, when the operation was a validation run.</summary>
     public RhinoValidationResult? ValidationResult { get; }
+
+    /// <summary>The measurements produced by a measurement request.</summary>
+    public RhinoMeasurementResult? MeasurementResult { get; }
 }
