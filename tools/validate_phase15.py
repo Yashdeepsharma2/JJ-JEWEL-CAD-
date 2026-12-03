@@ -342,6 +342,85 @@ else:
     if error_assertions < 8:
         fail(f"only {error_assertions} tests assert that invalid input is refused; the guards are mostly untested")
 
+# ---------------------------------------------------------------- the validation surface is wired end to end
+#
+# A domain engine with no way to reach it is not a feature. These check that a request can travel from the client to the host,
+# run the rules against live geometry, and come back with a result -- and that a version mismatch is reported rather than
+# silently answered with "unsupported operation".
+CONTRACTS = ROOT / "src" / "Core" / "JJ.JewelCad.Contracts"
+PLUGIN = ROOT / "src" / "Rhino" / "JJ.JewelCad.RhinoPlugin"
+INFRA = ROOT / "src" / "Infrastructure" / "JJ.JewelCad.Infrastructure" / "Http"
+
+ops_text = (CONTRACTS / "RhinoIpcOperations.cs").read_text()
+if not re.search(r'ValidationOperationExecute\s*=\s*"validation\.operation\.execute"', ops_text):
+    fail("RhinoIpcOperations does not declare validation.operation.execute")
+if not re.search(r'ValidationOperationsMinimumMinorVersion\s*=\s*11', ops_text):
+    fail("the validation operation is not gated at protocol minor version 11")
+
+envelope_text = (CONTRACTS / "IpcEnvelope.cs").read_text()
+minor = re.search(r'CurrentMinorVersion\s*=\s*(\d+)', envelope_text)
+if minor is None or int(minor.group(1)) < 11:
+    fail("IpcEnvelope.CurrentMinorVersion is below 11, so validation could never be negotiated")
+
+# The result must carry the disclaimer itself rather than leaving a client to add it at render time.
+validation_request_text = (CONTRACTS / "RhinoValidationRequest.cs").read_text()
+if "Disclaimer" not in validation_request_text:
+    fail("the validation result does not carry the disclaimer, so a client that omitted it would present a "
+         "validation result without one")
+if not re.search(r'public bool IsActionable => GeometryIsValid && CoverageGapCount == 0', validation_request_text):
+    fail("the result's actionable flag does not require both valid geometry and complete coverage")
+# The REQUEST must not be able to carry measurements or findings: a client that could send its own numbers could send
+# comfortable ones. Scoped to the request class - the result DTO legitimately carries Measured and Minimum, and checking the
+# whole file for the word flagged the very field that makes a finding auditable.
+request_class = re.search(
+    r'public sealed class RhinoValidationRequest\b(.*?)\n}\n', validation_request_text, re.S)
+if request_class is None:
+    fail("RhinoValidationRequest class could not be located")
+else:
+    body = request_class.group(1)
+    for forbidden in ("public double? Measured", "public IReadOnlyList<RhinoValidationFindingDto> Findings"):
+        if forbidden in body:
+            fail(f"RhinoValidationRequest declares '{forbidden}', so a client could dictate what was measured")
+    # And the result must actually carry the measurement, or a finding cannot show the arithmetic.
+    if "public double? Measured { get; }" not in validation_request_text:
+        fail("the result DTO does not carry the measured value, so a finding cannot show measured-vs-limit")
+
+# Every typed payload must be counted by the "exactly one payload" check, or its requests fail before dispatch.
+tool_request_text = (CONTRACTS / "RhinoToolRequest.cs").read_text()
+count_block = re.search(r'var payloadCount = (.*?);', tool_request_text, re.S)
+if count_block is None:
+    fail("RhinoToolRequest no longer counts its payloads, so a two-payload request would be accepted")
+else:
+    counted = set(re.findall(r'\((\w+) is null \? 0 : 1\)', count_block.group(1)))
+    declared = set(re.findall(r'public Rhino\w+Request\? (\w+) \{ get; \}', tool_request_text))
+    uncounted = declared - counted
+    if uncounted:
+        fail("payloads declared but not counted by the 'exactly one payload' guard: " + ", ".join(sorted(uncounted)) +
+             " -- every request carrying one would be rejected before reaching its handler")
+
+# The host must gate on the protocol version and must not fall through to a handler.
+dispatcher_text = (PLUGIN / "RhinoIpcDispatcher.cs").read_text()
+if not re.search(r'ValidationOperationExecute &&\s*\n\s*request\.MinorVersion < RhinoIpcOperations\.ValidationOperationsMinimumMinorVersion', dispatcher_text):
+    fail("the host does not gate validation on the negotiated protocol version")
+if not re.search(r'internal IpcResponse<RhinoToolResponse> ExecuteValidation\(', dispatcher_text):
+    fail("the dispatcher has no ExecuteValidation handler")
+# A service that returned an empty successful result when it inspected nothing would be the worst possible failure.
+service_text = (PLUGIN / "RhinoValidationCommandService.cs").read_text()
+if not re.search(r'return \(null,\s*\n?\s*"Nothing was inspected', service_text):
+    fail("the validation service does not refuse with an error when it inspected nothing, so an empty run could read "
+         "as a pass")
+if not re.search(r'was not found\. Nothing was validated rather than falling back', service_text):
+    fail("an unknown profile does not fail the request, so a report could be labelled with a profile never applied")
+if not re.search(r'was not found in this document\. Nothing was validated', service_text):
+    fail("a missing target does not fail the request, so a partial result could be read as a complete one")
+if re.search(r'document\.Objects\.Find\W', service_text):
+    fail("the service calls Objects.Find, which does not exist; the codebase uses Objects.FindId")
+
+# The client must tell the user the plugin is too old rather than letting the host answer "unsupported operation".
+client_text = (INFRA / "NamedPipeRhinoClient.cs").read_text()
+if not re.search(r'ValidationOperationExecute &&\s*\n\s*welcome\.MinorVersion < RhinoIpcOperations\.ValidationOperationsMinimumMinorVersion', client_text):
+    fail("the desktop client does not check the negotiated version before sending a validation request")
+
 for problem in FAIL:
     print("  - " + problem)
 print(f"Phase 15 checks: {len(FAIL)} problems across {len(sources)} domain files")
