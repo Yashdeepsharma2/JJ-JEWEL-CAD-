@@ -87,6 +87,11 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.ValidationOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteValidation(request, document!, token)),
 
+            // Measurement is a read: it needs a document and never an approval, because measuring geometry cannot change it.
+            [RhinoIpcOperations.MeasurementOperationExecute] = new(
+                RhinoIpcOperations.MeasurementOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteMeasurement(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

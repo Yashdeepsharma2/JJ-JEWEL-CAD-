@@ -92,6 +92,7 @@ public sealed class JJJewelCadPlugin : PlugIn
 
             // Validation takes only a logger: it inspects the document it is handed and holds no state between runs.
             services.AddSingleton<RhinoValidationCommandService>();
+            services.AddSingleton<RhinoMeasurementCommandService>();
 
             services.AddSingleton<RhinoIpcDispatcher>();
             services.AddSingleton<RhinoIpcServer>();

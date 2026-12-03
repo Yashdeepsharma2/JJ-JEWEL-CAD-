@@ -26,6 +26,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoComponentCommandService _component;
     private readonly RhinoTextCommandService _text;
     private readonly RhinoValidationCommandService _validation;
+    private readonly RhinoMeasurementCommandService _measurement;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -43,6 +44,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoComponentCommandService component,
         RhinoTextCommandService text,
         RhinoValidationCommandService validation,
+        RhinoMeasurementCommandService measurement,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -57,6 +59,7 @@ internal sealed class RhinoIpcDispatcher
         _component = component ?? throw new ArgumentNullException(nameof(component));
         _text = text ?? throw new ArgumentNullException(nameof(text));
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));
+        _measurement = measurement ?? throw new ArgumentNullException(nameof(measurement));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -96,6 +99,10 @@ internal sealed class RhinoIpcDispatcher
         if (request.Operation == RhinoIpcOperations.TextOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.TextOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed text operations require protocol minor version 10 or later.");
+        if (request.Operation == RhinoIpcOperations.MeasurementOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.MeasurementOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable",
+                $"Measurement requires protocol minor version {RhinoIpcOperations.MeasurementOperationsMinimumMinorVersion} or later.");
         if (request.Operation == RhinoIpcOperations.ComponentOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.ComponentOperationsMinimumMinorVersion)
             return Failure(request, "ipc.version.unsupported",
@@ -349,6 +356,45 @@ internal sealed class RhinoIpcDispatcher
                 error ?? "The validation produced no result, so nothing is known about this design.");
 
         return Success(request, CreateResponse(document, validationResult: result));
+    }
+
+    /// <summary>
+    /// Runs a measurement request against the live document.
+    ///
+    /// Measurement is a read, so there is no approval path and no change record. What there is, is the same discipline as
+    /// validation: a host failure is a failure to measure, never a result with no measurements that a caller could read as
+    /// "nothing to report".
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteMeasurement(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var measurementRequest = request.Payload.Measurement!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The measurement was cancelled before it started.");
+
+        RhinoMeasurementResult? result;
+        string? error;
+        try
+        {
+            (result, error) = _measurement.Execute(document, measurementRequest);
+        }
+        catch (Exception exception)
+        {
+            // The measurement service walks arbitrary geometry. A failure there is a failure to measure, and must not surface
+            // as a result containing no measurements.
+            _logger.LogError(new EventId(4302, "MeasurementDispatchFailed"), exception,
+                "A measurement request could not complete.");
+            return Failure(request, "measurement.failed",
+                "The measurement could not complete, so nothing is known about this geometry. " + exception.Message);
+        }
+
+        if (result is null)
+            return Failure(request, "measurement.unavailable",
+                error ?? "The measurement produced no result, so nothing is known about this geometry.");
+
+        return Success(request, CreateResponse(document, measurementResult: result));
     }
 
     /// <summary>
@@ -708,7 +754,8 @@ internal sealed class RhinoIpcDispatcher
         RhinoSurfaceResult? surfaceResult = null,
         RhinoComponentResult? componentResult = null,
         RhinoTextResult? textResult = null,
-        RhinoValidationResult? validationResult = null)
+        RhinoValidationResult? validationResult = null,
+        RhinoMeasurementResult? measurementResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -731,7 +778,8 @@ internal sealed class RhinoIpcDispatcher
             surfaceResult: surfaceResult,
             componentResult: componentResult,
             textResult: textResult,
-            validationResult: validationResult);
+            validationResult: validationResult,
+            measurementResult: measurementResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));

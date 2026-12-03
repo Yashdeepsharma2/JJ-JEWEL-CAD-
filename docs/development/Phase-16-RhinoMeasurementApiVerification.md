@@ -33,6 +33,30 @@ the signature says from what still needs a live check.
 | `Brep.IsValid` | **Inconclusive.** `opennurbs_brep.cs` declares `IsValidTopology(out string)`, `IsValidGeometry(out string)` and `IsValidTolerancesAndFlags(out string)`, but not a plain `IsValid`. `GeometryBase` in the rhino3dm binding does not declare `IsValid` either — so its absence is **not** evidence that RhinoCommon lacks it, because rhino3dm is a deliberately reduced subset of RhinoCommon. RhinoCommon's `GeometryBase` is widely documented as exposing `IsValid` | Guard before measuring the Brep | Must be settled at the first compile. Phase 16 adds no new reliance on it: new guards use `IsSolid` (declared on `Brep`, verified above). Existing Phase 15 calls are left untouched |
 | `Brep.GetBoundingBox(bool)` | Not re-examined this session; Phase 15 uses the object bounding box through `RhinoObject` | Overall object dimensions | Live check with a rotated body: a bounding box in world axes is the overall size, an oriented box is not |
 
+
+## Additional APIs used by the host adapter
+
+These were verified during the adapter's implementation and added to the list the static validator checks against.
+
+| API | Verified signature | Use | Still needs a live host |
+|---|---|---|---|
+| `AreaMassProperties : IDisposable` | `public class AreaMassProperties : IDisposable` in `opennurbs_massprop.cs` | The adapter disposes every `AreaMassProperties` it obtains, so a per-object measure does not leak native memory in a long Rhino session | Confirm disposal is safe on a `Compute` that returned an object, and on repeat calls |
+| `AreaMassProperties.Compute(Mesh)` | `public static AreaMassProperties Compute(Mesh mesh)` | Mesh area | That the value equals the sum of the triangle areas |
+| `Mesh.IsClosed` | `public bool IsClosed` in `opennurbs_mesh.cs` | Guard before a mesh volume | That a mesh exported from a Brep reports closed when the Brep is solid |
+| `Brep.Edges`, `BrepEdge.DuplicateCurve()` | Not re-examined this session; `Brep.Edges` is already used by `RhinoSurfaceCommandService` | Ring inner and outer diameter from the circular edges of a body | Compile, and confirm that a ring band built by Phase 05 has exactly two circular edges |
+| `Curve.TryGetCircle(out Circle, double)` | `public bool TryGetCircle(out Circle circle, double tolerance)` | Radius and diameter | As above: a 96-sided NURBS profile must **fail** this call, or the ring diameter will be reported for a shape that has none |
+
+### Deliberate omissions, and why
+
+Two things the adapter does **not** do, recorded so a later reader does not add them thinking they were forgotten:
+
+1. **`EdgeIndex` is not used.** It appeared in the first draft to describe which edge a diameter came from, but it is not in the
+   inspected OpenNURBS source and nothing in this repository uses it. The edge's radius identifies it uniquely for the purpose,
+   and an unverified property is not worth a compile risk for a description string.
+2. **No unit conversion is written locally.** The adapter calls `LengthUnitConverter`, which Phases 05–15 already use to read
+   `ModelUnitSystem`. A second interpretation of document units here would let the measurement system disagree with the
+   validation system about the size of the same document, and neither would be obviously wrong.
+
 ## The `IsValid` question, recorded rather than assumed
 
 `Brep.IsValid` did not appear as a property declaration inside `opennurbs_brep.cs`. In OpenNURBS `IsValid` belongs to the base
