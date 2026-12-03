@@ -27,7 +27,7 @@ not that this project compiles or that the host behaves as described.
 | Task | Scope | State | Evidence |
 |---|---|---|---|
 | T01 | Domain architecture: NURBS/SubD abstractions, control points and nets, continuity requirements, sweep/loft/blend/fillet configuration, validation results, generation and regeneration interfaces, stable ids, component-level editing, no circular dependencies, documented limits | Source complete | 11 files, `Surfaces/`, all in `namespace JJ.JewelCad.Domain`; dependency direction unchanged (Domain references nothing); limits in `AdvancedGeometryBounds` |
-| T02 | NURBS curves: creation from degree/control points/interpolation, rebuild, degree adjustment, knots and parameters, join, split/trim, offset, continuity and validity analysis; open/closed, planar/spatial, length, curvature, transforms, degenerate detection, preserve the original on failure, undo and recovery, a test per operation | Partially complete | Kernel complete and measured; **join, split/trim and offset have no domain member and no test** — see Outstanding |
+| T02 | NURBS curves: creation from degree/control points/interpolation, rebuild, degree adjustment, knots and parameters, join, split/trim, offset, continuity and validity analysis; open/closed, planar/spatial, length, curvature, transforms, degenerate detection, preserve the original on failure, undo and recovery, a test per operation | Source complete | `CurveOperations` now provides exact `Split` (blossoming + de Casteljau + C⁰ chain), `Trim` by parameter, `TrimByLength` by measured arc length, `Join` with a refused gap, and `Offset` with a fold refusal. 13 authored tests. Algorithm proved in `t_curvesplit.py` (FAILURES 0). Still not compiled or executed. |
 | T03 | NURBS surfaces: from boundary curves, points, curves, control points, corner points, planar boundaries and network curves; extend, trim, split, rebuild, validate; U/V control, degree configuration, orientation, gap and overlap detection, boundary preservation, transforms, failure safety | Partially complete | Kernel, orientation, degeneracy and area complete and measured; **extend, trim and split have no domain member** — see Outstanding |
 | T04 | Sweep, loft, rail, pipe: 1-rail, 2-rail, multi-section loft, profile pipe, variable-radius pipe, extrude, revolve, network, edge curves, custom profile; section profiles, orientation, rail continuity, variable dimensions, self-intersection detection, real surfaces and solids, parameter edit and regeneration; never report a failed sweep as success | Source complete | `SweepBuilders` (5 builders), `AdvancedGeometryEngine` refusal paths, measured volumes below |
 | T05 | Continuity: G0/G1/G2, blend, edge fillet, variable-radius fillet, edge blend, match, join, analysis and reporting; boundary validation, tolerances, report unmet continuity, preserve originals, editable parameters, regenerate; no G2 claim from visual smoothness | Partially complete | `ContinuityAnalysis` measures gap/tangent/curvature and reports the achieved level; **blend, fillet, edge-blend and match builders have configuration but no builder** — see Outstanding |
@@ -140,13 +140,45 @@ the Rhino plugin; execution of the NURBS, sweep, loft, pipe, continuity, SubD, B
 | Save/reopen, undo, cancellation on a live document | Cannot run | requires the host |
 | Invalid-geometry recovery on a live document | Cannot run | the domain half is measured; the host half is not |
 
-### Source gaps inside T02, T03, T05, T08 and T09
+### Curve operations (this stretch)
+
+`CurveOperations` closes T02's join, split/trim and offset. The implementation is short, but it exists in the shape it
+does because a numerical harness refuted three simpler versions first. Those refutations are recorded because each one
+is a trap that a future change could re-introduce.
+
+| Attempt | What the harness measured | Why it was wrong |
+|---|---|---|
+| Slice the control-point window of each knot span | Pieces met, but lengths summed to 100.02 mm against 90.98 mm, and the "Bezier" endpoints were not on the curve | A span's Bézier points are **not** a window of the B-spline control points. Slicing is only valid for a C² curve with simple interior knots, and the joined or previously split curve is exactly the case where it fails |
+| Boehm knot insertion, then slice on knot multiplicity | Split point exact, pieces met exactly, but knot vectors kept coming out one element short or long | Correct in principle, but it needs six index relations that are easy to get subtly wrong, and a wrong one is silent |
+| Reassemble each side with simple interior knots | Lengths still overshot | A Bézier chain is **C⁰**, not C². Interior knots must have multiplicity equal to the degree, or the refit changes the pieces |
+
+The version that stands blossoms each span (de Boor), subdivides with de Casteljau, and reassembles as a C⁰ chain with
+multiplicity-degree interior knots. The harness then reports, at every split parameter tried:
+
+- lengths sum to the original within the length integrator's own resolution (90.98421 vs 90.98406 mm);
+- the pieces meet at 0.00e+00 mm;
+- the join lies on the original curve to 1.4e-14 mm;
+- both pieces reproduce the original curve (residual tracks the search grid, falling from 9.4e-2 to 9.4e-6 mm when the
+  search was refined, so the residual is the finder's spacing and not a geometric error).
+
+Two further findings are pinned as tests rather than comments:
+
+- **A parameter trim is not a length trim.** On a degree-1 curve with segments of 10, 15 and 15 mm, the parameter
+  midpoint keeps 17.5 mm and the length midpoint keeps 20 mm. `Trim` takes parameters and `TrimByLength` measures. The
+  harness asserts the difference is more than 1 mm rather than letting the two be confused.
+- **Trimming by splitting twice is wrong.** The second parameter belongs to the original domain, and applying it to
+  the already-trimmed piece cuts in the wrong place. `Trim` is built from spans directly, and
+  `Trim_TwiceAtParameters_MatchesASingleRange` pins the correct result.
+
+The split also verifies its own output before returning: the pieces must meet to a micron and their lengths must sum
+to the original's, or the operation throws instead of handing back two curves that are no longer the design.
+
+### Source gaps inside T03, T04, T05, T06, T08 and T09
 
 These are in scope, unfinished, and deliberately not described as done:
 
 | Gap | Task | Note |
 |---|---|---|
-| Curve join, split/trim, offset | T02 | `NurbsCurve3` has no join, split or offset member and no test |
 | Surface extend, trim, split, rebuild | T03 | `NurbsSurface4` has no extend, trim, split or rebuild member; reconstruction exists only as `ControlNet` and `NurbsSurface4` construction |
 | Surface from boundary curves, corner points, network curves, planar regions | T03 | only control net and loft sections are wired; no network-surface or planar-boundary constructor |
 | Blend, edge fillet, variable-radius fillet, edge blend, match, join builders | T05 | `BlendConfiguration` validates parameters but no builder consumes it |
@@ -166,7 +198,7 @@ These are in scope, unfinished, and deliberately not described as done:
 2. Run the three new suites and repair the failures. `AdvancedGeometryEngineTests` has never executed at all.
 3. Build and load the plugin in Rhino 8, then, with a real document open, create one of each advanced category and
    record the object types, the measured volumes and the continuity numbers from Rhino itself.
-4. Close the source gaps in the table above, in this order: T02 join/split/offset, T03 extend/trim/split and network
+4. Close the source gaps still in the table above, starting with T03 extend/trim/split and network
    construction, T05 blend and fillet builders, T04 extrude and 2-rail sweep, T06 cage editing, T08 placement, T09
    repair and Boolean panels.
 5. Only then write the T10 sweep, walking each defect class in the plan with a recorded result.

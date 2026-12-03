@@ -383,9 +383,75 @@ def main() -> int:
         "The_operation_key_is_deterministic_and_stable",
     ], "surface protocol tests")
 
+    # ---------------------------------------------------------------- curve operations
+    require("src/Core/JJ.JewelCad.Domain/Surfaces/CurveOperations.cs", [
+        "public static class CurveOperations",
+        "public static (NurbsCurve3 Left, NurbsCurve3 Right) Split(",
+        "public static NurbsCurve3 Trim(",
+        "public static NurbsCurve3 TrimByLength(",
+        "public static NurbsCurve3 Join(",
+        "public static NurbsCurve3 Offset(",
+        # The split must be exact: blossoming extracts Bezier spans, de Casteljau subdivides, a C0 chain
+        # reassembles. Slicing control points is wrong the moment an interior knot has multiplicity.
+        "private static List<BezierSpan> BezierSpans(",
+        "private static SurfacePoint3 Blossom(",
+        "private static NurbsCurve3 ChainCurve(",
+        "private static (SurfacePoint3[] Left, SurfacePoint3[] Right) Subdivide(",
+        "public const int MaximumPieces = 64;",
+    ], "curve operations")
+
+    # A split that does not verify its own result is a split that can leave an invisible gap.
+    require("src/Core/JJ.JewelCad.Domain/Surfaces/CurveOperations.cs", [
+        "The split pieces do not meet",
+        "The split pieces measure",
+    ], "curve split self-verification")
+
+    # A join must refuse a gap rather than close it, and must not smooth a corner.
+    require("src/Core/JJ.JewelCad.Domain/Surfaces/CurveOperations.cs", [
+        "The gap is not closed automatically",
+        "same degree",
+    ], "curve join refusals")
+
+    # An offset must refuse rather than fold through itself.
+    require("src/Core/JJ.JewelCad.Domain/Surfaces/CurveOperations.cs", [
+        "curvature radius",
+        "would fold through itself",
+    ], "curve offset refusal")
+
+    # Parameter trims and length trims are different operations and must stay separately named.
+    require("src/Core/JJ.JewelCad.Domain/Surfaces/CurveOperations.cs", [
+        "Parameters, not lengths",
+        "Trims to an arc length",
+    ], "parameter versus length trim")
+
+    require("tests/JJ.JewelCad.Application.Tests/CurveOperationsTests.cs", [
+        "public class CurveOperationsTests",
+        "Split_ReturnsTwoPiecesWhoseLengthsSumToTheOriginal",
+        "Split_PiecesMeetExactly_AndAtTheRequestedParameter",
+        "Split_OnAC1Curve_StillReproducesTheOriginal",
+        "Split_RefusesAParameterAtOrOutsideTheDomain",
+        "Split_ProducesValidKnotVectors",
+        "Join_RefusesAGapLargerThanTheTolerance",
+        "Join_DoesNotSmoothACorner",
+        "SplitThenJoin_RestoresTheOriginalLength",
+        "Trim_TwiceAtParameters_MatchesASingleRange",
+        "TrimByLength_TrimsByLengthNotByParameter",
+        "Offset_OfAStraightLineIsAParallelLineAtTheRequestedDistance",
+        "Offset_RefusesWhenItWouldFoldThroughItself",
+    ], "curve operations tests")
+
+    # Spans are public because an exact split has to subdivide within one, and a caller outside the curve needs them.
+    require("src/Core/JJ.JewelCad.Domain/Surfaces/NurbsCurve3.cs", [
+        "public IReadOnlyList<(double Lower, double Upper)> Spans",
+        "private List<(double Lower, double Upper)> DistinctSpans()",
+    ], "curve span exposure")
+
     # ---------------------------------------------------------------- report
     require("docs/development/Phase-11-Report.md", [
         "T01", "T10", "not executed",
+        # The report must keep naming the gaps rather than only listing what works.
+        "T02", "T03",
+        "Source gaps",
     ], "phase 11 report")
 
     print()

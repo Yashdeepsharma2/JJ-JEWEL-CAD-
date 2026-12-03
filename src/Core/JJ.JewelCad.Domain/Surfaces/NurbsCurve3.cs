@@ -181,6 +181,12 @@ public sealed class NurbsCurve3
         return total;
     }
 
+    /// <summary>
+    /// The knot spans that have non-zero width, as (start, end) parameter pairs. Public because an exact split has to
+    /// subdivide <em>within</em> one span: inserting a knot across a span boundary would change the curve.
+    /// </summary>
+    public IReadOnlyList<(double Lower, double Upper)> Spans => DistinctSpans().AsReadOnly();
+
     private List<(double Lower, double Upper)> DistinctSpans()
     {
         var spans = new List<(double, double)>();
