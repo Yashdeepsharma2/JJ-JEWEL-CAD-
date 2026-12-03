@@ -277,9 +277,15 @@ else:
 
     # At least one guard must reject a stray Measurement payload: a validation request carrying a measurement must not be
     # accepted as a validation.
-    if request.count("Measurement is not null") < 15:
+    if request.count("Measurement is not null") < 17:
         fail(f"only {request.count('Measurement is not null')} operation guards reject a stray Measurement payload; "
              "every other operation must refuse it or a client could smuggle a measurement under another operation")
+
+    # The view payload is new in this phase. A request carrying a View must be refused by every other operation, or a
+    # caller could smuggle a view under a measurement and have it dispatched as one.
+    if request.count("View is not null") < 17:
+        fail(f"only {request.count('View is not null')} operation guards reject a stray View payload; every other "
+             "operation must refuse it")
 
 # ---------------------------------------------------------------- the operation is registered and gated
 
@@ -293,6 +299,40 @@ if minimum is None:
 
 if "public const string MeasurementOperationExecute" in operations and "\"measurement.operation.execute\"" not in operations:
     fail("the measurement operation constant's value is not the expected wire identifier")
+
+if "ViewOperationExecute" not in operations:
+    fail("the view operation is not registered in RhinoIpcOperations, so no drawing view can be requested over IPC")
+
+view_minimum = re.search(r"ViewOperationsMinimumMinorVersion = (\d+)", operations)
+if view_minimum is None:
+    fail("the view operation has no minimum protocol version, so an old plugin would receive an unknown operation")
+
+# A view bumps the protocol. Splitting it into an existing minor instead would let a minor-12 plugin answer a view request
+# it knows nothing about, and the user would see "unsupported" for a view they believe was drawn.
+envelope = read(CONTRACTS / "IpcEnvelope.cs")
+current_minor = re.search(r"CurrentMinorVersion = (\d+);", envelope)
+if current_minor is None:
+    fail("IpcEnvelope has no current minor version")
+elif view_minimum is not None and int(current_minor.group(1)) < int(view_minimum.group(1)):
+    fail(f"the view operation needs minor {view_minimum.group(1)} but the envelope still declares "
+         f"{current_minor.group(1)}, so the operation could never be requested at its own version")
+
+if "public const string ViewOperationExecute" in operations and "\"view.operation.execute\"" not in operations:
+    fail("the view operation constant's value is not the expected wire identifier")
+
+# ---------------------------------------------------------------- a view is a read, never an approval path
+registry = read(RHINO / "RhinoCommandRegistry.cs")
+view_entry = re.search(r"\[RhinoIpcOperations\.ViewOperationExecute\] = new\((.*?)\)\),", registry, re.S)
+if view_entry is None:
+    fail("the view operation is not registered in the Rhino command registry, so it cannot be dispatched")
+else:
+    entry = view_entry.group(1)
+    if "requiresDocument: true" not in entry:
+        fail("the view operation does not require a document, so it could project from no document at all")
+    if "requiresApproval: false" not in entry:
+        fail("the view operation requires an approval; projecting geometry changes nothing and must not ask for one")
+    if "ExecuteView" not in entry:
+        fail("the view operation is registered but not routed to ExecuteView")
 
 # ---------------------------------------------------------------- the Rhino adapter exists and obeys the API matrix
 #

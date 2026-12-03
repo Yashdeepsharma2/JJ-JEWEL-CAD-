@@ -66,7 +66,8 @@ public sealed class RhinoMeasurementRequest
         IReadOnlyList<double>? secondPoint = null,
         double? rotationDegrees = null,
         string? positionLabel = null,
-        double? documentToleranceMillimeters = null)
+        double? documentToleranceMillimeters = null,
+        string? documentId = null)
     {
         if (!Enum.IsDefined(typeof(RhinoMeasurementOperationKind), operation))
             throw new ArgumentException("The measurement operation is unsupported.", nameof(operation));
@@ -92,6 +93,7 @@ public sealed class RhinoMeasurementRequest
         RotationDegrees = Finite(rotationDegrees, nameof(rotationDegrees));
         PositionLabel = string.IsNullOrWhiteSpace(positionLabel) ? null : positionLabel.Trim();
         DocumentToleranceMillimeters = documentToleranceMillimeters;
+        DocumentId = documentId;
     }
 
     public RhinoMeasurementOperationKind Operation { get; }
@@ -111,6 +113,15 @@ public sealed class RhinoMeasurementRequest
 
     /// <summary>A tolerance override in document units, when the document's own is not wanted.</summary>
     public double? DocumentToleranceMillimeters { get; }
+
+    /// <summary>
+    /// The runtime document to measure.
+    ///
+    /// The dispatcher resolves a document from this member before calling the measurement service. It was missing, which
+    /// meant every measurement request would have been refused as "document unavailable" before running — the request was
+    /// well-formed and could never succeed.
+    /// </summary>
+    public string? DocumentId { get; }
 
     /// <summary>Validates the shape of the request against its operation.</summary>
     public ServiceError? Validate()

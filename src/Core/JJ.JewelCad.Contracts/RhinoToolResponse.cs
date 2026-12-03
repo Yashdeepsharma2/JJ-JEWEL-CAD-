@@ -26,7 +26,8 @@ public sealed class RhinoToolResponse
         RhinoComponentResult? componentResult = null,
         RhinoTextResult? textResult = null,
         RhinoValidationResult? validationResult = null,
-        RhinoMeasurementResult? measurementResult = null)
+        RhinoMeasurementResult? measurementResult = null,
+        RhinoViewResult? viewResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -51,6 +52,7 @@ public sealed class RhinoToolResponse
         TextResult = textResult;
         ValidationResult = validationResult;
         MeasurementResult = measurementResult;
+        ViewResult = viewResult;
     }
 
     public string? DocumentId { get; }
@@ -84,4 +86,7 @@ public sealed class RhinoToolResponse
 
     /// <summary>The measurements produced by a measurement request.</summary>
     public RhinoMeasurementResult? MeasurementResult { get; }
+
+    /// <summary>The projected view, when the request was a view operation.</summary>
+    public RhinoViewResult? ViewResult { get; }
 }

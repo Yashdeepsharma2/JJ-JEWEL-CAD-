@@ -45,6 +45,11 @@ VALIDATORS = (
     # in isolation, so they are checked here.
     "check_csharp_duplicates.py",
     "check_csharp_arity.py",
+    # Also cross-file, and the third class a per-file parse cannot see: an IPC operation that is registered but cannot be
+    # dispatched. Two shipped defects were exactly that - a payload member read that no type declared (a compile error), and
+    # four operations registered as requiring a document with no route to resolve one (a well-formed request that could
+    # never succeed, refused as "document unavailable" before doing any work).
+    "check_ipc_dispatch.py",
 )
 
 

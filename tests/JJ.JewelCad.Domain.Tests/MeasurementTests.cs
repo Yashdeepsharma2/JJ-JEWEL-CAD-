@@ -1,3 +1,4 @@
+using JJ.JewelCad.Domain;
 using JJ.JewelCad.Domain.Measurement;
 using Xunit;
 
@@ -348,5 +349,137 @@ public sealed class MeasurementTests
         var area = Measurement.Create(MeasurementKind.Area, 100d, MeasurementUnit.SquareMillimeter, "m", Source);
         var result = GeometryMeasurements.DiameterFromRadius(area);
         Assert.False(result.Succeeded);
+    }
+}
+
+/// <summary>
+/// Tests for choosing a drawing scale.
+///
+/// Every expected scale here is derivable by hand from the sheet area and the body size: a 200 mm body cannot be drawn 1:1
+/// on a 180 mm sheet, so it steps down to 1:1.5, and 200 / 1.5 is 133.3, which fits. These are the numbers a drawing office
+/// would write, not the numbers the code happens to return.
+/// </summary>
+public sealed class ProjectionTests
+{
+    private static ViewGeometry Body(double width, double height)
+    {
+        // One visible line across the body's diagonal defines its extent. The line work itself does not matter for a scale
+        // decision - the extents do - so the fixture states the extents directly with a single segment.
+        var segments = new[] { new ProjectedSegment(0d, 0d, width, height, isVisible: true) };
+        return new ViewGeometry(segments, Array.Empty<ProjectedSegment>(), width, height);
+    }
+
+    [Fact]
+    public void A_body_smaller_than_the_sheet_is_drawn_at_one_to_one()
+    {
+        // A 20 mm ring on a 267 by 180 mm sheet at 1:1 needs 20 by 20, which fits with room to spare.
+        var body = Body(20d, 20d);
+
+        var (scale, fits) = body.ChooseScale(267d, 180d);
+
+        Assert.True(fits);
+        Assert.Equal(1d, scale);
+    }
+
+    [Fact]
+    public void A_body_taller_than_the_sheet_is_reduced_to_the_next_standard_scale()
+    {
+        // 200 mm on a 180 mm sheet: 1:1 needs 200 and overflows. 1:1.5 needs 133.3 and fits.
+        var body = Body(40d, 200d);
+
+        var (scale, fits) = body.ChooseScale(267d, 180d);
+
+        Assert.True(fits);
+        Assert.Equal(1d / 1.5d, scale, 12);
+    }
+
+    [Fact]
+    public void The_chosen_scale_is_the_largest_that_fits_and_the_next_one_up_overflows()
+    {
+        var body = Body(40d, 200d);
+        var (scale, _) = body.ChooseScale(267d, 180d);
+
+        // The invariant, stated directly: this scale fits, and every scale larger than it does not.
+        Assert.True(200d * scale <= 180d);
+
+        foreach (var larger in ViewGeometry.StandardScales.Where(candidate => candidate > scale))
+            Assert.False(200d * larger <= 180d, $"the scale {larger} also fits, so {scale} was not the largest");
+    }
+
+    [Fact]
+    public void A_body_that_fits_exactly_at_one_to_one_is_not_reduced()
+    {
+        // Exactly 180 mm of body in 180 mm of sheet fits. A strict inequality here would needlessly shrink a drawing.
+        var body = Body(180d, 180d);
+
+        var (scale, fits) = body.ChooseScale(267d, 180d);
+
+        Assert.True(fits);
+        Assert.Equal(1d, scale);
+    }
+
+    [Fact]
+    public void A_body_too_large_for_every_standard_scale_is_returned_at_the_smallest_and_marked_as_not_fitting()
+    {
+        // A 10 metre body at 1:20 needs 500 mm, which no sheet here has. It must say so rather than invent a scale.
+        var body = Body(10_000d, 10_000d);
+
+        var (scale, fits) = body.ChooseScale(267d, 180d);
+
+        Assert.False(fits);
+        Assert.Equal(0.05d, scale, 12);
+    }
+
+    [Fact]
+    public void A_segment_with_an_infinite_endpoint_is_refused()
+    {
+        // A projected segment can only come from finite geometry. An infinite coordinate means the projection collapsed,
+        // and a drafting line to infinity is not a line.
+        Assert.Throws<DomainValidationException>(() => new ProjectedSegment(0d, 0d, double.PositiveInfinity, 0d, true));
+        Assert.Throws<DomainValidationException>(() => new ProjectedSegment(double.NaN, 0d, 1d, 0d, true));
+    }
+
+    [Fact]
+    public void Visible_and_hidden_line_work_are_separate_collections()
+    {
+        var visible = new[] { new ProjectedSegment(0d, 0d, 10d, 0d, isVisible: true) };
+        var hidden = new[] { new ProjectedSegment(0d, 0d, 10d, 10d, isVisible: false) };
+
+        var body = new ViewGeometry(visible, hidden, 10d, 10d);
+
+        Assert.Single(body.Visible);
+        Assert.Single(body.Hidden);
+        Assert.True(body.Visible[0].IsVisible);
+        Assert.False(body.Hidden[0].IsVisible);
+    }
+
+    [Fact]
+    public void An_empty_view_has_no_geometry_and_cannot_choose_a_scale()
+    {
+        var body = new ViewGeometry(Array.Empty<ProjectedSegment>(), Array.Empty<ProjectedSegment>(), 0d, 0d);
+
+        Assert.False(body.HasGeometry);
+
+        // With nothing to draw there is no scale to choose. Returning 1 here would place an empty view at full size.
+        var (_, fits) = body.ChooseScale(267d, 180d);
+        Assert.False(fits);
+    }
+
+    [Fact]
+    public void A_segments_length_is_its_euclidean_length()
+    {
+        // A 3-4-5 triangle's hypotenuse is 5 mm, known independently of any of this code.
+        var segment = new ProjectedSegment(0d, 0d, 3d, 4d, isVisible: true);
+
+        Assert.Equal(5d, segment.LengthMillimeters, 12);
+    }
+
+    [Fact]
+    public void The_scales_are_ordered_largest_first_so_the_first_that_fits_is_the_largest()
+    {
+        // ChooseScale returns the first scale that fits; that is only correct if the list is ordered largest first.
+        for (var i = 1; i < ViewGeometry.StandardScales.Count; i++)
+            Assert.True(ViewGeometry.StandardScales[i] < ViewGeometry.StandardScales[i - 1],
+                $"the standard scales are not strictly descending at index {i}");
     }
 }

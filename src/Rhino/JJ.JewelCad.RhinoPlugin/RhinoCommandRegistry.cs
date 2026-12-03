@@ -92,6 +92,11 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.MeasurementOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteMeasurement(request, document!, token)),
 
+            // A view is a read like measurement: it needs a document, never an approval, and cannot change geometry.
+            [RhinoIpcOperations.ViewOperationExecute] = new(
+                RhinoIpcOperations.ViewOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteView(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

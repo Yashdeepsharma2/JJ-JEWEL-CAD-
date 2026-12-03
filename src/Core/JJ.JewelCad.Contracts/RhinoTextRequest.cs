@@ -89,8 +89,10 @@ public sealed class RhinoTextRequest
         string? approvalId = null,
         double flatteningToleranceMillimeters = 0.01d,
         bool isUppercase = false,
-        string? languageTag = null)
+        string? languageTag = null,
+        string? documentId = null)
     {
+        DocumentId = documentId;
         Operation = operation;
         DesignId = designId ?? string.Empty;
         ComponentId = componentId ?? string.Empty;
@@ -148,6 +150,15 @@ public sealed class RhinoTextRequest
     public double FlatteningToleranceMillimeters { get; }
     public bool IsUppercase { get; }
     public string? LanguageTag { get; }
+
+    /// <summary>
+    /// The runtime document to place the text into.
+    ///
+    /// Text operations were registered as requiring a document with no active-document fallback, and this member did not
+    /// exist, so every text request was refused as "document unavailable" before reaching the engine. Appended last so no
+    /// existing positional call changes meaning.
+    /// </summary>
+    public string? DocumentId { get; }
 
     /// <summary>
     /// Whether the operation changes existing geometry and therefore needs the user's approval before it runs.

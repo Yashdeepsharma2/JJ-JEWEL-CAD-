@@ -35,7 +35,7 @@ so the UI can never derive a figure the engine did not take.
 | 02 Jewellery measurements | **Source, uncompiled** | Ring inner/outer diameter with a circularity guard, shank width with a position, setting clearance that refuses interference, stone spacing between surfaces, gemstone size by shape, curve/arc/radius/diameter/angle/area/volume/extents in the Rhino adapter |
 | 03 Dimensioning engine | **Source, uncompiled** | Eight dimension kinds, `DimensionStyle` immutable with `With(...)`, `DimensionPlacement` in sheet coordinates, association with `Bound`/`Stale`/`Orphaned`/`Manual`, `Remeasure` that distinguishes a real change from a rounding artefact |
 | 04 Annotation engine | **Source, uncompiled** | Notes, leaders, multi-leaders, gemstone/component/material/manufacturing labels, section and detail callouts, text styles and alignment, conservative width estimate for collision checks |
-| 05 Automatic drawing views | **Partial** | `DrawingView` with seven orthographic/isometric directions plus section and detail, scale with a documented direction, placement, freshness tracking, overlap detection. **No host projection yet**: generating hidden-line geometry from a Brep is not implemented |
+| 05 Automatic drawing views | **Source, uncompiled** | `DrawingView` with seven orthographic/isometric directions plus section and detail, scale with a documented direction, placement, freshness tracking, overlap detection. `Projection.cs` holds projected line work and chooses the largest standard scale that fits the sheet area. `RhinoViewProjectionService` generates the hidden-line geometry with `HiddenLineDrawing.Compute`, over a new `view.operation.execute` at protocol minor 13 |
 | 06 Sections and details | **Domain source, uncompiled** | `SectionPlane.CutMesh` with edge deduplication, closed-outline detection, a plane that misses the body failing rather than returning empty, and `TraceOutline` reporting the island count |
 | 07 Sheets and title blocks | **Source, uncompiled** | ISO A4–A1 plus US Letter/Tabloid, orientation, margins, `TitleBlock` with every field the brief names, revision and date formatting |
 | 08 Drawing validation and export | **Validation source; export not started** | `TechnicalDrawing.Validate()` reports eleven fault kinds including overlapping views, views outside margins, stale and orphaned dimensions, text collisions, unreadable text, unresolved detail callouts. **No PDF or DXF export** |
@@ -64,7 +64,7 @@ It does not raise them to verified. Specifically:
 - `BrepEdge.EdgeIndex` was used in the first draft and **removed** when it could not be found in the inspected source. The
   radius identifies the edge for the purpose; an unverified property is not worth a compile risk for a description string.
 
-### Mirrored behaviour — `tools/mirror_phase16.py`, 151 checks, 0 failures
+### Mirrored behaviour — `tools/mirror_phase16.py`, 164 checks, 0 failures
 
 | Group | Checks | What it measures |
 |---|---:|---|
@@ -93,6 +93,46 @@ exactly one third. A consistently wrong winding is invisible in the triangle cou
 winding is commented at the line. A unit cube is now a second, smaller known-answer volume, with a check that all twelve of its
 triangles face outward.
 
+### Four defects found in shipped code, by asking whether an operation could actually run
+
+Adding the view operation meant adding an IPC route, which meant reading `GetRequestedDocumentId` and the command registry
+together. Two things did not survive that reading.
+
+**1. A compile error in Phase 13 code.** The dispatcher returned `payload.Surface?.DocumentId`, and `RhinoSurfaceRequest`
+declares no `DocumentId` member — no member containing the word "Document" at all. That is CS1061, and it means the Phase 13
+surface operations could never have built. The validator suite reported PASS on this repeatedly, because every validator
+parsed one file at a time and the two files were individually fine.
+
+**2. Four operations registered but unroutable.** Text, validation, measurement and surface-adjacent paths are registered with
+`requiresDocument: true, allowActiveDocument: false`. The dispatcher resolves a document only through
+`GetRequestedDocumentId`, which had no case for text, validation or measurement at all, and `RhinoTextRequest`,
+`RhinoValidationRequest` and `RhinoMeasurementRequest` had no `DocumentId` member to read. The consequence is not an error
+message a user can act on. Every one of those requests would be **refused as "document unavailable" before doing any work** —
+a well-formed request, from a host that is open, naming geometry that exists, that can never succeed. Phase 15's validation
+and Phase 16's own measurement were both in that state. The measurement engine is the centre of this phase and it could not
+have been reached once.
+
+That second defect is the one worth dwelling on. It is not a wrong number; it is a feature that silently does not exist. The
+refusal even reads plausibly — "the requested Rhino document is no longer open" — so a user would close and reopen the file,
+and it would fail the same way, and nothing in the system would say why.
+
+Both are fixed: `DocumentId` added to the four request types (`Surface`, `Text`, `Validation`, `Measurement`) and to the new
+`View`, and the four routing cases added. `check_ipc_dispatch.py` now checks three things permanently, and each was verified by
+reintroducing the defect and watching it fail:
+
+- every `payload.X?.Y` read in `GetRequestedDocumentId` names a member the owning request type declares;
+- every operation registered as requiring a document with no active-document fallback has a routing case;
+- every payload property on `RhinoToolRequest` has a constructor parameter and is assigned, so a variant cannot exist that
+  can never be set. (This one caught `View` — I added the property and forgot the constructor parameter, in the same change.)
+
+### Why the existing validators missed it
+
+`validate_repository.py` ran seventeen phase validators and two cross-file C# checks, and all of them passed while a compile
+error sat in the dispatcher. The honest reason: every phase validator was written to check the phase that introduced it, and
+the seam between two phases is nobody's file. `check_csharp_arity` looks at call sites; `check_csharp_duplicates` looks at
+duplicate members; neither asks "is this operation reachable". The new check asks exactly that, and it is a cross-file check
+for the same reason the other two are — the fault is in the relationship, not the file.
+
 ### Static validation — `validate_phase16.py`
 
 Roughly 70 checks over eleven domain files, the wire contract and the Rhino adapter. The load-bearing one:
@@ -116,7 +156,7 @@ of them, counted rather than eyeballed.
 
 | Gap | Consequence | Why it is not done |
 |---|---|---|
-| No host projection for drawing views | `DrawingView` describes a view; nothing generates its hidden-line geometry from a Brep | Rhino's `HiddenLineDrawing` API is **not** in the inspected OpenNURBS source, and guessing at it is what this phase forbids. The projection seam exists; the implementation needs the real SDK |
+| Host projection is written but never run | `RhinoViewProjectionService` calls `HiddenLineDrawing.Compute`, but no drawing has ever been generated | The API was verified against McNeel's published source, not executed. `ViewportInfo` camera setup is *not* verified — it is a RhinoCommon viewport type outside the inspected geometry binding |
 | No PDF or DXF export | A drawing can be validated but not issued as a file | PDF export needs a verified API or a rendering path; DXF writing needs a verified writer. Neither is available to inspect |
 | No XAML view for the workspace | The view model exists and compiles in principle; nothing renders it | The repository has no XAML for the validation workspace either; adding one for measurement alone would be inconsistent |
 | No AI view recommendations | Task 9's AI items are not implemented | Depends on the drawing view generator that does not exist yet |
@@ -132,16 +172,25 @@ of them, counted rather than eyeballed.
 
 What is genuinely done: the measurement model, units, precision, geometry arithmetic, jewellery-specific measurements with
 their guards, the dimensioning engine with association, the annotation engine, sheet formats and title blocks, drawing
-validation, section cutting, the wire contract complete in all three places, the Rhino adapter, and the workspace view model.
-That is a defensible measurement and dimensioning engine that has never been run.
+validation, section cutting, drawing view projection, the wire contract complete in all three places, the Rhino adapters, and
+the workspace view model. That is a defensible measurement and dimensioning engine, with a drawing generator, that has never
+been run.
 
 What blocks sign-off, in order:
 
 1. **No compile, no test run.** Three quarters of this repository's verification story is static. A single `dotnet build` on a
-   Windows host with Rhino 8 installed would settle the `Brep.IsValid` question and a dozen unverified signatures at once.
-2. **No drawing view generation.** Task 5's core deliverable — a projected view of a 3D body — does not exist. The system can
-   describe and validate a drawing; it cannot make one.
-3. **No export.** Task 8's final deliverable does not exist.
+   Windows host with Rhino 8 installed would settle the `Brep.IsValid` question and a dozen unverified signatures at once. It
+   would also have caught the surface `DocumentId` compile error and the four unroutable operations in minutes, which is the
+   strongest argument in this report for the value of a build.
+2. **No export.** Task 8's final deliverable does not exist. A drawing can be projected and validated but not issued as a file.
 
-Items 2 and 3 depend on Rhino drawing APIs that could not be inspected from this environment. That is a genuine external
-boundary, recorded here with what it blocks rather than presented as done.
+**Correction to an earlier version of this report.** It said drawing view generation was blocked because Rhino's hidden-line
+API could not be inspected. That was wrong, and wrong in a way worth recording. `opennurbs_hiddenlinedrawing.cs` is in the
+published source — 2,373 lines — and the only reason it was missed is that a directory listing of 134 files is easy to skim.
+A code-search query found it immediately. The lesson is not that the API was hard to find; it is that **"we cannot inspect
+this" is a claim that needs the same checking as any other**, and it was asserted without it. Blocker 2 is therefore closed:
+`RhinoViewProjectionService` implements the projection, verified against real signatures.
+
+Blocker 3 (no export) still stands, and on that one the API inspection was done properly: PDF export needs a rendering path
+this repository has not chosen, and DXF writing needs a verified writer. Neither is a finding that more searching would
+overturn, because neither is in the geometry binding at all.

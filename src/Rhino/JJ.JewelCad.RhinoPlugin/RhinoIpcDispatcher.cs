@@ -27,6 +27,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoTextCommandService _text;
     private readonly RhinoValidationCommandService _validation;
     private readonly RhinoMeasurementCommandService _measurement;
+    private readonly RhinoViewProjectionService _views;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -45,6 +46,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoTextCommandService text,
         RhinoValidationCommandService validation,
         RhinoMeasurementCommandService measurement,
+        RhinoViewProjectionService views,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -60,6 +62,7 @@ internal sealed class RhinoIpcDispatcher
         _text = text ?? throw new ArgumentNullException(nameof(text));
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));
         _measurement = measurement ?? throw new ArgumentNullException(nameof(measurement));
+        _views = views ?? throw new ArgumentNullException(nameof(views));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -395,6 +398,67 @@ internal sealed class RhinoIpcDispatcher
                 error ?? "The measurement produced no result, so nothing is known about this geometry.");
 
         return Success(request, CreateResponse(document, measurementResult: result));
+    }
+
+    /// <summary>
+    /// Runs a drawing-view request against the live document.
+    ///
+    /// A view is a read: it projects geometry and changes nothing, so there is no approval path and no change record. The
+    /// failure discipline is the same as measurement — a host failure is a failure to draw, never a result with no line work
+    /// that a caller could read as "this body has no edges".
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteView(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var viewRequest = request.Payload.View!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The view was cancelled before it started.");
+
+        // Every id is resolved before anything is projected. A request that names three bodies and one bad id is refused
+        // whole, because a view drawn from two of the three would look complete and be wrong.
+        var objects = new List<RhinoObject>(viewRequest.TargetObjectIds.Count);
+        foreach (var id in viewRequest.TargetObjectIds)
+        {
+            if (!Guid.TryParse(id, out var objectId))
+                return Failure(request, "view.request.invalid", $"'{id}' is not a Rhino object id.");
+
+            var rhinoObject = document.Objects.FindId(objectId);
+            if (rhinoObject is null)
+                return Failure(request, "view.target.missing",
+                    $"The object {id} is not in this document, so no view of it can be drawn.");
+
+            objects.Add(rhinoObject);
+        }
+
+        ViewGeometry? geometry;
+        string? error;
+        try
+        {
+            (geometry, error) = _views.Project(document, objects, viewRequest.ToDrawingViewDirection());
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(new EventId(4403, "ViewDispatchFailed"), exception, "A view request could not complete.");
+            return Failure(request, "view.failed",
+                "The view could not be produced, so nothing has been drawn. " + exception.Message);
+        }
+
+        if (geometry is null)
+            return Failure(request, "view.unavailable",
+                error ?? "The view produced no result, so nothing has been drawn.");
+
+        // The scale is chosen from the sheet area the caller gave, or 1:1 when it gave none. A view that does not fit is
+        // returned at the smallest scale with Fits=false rather than refused: the jeweller needs to see that the body exists
+        // and is too large for the sheet, not an error with nothing in it.
+        var viewResult = RhinoViewResult.FromGeometry(
+            viewRequest.Direction,
+            geometry,
+            viewRequest.AvailableWidthMillimeters,
+            viewRequest.AvailableHeightMillimeters);
+
+        return Success(request, CreateResponse(document, viewResult: viewResult));
     }
 
     /// <summary>
@@ -755,7 +819,8 @@ internal sealed class RhinoIpcDispatcher
         RhinoComponentResult? componentResult = null,
         RhinoTextResult? textResult = null,
         RhinoValidationResult? validationResult = null,
-        RhinoMeasurementResult? measurementResult = null)
+        RhinoMeasurementResult? measurementResult = null,
+        RhinoViewResult? viewResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -779,7 +844,8 @@ internal sealed class RhinoIpcDispatcher
             componentResult: componentResult,
             textResult: textResult,
             validationResult: validationResult,
-            measurementResult: measurementResult);
+            measurementResult: measurementResult,
+            viewResult: viewResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -824,6 +890,15 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.WristwearOperationExecute => payload.Wristwear?.DocumentId,
         RhinoIpcOperations.SurfaceOperationExecute => payload.Surface?.DocumentId,
         RhinoIpcOperations.ComponentOperationExecute => payload.Component?.DesignId,
+        // Text, validation, measurement and view each carry their own document id. They were missing from this switch, and
+        // because the registry marks all four as requiring a document with no active-document fallback, every one of those
+        // operations would have been refused as "document unavailable" before doing any work - a request that is well formed
+        // and can never succeed. Surface looked handled because it has a case, but its request type had no DocumentId member
+        // at all, which is a compile error rather than a refusal.
+        RhinoIpcOperations.TextOperationExecute => payload.Text?.DocumentId,
+        RhinoIpcOperations.ValidationOperationExecute => payload.Validation?.DocumentId,
+        RhinoIpcOperations.MeasurementOperationExecute => payload.Measurement?.DocumentId,
+        RhinoIpcOperations.ViewOperationExecute => payload.View?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

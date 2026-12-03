@@ -54,7 +54,8 @@ public sealed class RhinoValidationRequest
         IReadOnlyList<string>? targetObjectIds = null,
         string? categoryHint = null,
         double thinWallThresholdMillimeters = 0.5d,
-        double modelToleranceFraction = 0.05d)
+        double modelToleranceFraction = 0.05d,
+        string? documentId = null)
     {
         if (!Enum.IsDefined(typeof(RhinoValidationOperationKind), operation))
             throw new ArgumentException("The validation operation is unsupported.", nameof(operation));
@@ -96,6 +97,7 @@ public sealed class RhinoValidationRequest
         if (double.IsNaN(modelToleranceFraction) || modelToleranceFraction < 0d || modelToleranceFraction > 1d)
             throw new ArgumentException("A model tolerance must be within [0, 1].", nameof(modelToleranceFraction));
 
+        DocumentId = documentId;
         Operation = operation;
         Scope = scope;
         ProfileId = string.IsNullOrWhiteSpace(profileId) ? null : profileId;
@@ -126,6 +128,14 @@ public sealed class RhinoValidationRequest
     public double ThinWallThresholdMillimeters { get; }
 
     public double ModelToleranceFraction { get; }
+
+    /// <summary>
+    /// The runtime document to validate.
+    ///
+    /// Missing until now, which meant a validation request could never reach the document it named: the registry requires a
+    /// document and the dispatcher could not find one, so every validation was refused as "document unavailable".
+    /// </summary>
+    public string? DocumentId { get; }
 }
 
 /// <summary>

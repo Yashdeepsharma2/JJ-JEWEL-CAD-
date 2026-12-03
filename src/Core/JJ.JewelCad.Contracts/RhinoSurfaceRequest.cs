@@ -30,9 +30,11 @@ public sealed class RhinoSurfaceRequest
         double continuityCurvatureTolerancePercent = 2d,
         string? parentComponentId = null,
         string? gemstoneId = null,
-        string? settingId = null)
+        string? settingId = null,
+        string? documentId = null)
     {
         Operation = operation;
+        DocumentId = documentId;
         DesignId = designId ?? string.Empty;
         ComponentId = componentId ?? string.Empty;
         DisplayName = displayName;
@@ -54,6 +56,15 @@ public sealed class RhinoSurfaceRequest
     }
 
     public RhinoSurfaceOperationKind Operation { get; }
+
+    /// <summary>
+    /// The runtime document this operation targets.
+    ///
+    /// The dispatcher resolves the document from <c>payload.Surface?.DocumentId</c>, so this member is not optional: without
+    /// it the dispatcher cannot compile, and with it left null every surface operation is refused as "document unavailable".
+    /// It is appended last in the constructor so no existing positional call changes meaning.
+    /// </summary>
+    public string? DocumentId { get; }
     public string DesignId { get; }
     public string ComponentId { get; }
     public string? DisplayName { get; }

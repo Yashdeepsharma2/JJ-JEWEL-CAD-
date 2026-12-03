@@ -154,8 +154,8 @@ Each was fixed and re-verified. The sweep is now a single script so a future pha
 
 ### Verification status
 
-Nothing compiled, nothing executed in Rhino. `tools/mirror_phase16.py` runs **151 checks, 0 failures** over the arithmetic;
-`tools/validate_phase16.py` runs roughly **70 static checks, 0 problems**.
+Nothing compiled, nothing executed in Rhino. `tools/mirror_phase16.py` runs **164 checks, 0 failures** over the arithmetic;
+`tools/validate_phase16.py` runs roughly **80 static checks, 0 problems**.
 
 The API verification is stronger than previous phases and still short of verified: every Rhino geometry API used is recorded in
 `Phase-16-RhinoMeasurementApiVerification.md` with its signature read from McNeel's published OpenNURBS binding source, which is
@@ -172,10 +172,29 @@ reachable where NuGet is not. That is signature-checked, not runtime-verified, a
 One unverified API was **removed rather than shipped**: `BrepEdge.EdgeIndex` appears in neither the inspected source nor
 elsewhere in this repository, and a description string is not worth a compile risk.
 
+**Four more defects were found by asking whether an IPC operation could actually run**, which is a question no validator was
+asking:
+
+- `RhinoIpcDispatcher` read `payload.Surface?.DocumentId`; `RhinoSurfaceRequest` declared no such member. That is a compile
+  error (CS1061) in Phase 13 code, invisible to seventeen phase validators because each one parses a single file.
+- Text, validation and measurement were registered as requiring a document with no active-document fallback, and the
+  dispatcher had no route to resolve one for any of them. Every such request would have been refused as "document
+  unavailable" before doing any work — a well-formed request that can never succeed. **Phase 16's own measurement engine was
+  among them.**
+- `RhinoTextRequest`, `RhinoValidationRequest` and `RhinoMeasurementRequest` had no `DocumentId` member at all.
+- During the fix, adding a `View` payload property without a constructor parameter meant a payload variant that could never be
+  set; the new checker caught it in the same change that introduced it.
+
+`tools/check_ipc_dispatch.py` now checks all three shapes permanently, and each was verified by reintroducing the defect and
+watching it fail. It joins `check_csharp_duplicates` and `check_csharp_arity` as a cross-file check in
+`validate_repository.py` — now **3 cross-file checks**.
+
 ### What blocks Phase 16 sign-off
 
 1. No compile and no executed test. A single `dotnet build` on a Windows host with Rhino 8 would settle the `Brep.IsValid`
-   question and a dozen signatures at once.
-2. No drawing view generation. The system can describe and validate a drawing but cannot produce one, because Rhino's
-   hidden-line drawing API could not be inspected from this environment.
-3. No export. PDF and DXF writers are equally uninspectable here.
+   question and a dozen signatures at once — and would have caught the surface `DocumentId` compile error immediately.
+2. No export. PDF and DXF writers are neither in the geometry binding nor in any API this environment can inspect.
+
+Drawing view generation is **no longer a blocker**: `opennurbs_hiddenlinedrawing.cs` is in the published source and
+`RhinoViewProjectionService` is written against it. An earlier version of this tracker said that API "could not be inspected";
+that claim was asserted without searching for the file, and it was wrong.

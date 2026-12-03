@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Rhino;
 using Rhino.DocObjects;
 using Rhino.Geometry;
-using Rhino.Geometry.HiddenLine;
 
 namespace JJ.JewelCad.RhinoPlugin;
 
