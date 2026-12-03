@@ -413,7 +413,7 @@ class Stone:
 def aggregate(stones):
     """Worst case across stones, feature-gated. Mirrors StoneSettingFacts.ApplyTo plus the validator's aggregation."""
     result = {"prong_diameter": None, "bezel_wall": None, "seat_bearing": None, "seat_coverage": None,
-              "channel_width": None, "prong_count": None, "nearest_gap": None}
+              "channel_width": None, "prong_count": None, "nearest_gap": None, "seat_depth": None}
     for stone in stones:
         # The gate: a stone without prongs must not contribute a prong minimum. Without this a bezel stone's zero
         # prong diameter drags the assembly's prong minimum to zero and fails a rule for a prong that does not exist.
@@ -435,6 +435,9 @@ def aggregate(stones):
         if stone.channel_width > 0.0:
             result["channel_width"] = stone.channel_width if result["channel_width"] is None \
                 else min(result["channel_width"], stone.channel_width)
+        if stone.seat_depth > 0.0:
+            result["seat_depth"] = stone.seat_depth if result["seat_depth"] is None \
+                else min(result["seat_depth"], stone.seat_depth)
         for gap in (stone.gap_next, stone.gap_geometry):
             if not math.isnan(gap):
                 result["nearest_gap"] = gap if result["nearest_gap"] is None else min(result["nearest_gap"], gap)
@@ -505,6 +508,23 @@ def test_settings():
 
     clean = intrinsic_findings([Stone("u", 6.0, prong_count=4, prong_diameter=0.8, gap_next=0.2)])
     check("a sound setting produces no intrinsic findings", clean == [], str(clean))
+
+    # A run of stones where one narrows its channel. The narrowest channel governs, and it must be found whether it sits
+    # first, in the middle or last: an earlier C# aggregation only min-updated a fixed list of features for the second and
+    # later stones and never touched channel width or seat depth, so a run reported the FIRST stone's channel.
+    for label, position in (("first", 0), ("middle", 5), ("last", 11)):
+        run = [Stone(f"link{i}", 2.5, prong_count=4, prong_diameter=0.5, channel_width=(0.6 if i == position else 1.1),
+                     seat_depth=(0.8 if i != position else 0.45))
+               for i in range(12)]
+        agg = aggregate(run)
+        check(f"a {label} narrowing channel is reported as the run's channel",
+              abs(agg["channel_width"] - 0.6) < 1e-9, str(agg["channel_width"]))
+
+    # Seat depth must aggregate too. If it does not, the shallowest seat in a run is lost.
+    deep = [Stone(f"d{i}", 2.0, prong_count=4, seat_depth=0.9) for i in range(5)]
+    deep[3] = Stone("d3", 2.0, prong_count=4, seat_depth=0.4)
+    check("the shallowest seat depth in a run governs", abs(aggregate(deep)["seat_depth"] - 0.4) < 1e-9,
+          str(aggregate(deep).get("seat_depth")))
 
 
 def main():

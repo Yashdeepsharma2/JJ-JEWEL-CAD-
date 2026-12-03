@@ -521,6 +521,36 @@ if re.search(r'0\.5d \+\s*\n?\s*\(normals\[', analyser):
     fail("the thickness sampler blends the face normal with vertex normals again, which is the defect that made the "
          "reported wall track the body's height")
 
+# ---------------------------------------------------------------- every measured setting feature aggregates
+#
+# A fixed list of min-updated features is a trap: add a feature and forget to add it to the list, and a multi-stone run
+# silently reports the first stone's value. Channel width and seat depth were both missing, so a tennis bracelet whose
+# channel narrowed in the middle reported the first link's channel.
+setting_src = (MF / "StoneSettingValidator.cs").read_text()
+multi_start = setting_src.index('if (subject.Has("setting.stoneCount"))')
+multi_end = setting_src.index('return subject;', multi_start)
+multi = setting_src[multi_start:multi_end]
+single_start = setting_src.index('subject.Measure("setting.stoneCount", 1)')
+single_end = setting_src.index('return subject;', single_start)
+single = setting_src[single_start:single_end]
+
+# Every measurement the single-stone path records must also be min-updated on the multi-stone path. Otherwise it is
+# recorded once and never revised, which for a worst-case aggregation is simply wrong.
+single_features = set(re.findall(r'Measure\("([^"]+)"', single))
+multi_features = set(re.findall(r'Measure\("([^"]+)"', multi))
+# stoneCount is a counter, not a worst case; it is incremented rather than minimised.
+uncarried = single_features - multi_features - {"setting.stoneCount", "setting.stoneDiameterMillimeters",
+                                                "setting.stoneHeightMillimeters"}
+if uncarried:
+    fail("these setting measurements are recorded for the first stone but never aggregated across stones: " +
+         ", ".join(sorted(uncarried)) + " - a multi-stone run would report the first stone's value")
+
+# And the aggregation must be a Math.Min, not an assignment.
+if not re.search(r'Math\.Min\(subject\.Value\("setting\.channelWidthMillimeters"\)', multi):
+    fail("channel width is not aggregated worst-case across stones")
+if not re.search(r'Math\.Min\(subject\.Value\("setting\.seatDepthMillimeters"\)', multi):
+    fail("seat depth is not aggregated worst-case across stones")
+
 for problem in FAIL:
     print("  - " + problem)
 print(f"Phase 15 checks: {len(FAIL)} problems across {len(sources)} domain files")

@@ -141,6 +141,20 @@ public sealed record StoneSettingFacts
                     SeatBearingSquareMillimeters));
             subject.Measure("setting.seatCoverageFraction",
                 Math.Min(subject.Value("setting.seatCoverageFraction") ?? double.MaxValue, SeatCoverageFraction));
+            // Channel width and seat depth were only ever written for the FIRST stone, so a run of stones reported the
+            // first one's channel as the run's channel no matter how much narrower the others were. Worst case means
+            // worst case for every measured feature, and a channel that narrows along a tennis bracelet is the defect
+            // a jeweller most needs to see.
+            if (HasChannel)
+            {
+                subject.Measure("setting.channelWidthMillimeters",
+                    Math.Min(subject.Value("setting.channelWidthMillimeters") ?? double.MaxValue, ChannelWidthMillimeters));
+            }
+            if (SeatDepthMillimeters > 0d)
+            {
+                subject.Measure("setting.seatDepthMillimeters",
+                    Math.Min(subject.Value("setting.seatDepthMillimeters") ?? double.MaxValue, SeatDepthMillimeters));
+            }
             subject.Measure("clearance.stoneMillimeters",
                 Math.Min(subject.Value("clearance.stoneMillimeters") ?? double.MaxValue, MinimumRadialWallMillimeters));
             if (NearestGapMillimeters is { } gap)
