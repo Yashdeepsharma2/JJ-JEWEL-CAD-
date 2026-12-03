@@ -189,7 +189,6 @@ def analyse_thickness(verts, tris, samples_per_mm2=0.15, max_samples=20000):
     if open_edges or non_manifold:
         return None
 
-    normals = vertex_normals(verts, tris)
     total_area = sum(triangle_area(verts[tris[i]], verts[tris[i + 1]], verts[tris[i + 2]])
                      for i in range(0, len(tris), 3))
     if total_area <= 0.0:
@@ -215,12 +214,9 @@ def analyse_thickness(verts, tris, samples_per_mm2=0.15, max_samples=20000):
         area = double_area / 2.0
         count = max(1, min(len(SAMPLE_PATTERN), int(math.ceil(area * samples_per_mm2))))
         count = min(count, per_triangle)
-        smoothed = normalised((normals[tris[i]][0] + normals[tris[i + 1]][0] + normals[tris[i + 2]][0],
-                               normals[tris[i]][1] + normals[tris[i + 1]][1] + normals[tris[i + 2]][1],
-                               normals[tris[i]][2] + normals[tris[i + 1]][2] + normals[tris[i + 2]][2]))
-        blended = normalised((outward[0] * 0.5 + smoothed[0] * 0.5,
-                              outward[1] * 0.5 + smoothed[1] * 0.5,
-                              outward[2] * 0.5 + smoothed[2] * 0.5))
+        # Cast along the face's own normal. See WallThicknessAnalyser.SamplePoints: blending with the smoothed vertex
+        # normal tilted a cap sample toward the axis and made the ray measure the body's height instead of its wall.
+        blended = outward
         for step in range(count):
             u, v = SAMPLE_PATTERN[step % len(SAMPLE_PATTERN)]
             point = (a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * v,
@@ -275,51 +271,39 @@ def test_thickness():
     check("shell is closed and manifold", open_and_nonmanifold(tris) == (0, 0), str(open_and_nonmanifold(tris)))
 
     # ----------------------------------------------------------------------------------------------------------
-    # KNOWN DEFECT, recorded rather than asserted away.
+    # REGRESSION GUARD for a fixed defect.
     #
-    # Changing ONLY the height of the reference shell, which does not change its wall by one micron, changes the
-    # reported minimum: 2 mm tall reads 1.499196, 4 mm tall reads 0.999364. The number tracks the CAP thickness
-    # (height / 2), not the wall.
+    # An earlier version blended the face normal with the smoothed vertex normal before casting. On a flat cap that
+    # tilted the ray away from the surface, and the perpendicular correction against the opposite flat face turned a
+    # long downward path into a small number. The result tracked the shell's HEIGHT rather than its wall:
     #
-    # The cause: the cap's outward normal is vertical, so a ray cast inward from a cap sample travels straight down
-    # and lands on the opposite cap after exactly the shell's height. For a 4 mm shell that is 4.0 mm - above the
-    # 1.5 mm wall, so it does not win the minimum on its own. But the sampled normal is a 50/50 blend of the face
-    # normal and the smoothed vertex normal, which tilts it toward the axis; the perpendicular correction then
-    # multiplies the 3.2 mm slanted path by the 0.31 cosine of the opposite cap, giving 0.999 mm. That is far below
-    # the true wall and it wins.
+    #      2 mm tall  -> 1.499196 mm
+    #      4 mm tall  -> 0.999364 mm      (the wall is 1.500 mm in both)
     #
-    # Why it matters: this is an UNDER-read, so for a real piece whose caps are thicker than its walls the effect is
-    # merely conservative. But it means the reported "minimum wall thickness" of such a body is the distance between
-    # its flat faces, not its wall. Letting that stand as a passing assertion would be exactly the kind of green
-    # check this phase exists to prevent.
-    #
-    # The fix belongs in WallThicknessAnalyser: do not cast along the blended normal from a face whose own normal is
-    # perpendicular to the surface it sits on (the cap), or measure each face along its own normal and treat the
-    # minimum per orientation. It has NOT been fixed, because there is no .NET compiler here to verify the change.
+    # The fix (WallThicknessAnalyser.SamplePoints) casts along the face's own normal. The figure is now 1.499196 mm at
+    # every height, which is what the geometry says it should be. These checks fail if the blend is reintroduced.
     # ----------------------------------------------------------------------------------------------------------
-    result = analyse_thickness(verts, tris, samples_per_mm2=0.15)
-    check("shell produced samples", result is not None)
-
-    heights = {}
-    for height_mm in (2.0, 4.0):
+    measured_by_height = {}
+    for height_mm in (2.0, 4.0, 16.0):
         h_verts, h_tris = cylinder_shell(10.0, 8.5, height_mm, 96)
         measured = analyse_thickness(h_verts, h_tris, samples_per_mm2=0.5)
-        heights[height_mm] = measured[0] if measured else float("nan")
-    check("KNOWN DEFECT: the reported minimum tracks height, not wall thickness",
-          abs(heights[2.0] - heights[4.0]) > 0.4,
-          f"2 mm tall reads {heights[2.0]:.6f}, 4 mm tall reads {heights[4.0]:.6f}, wall is 1.5 in both")
+        measured_by_height[height_mm] = measured[0] if measured else float("nan")
 
+    spread = max(measured_by_height.values()) - min(measured_by_height.values())
+    check("reported wall is independent of shell height", spread < 1e-6,
+          "heights read " + ", ".join(f"{h:g}mm={v:.6f}" for h, v in measured_by_height.items()))
+
+    result = analyse_thickness(verts, tris, samples_per_mm2=0.15)
+    check("shell produced samples", result is not None)
     if result:
         minimum, maximum, count = result
         expected = outer - inner
-        # The measurement must never exceed the true wall: an over-read lets a thin wall pass.
+        # The measurement must never exceed the true wall: an over-read lets a thin wall pass a rule it should fail.
         check("measured wall does not exceed the true wall", minimum <= expected + 1e-6,
               f"measured {minimum:.6f} > true {expected:.4f} would be a false pass")
-        # And it must not exceed it in the other direction so far that it becomes useless. Until the defect above is
-        # fixed this cannot be asserted; it is recorded here so the gap is visible rather than forgotten.
-        check("KNOWN DEFECT: the wall is under-measured by more than 5 % on a 4 mm shell",
-              minimum < expected * 0.95,
-              f"measured {minimum:.6f} expected {expected:.4f} - if this now fails, the defect may be fixed")
+        # And it must land on it, which is what makes the number useful rather than merely safe.
+        check("wall thickness recovered within 1%", abs(minimum - expected) / expected < 0.01,
+              f"measured {minimum:.6f} expected {expected:.4f}")
 
     thin_verts, thin_tris = cylinder_shell(10.0, 9.7, 4.0, 96)
     thin = analyse_thickness(thin_verts, thin_tris, samples_per_mm2=0.15)

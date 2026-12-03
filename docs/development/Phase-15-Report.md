@@ -199,29 +199,33 @@ check over the source. **No C# was compiled and no C# test was executed.**
 erased it, silently destroying the only behavioural evidence this phase had. They are now `tools/mirror_phase15.py`, committed
 and executed by `validate_repository.py` on every run. A measurement that cannot be re-run is not a measurement.
 
-### A real defect found while rebuilding the harness
+### A real defect, found while rebuilding the harness and then fixed
 
-Rebuilding the mirror from scratch — rather than trusting the numbers already recorded from the lost version — exposed a
-genuine flaw in `WallThicknessAnalyser`. On the reference shell the reported minimum **changes when only the height changes**,
-which does not alter the wall at all:
+Rebuilding the mirror from scratch — rather than trusting numbers recorded from the lost version — exposed a genuine flaw
+in `WallThicknessAnalyser`. On the reference shell the reported minimum **changed when only the height changed**, which does
+not alter the wall at all:
 
-| Shell height | True wall | Reported minimum |
+| Shell height | True wall | Reported minimum (before) |
 |---|---:|---:|
 | 2 mm | 1.500 mm | 1.499196 mm |
 | 4 mm | 1.500 mm | 0.999364 mm |
 
-The number tracks the **cap** thickness, not the wall. A cap's outward normal is vertical, so the ray travels down the body;
-the sampled normal is a 50/50 blend of the face normal and the smoothed vertex normal, which tilts a cap sample toward the
-axis; the perpendicular correction then multiplies the slanted path by the small cosine of the opposite flat face.
+The figure tracked the **cap** thickness, not the wall. Samples were cast along a blend of the face normal and the smoothed
+vertex normal. That looks reasonable — it smooths across a facet edge — but on a flat face the two disagree by up to half a
+facet: a cap's outward normal is vertical while the smoothed normal beside a rounded edge leans toward the axis. The blended
+ray travelled down the body instead of across the wall, and the perpendicular correction against the opposite flat face
+turned the long path into a small number.
 
-The earlier note that "the analyser recovers 1.500000 mm on a 96-segment shell" was true only for a shell short enough that
-the cap artefact did not win. On a more typical body it does win.
+The earlier note that the analyser "recovers 1.500000 mm on a 96-segment shell" was true only for a shell short enough that
+the cap artefact did not win. On a more typical body it did.
 
-**Not fixed.** The error is a conservative under-read on a body with flat ends, so it can fail a sound design but cannot pass
-a thin wall. The fix — measuring flat faces along their own normal rather than along a blended one — is not applied because
-there is no .NET compiler here to verify it, and an unverified rewrite of the core measurement would be worse than a
-documented limitation. It is recorded in the analyser source and the mirror asserts the current behaviour, so a future fix
-will be visibly recognised rather than silently changing numbers.
+**Fixed** by casting along the face's own normal. The reported wall is now 1.499196 mm at every height from 2 mm to 16 mm —
+height-independent, as the geometry requires, and asserted as such. The 0.0008 mm shortfall from 1.5 is the inscribed inner
+polygon: the tessellated wall genuinely is that thin at the facet mid-points, and it errs toward less metal, never more.
+
+Three checks now guard it: the mirror asserts height-independence *and* recovery within 1 %, and the static validator asserts
+the sampler uses the face normal and rejects a reintroduced blend. Reintroducing the defect fails two named mirror checks and
+two named validator checks.
 
 ### Static validation — `validate_phase15.py`
 
@@ -261,7 +265,6 @@ Ordered by what most limits the phase's usefulness.
 | Gap | Consequence |
 |---|---|
 | **Nothing compiled or run** — no `dotnet build`, no `dotnet test`, no WPF render, no Rhino execution | Every C# file in this phase is authored and statically checked only. 85 tests are written and never run |
-| **Wall thickness measures caps as walls** (Task 03) | On a body with flat ends the reported minimum can be the distance between those ends rather than a wall. Conservative (under-read), documented in source, asserted by the mirror |
 | **Safe repair with rollback** (Task 04) | The engine can report a defect but cannot fix one |
 | **AI-assisted corrections** (Task 09) | Not started at all |
 | **Locate-in-Rhino and visual markers** (Task 05, 08) | A finding cannot be pointed at in the viewport |

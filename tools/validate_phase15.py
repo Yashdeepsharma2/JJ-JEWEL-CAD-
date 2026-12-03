@@ -319,6 +319,7 @@ else:
         "thickness refuses an open body": "Thickness_is_refused_on_an_open_body",
         "a coarse analysis hides its minimum": "A_coarse_analysis_hides_its_minimum",
         "the shell wall is recovered": "A_cylinder_shell_wall_is_measured",
+        "the wall does not depend on body height": "A_wall_measurement_does_not_depend_on_the_body_height",
         "an unknown gemstone weight leaves the total unknown": "An_unknown_gemstone_weight_makes_the_model_total_unknown",
         "a measured weight outside tolerance warns without diagnosing": "A_measured_weight_outside_tolerance_warns_without_diagnosing",
         "an absurd volume is refused as a units error": "An_absurd_component_volume_is_refused_as_a_units_error",
@@ -491,9 +492,13 @@ else:
     for required in ("def test_thickness", "def test_integrity", "def test_settings"):
         if required not in mirror_text:
             fail(f"the mirror does not define {required.split()[-1]}; a group of checks has been dropped")
-    # The known wall-thickness defect must stay recorded, not quietly asserted away when it is fixed.
-    if "KNOWN DEFECT" not in mirror_text:
-        fail("the mirror no longer records the known cap-versus-wall defect in the thickness analyser")
+    # The cap-versus-wall defect is fixed; these keep it fixed. A reintroduced blend changes the number, and the
+    # height-independence check is what names the failure mode rather than leaving a quietly different figure.
+    if "reported wall is independent of shell height" not in mirror_text:
+        fail("the mirror no longer asserts that the reported wall is independent of the body's height, which is the "
+             "check that caught the cap-versus-wall defect")
+    if "wall thickness recovered within 1%" not in mirror_text:
+        fail("the mirror no longer asserts that the measured wall lands on the true wall, only that it does not exceed it")
     if "measured wall does not exceed the true wall" not in mirror_text:
         fail("the mirror no longer asserts that a measured wall never exceeds the true wall, which is the check that "
              "stops an over-read from passing a thin wall")
@@ -505,9 +510,16 @@ if "mirror_phase15.py" not in repository:
 
 # The limitation must be recorded where a maintainer will see it, not only in a report.
 analyser = (MF / "WallThicknessAnalyser.cs").read_text()
-if "KNOWN LIMITATION" not in analyser:
-    fail("the cap-versus-wall limitation is not recorded in WallThicknessAnalyser.cs, so the next maintainer would see "
-         "the behaviour as correct")
+if "FIXED DEFECT" not in analyser:
+    fail("the cap-versus-wall defect is not recorded in WallThicknessAnalyser.cs, so the next maintainer would not know "
+         "why the sampling casts along the face normal instead of a smoothed blend")
+
+# The fix itself: sampling must use the face's own normal. A blend is the exact thing that was wrong.
+if not re.search(r'samples\.Add\(new SamplePoint\(point, outward, index / 3\)\)', analyser):
+    fail("the thickness sampler no longer casts along the face's own normal, so the cap-versus-wall defect can return")
+if re.search(r'0\.5d \+\s*\n?\s*\(normals\[', analyser):
+    fail("the thickness sampler blends the face normal with vertex normals again, which is the defect that made the "
+         "reported wall track the body's height")
 
 for problem in FAIL:
     print("  - " + problem)

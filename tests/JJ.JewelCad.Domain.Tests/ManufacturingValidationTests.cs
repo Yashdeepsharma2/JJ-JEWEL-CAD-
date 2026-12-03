@@ -676,6 +676,23 @@ public sealed class ManufacturingValidationTests
     }
 
     [Fact]
+    public void A_wall_measurement_does_not_depend_on_the_body_height()
+    {
+        // Regression guard for a real defect. Samples were once cast along a blend of the face normal and the smoothed
+        // vertex normal; on a flat cap that tilts the ray down the body, and the perpendicular correction against the
+        // opposite flat face turned the long path into a small number. The reported wall then tracked the shell's HEIGHT:
+        // 2 mm tall read 1.499196 mm while 4 mm tall read 0.999364 mm, with a 1.500 mm wall in both.
+        //
+        // Casting along the face's own normal gives the same figure at every height. If this test fails, the blend is back.
+        var shortShell = WallThicknessAnalyser.Analyse(
+            TestMeshes.CylinderShell(10d, 8.5d, height: 2d, segments: 96), 2d, 0.5d);
+        var tallShell = WallThicknessAnalyser.Analyse(
+            TestMeshes.CylinderShell(10d, 8.5d, height: 16d, segments: 96), 2d, 0.5d);
+
+        Assert.Equal(shortShell.MinimumMillimeters, tallShell.MinimumMillimeters, 6);
+    }
+
+    [Fact]
     public void A_thinner_shell_measures_thinner()
     {
         var thick = WallThicknessAnalyser.Analyse(

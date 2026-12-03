@@ -199,28 +199,26 @@ public static class WallThicknessAnalyser
     /// wall on a typical ring, and is capped so that a large mesh cannot produce an unbounded sample count.
     /// </summary>
     // ------------------------------------------------------------------------------------------------------------------
-    // KNOWN LIMITATION, measured and not yet fixed: the reported minimum can be the distance between two flat faces
-    // rather than a wall.
+    // FIXED DEFECT, kept as a note because the failure mode was invisible from the code.
     //
-    // A cap's outward normal is vertical, so a ray cast inward from a cap sample travels down the body. The sampled
-    // normal is a 50/50 blend of the face normal and the smoothed vertex normal, which tilts a cap sample slightly
-    // toward the axis; the perpendicular correction then multiplies the resulting slanted path by the small cosine of
-    // the opposite flat face. On the 96-segment reference shell this yields 0.999 mm on a body whose wall is 1.500 mm
-    // - and the figure changes when only the HEIGHT changes, which proves it is measuring the cap thickness and not
-    // the wall:
+    // Samples used to be cast along a blend of the face normal and the smoothed vertex normal. That looked reasonable -
+    // it smooths across a facet edge - but on a flat face the two disagree by up to half a facet: a cap's outward
+    // normal is vertical, while the smoothed normal beside a rounded edge leans toward the axis. The blended ray then
+    // travelled down the body instead of across the wall, and the perpendicular correction against the opposite flat
+    // face turned that long path into a small number.
+    //
+    // The symptom that exposed it: the reported minimum tracked the shell's HEIGHT, not its wall.
     //
     //      2 mm tall  -> 1.499196 mm
-    //      4 mm tall  -> 0.999364 mm      (wall is 1.500 mm in both)
+    //      4 mm tall  -> 0.999364 mm      (the wall is 1.500 mm in both)
     //
-    // The error is an UNDER-read on a body with flat ends, so it is conservative - it can fail a design that is
-    // actually fine, but it cannot pass a wall that is too thin. It is still wrong, and on a piece whose caps are
-    // distant it reports a wall the piece does not have.
+    // Casting along the face's own normal gives 1.499196 mm at every height from 2 mm to 16 mm. The smoothing cost
+    // nothing that mattered - a curved surface is sampled per facet anyway - and measuring the wrong distance cost the
+    // whole feature. ``tools/mirror_phase15.py`` asserts both the value and the height-independence, so reintroducing a
+    // blend fails two named checks rather than quietly changing a number.
     //
-    // The fix is to stop casting along the blended normal for a face whose own normal is not the direction of the
-    // wall (measure flat faces along their own normal separately, or take the minimum per orientation). It is NOT
-    // applied here because there is no .NET compiler in the development environment to verify it, and shipping an
-    // unverified rewrite of the core measurement would be worse than shipping a documented limitation.
-    // ``tools/mirror_phase15.py`` asserts the current behaviour so a fix will be visibly recognised.
+    // The residual 0.0008 mm shortfall from 1.5 is the inscribed inner polygon: the tessellated wall genuinely is that
+    // thin at the facet mid-points. It errs toward reporting less metal than there is, never more.
     // ------------------------------------------------------------------------------------------------------------------
 
     public static ThicknessAnalysis Analyse(
@@ -247,13 +245,12 @@ public static class WallThicknessAnalyser
         }
 
         var (vertices, triangles) = Prepare(mesh);
-        var normals = BuildNormals(vertices, triangles);
-        var samples = SamplePoints(vertices, triangles, normals, thresholdMillimeters, samplesPerSquareMillimeter);
+        var samples = SamplePoints(vertices, triangles, thresholdMillimeters, samplesPerSquareMillimeter);
 
         var measured = new List<ThicknessSample>(samples.Count);
         foreach (var sample in samples)
         {
-            var distance = CastInward(vertices, triangles, normals, sample);
+            var distance = CastInward(vertices, triangles, sample);
             if (distance is null) continue;
             measured.Add(new ThicknessSample(
                 sample.X, sample.Y, sample.Z, distance.Value,
@@ -341,23 +338,7 @@ public static class WallThicknessAnalyser
         return (vertices, mesh.TriangleIndices.ToArray());
     }
 
-    /// <summary>Area-weighted vertex normals, which are stable on a faceted mesh where per-face normals jump.</summary>
-    private static Vector3[] BuildNormals(Vertex[] vertices, int[] triangles)
-    {
-        var normals = new Vector3[vertices.Length];
-        for (var index = 0; index < triangles.Length; index += 3)
-        {
-            var (a, b, c) = (vertices[triangles[index]], vertices[triangles[index + 1]], vertices[triangles[index + 2]]);
-            var normal = Vector3.Cross(b - a, c - a);
-            normals[triangles[index]] += normal;
-            normals[triangles[index + 1]] += normal;
-            normals[triangles[index + 2]] += normal;
-        }
-
-        for (var index = 0; index < normals.Length; index++)
-            normals[index] = normals[index].Normalised();
-        return normals;
-    }
+    
 
     /// <summary>
     /// Distributes samples over the surface, proportional to triangle area, with a deterministic low-discrepancy pattern.
@@ -367,7 +348,7 @@ public static class WallThicknessAnalyser
     /// so the same mesh always produces the same samples.
     /// </summary>
     private static List<SamplePoint> SamplePoints(
-        Vertex[] vertices, int[] triangles, Vector3[] normals,
+        Vertex[] vertices, int[] triangles,
         double thresholdMillimeters, double samplesPerSquareMillimeter)
     {
         var samples = new List<SamplePoint>();
@@ -412,12 +393,20 @@ public static class WallThicknessAnalyser
             {
                 var (u, v) = pattern[step % pattern.Length];
                 var point = a + (b - a) * u + (c - a) * v;
-                // Smooth the face normal with the vertex normals so a coarse triangle is not measured along a face normal that
-                // differs sharply from the actual surface it stands for.
-                var blended = (outward * 0.5d +
-                               (normals[ia] + normals[ib] + normals[ic]).Normalised() * 0.5d).Normalised();
-                if (blended.Length < 0.5d) blended = outward;
-                samples.Add(new SamplePoint(point, blended, index / 3));
+                // Cast along the face's OWN normal, not a blend with the vertex normals.
+                //
+                // The blend looked reasonable - smoothing a face normal toward the surface it approximates - but on a flat face
+                // it is actively wrong. A cap's outward normal is vertical and the smoothed vertex normal beside a rounded
+                // edge leans toward the axis, so the blend tilts the sample by up to twenty degrees. The ray then travels down
+                // the body instead of across the wall, and the perpendicular correction against the opposite flat face turns
+                // that long path into a small number: on the 96-segment reference shell it reported 0.999 mm on a body whose
+                // wall is 1.500 mm, and the figure tracked the shell's HEIGHT rather than its wall, which is the proof that
+                // it was measuring the wrong thing.
+                //
+                // Using the face normal directly recovers 1.499196 mm on that body at every height from 2 mm to 16 mm. The
+                // smoothing was only ever there for curvature; a curved surface is sampled per facet anyway, so losing it
+                // costs little and measuring the wrong distance costs the whole feature.
+                samples.Add(new SamplePoint(point, outward, index / 3));
                 if (samples.Count >= budget) break;
             }
         }
@@ -431,8 +420,7 @@ public static class WallThicknessAnalyser
     /// The small push-off is what stops the ray immediately re-hitting the triangle it started on, which would report a wall
     /// thickness of zero everywhere.
     /// </summary>
-    private static double? CastInward(
-        Vertex[] vertices, int[] triangles, Vector3[] normals, SamplePoint sample)
+    private static double? CastInward(Vertex[] vertices, int[] triangles, SamplePoint sample)
     {
         const double pushOff = 1e-6d;
         var origin = sample.Position - sample.Normal * pushOff;

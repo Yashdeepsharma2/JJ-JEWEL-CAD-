@@ -115,11 +115,13 @@ Mirrored behaviour (no .NET toolchain, so these are Python ports of the C# logic
 It previously lived in a gitignored `.scratch/` directory and was erased by an environment reset — a measurement that cannot
 be re-run is not a measurement, so it lives in `tools/` now.
 
-Rebuilding it from scratch found a real defect: on the reference shell the reported minimum wall **changes when only the
-height changes** (2 mm tall reads 1.499196 mm, 4 mm tall reads 0.999364 mm, wall is 1.5 mm in both). The figure tracks the
-cap thickness, not the wall, because a cap's vertical normal is blended with the smoothed vertex normal and the resulting
-slanted ray is corrected against the opposite flat face. It is a conservative under-read, documented in the analyser source,
-asserted by the mirror, and **not fixed** — there is no .NET compiler here to verify a rewrite of the core measurement.
+Rebuilding it from scratch found a real defect, and fixing it was possible without a compiler because the Python port
+and the C# implement the same algorithm. On the reference shell the reported minimum wall **changed when only the height
+changed** — 2 mm tall read 1.499196 mm, 4 mm tall read 0.999364 mm, with a 1.5 mm wall in both. The figure tracked the cap
+thickness: samples were cast along a blend of the face and smoothed vertex normals, which on a flat cap tilts the ray down
+the body, and the perpendicular correction against the opposite flat face turns that long path into a small number. Casting
+along the face's own normal gives 1.499196 mm at every height from 2 mm to 16 mm. Three checks now guard it, and
+reintroducing the blend fails two named mirror checks and two named validator checks.
 
 Written but never compiled: 61 domain tests and 24 workspace tests. They have been reconciled member by member against the
 committed sources — every constructor, property and method they call was dumped from the source rather than assumed — but no
