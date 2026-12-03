@@ -42,9 +42,10 @@ Phase 01 is **In Progress — external verification pending**, not complete. Con
 | T05 | Source | Panel with 11 real commands; `t_component_ui` 42 checks; XAML well-formed | Never rendered |
 | T06 | Source | Real-mesh preview, origin/point/plane placement, approval hash covers parameters, staged replacement | Not executed in Rhino |
 | T07 | Source | Atomic store, backup/restore, import validation; `t_library_store` 17 checks incl. crash-mid-write | No UI import dialog |
-| T08 | Partial | Scopes, audit events, service-role scan over both binaries | Server-side enforcement, publish/approve/retire, permissions, sync |
+| T08 | Sources only, undeployed | Scopes; audit events; service-role scan over both binaries; RLS migration and `publish-component` Edge Function, 57 static backend checks (ADR-0008) | Migration not applied, function not deployed, no RLS negative test, no owner UI, no catalogue sync |
 | T09 | Source | Advisor (20 checks), transport, confirmation gate; advisor cannot mutate | No end-to-end run |
 | T10 | Not complete | This table and Phase-12-Report list the gaps | Full sweep requires a toolchain |
 
-Static: `validate_phase12.py` 78 checks; `validate_repository.py` runs twelve phase validators, arity and duplicate
-checks, all passing. No .NET SDK, WPF or Rhino is present, so no build or execution claim is made.
+Static: `validate_phase12.py` 84 checks and `validate_phase12_backend.py` 57 checks; `validate_repository.py` runs both
+alongside the eleven earlier phase validators plus arity and duplicate checks, all passing. No .NET SDK, WPF or Rhino is
+present and nothing has been deployed to Supabase, so no build, execution or sharing claim is made.

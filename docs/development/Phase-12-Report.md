@@ -156,8 +156,41 @@ Measured by `t_library_store` (17 checks):
 
 ### T08 Sharing, permissions, ownership
 
-`ComponentScope` is customer-local / organisation-shared / published. Scopes are metadata; the enforcement point is a
-trusted server, and Phase 12 does not pretend otherwise — see Source gaps.
+`ComponentScope` is customer-local / organisation-shared / published, enforced in two places:
+
+* **Locally**, by file access: a customer-local component lives in the user's own library file and nothing else can read
+  it.
+* **On a trusted server**, by `supabase/migrations/20261201000100_phase12_components.sql` and
+  `supabase/functions/publish-component/index.ts`.
+
+The migration is the enforcement point and it is written to be reviewable without trusting the client:
+
+* **RLS on all three tables**, deny-by-default, and every policy targets `authenticated`. There is no policy for `anon`
+  and **no DELETE policy at all** — a component is *retired*, not deleted, so a design that references it can still
+  explain itself instead of failing to resolve.
+* **The database refuses a lying row.** A published component must be approved, a shared component must name an
+  organisation, a published one must not, and the stored `builder_kind` must be one the application actually ships. A
+  client cannot insert a row claiming a scope it is not entitled to, because the constraint is on the table and the
+  insert policy only permits a private draft.
+* **Identity comes from the JWT, never from the request body.** The function resolves the caller with
+  `auth.getUser()`; there is no `userId` field it could be tricked with.
+* **Promotion copies a version rather than editing one.** A published artefact therefore cannot be changed after
+  someone has downloaded it.
+* **Every outcome is audited, including refusals**, and an audit failure fails the request — an unaudited promotion is
+  exactly what the policy exists to prevent.
+* **`publish-component` requires `publisher` or `owner`** to share to an organisation, and only the owner may promote
+  their own component. Duplicate promotion returns `409`, not a crash. Responses never echo an exception message.
+
+A defect found while writing the checks: the organisation-insert policy referenced `p_organization_id_is_member`, and
+the function was declared *further down* the migration. PostgreSQL validates a policy expression when the policy is
+created, so the migration would have **failed at that statement**, not at run time. The helper is now declared above
+its first use, the policy call is schema-qualified so it does not depend on `search_path` being what the session
+expects, and `validate_phase12_backend.py` asserts the ordering for all three policy-referenced functions.
+
+**This has not been deployed.** The migration has not been applied to any project, the Edge Function has not been
+deployed, and no RLS policy has been exercised against a live database. What is verified is that the sources are
+internally consistent and contain no privileged secret — `validate_phase12_backend.py`, 57 checks. What is *not*
+verified is that sharing works. The gap list below says so again.
 
 Auditing: every save, rename, duplicate, remove, insert and regenerate writes an `AuditEvent` through the existing
 `IAuditLog`.
@@ -213,16 +246,23 @@ See "Source gaps" and "Limitations" below. This is not a complete sweep and is n
 
 ## Source gaps — implemented elsewhere, refused here rather than faked
 
-These are parts of T08 that need a trusted backend and are **not** implemented in Phase 12:
+These are parts of T08 that need a trusted backend. The **sources** now exist (see T08 above), but none of it has been
+deployed or exercised, so none of it is claimed to work:
 
-* Server-side scope enforcement (customer-local is enforced by file access; organisation-shared and published are
-  metadata with no server behind them yet).
-* Publishing, approval, disable and retire workflows for owners.
-* Version-history sync, update notifications, and role-based view/download/modify/publish permissions.
-* Audit-log shipping to a trusted server (events are written to the local audit log).
+* The migration has **not been applied** to any Supabase project. RLS, the scope constraints and the search function are
+  unproven against a live database.
+* `publish-component` has **not been deployed** and has never run. Its authorization branches are asserted statically,
+  not tested with real JWTs.
+* **No RLS negative tests** exist: anon, normal user, owner, expired token, suspended account and cross-user access are
+  the cases ADR-0007 requires, and none has run.
+* **No owner application UI** for publish, approve, disable or retire. The server path exists; nothing calls it.
+* Version-history sync, update notifications, and syncing the shared catalogue down into the customer's local library
+  are not implemented at all.
+* Audit events are written locally by the desktop app. Shipping them to the trusted server is not implemented.
 
-The prohibition they rest on — no privileged credentials in either binary — **is** enforced, by the scan described in
-T08.
+What **is** enforced regardless of deployment, because it is checked on every run: no privileged credential appears in
+either binary (`validate_phase12.py` scans both for `service_role`), and the function reads its key from the
+environment with no JWT literal anywhere in the source.
 
 ## Limitations
 
