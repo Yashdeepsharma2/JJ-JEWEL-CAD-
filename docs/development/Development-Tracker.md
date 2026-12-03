@@ -136,3 +136,46 @@ Getting there exposed three faults in the checks and the tests themselves rather
 - a mutation script whose replacement left the code uncompilable rather than wrong, which made a working check look broken.
 
 Each was fixed and re-verified. The sweep is now a single script so a future phase can re-run all ten in one command.
+
+## Phase 16 progress (request-specific, separate from the PDF plan)
+
+| Task | State | Evidence |
+|---|---|---|
+| T01 Measurement architecture | Source | `Measurement`, `MeasurementUnits`, `MeasurementPrecision`, `MeasurementResult`, `MeasurementSource`; 70 static checks |
+| T02 Jewellery measurements | Source | `JewelleryMeasurements` + the Rhino adapter's per-kind paths; 18 mirror checks |
+| T03 Dimensioning engine | Source | `Dimension`, `DimensionStyle`, `DimensionPlacement`, association and `Remeasure`; 18 mirror checks |
+| T04 Annotations and labels | Source | `Annotation`, `AnnotationLabels`; 10 mirror checks |
+| T05 Automatic 2D views | **Partial** | `DrawingView` exists; **no host projection**, so no view can be generated from a Brep |
+| T06 Sections and details | Domain source | `SectionPlane.CutMesh` and `TraceOutline`; 17 mirror checks. No Rhino Brep meshing path |
+| T07 Sheets and title blocks | Source | ISO A4–A1, Letter, Tabloid; orientation; margins; `TitleBlock` with every required field |
+| T08 Drawing validation and export | **Partial** | `TechnicalDrawing.Validate()` covers eleven fault kinds; **no PDF or DXF export** |
+| T09 WPF and Rhino integration | **Partial** | `RhinoMeasurementCommandService`, `measurement.operation.execute` at minor 12, `MeasurementWorkspaceViewModel`. No XAML, no AI view advice, no locate-in-Rhino |
+| T10 Sweep | Not complete | See the report |
+
+### Verification status
+
+Nothing compiled, nothing executed in Rhino. `tools/mirror_phase16.py` runs **151 checks, 0 failures** over the arithmetic;
+`tools/validate_phase16.py` runs roughly **70 static checks, 0 problems**.
+
+The API verification is stronger than previous phases and still short of verified: every Rhino geometry API used is recorded in
+`Phase-16-RhinoMeasurementApiVerification.md` with its signature read from McNeel's published OpenNURBS binding source, which is
+reachable where NuGet is not. That is signature-checked, not runtime-verified, and the document says so per row.
+
+**Two defects were found by measurement, not by reading:**
+
+- `GeometryMeasurements.PolygonArea` used a normalised vector type for the shoelace, dividing every area by the square of its
+  edge lengths. A 2 mm square reported 1 mm²; a 96-gon disc of radius 10 reported 1.54 instead of 310. Found because the
+  mirror's first run showed area = expected/4. Reintroducing it fails five named checks.
+- The annular shell fixture's cap triangles were wound inward while the walls were wound outward, so its volume came out at
+  exactly one third of the truth. A consistently wrong winding is invisible in a triangle count and shows only in the number.
+
+One unverified API was **removed rather than shipped**: `BrepEdge.EdgeIndex` appears in neither the inspected source nor
+elsewhere in this repository, and a description string is not worth a compile risk.
+
+### What blocks Phase 16 sign-off
+
+1. No compile and no executed test. A single `dotnet build` on a Windows host with Rhino 8 would settle the `Brep.IsValid`
+   question and a dozen signatures at once.
+2. No drawing view generation. The system can describe and validate a drawing but cannot produce one, because Rhino's
+   hidden-line drawing API could not be inspected from this environment.
+3. No export. PDF and DXF writers are equally uninspectable here.
