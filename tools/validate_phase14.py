@@ -241,10 +241,15 @@ if not re.search(r'TextOperationsMinimumMinorVersion\s*=\s*10', ops_text):
     fail("the text operation is not gated at protocol minor version 10")
 
 envelope = (CONTRACTS/"IpcEnvelope.cs").read_text()
-if not re.search(r'CurrentMinorVersion\s*=\s*10', envelope):
-    # Bumping the const is what lets a client offer minor 10 at all; leaving it at 9 would make every text request fail
-    # the handshake gate with "does not support typed text operations".
-    fail("IpcEnvelope.CurrentMinorVersion is not 10, so the text operation could never be negotiated")
+# Bumping the const is what lets a client offer minor 10 at all; leaving it below 10 would make every text request fail the
+# handshake gate with "does not support typed text operations". The check is "at least 10", not "exactly 10": a later phase
+# raising the protocol version does not break text, and pinning the exact number made every subsequent bump fail this phase's
+# validator, which is a false failure and not something to work around by never bumping.
+minor_match = re.search(r'CurrentMinorVersion\s*=\s*(\d+)', envelope)
+if minor_match is None:
+    fail("IpcEnvelope.CurrentMinorVersion is not declared as an integer literal")
+elif int(minor_match.group(1)) < 10:
+    fail(f"IpcEnvelope.CurrentMinorVersion is {minor_match.group(1)}, below 10, so the text operation could never be negotiated")
 
 request_text = (CONTRACTS/"RhinoToolRequest.cs").read_text()
 if "RhinoTextRequest? text" not in request_text:

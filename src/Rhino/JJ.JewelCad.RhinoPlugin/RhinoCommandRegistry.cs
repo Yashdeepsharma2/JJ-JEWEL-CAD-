@@ -81,6 +81,12 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.TextOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteText(request, document!, token)),
 
+            // Validation is a read-only inspection: it requires a document but never an approval, because it cannot change
+            // anything. An empty selection is answered with a result that says so rather than an error.
+            [RhinoIpcOperations.ValidationOperationExecute] = new(
+                RhinoIpcOperations.ValidationOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteValidation(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

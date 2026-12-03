@@ -25,6 +25,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoSurfaceCommandService _surface;
     private readonly RhinoComponentCommandService _component;
     private readonly RhinoTextCommandService _text;
+    private readonly RhinoValidationCommandService _validation;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -41,6 +42,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoSurfaceCommandService surface,
         RhinoComponentCommandService component,
         RhinoTextCommandService text,
+        RhinoValidationCommandService validation,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -54,6 +56,7 @@ internal sealed class RhinoIpcDispatcher
         _surface = surface ?? throw new ArgumentNullException(nameof(surface));
         _component = component ?? throw new ArgumentNullException(nameof(component));
         _text = text ?? throw new ArgumentNullException(nameof(text));
+        _validation = validation ?? throw new ArgumentNullException(nameof(validation));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -86,6 +89,10 @@ internal sealed class RhinoIpcDispatcher
         if (request.Operation == RhinoIpcOperations.WristwearOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.WristwearOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed wristwear operations require protocol minor version 7 or later.");
+        if (request.Operation == RhinoIpcOperations.ValidationOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.ValidationOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable",
+                $"Manufacturing validation requires protocol minor version {RhinoIpcOperations.ValidationOperationsMinimumMinorVersion} or later.");
         if (request.Operation == RhinoIpcOperations.TextOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.TextOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed text operations require protocol minor version 10 or later.");
@@ -303,6 +310,45 @@ internal sealed class RhinoIpcDispatcher
             return Failure(request, "ipc.cancelled", "The component operation was cancelled before it started.");
         var result = _component.Execute(document, componentRequest, request.DocumentRevision);
         return Success(request, CreateResponse(document, componentResult: result));
+    }
+
+    /// <summary>
+    /// Runs a manufacturing validation.
+    ///
+    /// This is a read. It changes nothing, so it needs no approval and takes no revision before and after; the revision is
+    /// recorded on the result only so a stored report can be matched to the document state it describes. A validation
+    /// that could not run returns a failure, never an empty passing result.
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteValidation(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var validationRequest = request.Payload.Validation!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The validation was cancelled before it started.");
+
+        RhinoValidationResult? result;
+        string? error;
+        try
+        {
+            (result, error) = _validation.Execute(document, validationRequest);
+        }
+        catch (Exception exception)
+        {
+            // The inspector walks arbitrary geometry. A failure there is a failure to inspect, and must not surface as a
+            // validation that found nothing wrong.
+            _logger.LogError(new EventId(4202, "ValidationFailed"), exception,
+                "Manufacturing validation could not complete.");
+            return Failure(request, "validation.failed",
+                "The validation could not complete, so nothing is known about this design. " + exception.Message);
+        }
+
+        if (result is null)
+            return Failure(request, "validation.unavailable",
+                error ?? "The validation produced no result, so nothing is known about this design.");
+
+        return Success(request, CreateResponse(document, validationResult: result));
     }
 
     /// <summary>
@@ -661,7 +707,8 @@ internal sealed class RhinoIpcDispatcher
         RhinoWristwearResult? wristwearResult = null,
         RhinoSurfaceResult? surfaceResult = null,
         RhinoComponentResult? componentResult = null,
-        RhinoTextResult? textResult = null)
+        RhinoTextResult? textResult = null,
+        RhinoValidationResult? validationResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -683,7 +730,8 @@ internal sealed class RhinoIpcDispatcher
             wristwearResult: wristwearResult,
             surfaceResult: surfaceResult,
             componentResult: componentResult,
-            textResult: textResult);
+            textResult: textResult,
+            validationResult: validationResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));

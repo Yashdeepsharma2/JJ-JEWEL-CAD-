@@ -1157,6 +1157,23 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
             throw new InvalidDataException("Rhino plugin rejected IPC protocol negotiation.");
         if (!offeredProtocols.Contains(welcome.MajorVersion, welcome.MinorVersion))
             throw new InvalidDataException("Rhino selected a protocol version outside the desktop client's advertised range.");
+        if (request.Operation == RhinoIpcOperations.ValidationOperationExecute &&
+            welcome.MinorVersion < RhinoIpcOperations.ValidationOperationsMinimumMinorVersion)
+        {
+            // The host negotiated a protocol that predates validation. Saying so is the only honest answer: sending the
+            // request would get an "unsupported operation" back, which reads as a bug rather than an old plugin.
+            return new IpcResponse<RhinoToolResponse>(
+                welcome.MajorVersion,
+                welcome.MinorVersion,
+                request.RequestId,
+                request.CorrelationId,
+                false,
+                error: new ServiceError("ipc.feature.unavailable",
+                    $"The connected Rhino plugin does not support manufacturing validation (it negotiated protocol " +
+                    $"minor {welcome.MinorVersion}; version {RhinoIpcOperations.ValidationOperationsMinimumMinorVersion} " +
+                    "is required). Update the plugin."),
+                sessionId: welcome.SessionId);
+        }
         if (request.Operation == RhinoIpcOperations.TextOperationExecute &&
             welcome.MinorVersion < RhinoIpcOperations.TextOperationsMinimumMinorVersion)
         {

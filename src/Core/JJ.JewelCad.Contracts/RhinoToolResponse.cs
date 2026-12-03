@@ -24,7 +24,8 @@ public sealed class RhinoToolResponse
         RhinoWristwearResult? wristwearResult = null,
         RhinoSurfaceResult? surfaceResult = null,
         RhinoComponentResult? componentResult = null,
-        RhinoTextResult? textResult = null)
+        RhinoTextResult? textResult = null,
+        RhinoValidationResult? validationResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -47,6 +48,7 @@ public sealed class RhinoToolResponse
         SurfaceResult = surfaceResult;
         ComponentResult = componentResult;
         TextResult = textResult;
+        ValidationResult = validationResult;
     }
 
     public string? DocumentId { get; }
@@ -74,4 +76,7 @@ public sealed class RhinoToolResponse
 
     /// <summary>The text result, when the operation was <c>text.operation.execute</c>.</summary>
     public RhinoTextResult? TextResult { get; }
+
+    /// <summary>The manufacturing-validation result, when the operation was a validation run.</summary>
+    public RhinoValidationResult? ValidationResult { get; }
 }
