@@ -38,6 +38,11 @@ VALIDATORS = (
     # The Phase 16 counterpart, same reasoning. Covers unit conversion, the measurement arithmetic, dimension association,
     # annotation labels and sheet validation.
     "mirror_phase16.py",
+    # The Phase 17 counterparts. The static checker enforces the phase's separation of appearance from composition and its
+    # honesty about rendering; the mirror executes the colour arithmetic, the refusal rules and the assignment precedence,
+    # because nothing here compiles.
+    "validate_phase17.py",
+    "mirror_phase17.py",
     "validate_project_foundation.py",
     # Not phase validators: cross-file C# checks that a per-file parse cannot
     # perform. A duplicate member across partial parts (CS0111) and a wrong
