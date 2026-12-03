@@ -446,13 +446,71 @@ public sealed class RhinoComponentCommandService
 
     // ------------------------------------------------------------------ validate only
 
-    private static RhinoComponentResult ValidateOnly(RhinoComponentRequest request)
+    /// <summary>
+    /// Builds and validates a component without touching any document.
+    ///
+    /// This is a genuine dry run, not a stub: it resolves the component, runs the same parameter binder and the same
+    /// builder an insert would use, checks the mesh for the properties an insert would check, and reports the measured
+    /// volume. Because it never opens a Rhino document, a mismatch between what the customer application promised and
+    /// what the plugin can actually build is caught before anything is written.
+    /// </summary>
+    private RhinoComponentResult ValidateOnly(RhinoComponentRequest request)
     {
-        // Validation is the resolver's job; this member exists so the operation is not a dead branch. It refuses
-        // because a host cannot build geometry without a document, and says exactly that rather than looking broken.
-        return RhinoComponentResult.Refused(request.DesignId, request.ComponentId, request.InstanceId,
-            "component.validate.requires_document",
-            "A geometry validation needs a document for tolerance; use the insert or inspect operation instead.");
+        var resolution = _resolver.Resolve(request.LibraryComponentId ?? request.ComponentId,
+            request.ComponentVersion);
+        if (resolution.Component is null)
+            return RhinoComponentResult.Refused(request.DesignId, request.ComponentId, request.InstanceId,
+                "component.resolution.failed", resolution.Message ?? "The component could not be resolved.");
+
+        SettingMesh mesh;
+        try
+        {
+            mesh = resolution.Component.IsParametric && request.ParameterValues is { Count: > 0 }
+                ? _resolver.BuildAt(resolution.Component, request.ParameterValues)
+                : resolution.Component.BuildMesh();
+        }
+        catch (DomainValidationException exception)
+        {
+            return RhinoComponentResult.Refused(request.DesignId, request.ComponentId, request.InstanceId,
+                "component.parameters.invalid", Shorten(exception.Message));
+        }
+        catch (InvalidOperationException exception)
+        {
+            return RhinoComponentResult.Refused(request.DesignId, request.ComponentId, request.InstanceId,
+                "component.geometry.invalid", Shorten(exception.Message));
+        }
+
+        var warnings = new List<RhinoValidationIssueDto>();
+        if (!mesh.IsClosedManifold())
+            warnings.Add(new RhinoValidationIssueDto("component.geometry.open", RhinoValidationSeverity.Error,
+                "The built mesh is not a closed manifold and could not be inserted as a solid."));
+        if (!mesh.HasNoDegenerateTriangles())
+            warnings.Add(new RhinoValidationIssueDto("component.geometry.degenerate", RhinoValidationSeverity.Warning,
+                "The built mesh contains degenerate triangles."));
+        if (!mesh.IsOutwardWound())
+            warnings.Add(new RhinoValidationIssueDto("component.geometry.winding", RhinoValidationSeverity.Warning,
+                "The built mesh is wound inward; the volume is measured as an absolute value."));
+
+        var volume = mesh.VolumeCubicMillimeters();
+        var failed = warnings.Any(warning => warning.Severity == RhinoValidationSeverity.Error);
+
+        // A validation reports on the geometry and never creates an object, so an empty object list is correct here
+        // and is exactly what the result invariant for a validation expects.
+        return new RhinoComponentResult(
+            request.DesignId,
+            request.ComponentId,
+            request.InstanceId,
+            !failed,
+            failed ? RhinoComponentResultKind.Refused : RhinoComponentResultKind.Validated,
+            Array.Empty<RhinoComponentObject>(),
+            warnings.AsReadOnly(),
+            failed ? "component.geometry.invalid" : null,
+            failed ? "The component would not be inserted as a valid solid." : null,
+            request.DocumentRevision,
+            null,
+            false,
+            volume,
+            0);
     }
 
     // ------------------------------------------------------------------ helpers
