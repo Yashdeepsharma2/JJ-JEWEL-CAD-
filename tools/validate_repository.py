@@ -34,6 +34,9 @@ VALIDATORS = (
     # reset, which silently removed the only behavioural evidence the phase had. It lives here now so it runs on every
     # repository check and cannot be lost again.
     "mirror_phase15.py",
+    # The Phase 16 counterpart, same reasoning. Covers unit conversion, the measurement arithmetic, dimension association,
+    # annotation labels and sheet validation.
+    "mirror_phase16.py",
     "validate_project_foundation.py",
     # Not phase validators: cross-file C# checks that a per-file parse cannot
     # perform. A duplicate member across partial parts (CS0111) and a wrong

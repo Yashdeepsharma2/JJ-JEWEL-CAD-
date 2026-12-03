@@ -739,6 +739,146 @@ def test_annotations():
     check("two 12 mm texts 20 mm apart do not overlap", not (20.0 < (w1 + w1) / 2.0))
 
 
+# ================================================================== group 8: sheets and drawing validation
+#
+# Mirrors SheetFormat, DrawingView and TechnicalDrawing.Validate. The faults checked here are the ones that look like a
+# normal drawing: a view hanging off the page, two views on top of each other, a view of a model that has since changed.
+
+SHEETS = {
+    "A4": (210.0, 297.0),
+    "A3": (297.0, 420.0),
+    "A2": (420.0, 594.0),
+    "Letter": (215.9, 279.4),
+}
+
+
+def sheet_size(name, landscape):
+    short, long_ = SHEETS[name]
+    return (long_, short) if landscape else (short, long_)
+
+
+def view(x, y, w, h, freshness="Current", vid="v"):
+    return {"id": vid, "x": x, "y": y, "w": w, "h": h, "freshness": freshness}
+
+
+def overlaps(a, b):
+    return (a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"]
+            and a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"])
+
+
+def validate_views(views, sheet_w, sheet_h, margins):
+    """Mirrors TechnicalDrawing.ValidateViews. Returns a list of (kind, severity)."""
+    issues = []
+    left, bottom, right, top = margins
+    for v in views:
+        if v["freshness"] == "Outdated":
+            issues.append(("OutdatedView", "Warning"))
+        elif v["freshness"] == "Orphaned":
+            issues.append(("OutdatedView", "Error"))
+        if (v["x"] < left or v["y"] < bottom
+                or v["x"] + v["w"] > sheet_w - right
+                or v["y"] + v["h"] > sheet_h - top):
+            issues.append(("ViewOutsideMargins", "Error"))
+    for i in range(len(views)):
+        for j in range(i + 1, len(views)):
+            if overlaps(views[i], views[j]):
+                issues.append(("ViewsOverlap", "Error"))
+    return issues
+
+
+def test_drawing():
+    print("\nSheets and drawing validation (SheetFormat, DrawingView, TechnicalDrawing)")
+
+    # --- sheet orientation is not just a label: the width and height must actually swap
+    check("A4 portrait is 210 wide, 297 tall", sheet_size("A4", False) == (210.0, 297.0))
+    check("A4 landscape is 297 wide, 210 tall", sheet_size("A4", True) == (297.0, 210.0))
+    check("landscape A4 is wider than it is tall", sheet_size("A4", True)[0] > sheet_size("A4", True)[1])
+
+    # --- printable area
+    def printable(name, landscape, margins):
+        w, h = sheet_size(name, landscape)
+        left, bottom, right, top = margins
+        return (w - left - right, h - top - bottom)
+
+    pw, ph = printable("A4", True, (15, 15, 15, 15))
+    check("A4 landscape with 15 mm margins gives 267 x 180 mm of paper", close(pw, 267.0, 1e-9) and close(ph, 180.0, 1e-9),
+          f"{pw} x {ph}")
+
+    # A bound sheet has an asymmetric left margin; the printable width must reflect it.
+    pw2, _ = printable("A4", False, (25, 12, 12, 12))
+    check("a 25 mm binding margin reduces the printable width asymmetrically", close(pw2, 210 - 25 - 12, 1e-9), str(pw2))
+
+    # --- view placement faults
+    m = (15, 15, 15, 15)
+    w, h = sheet_size("A3", True)   # 420 x 297
+    ok = view(100, 100, 120, 80)
+    check("a view comfortably inside the sheet has no issues", validate_views([ok], w, h, m) == [])
+
+    off_right = view(350, 100, 120, 80)
+    issues = validate_views([off_right], w, h, m)
+    check("a view hanging off the right edge is an error", ("ViewOutsideMargins", "Error") in issues, str(issues))
+
+    off_bottom = view(100, 2, 120, 80)
+    issues = validate_views([off_bottom], w, h, m)
+    check("a view below the bottom margin is an error", ("ViewOutsideMargins", "Error") in issues, str(issues))
+
+    # --- overlapping views: the fault that makes a sheet unreadable and is invisible to a casual glance
+    a = view(100, 100, 120, 80, vid="front")
+    b = view(150, 120, 120, 80, vid="top")
+    issues = validate_views([a, b], w, h, m)
+    check("two overlapping views are an error", ("ViewsOverlap", "Error") in issues, str(issues))
+
+    c = view(100, 200, 120, 80, vid="side")
+    issues = validate_views([a, c], w, h, m)
+    check("two views stacked vertically without overlap are fine, not a false alarm",
+          ("ViewsOverlap", "Error") not in issues, str(issues))
+
+    # Edge-to-edge touching is not an overlap; treating it as one would warn on a correctly packed sheet.
+    touching = view(220, 100, 100, 80, vid="touching")
+    issues = validate_views([a, touching], w, h, m)
+    check("views that exactly touch are not overlapping", ("ViewsOverlap", "Error") not in issues, str(issues))
+
+    # --- freshness
+    stale = view(100, 100, 120, 80, freshness="Outdated")
+    issues = validate_views([stale], w, h, m)
+    check("a view of an earlier model revision is a warning, not silence",
+          ("OutdatedView", "Warning") in issues, str(issues))
+    orphan = view(100, 100, 120, 80, freshness="Orphaned")
+    issues = validate_views([orphan], w, h, m)
+    check("a view whose geometry is gone is an error", ("OutdatedView", "Error") in issues, str(issues))
+
+    # --- scales: a view's sheet size is the model size times the scale, and the two directions must not be confused
+    def rescaled(w_mm, h_mm, old_scale, new_scale):
+        f = new_scale / old_scale
+        return (w_mm * f, h_mm * f)
+
+    nw, nh = rescaled(120, 80, 0.5, 0.25)
+    check("halving the scale halves the view on the sheet", close(nw, 60.0, 1e-12) and close(nh, 40.0, 1e-12),
+          f"{nw}x{nh}")
+    check("a 40 mm ring at 1:2 occupies 20 mm of sheet", close(40 * 0.5, 20.0, 1e-12))
+    check("the same ring at 2:1 occupies 80 mm of sheet", close(40 * 2.0, 80.0, 1e-12))
+
+    # --- text overlap for dimensions
+    def text_overlap(d1, d2):
+        half_w = (len(d1["text"]) * d1["h"] * 0.6 + len(d2["text"]) * d2["h"] * 0.6) / 2
+        half_h = (d1["h"] + d2["h"]) / 2
+        return abs(d1["x"] - d2["x"]) < half_w and abs(d1["y"] - d2["y"]) < half_h
+
+    d1 = {"text": "16.30 mm", "x": 100.0, "y": 100.0, "h": 2.5}
+    d2 = {"text": "17.00 mm", "x": 103.0, "y": 100.0, "h": 2.5}
+    d3 = {"text": "17.00 mm", "x": 140.0, "y": 100.0, "h": 2.5}
+    check("two dimensions 3 mm apart on the same line collide", text_overlap(d1, d2))
+    check("two dimensions 40 mm apart do not collide", not text_overlap(d1, d3))
+
+    # Two 8-character texts at 2.5 mm are estimated at 12 mm wide each, so they collide when their centres are closer
+    # than 12 mm. Probe the boundary from both sides rather than asserting a feeling: my first version of this check placed
+    # the second text 13.9 mm away and expected a collision, which is simply wrong - 13.9 > 12 is a clean miss.
+    inside = {"text": "16.30 mm", "x": 100.0 + 11.9, "y": 100.0, "h": 2.5}
+    just_outside = {"text": "16.30 mm", "x": 100.0 + 12.1, "y": 100.0, "h": 2.5}
+    check("texts 11.9 mm apart, just inside the 12 mm estimate, collide", text_overlap(d1, inside))
+    check("texts 12.1 mm apart, just outside it, do not", not text_overlap(d1, just_outside))
+
+
 def main():
     test_units()
     test_geometry()
@@ -746,6 +886,7 @@ def main():
     test_jewellery()
     test_dimensions()
     test_annotations()
+    test_drawing()
     test_failure_discipline()
 
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
