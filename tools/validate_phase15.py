@@ -82,6 +82,41 @@ if not re.search(r'if \(minimum\.HasValue && maximum\.HasValue && minimum\.Value
 if not re.search(r'KnownCategories', rule) or not re.search(r'applies to nothing would never run', rule):
     fail("rule categories are not validated, so a typo could silently disable a rule")
 
+# ---------------------------------------------------------------- thickness and integrity claims
+integrity = src("GeometryIntegrityInspector.cs")
+if not integrity:
+    fail("the geometry integrity inspector is missing")
+else:
+    # An exhausted pair budget must be reported as a coverage gap, never as "no self-intersections".
+    if not re.search(r'SelfIntersectionCount < 0', integrity):
+        fail("the self-intersection inspector cannot distinguish 'checked and clean' from 'not checked'")
+    if not re.search(r'This is a coverage gap, not a pass', integrity):
+        fail("the un-checked self-intersection case does not say it is not a pass")
+    # Adjacent faces share vertices and must not be counted as crossing.
+    if not re.search(r'if \(SharesVertex\(triangles, a, b\)\) continue;', integrity):
+        fail("adjacent faces are counted as self-intersections, so every closed mesh would fail")
+    if not re.search(r'if \(!integrity\.IsOutwardWound && integrity\.TriangleCount > 0\)', integrity):
+        fail("an inward-wound body is not reported, though every boolean against it would subtract instead of add")
+
+# ---------------------------------------------------------------- setting aggregation
+setting = src("StoneSettingValidator.cs")
+if not setting:
+    fail("the stone setting validator is missing")
+else:
+    # A feature that a stone does not have must not tighten that feature's worst case.
+    if not re.search(r'if \(ProngCount > 0\)\s*\n\s*\{\s*\n\s*subject\.Measure\("setting\.prongDiameterMillimeters"', setting):
+        fail("a stone without prongs still contributes to the prong-diameter worst case, so a bezel stone would fail a "
+             "prong rule for a prong that does not exist")
+    if not re.search(r'if \(HasBezel\)\s*\n\s*\{\s*\n\s*subject\.Measure\("setting\.bezelWallMillimeters"', setting):
+        fail("a stone without a bezel still contributes to the bezel-wall worst case")
+    # The assembly view must be worst-case, not average.
+    if not re.search(r'Math\.Min\(subject\.Value\("setting\.seatBearingSquareMillimeters"', setting):
+        fail("seat bearing is averaged rather than worst-cased, so one failing stone in a pave field would be hidden")
+    # Collisions are errors regardless of profile.
+    for collision in ("setting.stone_collision", "setting.geometry_collision"):
+        if collision not in setting:
+            fail(f"the {collision} case is not detected")
+
 # ---------------------------------------------------------------- profile authority
 profile = src("ManufacturingProfile.cs")
 if "ProfileAuthority.ApplicationDefault" not in profile:
@@ -118,6 +153,39 @@ else:
     # A shipped profile set with no geometry integrity rules could pass an open body.
     if standard.count("Geometry(OpenEdgeId") < 4:
         fail("fewer than four shipped profiles run the geometry integrity rules, so an open body could pass a profile")
+
+# ---------------------------------------------------------------- thickness measurement
+thickness = src("WallThicknessAnalyser.cs")
+if not thickness:
+    fail("the wall thickness analyser is missing")
+else:
+    # The dangerous direction for a thickness error is over-reading: it lets a thin wall pass. The ray length must be
+    # corrected to the perpendicular distance, and the correction must be present as arithmetic rather than as a comment.
+    if not re.search(r'var perpendicular = hit\.Value \* cosine;', thickness):
+        fail("the thickness ray does not convert its length to the perpendicular distance, so a tessellated shell would "
+             "over-read its wall and could pass a minimum-thickness rule it should fail")
+    if not re.search(r'var cosine = Math\.Abs\(Vector3\.Dot\(faceNormal, direction\)\);', thickness):
+        fail("the thickness ray does not compute the intersection cosine, so no perpendicular correction is possible")
+    # Grazing rejection is what stops a nearly-parallel face reporting a distance along itself.
+    if not re.search(r'if \(cosine < MinimumIntersectionCosine\) continue;', thickness):
+        fail("grazing intersections are accepted, so a face nearly parallel to the ray would report a distance along the "
+             "face rather than across the wall")
+    # An open body has no other side; the analyser must refuse to measure rather than cast into a gap.
+    if not re.search(r'if \(!mesh\.IsClosedManifold\(\)\)', thickness):
+        fail("thickness is measured on open geometry, where 'the other side' is undefined")
+    # Coarse sampling must mark the analysis unreliable rather than let it pass.
+    # Reliability must depend on the sample spacing AND on the measured minimum being above the method floor: either one
+    # alone lets a wall smaller than the sampling can see pass as measured.
+    if not re.search(r'var resolvable = spacing <= thresholdMillimeters;', thickness):
+        fail("reliability is not tied to whether the sample spacing can resolve the threshold, so a thin wall could hide "
+             "between samples")
+    if not re.search(r'isReliable: resolvable && minimum >= MinimumResolvableFeatureMillimeters', thickness):
+        fail("reliability does not also require the measured minimum to exceed the method's own resolution floor")
+    if not re.search(r'public double\? ReliableMinimum => IsReliable \? MinimumMillimeters : null;', thickness):
+        fail("an unreliable thickness analysis still exposes its minimum to the rules, which would let it pass")
+    # Determinism: a fixed sample pattern is what makes the reproducibility digest stable.
+    if not re.search(r'var pattern = new\[\]', thickness):
+        fail("thickness sampling is not a fixed pattern, so two runs of one mesh could produce different verdicts")
 
 # ---------------------------------------------------------------- materials are never invented
 materials = src("JewelleryMaterial.cs")
