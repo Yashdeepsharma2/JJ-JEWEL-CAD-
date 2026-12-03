@@ -187,13 +187,14 @@ See §4. Not complete.
 No .NET toolchain, WPF, or Rhino 8 exists in this environment. Everything below is a Python port of the C# logic or a static
 check over the source. **No C# was compiled and no C# test was executed.**
 
-### Mirrored behaviour — `tools/mirror_phase15.py`, 38 checks, 0 failures
+### Mirrored behaviour — `tools/mirror_phase15.py`, 53 checks, 0 failures
 
 | Group | Checks | What it measures |
 |---|---:|---|
-| Wall thickness | 11 | 96-segment shells at 2 mm and 4 mm height; a 0.3 mm wall; open-body refusal; determinism; the known defect below |
+| Wall thickness | 10 | 96-segment shells at 2/4/16 mm height; a 0.3 mm wall; open-body refusal; determinism; the defect below |
 | Geometry integrity | 13 | Closed cube, missing face, inverted winding, degenerate triangle, non-manifold fin, two disjoint solids |
-| Stone setting | 14 | Feature gating, worst-case aggregation, collisions, channel depth, prong reach, seat ambiguity, clean settings |
+| Stone setting | 19 | Feature gating, worst-case aggregation, collisions, channel depth, prong reach, seat ambiguity, narrow-link detection |
+| Profile files | 11 | Round trip, format-version refusal, wrong-kind naming, self-passing rules refused, unsupported units, inverted ranges |
 
 **These harnesses were nearly lost.** They originally lived in a gitignored `.scratch/` directory, and an environment reset
 erased it, silently destroying the only behavioural evidence this phase had. They are now `tools/mirror_phase15.py`, committed
@@ -226,6 +227,35 @@ polygon: the tessellated wall genuinely is that thin at the facet mid-points, an
 Three checks now guard it: the mirror asserts height-independence *and* recovery within 1 %, and the static validator asserts
 the sampler uses the face normal and rejects a reintroduced blend. Reintroducing the defect fails two named mirror checks and
 two named validator checks.
+
+### A second defect of the same class, found by the fixtures
+
+The representative settings Task 05 asks for — a six-and-a-half solitaire with a pavé row, a bezel pendant, a matched earring
+pair, a tennis bracelet — were written to prove the aggregation works on real jewellery. They found that it did not.
+
+`StoneSettingFacts.ApplyTo` writes plain values for the first stone and `Math.Min` for later ones, but only for a fixed list
+of features. **Channel width and seat depth were recorded for the first stone and never revised.** A tennis bracelet whose
+channel narrowed in the middle reported the first link's channel: 1.1 mm where the run contained a 0.7 mm link.
+
+The failure was order-dependent, which is the worst kind: a run whose narrow link happened to come first looked correct, and
+a check written against that run would have endorsed the bug.
+
+**Fixed** by aggregating both. Four mirror checks now cover it, including one that moves the narrow link to first, middle and
+last position, and the static validator derives the required aggregation set from the single-stone code path rather than
+from a hand-written list — so a feature added later and not aggregated is caught without anyone remembering to update a table.
+
+### Profile import and export
+
+Closes the Task 07 gap. A profile can be exported to a versioned JSON file and imported back.
+
+The split between layers was forced rather than chosen: the Domain project is `netstandard2.0` with no package references, so
+`System.Text.Json` does not exist there. Rule semantics — is a rule well formed, are a profile's numbers consistent — stay in
+the domain as `ProfileConsistency`; the file format lives in Infrastructure as `ManufacturingProfileFile`, beside the
+application's other JSON stores. My first attempt put both in the domain and would not have compiled.
+
+The refusals carry most of the value. A newer `formatVersion` is refused rather than guessed at, because reading a newer
+format by inferring its meaning could apply the wrong limits to someone's work. A wrong `kind` marker names the wrong file
+rather than reporting a parse error. Every refusal names a field, and an unknown enum lists the accepted values.
 
 ### Static validation — `validate_phase15.py`
 
