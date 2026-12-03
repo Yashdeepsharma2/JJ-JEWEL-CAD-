@@ -274,6 +274,74 @@ if "Compare(" not in engine or "ReportComparison" not in engine:
 if not re.search(r'public bool Improved', engine) or not re.search(r'public bool Regressed', engine):
     fail("the comparison cannot state whether a correction improved or regressed the design")
 
+# ---------------------------------------------------------------- the tests that prove the claims
+#
+# The rules above check the code. These check that the code is still *tested*, because a suite that quietly disappeared
+# leaves a green validator and no evidence. Only the presence and the specific assertions are checked here; the tests
+# themselves cannot be executed without a .NET toolchain, and this validator does not pretend otherwise.
+tests_path = ROOT / "tests" / "JJ.JewelCad.Domain.Tests" / "ManufacturingValidationTests.cs"
+fixtures_path = ROOT / "tests" / "JJ.JewelCad.Domain.Tests" / "TestMeshes.cs"
+if not tests_path.exists():
+    fail("there are no domain tests for the manufacturing engine")
+else:
+    tests = tests_path.read_text(encoding="utf-8")
+    fixtures = fixtures_path.read_text(encoding="utf-8") if fixtures_path.exists() else ""
+    test_words = re.sub(r"\s+", " ", tests)
+
+    if not fixtures_path.exists():
+        fail("the defect meshes the tests assert against are not in the tree")
+    else:
+        # The shell fixture is the reference body for the thickness test. Its winding was wrong once, which made the
+        # shell's volume a third of its analytic value and would have let the thickness test pass on a body that was
+        # not the shape it claimed to be.
+        if not re.search(r"public static SettingMesh CylinderShell", fixtures):
+            fail("there is no cylinder-shell fixture, so wall thickness has no reference body")
+        # The correct top annulus is `outerTop[index], innerTop[next], innerTop[index]`. The wrong winding pairs
+        # outerTop[index] with innerTop[index], which walks the quad the other way round. Checked both ways because
+        # the regression is a swapped pair, not a missing line.
+        if not re.search(r"outerTop\[index\], innerTop\[next\], innerTop\[index\]", fixtures):
+            fail("the shell's top annulus is not wound outer[next]-inner[index]; the mirror caught a bad winding here "
+                 "once and it made the shell's volume a third of its analytic value")
+        if re.search(r"outerTop\[index\], innerTop\[index\], innerTop\[next\]", fixtures):
+            fail("the shell's top annulus is wound the wrong way, so the fixture is not the closed body it claims")
+
+    # Each claim in the ladder needs a test that it is still separated from the others.
+    required = {
+        "invalid geometry forces not-manufacturable": "Invalid_geometry_forces_not_manufacturable",
+        "a violation on valid geometry is rules-violated": "A_rule_violation_on_valid_geometry",
+        "a coverage gap downgrades a clean result": "A_clean_run_with_a_coverage_gap",
+        "a fully evaluated clean run satisfies the rules": "A_fully_evaluated_clean_run",
+        "an unevaluated rule is never a pass": "Rule_with_no_measurement_reports_a_coverage_gap",
+        "a violated rule cannot declare itself passed": "A_violated_rule_cannot_be_declared_passed",
+        "the disclaimer is asserted": "carries_a_disclaimer",
+        "shipped profiles are guidance": "Every_shipped_profile_is_application_default",
+        "shipped profiles check integrity": "Every_shipped_profile_checks_geometry_integrity",
+        "thickness refuses an open body": "Thickness_is_refused_on_an_open_body",
+        "a coarse analysis hides its minimum": "A_coarse_analysis_hides_its_minimum",
+        "the shell wall is recovered": "A_cylinder_shell_wall_is_measured",
+        "an unknown gemstone weight leaves the total unknown": "An_unknown_gemstone_weight_makes_the_model_total_unknown",
+        "a measured weight outside tolerance warns without diagnosing": "A_measured_weight_outside_tolerance_warns_without_diagnosing",
+        "an absurd volume is refused as a units error": "An_absurd_component_volume_is_refused_as_a_units_error",
+        "reproducibility is stable across runs": "Two_runs_of_the_same_input_produce_the_same_reproducibility_key",
+        "a changed measurement changes the key": "A_changed_measurement_changes_the_reproducibility_key",
+        "comparison detects improvement": "A_correction_that_fixes_a_violation_is_reported_as_improved",
+        "comparison detects regression": "A_correction_that_breaks_a_rule_is_reported_as_regressed",
+        "a certified density must name a source": "A_certified_density_must_name_its_source",
+        "a missing material is refused": "A_missing_material_is_refused",
+    }
+    for description, method in required.items():
+        if method not in test_words:
+            fail(f"no test asserts that {description} (looked for {method})")
+
+    # The thickness test must bound the measurement from above, not only below: an over-read lets a thin wall pass.
+    if not re.search(r"MinimumMillimeters <= 1\.5d \+ 1e-6d", test_words):
+        fail("the thickness test does not assert that the measured wall never exceeds the true wall")
+
+    # A test suite that only asserts happy paths would pass while every failure mode went untested.
+    error_assertions = test_words.count("Assert.Throws<DomainValidationException>")
+    if error_assertions < 8:
+        fail(f"only {error_assertions} tests assert that invalid input is refused; the guards are mostly untested")
+
 for problem in FAIL:
     print("  - " + problem)
 print(f"Phase 15 checks: {len(FAIL)} problems across {len(sources)} domain files")
