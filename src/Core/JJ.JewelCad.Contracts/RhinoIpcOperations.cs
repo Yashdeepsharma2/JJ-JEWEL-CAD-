@@ -36,6 +36,13 @@ public static class RhinoIpcOperations
     /// </summary>
     public const string ViewOperationExecute = "view.operation.execute";
     public const int ViewOperationsMinimumMinorVersion = 13;
+
+    /// <summary>
+    /// Reads and applies material appearances on live geometry. Minor 14, not folded into 13: a minor-13 plugin has no material
+    /// service and would answer "unsupported" for a request the caller believes is a material change.
+    /// </summary>
+    public const string MaterialOperationExecute = "material.operation.execute";
+    public const int MaterialOperationsMinimumMinorVersion = 14;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

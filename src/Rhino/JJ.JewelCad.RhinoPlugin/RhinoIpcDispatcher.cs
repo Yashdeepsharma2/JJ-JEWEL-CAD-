@@ -28,6 +28,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoValidationCommandService _validation;
     private readonly RhinoMeasurementCommandService _measurement;
     private readonly RhinoViewProjectionService _views;
+    private readonly RhinoMaterialCommandService _materials;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -47,6 +48,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoValidationCommandService validation,
         RhinoMeasurementCommandService measurement,
         RhinoViewProjectionService views,
+        RhinoMaterialCommandService materials,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -63,6 +65,7 @@ internal sealed class RhinoIpcDispatcher
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));
         _measurement = measurement ?? throw new ArgumentNullException(nameof(measurement));
         _views = views ?? throw new ArgumentNullException(nameof(views));
+        _materials = materials ?? throw new ArgumentNullException(nameof(materials));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -398,6 +401,44 @@ internal sealed class RhinoIpcDispatcher
                 error ?? "The measurement produced no result, so nothing is known about this geometry.");
 
         return Success(request, CreateResponse(document, measurementResult: result));
+    }
+
+    /// <summary>
+    /// Runs a material request against the live document.
+    ///
+    /// A material change is a document mutation, so it is not free of consequence — but it does not need a plan approval, for
+    /// the same reason that setting a layer colour does not: it changes appearance, not geometry, and the geometry that a
+    /// workshop cuts is untouched. What it must never do is claim a change that Rhino refused, which is why every refusal is
+    /// returned rather than swallowed.
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteMaterial(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var materialRequest = request.Payload.Material!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The material operation was cancelled before it started.");
+
+        RhinoMaterialResult? result;
+        string? error;
+        try
+        {
+            (result, error) = _materials.Execute(document, materialRequest);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(new EventId(4503, "MaterialDispatchFailed"), exception,
+                "A material request could not complete.");
+            return Failure(request, "material.failed",
+                "The material operation could not complete, so nothing is known about what was applied. " + exception.Message);
+        }
+
+        if (result is null)
+            return Failure(request, "material.unavailable",
+                error ?? "The material operation produced no result, so nothing is claimed.");
+
+        return Success(request, CreateResponse(document, materialResult: result));
     }
 
     /// <summary>
@@ -820,7 +861,8 @@ internal sealed class RhinoIpcDispatcher
         RhinoTextResult? textResult = null,
         RhinoValidationResult? validationResult = null,
         RhinoMeasurementResult? measurementResult = null,
-        RhinoViewResult? viewResult = null)
+        RhinoViewResult? viewResult = null,
+        RhinoMaterialResult? materialResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -845,7 +887,8 @@ internal sealed class RhinoIpcDispatcher
             textResult: textResult,
             validationResult: validationResult,
             measurementResult: measurementResult,
-            viewResult: viewResult);
+            viewResult: viewResult,
+            materialResult: materialResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -899,6 +942,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.ValidationOperationExecute => payload.Validation?.DocumentId,
         RhinoIpcOperations.MeasurementOperationExecute => payload.Measurement?.DocumentId,
         RhinoIpcOperations.ViewOperationExecute => payload.View?.DocumentId,
+        RhinoIpcOperations.MaterialOperationExecute => payload.Material?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

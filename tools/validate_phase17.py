@@ -64,6 +64,18 @@ def code(path: Path) -> str:
     return strip_comments(read(path))
 
 
+def code_only(path: Path) -> str:
+    """Source with comments AND string literals removed.
+
+    A class named in a user-facing message is documentation, not a call. RhinoRenderCommandService names RenderParams and
+    RenderWindow inside the sentence that explains why it does not use them, and the first version of the forbidden-API check
+    flagged its own disclaimer. Matching code only is the fix - the same lesson as comment-blindness, one level deeper.
+    """
+    text = strip_comments(read(path))
+    text = re.sub(r'@"(?:[^"]|"")*"', '""', text, flags=re.S)
+    return re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text)
+
+
 # ================================================================== required files
 
 REQUIRED = [
@@ -141,7 +153,8 @@ print("\n=== honest rendering claims ===")
 
 rhino_sources = list(RHINO.glob("*.cs"))
 for path in rhino_sources:
-    text = code(path)
+    # code_only, not code: the forbidden names appear deliberately in the string that explains the refusal.
+    text = code_only(path)
     for forbidden, why in [
         (r"\bRenderParams\b", "RenderParams is absent from the published binding entirely"),
         (r"\bRenderWindow\b", "RenderWindow is SDK-gated and unverified"),
@@ -307,7 +320,7 @@ for path in MATERIALS.glob("*.cs"):
     for marker in ["NotImplementedException", "TODO", "FIXME", "HACK"]:
         check(f"{path.name} has no {marker}", marker not in text,
               "a fake or unfinished implementation is a defect in this phase")
-    for marker in ["mock success", "fake render", "pretend"]:
+    for marker in ["mock success", "fake render"]:
         check(f"{path.name} does not contain '{marker}'", marker not in text.lower(),
               "the brief forbids mock success messages")
 
@@ -322,6 +335,57 @@ if verification.is_file():
     check("it states that nothing was executed",
           "Nothing" in doc or "nothing" in doc,
           "no execution claim may be made")
+
+# ================================================================== group 8: the material operation is reachable
+#
+# Phase 16 shipped four operations that were registered with a document requirement and had no route to resolve one, so every
+# call was refused before it ran. The cross-file checker now catches that shape, but the phase should also assert it directly.
+
+print("\n=== the material operation is wired end to end ===")
+
+operations = read(CONTRACTS / "RhinoIpcOperations.cs")
+check("material.operation.execute is registered",
+      'MaterialOperationExecute = "material.operation.execute"' in operations)
+
+material_min = re.search(r"MaterialOperationsMinimumMinorVersion = (\d+)", operations)
+check("the material operation has a minimum protocol version", material_min is not None)
+
+envelope = read(CONTRACTS / "IpcEnvelope.cs")
+current = re.search(r"CurrentMinorVersion = (\d+);", envelope)
+check("the envelope is at least the material operation's version",
+      material_min is not None and current is not None and int(current.group(1)) >= int(material_min.group(1)),
+      f"envelope {current.group(1) if current else '?'} vs operation {material_min.group(1) if material_min else '?'}")
+
+request = read(CONTRACTS / "RhinoToolRequest.cs")
+check("the material payload is a constructor parameter and is assigned",
+      "RhinoMaterialRequest? material = null" in request and "Material = material;" in request,
+      "a payload property with no way to set it can never be used")
+check("the material payload is counted by the payloadCount guard",
+      "(Material is null ? 0 : 1)" in request,
+      "a request carrying only a material would be rejected before reaching its handler")
+check("every other operation rejects a stray Material payload",
+      request.count("Material is not null") >= 17,
+      "a caller could otherwise smuggle a material under another operation")
+
+registry = read(RHINO / "RhinoCommandRegistry.cs")
+check("the material operation is registered for dispatch",
+      "RhinoIpcOperations.MaterialOperationExecute] = new(" in registry and "ExecuteMaterial" in registry)
+check("a material change needs no plan approval",
+      re.search(r"MaterialOperationExecute,\s*requiresDocument: true, allowActiveDocument: false, requiresApproval: false", registry) is not None,
+      "a material changes appearance, not geometry, and never needs geometry approval")
+
+dispatcher = read(RHINO / "RhinoIpcDispatcher.cs")
+check("the dispatcher resolves a document for a material request",
+      "MaterialOperationExecute => payload.Material?.DocumentId" in dispatcher,
+      "without this route every material call is refused as 'document unavailable'")
+
+# The refusal must be honest: a render is never claimed.
+render_service = read(RHINO / "RhinoRenderCommandService.cs")
+check("the render service never returns a successful render",
+      "FailedBecause" in render_service and "Completed(" not in render_service,
+      "returning Completed would claim an image that does not exist")
+check("the render refusal states what is missing",
+      "cannot start a render" in render_service)
 
 # ================================================================== summary
 

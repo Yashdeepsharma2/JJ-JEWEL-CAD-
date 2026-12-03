@@ -97,6 +97,12 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.ViewOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteView(request, document!, token)),
 
+            // A material change alters appearance, never geometry. It requires a document, and no plan approval: the object a
+            // workshop cuts is untouched by a colour.
+            [RhinoIpcOperations.MaterialOperationExecute] = new(
+                RhinoIpcOperations.MaterialOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteMaterial(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

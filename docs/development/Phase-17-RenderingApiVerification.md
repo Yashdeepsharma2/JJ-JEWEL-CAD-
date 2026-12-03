@@ -62,12 +62,35 @@ the members below are declared outside any `RHINO_SDK` guard, so they are presen
 | `Default()` | `public void Default()` | Restore-to-default (Task 5.4) |
 | `CopyFrom(Material)` | `public void CopyFrom(Material)` | Duplication (Task 1.6) |
 
-## 3. `MaterialTable` — verified
+## 3. Document plumbing — verified
+
+The adapter that applies a material needs more than the material itself. These were each read before use:
+
+| Member | Verified signature | Source |
+|---|---|---|
+| `RhinoDoc.Materials` | `public MaterialTable Materials => m_material_table ?? (m_material_table = new MaterialTable(this))` | `rhinosdkdoc.cs:2118` |
+| `RhinoDoc.Objects.FindId` | `public override RhinoObject FindId(Guid id)` | `rhinosdkdoc.cs:6614` |
+| `ObjectManager.ModifyAttributes` | `public bool ModifyAttributes(RhinoObject obj, ObjectAttributes newAttributes, bool quiet)` | `rhinosdkdoc.cs:9863` |
+| `RhinoObject.Attributes` | `public virtual ObjectAttributes Attributes` | `rhinosdkobject.cs:1062` |
+| `ObjectAttributes.Duplicate()` | `public ObjectAttributes Duplicate()` | `rhinosdkobjectattributes.cs:125` |
+| `ObjectAttributes.MaterialIndex` | `public int MaterialIndex` | `rhinosdkobjectattributes.cs:998` |
+| `ObjectAttributes.MaterialSource` | `public ObjectMaterialSource MaterialSource` | `rhinosdkobjectattributes.cs:1013` |
+| `ObjectMaterialSource.MaterialFromLayer` / `MaterialFromObject` | enum members, both used in `rhinosdkmaterial.cs:71–74` | `rhinosdkmaterial.cs` |
+| `MaterialTable.Add(Material)` | `public int Add(Material material)` → returns the new position | `rhinosdkmaterial.cs:1728` |
+| `MaterialTable` indexer | `public Material this[int index]` | `rhinosdkmaterial.cs:1639` |
+
+**A defect this caught.** My first version assigned `material.Index = document.Materials.Add(material)`. `Material.Index` is
+`public int Index { get { return m_material_index; } }` — **get-only**, assigned by the table. That assignment does not
+compile (CS0200). The table's `Add` returns the position, so the correct form adds and then re-reads through the indexer. This
+is the third compile error this project has found by reading a signature instead of assuming one, and the only reason it was
+caught is that the member list was pulled from the source first.
+
+## 4. `MaterialTable` of a document
 
 `public sealed class MaterialTable` is present. In RhinoCommon a document exposes it as `RhinoDoc.Materials`. The exact
 `RhinoDoc.Materials` property is **not** in the inspectable binding (it is SDK-side), so it is recorded in §4.
 
-## 4. What cannot be verified here
+## 5. What cannot be verified here
 
 These are referenced in the published source but **inside `#if RHINO_SDK`**, or in files the contents API would not serve.
 They are therefore *authored, not verified*, and every use in Phase 17 source is marked as such.
@@ -96,7 +119,7 @@ Phase 17 implements (1) completely and prepares (2) behind an explicit refusal. 
 not report success for a render it did not perform. A rendered image is only ever produced by Rhino, and this code either
 receives one from a verified host call or says it cannot.
 
-## 5. Persistence strategy, and why user strings
+## 6. Persistence strategy, and why user strings
 
 A material's *appearance* lives in Rhino's material. A material's **provenance** — which physical `JewelleryMaterial` it
 represents, which gemstone preset, which version — must survive a save and reopen, and must never be inferred from the colour.
@@ -120,7 +143,7 @@ agree on.
 **A stored hex colour does not prove an alloy.** The physical link is an *id and version*; the appearance is a separate record
 with its own id and version. Phase 17's whole separation of concerns rests on those being two different fields.
 
-## 6. Licensing
+## 7. Licensing
 
 Nothing in this phase bundles, ships, or redistributes a render engine, an HDR environment, or a texture. Materials are
 numeric appearance parameters plus optional user-supplied image paths. Task 4.1's texture inputs are *paths chosen by the
@@ -128,7 +151,7 @@ user*; no texture is copied into the repository, and the domain never embeds ima
 obligation where it belongs — with whoever supplies the texture — and is recorded here so a later phase cannot quietly add a
 bundled HDR without re-reading this paragraph.
 
-## 7. Verification state summary
+## 8. Verification state summary
 
 | Area | State |
 |---|---|
@@ -137,6 +160,9 @@ bundled HDR without re-reading this paragraph.
 | `Material` user-string persistence | **Signature-verified** |
 | `Material.Default`, `CopyFrom`, `CompareAppearance` | **Signature-verified** |
 | `MaterialTable` existence | **Signature-verified** |
+| `RhinoDoc.Materials`, `FindId`, `ModifyAttributes` | **Signature-verified** |
+| `ObjectAttributes.MaterialIndex` / `MaterialSource` / `Duplicate` | **Signature-verified** |
+| `Material.Index` is **get-only** (assigned by the table) | **Signature-verified** — caught a real compile error |
 | `RhinoDoc.Materials` property | **Authored** — SDK-gated |
 | `PhysicallyBasedMaterial` members | **Authored** — declaration unread; not assumed |
 | `Rhino.Render.*` (RDK, RenderMaterial, RenderWindow) | **Not available** — SDK-gated |
