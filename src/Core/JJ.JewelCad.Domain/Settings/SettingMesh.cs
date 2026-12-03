@@ -153,6 +153,31 @@ public sealed class SettingMesh
         return new SettingMesh(vertices, _triangles);
     }
 
+    /// <summary>
+    /// Scales a copy about the origin by independent factors.
+    ///
+    /// Added in Phase 13 for stone seats with an elongated outline: an oval or marquise seat is the round seat stretched
+    /// along one axis, so it is expressed as a scale rather than as a separately generated outline. A non-uniform scale
+    /// preserves closure and manifoldness, because it is a bijection on the vertex set and leaves triangle indices and
+    /// winding untouched.
+    ///
+    /// A factor of zero is refused rather than accepted: it would collapse the mesh into a plane, which is closed but has
+    /// no volume and cannot become a solid.
+    /// </summary>
+    public SettingMesh ScaleAboutOrigin(double scaleX, double scaleY, double scaleZ)
+    {
+        if (!IsFiniteScale(scaleX) || !IsFiniteScale(scaleY) || !IsFiniteScale(scaleZ))
+            throw new DomainValidationException(
+                "A scale factor must be finite and non-zero.", nameof(scaleX));
+        var vertices = new List<Vertex>(_vertices.Length);
+        foreach (var vertex in _vertices)
+            vertices.Add(new Vertex(vertex.X * scaleX, vertex.Y * scaleY, vertex.Z * scaleZ));
+        return new SettingMesh(vertices, _triangles);
+    }
+
+    private static bool IsFiniteScale(double value) =>
+        !double.IsNaN(value) && !double.IsInfinity(value) && Math.Abs(value) > 1e-9d;
+
     private static void AddEdge(Dictionary<(long Low, long High), int> edges, int first, int second)
     {
         var low = first < second ? first : second;

@@ -324,6 +324,113 @@ public static class SettingMeshPrimitives
     /// <summary>Translates a mesh.</summary>
     public static SettingMesh Move(SettingMesh mesh, double dx, double dy, double dz) => mesh.Translate(dx, dy, dz);
 
+    /// <summary>
+    /// A closed sphere, centred at (centreX, centreY, centreZ).
+    ///
+    /// Added in Phase 13 for accent stones in a multi-stone template row. Built as a latitude/longitude quad strip with
+    /// two poles, which keeps it a closed manifold with no degenerate pole triangles: the pole rows are triangles rather
+    /// than zero-area quads.
+    /// </summary>
+    public static SettingMesh Sphere(double radius, double centreX, double centreY, double centreZ,
+        int longitudeSegments = 24, int latitudeSegments = 16)
+    {
+        if (!Guard.IsFiniteValue(radius) || radius <= 0d)
+            throw new DomainValidationException("A sphere requires a positive finite radius.", nameof(radius));
+        longitudeSegments = ClampSegments(longitudeSegments);
+        latitudeSegments = Math.Max(3, Math.Min(latitudeSegments, 64));
+
+        var builder = new SettingMeshBuilder();
+        var rings = new int[latitudeSegments + 1][];
+
+        // Latitude 0 is the south pole and latitudeSegments is the north pole; the poles are single vertices shared by
+        // every longitude, which is what makes the surface close cleanly there.
+        for (var latitude = 0; latitude <= latitudeSegments; latitude++)
+        {
+            var theta = Math.PI * latitude / latitudeSegments;
+            var ringRadius = radius * Math.Sin(theta);
+            var z = centreZ - radius * Math.Cos(theta);
+            var ring = new int[longitudeSegments];
+            for (var longitude = 0; longitude < longitudeSegments; longitude++)
+            {
+                var phi = Math.PI * 2d * longitude / longitudeSegments;
+                ring[longitude] = builder.Add(new SettingMesh.Vertex(
+                    centreX + ringRadius * Math.Cos(phi),
+                    centreY + ringRadius * Math.Sin(phi),
+                    z));
+            }
+            rings[latitude] = ring;
+        }
+
+        for (var latitude = 0; latitude < latitudeSegments; latitude++)
+        {
+            var lower = rings[latitude];
+            var upper = rings[latitude + 1];
+            for (var longitude = 0; longitude < longitudeSegments; longitude++)
+            {
+                var next = (longitude + 1) % longitudeSegments;
+                // The two pole rows collapse to triangles; every other row is a quad split into two triangles.
+                if (latitude > 0)
+                    builder.Triangle(lower[longitude], lower[next], upper[longitude]);
+                if (latitude < latitudeSegments - 1)
+                    builder.Triangle(lower[next], upper[next], upper[longitude]);
+                else
+                    builder.Triangle(lower[longitude], lower[next], upper[longitude]);
+            }
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Joins disjoint closed meshes into one vertex/triangle buffer, offsetting the second mesh's indices.
+    ///
+    /// The result is not a manifold union: the parts remain distinct shells that happen to share a buffer. That is
+    /// exactly what is wanted for a row of accent stones, where each stone must stay a separate solid so the host can
+    /// label and regenerate it, while the template still reports one part for preview and measurement.
+    /// </summary>
+    public static SettingMesh Merge(SettingMesh first, SettingMesh second)
+    {
+        if (first is null) throw new ArgumentNullException(nameof(first));
+        if (second is null) throw new ArgumentNullException(nameof(second));
+
+        var vertices = new List<SettingMesh.Vertex>(first.Vertices.Count + second.Vertices.Count);
+        vertices.AddRange(first.Vertices);
+        vertices.AddRange(second.Vertices);
+
+        var triangles = new List<int>(first.TriangleIndices.Count + second.TriangleIndices.Count);
+        triangles.AddRange(first.TriangleIndices);
+        var offset = first.Vertices.Count;
+        foreach (var index in second.TriangleIndices) triangles.Add(index + offset);
+
+        return new SettingMesh(vertices, triangles);
+    }
+
+    /// <summary>
+    /// Rotates a mesh about the Y axis.
+    ///
+    /// <see cref="SettingMesh.RotateAboutZ"/> exists because settings are built around the stone's axis. Ring templates
+    /// need the other axis: the head is built about Z and must be turned to point out of the band along X. Adding the
+    /// rotation here rather than duplicating the maths in the template layer keeps one winding convention in one place.
+    /// </summary>
+    public static SettingMesh RotateAboutY(SettingMesh mesh, double radians)
+    {
+        if (mesh is null) throw new ArgumentNullException(nameof(mesh));
+        if (!Guard.IsFiniteValue(radians))
+            throw new DomainValidationException("A rotation must be finite.", nameof(radians));
+        var cos = Math.Cos(radians);
+        var sin = Math.Sin(radians);
+        var vertices = new SettingMesh.Vertex[mesh.Vertices.Count];
+        for (var index = 0; index < vertices.Length; index++)
+        {
+            var vertex = mesh.Vertices[index];
+            vertices[index] = new SettingMesh.Vertex(
+                vertex.X * cos + vertex.Z * sin,
+                vertex.Y,
+                -vertex.X * sin + vertex.Z * cos);
+        }
+        return new SettingMesh(vertices, mesh.TriangleIndices);
+    }
+
     private static IReadOnlyList<SettingMesh.Vertex> Circle(double centreX, double centreY, double radius, double z, int segments)
     {
         var ring = new SettingMesh.Vertex[segments];
