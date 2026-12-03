@@ -44,6 +44,13 @@ public sealed class ComponentBuilderRegistry
             component => component, StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// Materialises entries for the store. Public so the store can be constructed with
+    /// <c>registry.MaterialiseAll</c> directly, which keeps the file layer free of any knowledge of the domain catalogue.
+    /// </summary>
+    public IReadOnlyList<JewelleryComponentDefinition> MaterialiseAll(
+        IReadOnlyList<ComponentLibraryEntry> entries) => MaterialiseInternal(entries);
+
     public IReadOnlyList<JewelleryComponentDefinition> StandardComponents =>
         _standard.Values.OrderBy(component => component.Metadata.ComponentId, StringComparer.Ordinal).ToArray();
 
@@ -52,16 +59,17 @@ public sealed class ComponentBuilderRegistry
     /// skipping is deliberate: an import is all-or-nothing, and a caller that receives fewer components than it
     /// supplied would have to guess which ones vanished.
     /// </summary>
-    public IReadOnlyList<JewelleryComponentDefinition> Materialise(IReadOnlyList<ComponentLibraryEntry> entries)
+    private IReadOnlyList<JewelleryComponentDefinition> MaterialiseInternal(
+        IReadOnlyList<ComponentLibraryEntry> entries)
     {
         if (entries is null) throw new ArgumentNullException(nameof(entries));
         var components = new List<JewelleryComponentDefinition>(entries.Count);
-        foreach (var entry in entries) components.Add(Materialise(entry));
+        foreach (var entry in entries) components.Add(MaterialiseEntry(entry));
         return components;
     }
 
     /// <summary>Rebuilds one entry, or throws with the reason.</summary>
-    public JewelleryComponentDefinition Materialise(ComponentLibraryEntry entry)
+    public JewelleryComponentDefinition MaterialiseEntry(ComponentLibraryEntry entry)
     {
         if (entry is null) throw new ArgumentNullException(nameof(entry));
 
@@ -268,7 +276,7 @@ public sealed class ComponentLibraryService
             {
                 try
                 {
-                    var component = _registry.Materialise(entry);
+                    var component = _registry.MaterialiseEntry(entry);
                     catalog.Register(component);
                 }
                 catch (Exception exception) when (exception is DomainValidationException or InvalidOperationException)

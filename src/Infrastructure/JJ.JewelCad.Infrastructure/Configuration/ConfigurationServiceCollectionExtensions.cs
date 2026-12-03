@@ -58,6 +58,21 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddSingleton<IOrnamentModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IWristwearModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IAdvancedGeometryModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<IComponentInsertionService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<ComponentBuilderRegistry>();
+        services.TryAddSingleton<IComponentLibraryStore>(sp =>
+        {
+            var path = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                applicationName,
+                "component-library.json");
+            // Resolved from the container rather than constructed here: a second registry would be a second copy of the
+            // standard collection, and a stored component rebuilt from it would not be reference-equal to the component
+            // of the same id that the application already holds.
+            var registry = sp.GetRequiredService<ComponentBuilderRegistry>();
+            return new JsonFileComponentLibraryStore(path, registry.MaterialiseAll);
+        });
+        services.TryAddSingleton<ComponentLibraryService>();
         services.TryAddSingleton<AdvancedGeometryEngine>();
         services.TryAddSingleton<OrnamentComponentManager>(_ => new OrnamentComponentManager(OrnamentEngine.CreateDefault()));
         services.TryAddSingleton<OrnamentDesignService>();

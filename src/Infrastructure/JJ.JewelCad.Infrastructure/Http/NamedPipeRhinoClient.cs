@@ -14,6 +14,8 @@ namespace JJ.JewelCad.Infrastructure.Http;
 
 public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDocumentService, IGeometryOperationService, IRhinoToolDispatcher, IRingBandModellingService, IRingDesignModellingService, IGemstoneModellingService, ISettingModellingService, IOrnamentModellingService
 {
+    // IWristwearModellingService, IAdvancedGeometryModellingService and IComponentInsertionService are declared on the
+    // sibling partial files that implement them.
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         PropertyNameCaseInsensitive = true,
