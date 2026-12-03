@@ -477,10 +477,118 @@ def test_failure_discipline():
     check("the methods the engine records are named, not blank", all(recorded_methods))
 
 
+# ================================================================== group 5: jewellery measurements
+#
+# Mirrors JewelleryMeasurements. Every one of these can produce a confidently wrong number on a drawing if the guard is
+# missing, so each guard gets a test that proves it is doing work.
+
+
+def ring_inner_diameter(circumference_mm, is_circular):
+    """Mirrors JewelleryMeasurements.RingInnerDiameter."""
+    if not is_circular:
+        return None
+    if circumference_mm <= 0:
+        return None
+    return circumference_mm / math.pi
+
+
+def setting_clearance(stone_radius, seat_radius):
+    """Mirrors JewelleryMeasurements.SettingClearance. A negative gap is a failure, not a clamped zero."""
+    if stone_radius <= 0:
+        return None
+    gap = seat_radius - stone_radius
+    if gap < 0:
+        return None
+    return gap
+
+
+def stone_spacing(centre_distance, r1, r2):
+    """Mirrors JewelleryMeasurements.StoneSpacing. Distance between surfaces, not centres."""
+    if r1 <= 0 or r2 <= 0 or centre_distance < 0:
+        return None
+    gap = centre_distance - r1 - r2
+    if gap < 0:
+        return None
+    return gap
+
+
+def test_jewellery():
+    print("\nJewellery measurements (JewelleryMeasurements)")
+
+    # --- ring sizes: a UK size L inner circumference is about 51.2 mm; the diameter should be about 16.3 mm
+    circumference = 51.2
+    diameter = ring_inner_diameter(circumference, True)
+    check("a 51.2 mm inner circumference gives a 16.30 mm inner diameter",
+          abs(diameter - 16.297) < 0.001, f"{diameter!r}")
+
+    # A US size 7 is about 17.3 mm inner diameter, 54.4 mm circumference.
+    check("a 54.4 mm circumference gives 17.32 mm",
+          abs(ring_inner_diameter(54.4, True) - 17.3156) < 0.001, str(ring_inner_diameter(54.4, True)))
+
+    check("an oval inner profile produces no diameter at all",
+          ring_inner_diameter(51.2, False) is None,
+          "dividing an oval circumference by pi gives a number that is no diameter of anything")
+    check("a zero circumference is refused", ring_inner_diameter(0.0, True) is None)
+
+    # --- setting clearance
+    check("a 3.0 mm seat for a 2.9 mm stone leaves 0.1 mm",
+          close(setting_clearance(1.45, 1.55), 0.1, 1e-12), str(setting_clearance(1.45, 1.55)))
+    check("an interfering stone is a failure, not a zero clearance",
+          setting_clearance(1.6, 1.55) is None,
+          "clamping to 0.00 would print a clearance that does not exist")
+    check("a stone exactly filling its seat gives exactly zero clearance",
+          close(setting_clearance(1.5, 1.5), 0.0, 0), "which is legitimate, and different from interference")
+
+    # --- stone spacing: two 1 mm stones 2.5 mm apart centre to centre
+    check("two 2 mm stones 2.5 mm apart have a 0.5 mm gap", close(stone_spacing(2.5, 1.0, 1.0), 0.5, 1e-12))
+    check("the gap is between surfaces, not centres",
+          not close(stone_spacing(2.5, 1.0, 1.0), 2.5, 1e-6))
+    check("two stones whose centres are 1.9 mm apart overlap and the measurement fails",
+          stone_spacing(1.9, 1.0, 1.0) is None)
+    check("touching stones give a zero gap", close(stone_spacing(2.0, 1.0, 1.0), 0.0, 0))
+
+    # A pavé row of 1.3 mm stones at 1.6 mm centres: gap is 0.3 mm, which is a real tight-but-workable pave.
+    check("a pave row at 1.6 mm centres with 1.3 mm stones leaves 0.30 mm",
+          close(stone_spacing(1.6, 0.65, 0.65), 0.3, 1e-12))
+
+    # --- gemstone size: shape decides which dimensions exist
+    def gemstone_size(shape, diameter, length, width):
+        """Mirrors JewelleryMeasurements.GemstoneSize: a round stone needs a diameter, an elongated one needs length+width."""
+        is_round = shape == "Round"
+        if is_round and diameter is None and (length is None or width is None):
+            return None
+        if not is_round and (length is None or width is None):
+            return None
+        return {"diameter": diameter, "length": length, "width": width}
+
+    round_ok = gemstone_size("Round", 6.5, None, None)
+    check("a round brilliant is described by its diameter alone",
+          round_ok is not None and round_ok["diameter"] == 6.5)
+
+    pear_ok = gemstone_size("Pear", None, 8.0, 5.0)
+    check("a pear is described by length and width",
+          pear_ok is not None and pear_ok["length"] == 8.0 and pear_ok["width"] == 5.0)
+
+    check("a pear with only a diameter is refused",
+          gemstone_size("Pear", 6.5, None, None) is None,
+          "a pear has no single diameter to quote")
+
+    check("a round with neither diameter nor dimensions is refused",
+          gemstone_size("Round", None, None, None) is None)
+
+    # An oval must NOT be treated as round. This is the mistake that turns a 6x4 oval into a phantom 5 mm round stone.
+    check("an oval is not treated as round",
+          gemstone_size("Oval", 5.0, None, None) is None,
+          "an oval needs length and width, not a fabricated diameter")
+    oval_ok = gemstone_size("Oval", None, 6.0, 4.0)
+    check("an oval with length and width is accepted", oval_ok is not None)
+
+
 def main():
     test_units()
     test_geometry()
     test_precision()
+    test_jewellery()
     test_failure_discipline()
 
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
