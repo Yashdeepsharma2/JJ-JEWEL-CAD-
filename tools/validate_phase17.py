@@ -21,6 +21,7 @@ Run: python3 tools/validate_phase17.py      (exit 0 = clean)
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 import sys
 from pathlib import Path
 
@@ -28,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = ROOT / "src" / "Core" / "JJ.JewelCad.Domain"
 MATERIALS = DOMAIN / "Materials"
 CONTRACTS = ROOT / "src" / "Core" / "JJ.JewelCad.Contracts"
+DESKTOP = ROOT / "src" / "Desktop" / "JJ.JewelCad.Customer"
 RHINO = ROOT / "src" / "Rhino" / "JJ.JewelCad.RhinoPlugin"
 DOCS = ROOT / "docs" / "development"
 
@@ -386,6 +388,128 @@ check("the render service never returns a successful render",
       "returning Completed would claim an image that does not exist")
 check("the render refusal states what is missing",
       "cannot start a render" in render_service)
+
+# ================================================================== group 9: the editor gates, the assistant advises
+#
+# Task 5 is an editor that every control works in; Task 9 is an assistant that recommends. The failure mode shared by both is an
+# interface that looks complete while the thing behind the button does nothing. These checks are about that seam.
+
+print("\n=== the editor and the assistant ===")
+
+editor = read(DESKTOP / "MaterialWorkspaceViewModel.cs")
+assistant = read(DOMAIN / "Materials" / "MaterialAssistant.cs")
+presets = read(DOMAIN / "Materials" / "PresentationPresets.cs")
+
+check("the editor has an approval gate in front of the document",
+      "ApprovePendingCommand" in editor and "PendingApplication" in editor,
+      "an assignment must be built, shown, and approved - not applied on selection")
+check("preparing an assignment does not call the transport",
+      "private void PrepareAssignment()" in editor and
+      "_apply" not in editor[editor.index("private void PrepareAssignment()"):editor.index("public void ProposeAiRecommendation")],
+      "Assign must only build a proposal; the send lives in ApprovePendingAsync")
+# The invocation, not the declaration or the assignment, is what matters: exactly one call to the transport may exist, and it
+# must be inside ApprovePendingAsync. A command added later that also invoked it would be a second way to change a document.
+invocations = [line for line in editor.splitlines()
+               if "_apply(" in line.replace("_apply = apply", "").replace("_apply ?? ", "")]
+check("only the approve path reaches the host",
+      len(invocations) == 1 and "var result = await _apply(" in invocations[0],
+      "one invocation, in ApprovePendingAsync; a second would be another way to apply")
+check("a null result is not reported as a success",
+      "not confirmed as applied" in editor,
+      "an absent result means unknown, not done")
+check("the approval prompt says nothing has changed yet",
+      "Nothing is changed until you approve" in editor)
+check("an AI proposal is labelled as the assistant's",
+      "PendingApprovalIsAiProposed" in editor and "ProposeAiRecommendation" in editor)
+check("a confirmed change clears the proposal so it cannot be approved twice",
+      editor.count("PendingApplication = null") >= 2)
+
+check("the application is built from the appearance's own numbers",
+      all(token in editor for token in
+          ("shader.Diffuse.Red", "shader.Reflectivity", "shader.Roughness", "shader.IndexOfRefraction")),
+      "recomputing a parameter here is how the editor and the renderer drift apart")
+
+check("the assistant returns combinations, not a flat list",
+      "MaterialCombination" in assistant and "Components" in assistant)
+check("every recommendation carries the reason and its evidence",
+      "MaterialRecommendationReason" in assistant and "Evidence" in assistant)
+check("an unrecognised description is refused rather than guessed at",
+      "will not guess" in assistant)
+check("the assistant holds no transport and cannot apply",
+      all(token not in assistant for token in ("RhinoMaterialRequest", "RhinoMaterialApplication", "_apply", "DocumentId")),
+      "the type has no path to a document, which is what makes 9.5 structural rather than a promise")
+check("a stone recommendation is capped below certainty",
+      "Math.Min(0.85d, gem.Confidence)" in assistant,
+      "the library holds an appearance, not an identified stone")
+check("the assistant's stability key is deterministic",
+      "StableKey" in assistant and "Guid" not in assistant,
+      "the same sentence must yield the same combination id, so a customer conversation is reproducible")
+
+check("studio presets exist for a white sweep, a dark studio and a neutral studio",
+      "WhiteSweepId" in presets and "DarkStudioId" in presets and "NeutralStudioId" in presets)
+check("each rig has a key, a fill and a rim",
+      presets.count("StudioLight.Create(LightRole.Key") >= 3 and presets.count("LightRole.Fill") >= 3,
+      "a single light gives a hard shadow and a black side")
+check("camera framing scales with the piece rather than sitting at a fixed distance",
+      "radiusMillimeters" in presets and "CameraView.Framed" in presets,
+      "a fixed distance frames a ring and a necklace completely differently")
+
+# Task 5.1/5.2: the editor is a real view. Every control must be wired to a member that exists, because a binding that resolves
+# to nothing silently produces an empty panel and a button that does nothing - the fake-control failure the brief forbids.
+xaml = read(DESKTOP / "MaterialWorkspaceView.xaml")
+# Auto-properties (`public T X { get; }`), computed properties (`=> expr`) and ordinary blocks all count as members.
+have = set(re.findall(r"public\s+(?:[\w<>?,\s.]+?)\s+(\w+)\s*(?:\{|=>)", editor))
+bound = {name for name in re.findall(r"\{Binding\s+([A-Za-z_]\w*)", xaml) if name != "DataContext"}
+# WPF refuses to compile malformed XAML, but this environment cannot compile, so the phase checks well-formedness itself. The
+# failure this catches is real: an XML comment may not contain "--", and a decorative rule run inside one made the whole view
+# unparsable.
+xaml_document = ET.parse(DESKTOP / "MaterialWorkspaceView.xaml")
+check("the editor view is well-formed XAML", xaml_document.getroot() is not None,
+      "a document that does not parse compiles to nothing")
+
+check("every binding in the editor resolves to a member of its view model",
+      not (bound - have), f"unresolved: {sorted(bound - have)}")
+check("the editor has a control for search, filtering, copying, assigning and approving",
+      all(token in xaml for token in
+          ("SearchText", "Filter", "DuplicateCommand", "AssignCommand", "ApprovePendingCommand", "DiscardPendingCommand")),
+      "a control that is not bound to a command is decoration")
+check("the approval gate is visible in the view",
+      "HasPendingProposal" in xaml and "Approve and apply" in xaml)
+check("the disclaimer sits with the selected material rather than in a footer",
+      xaml.index("SelectedDisclaimer") < xaml.index("Approve and apply"),
+      "the caveat must be read at the moment of choosing, not after")
+check("the swatch binds a brush rather than a string",
+      "ColourBrush" in xaml and "ColourHex}" not in xaml,
+      "a hex string does not become a Brush by itself")
+
+# The main view model must offer the workspace, and must not stub the transport.
+main_material = read(DESKTOP / "CustomerMainViewModel.Material.cs")
+check("the main view model exposes the material workspace", "MaterialWorkspace =>" in main_material)
+check("the material transport is injected, not fabricated",
+      "AttachMaterialTransport" in main_material and "_materialTransport" in main_material)
+check("without a transport the app says so rather than appearing to work",
+      "no Rhino transport is connected" in main_material)
+check("recommendations are resolved against the editor's own catalogue",
+      "MaterialWorkspace.Catalogue" in main_material,
+      "a second catalogue would silently ignore the user's presets")
+
+check("the command base offers an awaitable form",
+      read(ROOT / "src" / "Desktop" / "JJ.JewelCad.Presentation" / "AsyncRelayCommand.cs").find("public async Task ExecuteAsync") >= 0,
+      "async void is unobservable, so a caller cannot know when the work finished")
+check("a disabled relay command does not run",
+      "if (CanExecute(parameter)) _execute();" in
+      read(ROOT / "src" / "Desktop" / "JJ.JewelCad.Presentation" / "RelayCommand.cs"),
+      "CanExecute must bind the command, not merely advise the button")
+
+# A texture is a reference, never geometry, and is carried through every copy.
+appearance = read(DOMAIN / "Materials" / "MaterialAppearance.cs")
+check("an appearance can carry a texture", "public TextureMapping? Texture" in appearance)
+check("null removes a texture rather than leaving the old one",
+      "WithTexture" in appearance,
+      "switching from brushed to polished must stop the grain, not stack a second map")
+check("every copy forwards the texture",
+      appearance.count("Transmission, Texture") + appearance.count("Transmission, texture") >= 5,
+      "a pass-through that drops the texture silently loses the finish's surface")
 
 # ================================================================== summary
 

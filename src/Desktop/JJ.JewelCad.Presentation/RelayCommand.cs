@@ -15,6 +15,15 @@ public sealed class RelayCommand : ICommand
 
     public event EventHandler? CanExecuteChanged;
     public bool CanExecute(object? parameter) => _canExecute?.Invoke() ?? true;
-    public void Execute(object? parameter) => _execute();
+    /// <summary>
+    /// Runs the command, but only when it can run.
+    ///
+    /// A WPF button will not raise this when the command is disabled, but a keyboard gesture, an automation call or a test can,
+    /// and a command that ran anyway would make <see cref="CanExecute"/> advisory rather than binding.
+    /// </summary>
+    public void Execute(object? parameter)
+    {
+        if (CanExecute(parameter)) _execute();
+    }
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }

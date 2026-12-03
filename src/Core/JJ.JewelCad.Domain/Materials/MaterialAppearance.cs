@@ -33,6 +33,7 @@ public sealed record MaterialAppearance
         string? physicalMaterialId,
         int? physicalMaterialVersion,
         GemstoneTransmission? transmission,
+        TextureMapping? texture,
         string? description,
         string? notes,
         bool isBuiltIn,
@@ -48,6 +49,7 @@ public sealed record MaterialAppearance
         PhysicalMaterialId = physicalMaterialId;
         PhysicalMaterialVersion = physicalMaterialVersion;
         Transmission = transmission;
+        Texture = texture;
         Description = description;
         Notes = notes;
         IsBuiltIn = isBuiltIn;
@@ -95,6 +97,16 @@ public sealed record MaterialAppearance
     /// transparent shader; it says nothing about whether any particular object is a real, treated or synthetic stone.
     /// </summary>
     public GemstoneTransmission? Transmission { get; }
+
+    /// <summary>
+    /// An optional surface texture: an image path plus mapping, or null for an untextured surface.
+    ///
+    /// <para>A texture is a <b>reference</b> — a path the user chose and a set of mapping parameters. No image data is held here
+    /// and no geometry is affected: a bump map changes how light is shaded across a surface, never where a control point sits.
+    /// That is the structural guarantee Task 4.8 requires, and it holds because there is no field here that could contain
+    /// geometry.</para>
+    /// </summary>
+    public TextureMapping? Texture { get; }
 
     public string? Description { get; }
 
@@ -164,6 +176,7 @@ public sealed record MaterialAppearance
         string? physicalMaterialId = null,
         int? physicalMaterialVersion = null,
         GemstoneTransmission? transmission = null,
+        TextureMapping? texture = null,
         string? description = null,
         string? notes = null,
         bool isBuiltIn = false,
@@ -238,6 +251,7 @@ public sealed record MaterialAppearance
             cleanPhysicalId,
             cleanPhysicalId is null ? null : physicalMaterialVersion,
             transmission,
+            texture,
             ValidationFinding.Optional(description, MaximumDescriptionLength, nameof(description)),
             ValidationFinding.Optional(notes, MaximumNotesLength, nameof(notes)),
             isBuiltIn,
@@ -266,6 +280,7 @@ public sealed record MaterialAppearance
             PhysicalMaterialId,
             PhysicalMaterialVersion,
             Transmission,
+            Texture,
             Description,
             Notes,
             IsBuiltIn,
@@ -274,10 +289,20 @@ public sealed record MaterialAppearance
             ColourSource);
     }
 
+    /// <summary>
+    /// A copy with a surface texture attached, or with it removed when <paramref name="texture"/> is null.
+    ///
+    /// Applying a finish that carries a bump map goes through here. Null removes the texture rather than leaving the previous
+    /// one in place, so switching from brushed to polished genuinely stops the grain instead of stacking a second map on it.
+    /// </summary>
+    public MaterialAppearance WithTexture(TextureMapping? texture) => Create(
+        Id, Name, Category, Shader, Finish, PhysicalMaterialId, PhysicalMaterialVersion, Transmission, texture, Description,
+        Notes, IsBuiltIn, Version, ColourProvenance, ColourSource);
+
     /// <summary>A copy renamed, for a user's own duplicate.</summary>
     public MaterialAppearance Renamed(string name) => Create(
-        Id, name, Category, Shader, Finish, PhysicalMaterialId, PhysicalMaterialVersion, Transmission, Description, Notes,
-        IsBuiltIn, Version, ColourProvenance, ColourSource);
+        Id, name, Category, Shader, Finish, PhysicalMaterialId, PhysicalMaterialVersion, Transmission, Texture, Description,
+        Notes, IsBuiltIn, Version, ColourProvenance, ColourSource);
 
     /// <summary>
     /// A copy as a new user-owned appearance at version 1 with a new id.
@@ -286,8 +311,8 @@ public sealed record MaterialAppearance
     /// forward would claim an edit lineage the copy does not have.
     /// </summary>
     public MaterialAppearance DuplicatedAs(string newId, string newName) => Create(
-        newId, newName, Category, Shader, Finish, PhysicalMaterialId, PhysicalMaterialVersion, Transmission, Description,
-        Notes, isBuiltIn: false, version: 1, ColourProvenance, ColourSource);
+        newId, newName, Category, Shader, Finish, PhysicalMaterialId, PhysicalMaterialVersion, Transmission, Texture,
+        Description, Notes, isBuiltIn: false, version: 1, ColourProvenance, ColourSource);
 
     /// <summary>
     /// The same appearance at the next version.
@@ -296,7 +321,7 @@ public sealed record MaterialAppearance
     /// pointing at the old version keeps the old appearance.
     /// </summary>
     public MaterialAppearance AtNextVersion(ShaderParameters? shader = null) => Create(
-        Id, Name, Category, shader ?? Shader, Finish, PhysicalMaterialId, PhysicalMaterialVersion, Transmission,
+        Id, Name, Category, shader ?? Shader, Finish, PhysicalMaterialId, PhysicalMaterialVersion, Transmission, Texture,
         Description, Notes, IsBuiltIn, Version + 1, ColourProvenance, ColourSource);
 
     /// <summary>Links this appearance to a physical material record, refusing a record of a different kind.</summary>
@@ -314,8 +339,8 @@ public sealed record MaterialAppearance
                 nameof(material));
 
         return Create(
-            Id, Name, Category, Shader, Finish, material.Id, material.Version, Transmission, Description, Notes, IsBuiltIn,
-            Version, ColourProvenance, ColourSource);
+            Id, Name, Category, Shader, Finish, material.Id, material.Version, Transmission, Texture, Description, Notes,
+            IsBuiltIn, Version, ColourProvenance, ColourSource);
     }
 
     public override string ToString() => $"{Name} [{Category}, v{Version}] {Shader.Diffuse.ToHex()}";
