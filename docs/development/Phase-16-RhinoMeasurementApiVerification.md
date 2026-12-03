@@ -57,6 +57,39 @@ Two things the adapter does **not** do, recorded so a later reader does not add 
    `ModelUnitSystem`. A second interpretation of document units here would let the measurement system disagree with the
    validation system about the size of the same document, and neither would be obviously wrong.
 
+
+## Drawing projection — verified, which changes the phase's scope
+
+My first pass recorded drawing view generation as blocked because Rhino's hidden-line API "could not be inspected". That was
+wrong: `opennurbs_hiddenlinedrawing.cs` is in the published source, 2,373 lines of it, and every symbol below was read from
+there. Task 5's core deliverable is therefore implementable, and `RhinoViewProjectionService` implements it.
+
+| API | Verified signature | Use |
+|---|---|---|
+| `HiddenLineDrawingParameters.AbsoluteTolerance` | `public double AbsoluteTolerance` | Model tolerance for the projection, taken from the document |
+| `HiddenLineDrawingParameters.Flatten` | `public bool Flatten` | False: the projection is measured in model space, not flattened to a plane |
+| `HiddenLineDrawingParameters.IncludeTangentEdges` / `IncludeTangentSeams` | `public bool` | False: a tangent edge is not a drawn edge on a turned ring, and including them fills the sheet with lines |
+| `HiddenLineDrawingParameters.IncludeHiddenCurves` | `public bool` | **True.** The property is `IncludeHiddenCurves`, not `IncludeHiddenLines` — I used the latter first and it does not exist |
+| `HiddenLineDrawingParameters.SetViewport(ViewportInfo)` | `public void SetViewport(ViewportInfo viewport)` | The projection direction |
+| `HiddenLineDrawingParameters.AddGeometry(GeometryBase, object tag)` | `public bool AddGeometry(GeometryBase geometry, object tag)` | Adds a body, tagging it with its object id so a segment traces back |
+| `HiddenLineDrawing.Compute(HiddenLineDrawingParameters, bool)` | `public static HiddenLineDrawing Compute(HiddenLineDrawingParameters parameters, bool multipleThreads)` | Runs the projection |
+| `HiddenLineDrawing : IDisposable` | `public sealed class HiddenLineDrawing : IDisposable` with `public void Dispose()` | Disposed in a `finally`; it wraps native memory |
+| `HiddenLineDrawing.Segments` | `public IEnumerable<HiddenLineDrawingSegment> Segments` | The line work. **Not** an enumerator over object curves — that was my invention and does not match the source |
+| `HiddenLineDrawingSegment.CurveGeometry` | `public Curve CurveGeometry` | The segment's geometry, converted to a polyline |
+| `HiddenLineDrawingSegment.SegmentVisibility` | `public Visibility SegmentVisibility` with `enum Visibility { Unset, Visible, Hidden, Duplicate, Projecting, Clipped }` | Decides visible against hidden. `Duplicate`, `Projecting` and `Clipped` are **not** visible and are treated as hidden |
+| `HiddenLineDrawing.BoundingBox(bool)` | `public BoundingBox BoundingBox(bool includeHidden)` | The projected extents, which size the view. The 3D bounding box would size a front view to the body's depth |
+| `ViewportInfo.CameraUp`, `ChangeToParallelProjection(bool)`, `SetCameraLocations(Point3d, Point3d)` | Not re-examined in the hidden-line file; `ViewportInfo` is a RhinoCommon type outside the OpenNURBS geometry binding | Camera setup |
+
+### What is still unverified in the projection
+
+`ViewportInfo` is not in the inspected source — it is a RhinoCommon viewport type, not an OpenNURBS geometry type. The
+camera setup (`CameraUp`, `ChangeToParallelProjection`, `SetCameraLocations`) is authored from the documented RhinoCommon
+viewport API and carries no signature check. This is recorded as such rather than folded in with the verified rows: the
+projection maths is checked, the camera is not.
+
+A parallel projection is used deliberately. A perspective one gives a front view in which a nearer edge is longer than a
+farther edge of the same true length, which makes the drawing unmeasurable — the opposite of what a technical drawing is for.
+
 ## The `IsValid` question, recorded rather than assumed
 
 `Brep.IsValid` did not appear as a property declaration inside `opennurbs_brep.cs`. In OpenNURBS `IsValid` belongs to the base

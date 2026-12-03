@@ -48,6 +48,7 @@ REQUIRED_DOMAIN_FILES = [
     "DrawingSheet.cs",
     "TechnicalDrawing.cs",
     "SectionPlane.cs",
+    "Projection.cs",
 ]
 
 for name in REQUIRED_DOMAIN_FILES:
@@ -328,6 +329,52 @@ if adapter.is_file():
     for api in re.findall(r"\.(TryGetCircle|GetLength|ComputeAreaMassProperties|VolumeMassProperties|TryGetArc)\b", adapter_text):
         if api not in matrix_text:
             fail(f"the measurement service calls {api} but it is not recorded in the API verification matrix")
+
+# ---------------------------------------------------------------- view projection is real and guarded
+
+projection = RHINO / "RhinoViewProjectionService.cs"
+
+if not projection.is_file():
+    fail("RhinoViewProjectionService.cs is missing, so no drawing view can be generated from a 3D body - Task 5's core "
+         "deliverable would not exist")
+else:
+    text = read(projection)
+
+    for guard, consequence in [
+        ("IncludeHiddenCurves", "a drawing would omit the dashed lines that show a bore behind a shank"),
+        ("HiddenLineDrawing.Compute", "nothing would actually project the geometry"),
+        ("drawing?.Dispose()", "a native hidden-line drawing would leak on every view generated"),
+        ("TryGetPolyline", "segments could not be turned into draftable line work"),
+        ("SegmentVisibility", "visible and hidden lines could not be separated, and a hidden line drawn solid is a "
+                              "drawing that lies about what is solid"),
+        ("ChangeToParallelProjection", "a perspective projection makes the drawing unmeasurable"),
+    ]:
+        if guard not in text:
+            fail(f"RhinoViewProjectionService is missing {guard}: {consequence}")
+
+    # The property name I got wrong first: it must be IncludeHiddenCurves.
+    if "IncludeHiddenLines" in text:
+        fail("RhinoViewProjectionService sets IncludeHiddenLines, which is not a member of HiddenLineDrawingParameters; the "
+             "real property is IncludeHiddenCurves")
+
+    # A view of zero size, or an empty view, must be a failure and not a blank placement.
+    if "produced no line work" not in text:
+        fail("RhinoViewProjectionService does not refuse a projection that produced no line work")
+
+    # The projection API must be recorded as verified, and the camera must NOT be claimed as verified.
+    if matrix.is_file():
+        matrix_text = read(matrix)
+        for api in ["HiddenLineDrawing.Compute", "IncludeHiddenCurves", "SegmentVisibility", "BoundingBox(bool)"]:
+            if api not in matrix_text:
+                fail(f"the projection service uses {api} but it is not recorded in the API verification matrix")
+        if "ViewportInfo" in matrix_text and "not in the inspected source" not in matrix_text:
+            fail("the verification record does not admit that ViewportInfo is unverified; the camera setup would be "
+                 "presented as checked when only the geometry binding was")
+
+    # A section or detail view is not a projection direction and must not silently become one.
+    if "Not a projection direction" not in text:
+        fail("the projection service does not refuse section and detail directions, so a section labelled view could be "
+             "silently drawn as an isometric one")
 
 # ---------------------------------------------------------------- no fabricated figures in the UI layer
 #

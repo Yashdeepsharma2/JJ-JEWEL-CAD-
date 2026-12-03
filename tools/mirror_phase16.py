@@ -1046,6 +1046,83 @@ def test_sections():
     check("an annular section has many crossings, not four", ring_count > 8, str(ring_count))
 
 
+# ================================================================== group 10: view projection and scale choice
+#
+# Mirrors ViewGeometry. The scale list and the fitting rule decide whether a drawing is readable, and picking an arbitrary
+# fit rather than a standard scale produces a drawing nobody can measure from with a rule.
+
+STANDARD_SCALES = [5, 4, 3, 2, 1.5, 1, 1/1.5, 0.5, 1/3, 0.25, 0.2, 0.1, 0.05]
+
+
+def choose_scale(model_w, model_h, avail_w, avail_h):
+    """Mirrors ViewGeometry.ChooseScale. Largest standard scale that fits, else the smallest with Fits=False."""
+    if model_w <= 0 or model_h <= 0:
+        return (1.0, False)
+    for scale in STANDARD_SCALES:
+        if model_w * scale <= avail_w and model_h * scale <= avail_h:
+            return (scale, True)
+    return (STANDARD_SCALES[-1], False)
+
+
+def projected_size(model_w, model_h, scale):
+    return (model_w * scale, model_h * scale)
+
+
+def test_projection():
+    print("\nView projection and scale choice (ViewGeometry)")
+
+    # --- a 20 mm ring on an A4 landscape sheet with 15 mm margins: 267 x 180 mm printable
+    scale, fits = choose_scale(20, 20, 267, 180)
+    check("a 20 mm ring fits at 5:1 on A4 landscape", fits and close(scale, 5.0, 1e-12), f"scale={scale}")
+
+    # A ring is small, so it is drawn enlarged. This is the normal jewellery case and must not be reduced.
+    check("a ring is enlarged, not reduced", scale > 1.0, f"scale={scale}")
+
+    # --- a 200 mm necklace on an A4 landscape sheet: it fits in width at 1:1 but its height does not, so it must be reduced.
+    # A first version of this test used 180 mm and expected a reduction, which was simply wrong - 180 fits 267 x 180 at 1:1
+    # on the width and exactly on the height. The size has to be chosen so the constraint actually binds.
+    scale, fits = choose_scale(200, 200, 267, 180)
+    check("a 200 mm necklace is reduced to fit the 180 mm height", fits and scale < 1.0, f"scale={scale}")
+    w, h = projected_size(200, 200, scale)
+    check("the chosen scale actually fits the available area", w <= 267 and h <= 180, f"{w} x {h}")
+    # The assertion must be about the NEXT standard scale, not an arbitrary epsilon above the chosen one. My first version
+    # multiplied by 1.0001, which stays inside the sheet because the chosen scale is not at the boundary - and it failed,
+    # correctly. What must hold is that the next larger standard scale genuinely does not fit.
+    index = STANDARD_SCALES.index(scale)
+    if index > 0:
+        bigger = STANDARD_SCALES[index - 1]
+        check("the reduction is the largest standard scale that fits: the next one up overflows",
+              not (200 * bigger <= 267 and 200 * bigger <= 180), f"chosen={scale} bigger={bigger}")
+
+    # --- standard scales only, never an arbitrary fit
+    check("the chosen scale is always a standard one", scale in STANDARD_SCALES, f"scale={scale}")
+
+    # --- a body too large even at the smallest scale
+    scale, fits = choose_scale(10000, 10000, 267, 180)
+    check("a body too large for the smallest scale reports that it does not fit", fits is False, f"scale={scale}")
+    check("and still returns the smallest standard scale rather than zero", close(scale, 0.05, 1e-12), f"scale={scale}")
+
+    # --- exact boundary: a 267 mm body at 1:1 exactly fills 267 mm
+    scale, fits = choose_scale(267, 100, 267, 180)
+    check("a body exactly the width of the printable area fits at 1:1", fits and close(scale, 1.0, 1e-12), f"scale={scale}")
+
+    # --- one hair larger must step down
+    scale, fits = choose_scale(267.1, 100, 267, 180)
+    check("a body a tenth of a millimetre too wide steps down to the next standard scale",
+          fits and close(scale, 1/1.5, 1e-12), f"scale={scale}")
+
+    # --- an empty projection has no scale at all
+    scale, fits = choose_scale(0, 0, 267, 180)
+    check("an empty projection reports no fit", fits is False)
+
+    # --- a section view of a ring: the section is the band's cross-section, a few millimetres
+    scale, fits = choose_scale(2.4, 1.2, 267, 180)
+    check("a 2.4 mm section is drawn at maximum enlargement", fits and close(scale, 5.0, 1e-12), f"scale={scale}")
+    w, h = projected_size(2.4, 1.2, scale)
+    check("a 2.4 x 1.2 mm section at 5:1 is 12 x 6 mm of sheet", close(w, 12.0, 1e-12) and close(h, 6.0, 1e-12),
+          f"{w} x {h}")
+
+
 def main():
     test_units()
     test_geometry()
@@ -1055,6 +1132,7 @@ def main():
     test_annotations()
     test_drawing()
     test_sections()
+    test_projection()
     test_failure_discipline()
 
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
