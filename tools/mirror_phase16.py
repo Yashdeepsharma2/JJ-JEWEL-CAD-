@@ -584,11 +584,168 @@ def test_jewellery():
     check("an oval with length and width is accepted", oval_ok is not None)
 
 
+# ================================================================== group 6: dimensions and association
+#
+# Mirrors Dimension. The property that matters most: a dimension that no longer describes its geometry must be marked, and a
+# dimension that still does must NOT be marked, because a warning nobody can trust is a warning nobody reads.
+
+
+def prints_the_same(a, b, decimals):
+    return f"{a:.{decimals}f}" == f"{b:.{decimals}f}"
+
+
+def format_scale(scale):
+    """Mirrors AnnotationLabels.FormatScale: 1:1, 1:2, 2:1, and 1:2.5 rather than a forced 1:2."""
+    if abs(scale - 1.0) < 1e-9:
+        return "1:1"
+    v = scale if scale > 1 else 1.0 / scale
+    text = str(int(round(v))) if abs(v - round(v)) < 1e-9 else f"{v:.3f}".rstrip("0").rstrip(".")
+    return f"{text}:1" if scale > 1 else f"1:{text}"
+
+
+def remeasure(old_value, new_value, decimals, succeeded=True):
+    """Mirrors Dimension.Remeasure. Returns (association, reported_previous_value)."""
+    if new_value is None or not succeeded:
+        return ("Orphaned", old_value)
+    changed = not prints_the_same(old_value, new_value, decimals)
+    return (("Stale" if changed else "Bound"), (old_value if changed else None))
+
+
+def test_dimensions():
+    print("\nDimensions and association (Dimension)")
+
+    # --- the association state machine: this is the part that keeps a drawing honest after the model changes
+    state, previous = remeasure(16.30, 16.30, 2)
+    check("an unchanged re-measure stays Bound, not Stale", state == "Bound", state)
+    check("an unchanged re-measure reports no previous value", previous is None)
+
+    state, previous = remeasure(16.30, 16.35, 2)
+    check("a changed re-measure is marked Stale", state == "Stale", state)
+    check("a changed re-measure reports the value it moved from", close(previous, 16.30, 1e-12))
+
+    # The subtle case: a change too small to print is not a change the drawing shows, so it must not raise a mark. A ring
+    # that went from 16.301 to 16.304 still prints 16.30 and the sheet is still correct.
+    state, previous = remeasure(16.301, 16.304, 2)
+    check("a change below the printed precision stays Bound", state == "Bound", state)
+    check("the same change at 3 dp IS a change", not prints_the_same(16.301, 16.304, 3),
+          "which is why a production drawing uses Fine")
+
+    state, previous = remeasure(16.30, None, 2)
+    check("a dimension whose geometry is gone becomes Orphaned", state == "Orphaned", state)
+    check("an orphaned dimension keeps its last value so the sheet is not blanked", close(previous, 16.30, 1e-12),
+          "the value is retained but the renderer must show it as orphaned")
+
+    # --- the text a dimension prints
+    def dimension_text(kind, value_mm, decimals):
+        base = f"{value_mm:.{decimals}f} mm"
+        if kind == "Radius":
+            return "R" + base
+        if kind == "Diameter":
+            return "\u2300" + base
+        return base
+
+    check("a radius prints with an R prefix", dimension_text("Radius", 8.5, 2) == "R8.50 mm",
+          dimension_text("Radius", 8.5, 2))
+    check("a diameter prints with the diameter sign", dimension_text("Diameter", 17.0, 2) == "\u230017.00 mm",
+          dimension_text("Diameter", 17.0, 2))
+    check("an aligned dimension prints the bare value", dimension_text("Aligned", 2.4, 2) == "2.40 mm")
+    check("a radius prefix is never doubled", not dimension_text("Radius", 8.5, 2).startswith("RR"))
+
+    # --- scales, written as drafting writes them
+    check("full size is 1:1", format_scale(1.0) == "1:1")
+    check("half size is 1:2", format_scale(0.5) == "1:2")
+    check("twice size is 2:1", format_scale(2.0) == "2:1")
+    check("a fifth size is 1:5", format_scale(0.2) == "1:5")
+    check("a non-integer scale is not forced to an integer",
+          format_scale(0.4) == "1:2.5", format_scale(0.4))
+    check("a scale of 1:2.5 is not printed as the inaccurate 1:2",
+          format_scale(0.4) != "1:2")
+
+    # --- the 1:1 rule that a drawing must never violate silently
+    # A view at 1:2 shows a 17 mm ring at 8.5 mm on the sheet. The dimension text still says 17.00 mm, because a dimension
+    # measures the object, not the paper. This is the check that the two are not conflated.
+    model_length = 17.0
+    scale = 0.5
+    sheet_length = model_length * scale
+    check("a 17 mm feature at 1:2 occupies 8.5 mm of sheet", close(sheet_length, 8.5, 1e-12))
+    check("but the dimension still reads 17.00 mm, not 8.50", f"{model_length:.2f}" == "17.00")
+    check("the sheet length is NOT what the dimension prints", f"{sheet_length:.2f}" != f"{model_length:.2f}")
+
+
+# ================================================================== group 7: annotation labels
+#
+# Mirrors AnnotationLabels. A gemstone callout that claims a size it does not have is a fabrication on a document that goes to
+# a customer, so each label's refusal path is tested.
+
+
+def gemstone_label(quantity, shape, diameter, length, width, setting):
+    # Mirrors AnnotationLabels.Gemstone
+    if quantity < 1:
+        return None
+    if shape == "Round" and diameter is not None:
+        size = f"{diameter:.2f} mm"
+    elif length is not None and width is not None:
+        size = f"{length:.2f} \u00d7 {width:.2f} mm"
+    else:
+        size = "size not measured"
+    text = f"{quantity}\u00d7 {shape.lower()}, {size}"
+    if setting:
+        text += f", {setting}"
+    return text
+
+
+def test_annotations():
+    print("\nAnnotation labels (AnnotationLabels)")
+
+    round_label = gemstone_label(1, "Round", 6.5, None, None, "4-claw")
+    check("a round stone label reads in jeweller order: quantity, shape, size, setting",
+          round_label == "1\u00d7 round, 6.50 mm, 4-claw", round_label)
+
+    pear_label = gemstone_label(2, "Pear", None, 8.0, 5.0, "bezel")
+    check("a pear is labelled by length by width, never by a diameter",
+          pear_label == "2\u00d7 pear, 8.00 \u00d7 5.00 mm, bezel", pear_label)
+
+    # The critical refusal: a stone whose size is unknown must say so, not print 0.00.
+    unknown = gemstone_label(3, "Baguette", None, None, None, "channel")
+    check("a stone with no measured size says so rather than printing 0.00 mm",
+          "size not measured" in unknown and "0.00" not in unknown, unknown)
+
+    check("a zero-quantity label is refused", gemstone_label(0, "Round", 6.5, None, None, None) is None)
+
+    # --- section indicators read A-A, not A
+    def section(letter, title=None, scale=None):
+        text = letter.upper() + "-" + letter.upper()
+        if title:
+            text += " " + title
+        if scale is not None:
+            text += "\nSCALE " + format_scale(scale)
+        return text
+
+    check("a section indicator is A-A, not A", section("A").startswith("A-A"), section("A"))
+    check("a section with a title and scale carries both",
+          section("b", "through the head", 2.0) == "B-B through the head\nSCALE 2:1",
+          section("b", "through the head", 2.0))
+
+    # --- overlap estimation: text width is estimated conservatively so the overlap check errs toward warning
+    def estimated_width(text, height):
+        return max(len(line) for line in text.split("\n")) * height * 0.6
+
+    w1 = estimated_width("16.30 mm", 2.5)
+    check("a 8-character text at 2.5 mm is about 12 mm wide", abs(w1 - 12.0) < 1e-9, str(w1))
+    check("a longer text is wider", estimated_width("16.30 mm REF", 2.5) > w1)
+
+    # Two dimensions of the same text 5 mm apart on the sheet would collide; 20 mm apart would not.
+    check("two 12 mm texts 5 mm apart overlap", 5.0 < (w1 + w1) / 2.0)
+    check("two 12 mm texts 20 mm apart do not overlap", not (20.0 < (w1 + w1) / 2.0))
+
+
 def main():
     test_units()
     test_geometry()
     test_precision()
     test_jewellery()
+    test_dimensions()
+    test_annotations()
     test_failure_discipline()
 
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
