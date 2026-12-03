@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 
 namespace JJ.JewelCad.Infrastructure.Http;
 
-public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDocumentService, IGeometryOperationService, IRhinoToolDispatcher, IRingBandModellingService, IRingDesignModellingService, IGemstoneModellingService, ISettingModellingService, IOrnamentModellingService
+public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService, ICadDocumentService, IGeometryOperationService, IRhinoToolDispatcher, IRingBandModellingService, IRingDesignModellingService, IGemstoneModellingService, ISettingModellingService, IOrnamentModellingService, ITextModellingService
 {
     // IWristwearModellingService, IAdvancedGeometryModellingService and IComponentInsertionService are declared on the
     // sibling partial files that implement them.
@@ -1157,6 +1157,18 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
             throw new InvalidDataException("Rhino plugin rejected IPC protocol negotiation.");
         if (!offeredProtocols.Contains(welcome.MajorVersion, welcome.MinorVersion))
             throw new InvalidDataException("Rhino selected a protocol version outside the desktop client's advertised range.");
+        if (request.Operation == RhinoIpcOperations.TextOperationExecute &&
+            welcome.MinorVersion < RhinoIpcOperations.TextOperationsMinimumMinorVersion)
+        {
+            return new IpcResponse<RhinoToolResponse>(
+                welcome.MajorVersion,
+                welcome.MinorVersion,
+                request.RequestId,
+                request.CorrelationId,
+                false,
+                error: new ServiceError("ipc.feature.unavailable", "The connected Rhino plugin does not support typed text operations."),
+                sessionId: welcome.SessionId);
+        }
         if (request.Operation == RhinoIpcOperations.JewelleryOperationExecute &&
             welcome.MinorVersion < RhinoIpcOperations.JewelleryOperationsMinimumMinorVersion)
         {

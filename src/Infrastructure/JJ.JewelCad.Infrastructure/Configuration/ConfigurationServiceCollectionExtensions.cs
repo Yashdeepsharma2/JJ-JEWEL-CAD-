@@ -59,6 +59,7 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddSingleton<IWristwearModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IAdvancedGeometryModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<IComponentInsertionService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
+        services.TryAddSingleton<ITextModellingService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
         services.TryAddSingleton<ComponentBuilderRegistry>();
         services.TryAddSingleton<IComponentLibraryStore>(sp =>
         {

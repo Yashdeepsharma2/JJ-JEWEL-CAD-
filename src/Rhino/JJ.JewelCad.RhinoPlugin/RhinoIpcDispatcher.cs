@@ -24,6 +24,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoWristwearCommandService _wristwear;
     private readonly RhinoSurfaceCommandService _surface;
     private readonly RhinoComponentCommandService _component;
+    private readonly RhinoTextCommandService _text;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -39,6 +40,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoWristwearCommandService wristwear,
         RhinoSurfaceCommandService surface,
         RhinoComponentCommandService component,
+        RhinoTextCommandService text,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -51,6 +53,7 @@ internal sealed class RhinoIpcDispatcher
         _wristwear = wristwear ?? throw new ArgumentNullException(nameof(wristwear));
         _surface = surface ?? throw new ArgumentNullException(nameof(surface));
         _component = component ?? throw new ArgumentNullException(nameof(component));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -83,6 +86,9 @@ internal sealed class RhinoIpcDispatcher
         if (request.Operation == RhinoIpcOperations.WristwearOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.WristwearOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed wristwear operations require protocol minor version 7 or later.");
+        if (request.Operation == RhinoIpcOperations.TextOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.TextOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable", "Typed text operations require protocol minor version 10 or later.");
         if (request.Operation == RhinoIpcOperations.ComponentOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.ComponentOperationsMinimumMinorVersion)
             return Failure(request, "ipc.version.unsupported",
@@ -297,6 +303,76 @@ internal sealed class RhinoIpcDispatcher
             return Failure(request, "ipc.cancelled", "The component operation was cancelled before it started.");
         var result = _component.Execute(document, componentRequest, request.DocumentRevision);
         return Success(request, CreateResponse(document, componentResult: result));
+    }
+
+    /// <summary>
+    /// Runs a text operation.
+    ///
+    /// Approval is decided here rather than by the registry entry, because one command covers six operations and only three of
+    /// them are destructive. The check happens before the engine is called, so an unapproved engraving never reaches the
+    /// document at all.
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteText(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var textRequest = request.Payload.Text!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The text operation was cancelled before it started.");
+
+        if (textRequest.RequiresApproval && string.IsNullOrWhiteSpace(textRequest.ApprovalId))
+            return Failure(request, "text.approval.required",
+                "This text operation changes existing geometry and needs the user's approval first.");
+
+        // Captured before the engine runs: "unchanged" can only be judged against the state the client last saw, and by the
+        // time the geometry exists the revision has already moved.
+        var revisionBefore = _revisions.GetRevision(document);
+        var sequenceBefore = _revisions.GetCurrentSequence();
+
+        var result = _text.Execute(document, textRequest);
+        var resultError = result.Validate();
+        if (resultError is not null)
+        {
+            // A self-inconsistent result means the host produced something it cannot describe. Reporting it as a failure is
+            // the only honest option: committing geometry whose report is wrong is worse than refusing it.
+            _logger.LogError(new EventId(3210, "TextResultInvalid"), "Text result failed self-validation: {Error}", resultError);
+            return Failure(request, "text.result.invalid", "The text operation produced an inconsistent result and was not committed.");
+        }
+
+        if (!result.Succeeded)
+            return Failure(request, result.ErrorCode ?? "text.failed", result.ErrorMessage ?? "The text operation failed.");
+
+        RecordTextChange(document, revisionBefore, sequenceBefore, result);
+        return Success(request, CreateResponse(document, textResult: result));
+    }
+
+    /// <summary>
+    /// Records the change so the change feed reports it, exactly as the other geometry operations do.
+    ///
+    /// The record is written after the geometry is committed, because a change recorded before it happened would tell a
+    /// watching client to reload a document that has not changed yet.
+    /// </summary>
+    private void RecordTextChange(RhinoDoc document, string revisionBefore, long sequenceBefore, RhinoTextResult result)
+    {
+        var ids = new List<string>(result.CurveObjectIds);
+        foreach (var part in result.Parts) ids.Add(part.RhinoObjectId);
+
+        try
+        {
+            _revisions.RecordChangeIfUnchanged(
+                document,
+                revisionBefore,
+                sequenceBefore,
+                "text.changed",
+                ids.ToArray(),
+                incrementsRevision: true);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+        {
+            _logger.LogDebug(new EventId(3211, "TextChangeRecordFailed"), exception,
+                "The text geometry was created but the change feed could not be updated.");
+        }
     }
 
     internal IpcResponse<RhinoToolResponse> GetDocumentSnapshot(IpcEnvelope<RhinoToolRequest> request, RhinoDoc? document)
@@ -584,7 +660,8 @@ internal sealed class RhinoIpcDispatcher
         RhinoOrnamentResult? ornamentResult = null,
         RhinoWristwearResult? wristwearResult = null,
         RhinoSurfaceResult? surfaceResult = null,
-        RhinoComponentResult? componentResult = null)
+        RhinoComponentResult? componentResult = null,
+        RhinoTextResult? textResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -605,7 +682,8 @@ internal sealed class RhinoIpcDispatcher
             ornamentResult: ornamentResult,
             wristwearResult: wristwearResult,
             surfaceResult: surfaceResult,
-            componentResult: componentResult);
+            componentResult: componentResult,
+            textResult: textResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));

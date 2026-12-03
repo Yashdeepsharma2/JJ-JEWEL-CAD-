@@ -23,7 +23,8 @@ public sealed class RhinoToolResponse
         RhinoOrnamentResult? ornamentResult = null,
         RhinoWristwearResult? wristwearResult = null,
         RhinoSurfaceResult? surfaceResult = null,
-        RhinoComponentResult? componentResult = null)
+        RhinoComponentResult? componentResult = null,
+        RhinoTextResult? textResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -45,6 +46,7 @@ public sealed class RhinoToolResponse
         WristwearResult = wristwearResult;
         SurfaceResult = surfaceResult;
         ComponentResult = componentResult;
+        TextResult = textResult;
     }
 
     public string? DocumentId { get; }
@@ -69,4 +71,7 @@ public sealed class RhinoToolResponse
 
     /// <summary>The component-library result, when the operation was <c>component.operation.execute</c>.</summary>
     public RhinoComponentResult? ComponentResult { get; }
+
+    /// <summary>The text result, when the operation was <c>text.operation.execute</c>.</summary>
+    public RhinoTextResult? TextResult { get; }
 }

@@ -175,7 +175,7 @@ public sealed class SettingTemplateRenderer : ITemplateRenderer
                 Prong: new ProngDimensions(
                     DiameterMillimeters: prongDiameter,
                     BaseDiameterMillimeters: prongDiameter * 1.35d,
-                    HeightAboveGirdleMillimeters: Math.Clamp(stoneDiameter * 0.35d, 0.4d, 6d),
+                    HeightAboveGirdleMillimeters: Clamp(stoneDiameter * 0.35d, 0.4d, 6d),
                     AngleDegrees: 12d,
                     TipLengthMillimeters: 0.45d).Validated(),
                 TipShape: construction == "ClawProng" ? ProngTipShape.Clawed : ProngTipShape.Rounded,
@@ -331,6 +331,13 @@ public sealed class SettingTemplateRenderer : ITemplateRenderer
             throw new DomainValidationException("An accent-stone row produced no geometry.");
         return merged;
     }
+
+    /// <summary>
+    /// netstandard2.0-compatible clamp. <c>Math.Clamp</c> does not exist on this target framework, so calling it would fail
+    /// to compile — see <c>GemstoneOutline.Clamp</c>, which documents the same constraint.
+    /// </summary>
+    private static double Clamp(double value, double minimum, double maximum) =>
+        value < minimum ? minimum : (value > maximum ? maximum : value);
 
     private static T ParseEnum<T>(string text, T fallback, string parameterName) where T : struct, Enum
     {

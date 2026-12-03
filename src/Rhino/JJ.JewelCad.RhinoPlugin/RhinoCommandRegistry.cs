@@ -74,6 +74,13 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.ComponentOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteComponent(request, document!, token)),
 
+            // Text operations require the user's approval only when they change existing geometry (engrave, emboss,
+            // regenerate), which is decided per request inside the dispatcher rather than by the command entry - a single
+            // entry cannot express "approval depends on which of six operations was asked for".
+            [RhinoIpcOperations.TextOperationExecute] = new(
+                RhinoIpcOperations.TextOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteText(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

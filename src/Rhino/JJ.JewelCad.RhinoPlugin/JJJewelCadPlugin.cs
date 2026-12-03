@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using JJ.JewelCad.Domain.Text;
 using JJ.JewelCad.RhinoPlugin.Commands;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -72,6 +73,23 @@ public sealed class JJJewelCadPlugin : PlugIn
                             .FirstOrDefault());
             });
             services.AddSingleton<RhinoComponentCommandService>();
+
+            // The font catalogue is built once: enumerating a Windows font directory is the slowest part of a text
+            // operation, and text is rebuilt on every edit of a nameplate.
+            services.AddSingleton<IFontCatalogue>(_ => RhinoTextFontProvider.CreateSystemCatalogue());
+            services.AddSingleton(provider => new RhinoTextFontLibrary(
+                provider.GetRequiredService<IFontCatalogue>(), RhinoTextFontProvider.ReadFontFile));
+            services.AddSingleton(provider => new RhinoTextCommandService(
+                provider.GetRequiredService<RhinoTextFontLibrary>(),
+                document =>
+                {
+                    try { document.Views.Redraw(); }
+                    catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+                    {
+                        // A redraw failure must not fail an operation whose geometry is already committed.
+                    }
+                }));
+
             services.AddSingleton<RhinoIpcDispatcher>();
             services.AddSingleton<RhinoIpcServer>();
 

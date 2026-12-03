@@ -27,6 +27,7 @@ VALIDATORS = (
     "validate_phase12.py",
     "validate_phase12_backend.py",
     "validate_phase13.py",
+    "validate_phase14.py",
     "validate_project_foundation.py",
     # Not phase validators: cross-file C# checks that a per-file parse cannot
     # perform. A duplicate member across partial parts (CS0111) and a wrong
