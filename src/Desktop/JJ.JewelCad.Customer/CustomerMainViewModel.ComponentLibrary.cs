@@ -1107,18 +1107,35 @@ public sealed partial class CustomerMainViewModel
         }
     }
 
+    /// <summary>
+    /// Flattens typed values onto the wire, which carries <c>double</c> only.
+    ///
+    /// Lengths, numbers and booleans survive that journey losslessly. Text does not: a choice value would arrive as 0 and
+    /// be silently rebound to whatever the host treats as zero. Rather than send something that means nothing, this
+    /// throws so the caller refuses the operation with a reason. No component in the shipped collection has a text or
+    /// choice parameter today, but the template and import paths can supply one, and a silent zero is the kind of bug
+    /// that surfaces as "the wrong style inserted" three versions later.
+    /// </summary>
     private static Dictionary<string, double> Flatten(IReadOnlyDictionary<string, ParametricParameterValue> values)
     {
         var flattened = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var pair in values)
         {
-            flattened[pair.Key] = pair.Value.Kind switch
+            switch (pair.Value.Kind)
             {
-                ParametricParameterKind.Length => pair.Value.Number,
-                ParametricParameterKind.Number => pair.Value.Number,
-                ParametricParameterKind.Boolean => pair.Value.Boolean ? 1d : 0d,
-                _ => 0d
-            };
+                case ParametricParameterKind.Length:
+                case ParametricParameterKind.Number:
+                    flattened[pair.Key] = pair.Value.Number;
+                    break;
+                case ParametricParameterKind.Boolean:
+                    flattened[pair.Key] = pair.Value.Boolean ? 1d : 0d;
+                    break;
+                default:
+                    throw new DomainValidationException(
+                        $"Parameter '{pair.Key}' is a {pair.Value.Kind} value, and this build cannot carry text choices " +
+                        "through the Rhino bridge without changing their meaning. It was not sent.",
+                        pair.Key);
+            }
         }
         return flattened;
     }

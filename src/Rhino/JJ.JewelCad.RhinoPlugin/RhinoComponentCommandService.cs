@@ -709,6 +709,21 @@ public sealed class ComponentGeometryResolver
             : new ComponentResolution(component, true, false, null);
     }
 
+    /// <summary>Maps a wire index onto the component's declared choice list, refusing anything out of range.</summary>
+    private static string ChoiceAt(ParametricParameterDefinition definition, double raw)
+    {
+        var choices = definition.AllowedChoices;
+        if (choices.Length == 0)
+            throw new DomainValidationException(
+                $"Parameter '{definition.Name}' is a choice with no allowed values.", definition.Name);
+        var index = (int)Math.Round(raw);
+        if (index < 0 || index >= choices.Length)
+            throw new DomainValidationException(
+                $"Parameter '{definition.Name}' received choice index {index}, but only {choices.Length} " +
+                "choices are declared.", definition.Name);
+        return choices[index];
+    }
+
     public SettingMesh BuildAt(JewelleryComponentDefinition component,
         IReadOnlyDictionary<string, double> parameters)
     {
@@ -731,13 +746,16 @@ public sealed class ComponentGeometryResolver
                     Length.From(raw, LengthUnit.Millimeters)),
                 ParametricParameterKind.Boolean => ParametricParameterValue.FromBoolean(raw != 0d),
                 ParametricParameterKind.Number => ParametricParameterValue.FromNumber(raw),
+                // The wire carries doubles, so a choice can only be addressed by its index into AllowedChoices. The
+                // previous version stringified the number, compared that against the choices, and fell back to the
+                // default -- so any index but 0 silently changed the style instead of selecting it. An out-of-range
+                // index now fails loudly.
                 ParametricParameterKind.Choice => ParametricParameterValue.FromText(
-                    definition.AllowedChoices.Contains(
-                        ((int)Math.Round(raw)).ToString(System.Globalization.CultureInfo.InvariantCulture))
-                        ? ((int)Math.Round(raw)).ToString(System.Globalization.CultureInfo.InvariantCulture)
-                        : definition.DefaultValue.Text ?? string.Empty, choice: true),
-                _ => ParametricParameterValue.FromText(
-                    ((int)Math.Round(raw)).ToString(System.Globalization.CultureInfo.InvariantCulture))
+                    ChoiceAt(definition, raw), choice: true),
+                // Text is not representable on a double wire at all. Refusing beats inventing a string.
+                ParametricParameterKind.Text => throw new DomainValidationException(
+                    $"Parameter '{definition.Name}' is a text value and cannot be sent over the component bridge.",
+                    definition.Name),
             };
         }
         return component.BuildAt(values);

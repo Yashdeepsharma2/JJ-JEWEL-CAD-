@@ -305,6 +305,12 @@ def main() -> int:
         "RhinoComponentCommandService",
     ], "component host registration")
 
+    # The wire carries doubles only. A text or choice value must be refused rather than sent as zero, and a choice must
+    # be addressed by index -- stringifying the number made every non-zero choice silently select the first one.
+    require(host, ["private static string ChoiceAt("], "choice index mapping")
+    require_absent(host, ["definition.AllowedChoices.Contains("], "stringified choice comparison")
+    require(panel, ["this build cannot carry text choices"], "lossy wire refusal")
+
     # ---------------------------------------------------------------- tests and report
     require("docs/development/Phase-12-Plan.md", ["T1", "T10", "Jewellery"], "phase 12 plan")
     report = "docs/development/Phase-12-Report.md"

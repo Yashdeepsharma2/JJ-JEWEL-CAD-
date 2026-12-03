@@ -192,6 +192,21 @@ request with no library term returns **nothing** rather than a nearest guess.
 The test parses the catalogue out of `StandardComponentLibrary.cs` rather than using a fixture, so it fails if the
 catalogue and the intent table drift apart.
 
+### A latent defect in the parameter wire, found while verifying the resolver
+
+The component bridge carries `double` only. Two consequences were wrong, and both were silent:
+
+1. **A choice was addressed by stringifying the number.** The host converted the wire double to `"0"`, compared it
+   against the choice names, and fell back to the default when it did not match. Measured: `old_choice` returns `Round`
+   for indices 0, 1 **and** 2. Every non-zero choice silently selected the first one — a bug that surfaces as "the
+   wrong style inserted" long after the fact. Choices are now addressed by index into `AllowedChoices`, and an
+   out-of-range index is refused.
+2. **A text or choice value flattened to `0d` on the client.** That sends a value that means nothing instead of the one
+   the user chose. `Flatten` now throws and the operation is refused with a reason.
+
+Neither is reachable today: no component in the shipped collection declares a text or choice parameter. They are
+latent, reachable through the template and import paths, and measured by `t_param_wire` (17 checks).
+
 ### T10 Sweep
 
 See "Source gaps" and "Limitations" below. This is not a complete sweep and is not claimed to be.
