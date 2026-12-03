@@ -527,12 +527,156 @@ def test_settings():
           str(aggregate(deep).get("seat_depth")))
 
 
+# ------------------------------------------------------------------ group 4: profile files
+
+UNITS = {"mm", "mm2", "mm\u00b2", "g", "fraction", "count"}
+ACCEPTED = {
+    "authority": ["ApplicationDefault", "CustomerCustom", "OrganizationApproved", "OrganizationClaimedStandard"],
+    "workflow": ["Casting", "Cnc", "HandFabrication", "AdditiveMetal", "General"],
+    "severity": ["Passed", "Information", "Warning", "Error"],
+}
+
+
+def check_profile(profile):
+    """Mirrors ProfileConsistency.CheckConsistency."""
+    problems = []
+    for rule in profile["rules"]:
+        lo, hi = rule.get("minimum"), rule.get("maximum")
+        if lo is not None and hi is not None and lo >= hi:
+            problems.append(f"rules.{rule['id']}: minimum {lo} is not below maximum {hi}")
+        unit = rule.get("unit")
+        if unit not in (None, "") and unit not in UNITS:
+            problems.append(f"rules.{rule['id']}: unit '{unit}' is not supported")
+        if rule.get("category") == "WallThickness" and unit == "g":
+            problems.append(f"rules.{rule['id']}: a wall rule in grams cannot be compared to a wall")
+    return problems
+
+
+def import_profile(document):
+    """Mirrors ManufacturingProfileFile.TryImport, returning (profile, problems)."""
+    errors = []
+    if document.get("kind") != "jj-jewel-cad.manufacturing-profile":
+        return None, [f"wrong kind: {document.get('kind')!r}"]
+    if document.get("formatVersion", 0) > 1:
+        return None, [f"format version {document['formatVersion']} is newer than this build understands"]
+    body = document.get("profile")
+    if not body:
+        return None, ["the document contains no profile"]
+    if body.get("authority") not in ACCEPTED["authority"]:
+        errors.append(f"profile.authority: '{body.get('authority')}' is not one of {', '.join(ACCEPTED['authority'])}")
+    if body.get("workflow") not in ACCEPTED["workflow"]:
+        errors.append(f"profile.workflow: '{body.get('workflow')}' is not one of {', '.join(ACCEPTED['workflow'])}")
+    rules = body.get("rules") or []
+    if not rules:
+        errors.append("profile.rules: a profile must contain at least one rule")
+    for index, rule in enumerate(rules):
+        if rule.get("severityWhenViolated") not in ACCEPTED["severity"]:
+            errors.append(f"rules[{index}].severityWhenViolated: invalid")
+        if rule.get("severityWhenViolated") == "Passed":
+            errors.append(f"rules[{index}].severityWhenViolated: a rule cannot declare itself Passed when violated")
+        if rule.get("minimum") is None and rule.get("maximum") is None:
+            errors.append(f"rules[{index}].minimum: a rule needs at least one bound")
+    if errors:
+        return None, errors
+    profile = dict(body)
+    errors.extend(check_profile(profile))
+    if errors:
+        return None, errors
+    return profile, []
+
+
+def sample_document(**overrides):
+    doc = {
+        "kind": "jj-jewel-cad.manufacturing-profile",
+        "formatVersion": 1,
+        "profile": {
+            "id": "jj.profile.workshop.ring",
+            "name": "Workshop ring guidance",
+            "version": 1,
+            "authority": "ApplicationDefault",
+            "workflow": "Casting",
+            "category": "ring",
+            "author": "test",
+            "rules": [
+                {"id": "wall.minimum", "version": 1, "title": "Minimum wall",
+                 "measurement": "wall.minimumMillimeters", "minimum": 0.8, "maximum": None,
+                 "severityWhenViolated": "Error", "category": "WallThickness",
+                 "guidance": "Thicken the wall.", "unit": "mm"},
+            ],
+        },
+    }
+    for key, value in overrides.items():
+        doc[key] = value
+    return doc
+
+
+def test_profile_files():
+    print("\nProfile import and export (ManufacturingProfileFile)")
+
+    profile, problems = import_profile(sample_document())
+    check("a well-formed profile imports", profile is not None and not problems, str(problems))
+    check("the imported profile keeps its rule limit",
+          profile is not None and profile["rules"][0]["minimum"] == 0.8)
+
+    _, problems = import_profile(sample_document(formatVersion=2))
+    check("a newer format version is refused rather than guessed at", len(problems) == 1, str(problems))
+
+    wrong = {"kind": "something-else", "formatVersion": 1}
+    _, problems = import_profile(wrong)
+    check("a file of the wrong kind is named as the wrong file", "wrong kind" in problems[0], str(problems))
+
+    doc = sample_document()
+    doc["profile"]["rules"][0]["severityWhenViolated"] = "Passed"
+    _, problems = import_profile(doc)
+    check("a rule that declares itself Passed when violated is refused",
+          any("cannot declare itself Passed" in p for p in problems), str(problems))
+
+    doc = sample_document()
+    doc["profile"]["rules"][0]["unit"] = "inch"
+    _, problems = import_profile(doc)
+    check("a rule in an unsupported unit is refused",
+          any("unit 'inch' is not supported" in p for p in problems), str(problems))
+
+    doc = sample_document()
+    doc["profile"]["rules"][0]["maximum"] = 0.5
+    _, problems = import_profile(doc)
+    check("an inverted range is refused at import",
+          any("not below maximum" in p for p in problems), str(problems))
+
+    doc = sample_document()
+    doc["profile"]["rules"] = []
+    _, problems = import_profile(doc)
+    check("a profile with no rules is refused",
+          any("at least one rule" in p for p in problems), str(problems))
+
+    doc = sample_document()
+    doc["profile"]["authority"] = "MinistryOfMagic"
+    _, problems = import_profile(doc)
+    check("an unknown authority lists the accepted values",
+          any("ApplicationDefault" in p for p in problems), str(problems))
+
+    doc = sample_document()
+    doc["profile"]["rules"][0]["minimum"] = None
+    doc["profile"]["rules"][0]["maximum"] = None
+    _, problems = import_profile(doc)
+    check("a rule with no bounds at all is refused",
+          any("at least one bound" in p for p in problems), str(problems))
+
+    # Every refusal must name a field, or the user cannot fix the file.
+    doc = sample_document()
+    doc["profile"]["workflow"] = "Teleportation"
+    _, problems = import_profile(doc)
+    check("every import problem names the field that was wrong",
+          all(("." in p or "kind" in p) for p in problems), str(problems))
+
+
 def main():
     print("Phase 15 mirrored behaviour tests")
     print("No .NET toolchain: these are Python ports of the C# logic, not the C# itself.\n")
     test_thickness()
     test_integrity()
     test_settings()
+    test_profile_files()
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
     for name in FAILED:
         print("  FAILED:", name)

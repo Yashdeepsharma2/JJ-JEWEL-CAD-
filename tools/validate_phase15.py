@@ -551,6 +551,65 @@ if not re.search(r'Math\.Min\(subject\.Value\("setting\.channelWidthMillimeters"
 if not re.search(r'Math\.Min\(subject\.Value\("setting\.seatDepthMillimeters"\)', multi):
     fail("seat depth is not aggregated worst-case across stones")
 
+# ---------------------------------------------------------------- the mirror's knowledge matches the real enums
+#
+# The mirror restates enum member names as plain strings, because it cannot reflect over C#. Guessing one wrong makes the
+# mirror agree with itself while disagreeing with the product - it will happily "reject" a valid file and "accept" an invalid
+# one. I guessed WaxPrinting and DieStriking for ManufacturingWorkflow; neither exists. This check compares the two lists.
+def enum_members(path, name):
+    text = (MF / path).read_text()
+    start = text.index("enum " + name)
+    end = text.index("}", start)
+    body = text[start:end]
+    return set(re.findall(r"^\s{4}(\w+)\s*=", body, re.M))
+
+if "ACCEPTED = {" in mirror_text:
+    expected = {
+        "workflow": enum_members("ManufacturingProfile.cs", "ManufacturingWorkflow"),
+        "authority": enum_members("ManufacturingProfile.cs", "ProfileAuthority"),
+    }
+    for key, real in expected.items():
+        listed = re.search(key + r'":\s*\[([^\]]*)\]', mirror_text)
+        if listed is None:
+            fail(f"the mirror no longer lists the {key} members, so drift from the real enum would go unnoticed")
+            continue
+        mirror_members = set(re.findall(r'"([^"]+)"', listed.group(1)))
+        missing = real - mirror_members
+        extra = mirror_members - real
+        if missing:
+            fail(f"the mirror does not know these {key} members: {', '.join(sorted(missing))}")
+        if extra:
+            fail(f"the mirror lists {key} members that do not exist: {', '.join(sorted(extra))} - it would accept "
+                 "files the product rejects")
+
+# ---------------------------------------------------------------- using directives accompany the types they serve
+#
+# A file can be perfectly shaped, pass every structural check, and still not compile because a type it names has no using
+# directive. My own scripted split of ProfileDocument.cs into a domain half and an infrastructure half dropped
+# "using System.Globalization;" and left the domain half calling CultureInfo.InvariantCulture. No template check noticed.
+USING_REQUIREMENTS = [
+    ("CultureInfo", "System.Globalization", "CultureInfo"),
+    ("JsonSerializer", "System.Text.Json", "JsonSerializer"),
+    ("JsonPropertyName", "System.Text.Json.Serialization", "JsonPropertyName"),
+]
+
+for cs in sorted(MF.glob("*.cs")):
+    text = cs.read_text()
+    for type_name, directive, _ in USING_REQUIREMENTS:
+        # Only an unqualified use needs a using directive: System.Globalization.CultureInfo compiles without one. The
+        # lookbehind is what distinguishes the two, and its absence made this check report two files that were correct.
+        uses_type = re.search(r"(?<![.\w])" + type_name + r"\b", text) is not None
+        has_directive = re.search(r"^using " + re.escape(directive) + r";", text, re.M) is not None
+        if uses_type and not has_directive:
+            fail(f"{cs.name} uses {type_name} but has no 'using {directive};' - it cannot compile")
+
+# And the reverse direction: the domain must not need a JSON package it does not reference.
+for cs in sorted(MF.glob("*.cs")):
+    text = cs.read_text()
+    if re.search(r"^using System\.Text\.Json", text, re.M):
+        fail(f"{cs.name} uses System.Text.Json, but the domain project is netstandard2.0 with no package references - "
+             "this would not compile. Profile file IO belongs in Infrastructure (see ManufacturingProfileFile)")
+
 for problem in FAIL:
     print("  - " + problem)
 print(f"Phase 15 checks: {len(FAIL)} problems across {len(sources)} domain files")
