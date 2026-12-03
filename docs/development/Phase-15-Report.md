@@ -253,13 +253,21 @@ The split between layers was forced rather than chosen: the Domain project is `n
 the domain as `ProfileConsistency`; the file format lives in Infrastructure as `ManufacturingProfileFile`, beside the
 application's other JSON stores. My first attempt put both in the domain and would not have compiled.
 
+A file format nobody can load is not a feature, so an imported profile is made reachable end to end:
+`ManufacturingProfileRegistry` holds imported profiles beside the shipped ones, and the host resolves through a delegate
+rather than a reference to the store — so the Rhino plugin keeps depending only on the domain and never links the
+application's persistence layer. Shipped profiles win both at import and in the search order, because reports cite profiles
+by id and version and a shadowed id would change what an old citation means. Registration is in memory only: persisting on
+import would make a profile the shop's rules the moment someone opened it to look at.
+
 The refusals carry most of the value. A newer `formatVersion` is refused rather than guessed at, because reading a newer
 format by inferring its meaning could apply the wrong limits to someone's work. A wrong `kind` marker names the wrong file
 rather than reporting a parse error. Every refusal names a field, and an unknown enum lists the accepted values.
 
 ### Static validation — `validate_phase15.py`
 
-Roughly 110 checks over the ten domain files, the wire path and the workspace: claim separation, no silent passes,
+Roughly 140 checks over the eleven domain files, the wire path, the profile file layer, the registry and the workspace: claim
+separation, no silent passes,
 guidance-only authority, material provenance, weight-basis naming, disclaimer phrases, verdict computation, thickness
 arithmetic, integrity honesty, feature-gated aggregation, payload counting, version gates, and the presence of the specific
 tests that prove each claim.
