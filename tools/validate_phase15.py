@@ -610,6 +610,44 @@ for cs in sorted(MF.glob("*.cs")):
         fail(f"{cs.name} uses System.Text.Json, but the domain project is netstandard2.0 with no package references - "
              "this would not compile. Profile file IO belongs in Infrastructure (see ManufacturingProfileFile)")
 
+# ---------------------------------------------------------------- profile files reach the host
+#
+# An export nothing can load and a registry nothing consults are not a feature. These check the seam end to end.
+INFRA = ROOT / "src" / "Infrastructure" / "JJ.JewelCad.Infrastructure" / "Manufacturing"
+RHINO_SERVICE = ROOT / "src" / "Rhino" / "JJ.JewelCad.RhinoPlugin" / "RhinoValidationCommandService.cs"
+
+registry = INFRA / "ManufacturingProfileRegistry.cs"
+if not registry.exists():
+    fail("ManufacturingProfileRegistry.cs is missing: imported profiles would have nowhere to live and the host would "
+         "never see them")
+else:
+    text = registry.read_text()
+    for phrase, consequence in [
+        ("built-in profile already uses the id",
+         "an imported profile could take over a shipped id, changing what an old report's citation means"),
+        ("already loaded at version",
+         "two versions of the same workshop profile could both be live"),
+        ("_imported.Remove(clash)",
+         "a workshop could never correct its own profile without a reinstall"),
+    ]:
+        if phrase not in text:
+            fail(f"ManufacturingProfileRegistry does not refuse or handle '{phrase}': {consequence}")
+
+    # In-memory only: no file writes belong in a registry.
+    if re.search(r"File\.WriteAllText|new StreamWriter", text):
+        fail("ManufacturingProfileRegistry writes to disk: importing would persist a profile the user only opened to look at")
+
+if not RHINO_SERVICE.exists():
+    fail("RhinoValidationCommandService.cs is missing")
+else:
+    host = RHINO_SERVICE.read_text()
+    if "_additionalProfiles" not in host:
+        fail("the host cannot see any profile beyond the shipped ones, so an imported profile could be loaded and never applied")
+    if "StandardProfiles.All.Concat" not in host:
+        fail("the host does not search shipped profiles before imported ones, so an imported profile could shadow a shipped one")
+    if re.search(r"private static ManufacturingProfile\? ResolveProfile", host):
+        fail("ResolveProfile is static again but reads instance state; it cannot compile")
+
 for problem in FAIL:
     print("  - " + problem)
 print(f"Phase 15 checks: {len(FAIL)} problems across {len(sources)} domain files")

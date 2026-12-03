@@ -20,10 +20,19 @@ internal sealed class RhinoValidationCommandService
     private const string InspectionMethod = "RhinoCommon + triangle-mesh ray cast (rhino-manufacturing/1.0.0)";
 
     private readonly ILogger<RhinoValidationCommandService> _logger;
+    private readonly Func<IEnumerable<ManufacturingProfile>>? _additionalProfiles;
 
-    public RhinoValidationCommandService(ILogger<RhinoValidationCommandService> logger)
+    /// <param name="additionalProfiles">
+    /// Profiles beyond the shipped ones - a workshop's own rule sets, loaded from files. Supplied as a delegate rather than as
+    /// a reference to the store, so this project keeps depending only on the domain and a plugin build cannot drag the
+    /// application's persistence layer into Rhino. Left null, only the shipped profiles exist.
+    /// </param>
+    public RhinoValidationCommandService(
+        ILogger<RhinoValidationCommandService> logger,
+        Func<IEnumerable<ManufacturingProfile>>? additionalProfiles = null)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _additionalProfiles = additionalProfiles;
     }
 
     /// <summary>
@@ -95,19 +104,23 @@ internal sealed class RhinoValidationCommandService
     /// A request naming a profile that does not exist is an error, not a fallback to the default. Quietly validating against
     /// different rules than the client asked for would produce a report labelled with a profile that was never applied.
     /// </summary>
-    private static ManufacturingProfile? ResolveProfile(RhinoValidationRequest request, out string? error)
+    private ManufacturingProfile? ResolveProfile(RhinoValidationRequest request, out string? error)
     {
         error = null;
         if (request.ProfileId is null) return null;
 
-        var match = StandardProfiles.All.FirstOrDefault(profile =>
+        // Shipped profiles are searched first, so an imported profile cannot shadow one by reusing its id. The registry
+        // refuses such an import, but the ordering here means the shipped rule set still wins if one reaches this point.
+        var candidates = StandardProfiles.All.Concat(_additionalProfiles?.Invoke() ?? Enumerable.Empty<ManufacturingProfile>());
+
+        var match = candidates.FirstOrDefault(profile =>
             string.Equals(profile.Id, request.ProfileId, StringComparison.OrdinalIgnoreCase));
 
         if (match is not null) return match;
 
         // The client's picker may label a profile by its name rather than its id. Only an exact, case-insensitive match is
         // accepted; there is deliberately no fuzzy fallback.
-        var byName = StandardProfiles.All.FirstOrDefault(profile =>
+        var byName = candidates.FirstOrDefault(profile =>
             string.Equals(profile.Name, request.ProfileId, StringComparison.OrdinalIgnoreCase));
         if (byName is not null) return byName;
 
