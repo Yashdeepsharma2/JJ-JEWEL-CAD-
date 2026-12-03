@@ -1,0 +1,146 @@
+# Phase 17 — Rendering API Verification
+
+**Purpose.** Task 8.2 requires the rendering engine, SDK interfaces and licensing to be verified *before* implementation. This
+document records what could be verified, what could not, and — the part that matters — which claims in the Phase 17 source
+depend on each answer.
+
+**Method.** McNeel publishes the source of `rhino3dm` (the OpenNURBS + file-format binding). `raw.githubusercontent.com` and
+`api.nuget.org` are unreachable from this environment; `api.github.com` is reachable, so the reference source is read through
+the code-search and contents APIs with `Accept: application/vnd.github.raw`.
+
+**Bottom line.** The document-level material model (`Rhino.DocObjects.Material`) is verified in detail and is what this phase
+builds on. The **live render engine** (`Rhino.Render`, the RDK content pipeline, `RenderWindow`, `RenderParams`) is present in
+the published source but compiled only when `RHINO_SDK` is defined, and `rhino3dm` defines `RHINO3DM_BUILD` instead. It is
+therefore **not inspectable here**, and no Phase 17 source may claim it works.
+
+---
+
+## 1. What the inspectable binding actually compiles
+
+`src/dotnet/Rhino3dm.csproj` defines:
+
+```
+<DefineConstants>$(DefineConstants);RHINO3DM_BUILD</DefineConstants>
+```
+
+It does **not** define `RHINO_SDK`. Every block guarded by `#if RHINO_SDK` is therefore excluded from the binding this
+environment can inspect. This single fact separates "verified" from "authored" throughout Phase 17.
+
+## 2. `Rhino.DocObjects.Material` — verified
+
+Source: `src/dotnet/rhino/rhinosdkmaterial.cs` (1,850 lines). The class is `public sealed class Material : ModelComponent` and
+the members below are declared outside any `RHINO_SDK` guard, so they are present in the binding.
+
+| Member | Verified signature | Phase 17 use |
+|---|---|---|
+| `DiffuseColor` | `public System.Drawing.Color DiffuseColor { get; set; }` | Base colour of a metal or gemstone appearance |
+| `AmbientColor` / `EmissionColor` / `SpecularColor` | `public System.Drawing.Color` | Legacy shading slots; used only where the engine still reads them |
+| `ReflectionColor` | `public System.Drawing.Color` | Metal tint of the reflected highlight |
+| `Reflectivity` | `public double Reflectivity { get; set; }` | Polished versus matte metals |
+| `Shine` | `public double Shine { get; set; }` | Highlight tightness. `public static double MaxShine` gives the ceiling |
+| `Transparency` | `public double Transparency { get; set; }` | Gemstone body transparency |
+| `TransparentColor` | `public System.Drawing.Color` | The colour transmitted through the stone |
+| `IndexOfRefraction` | `public double IndexOfRefraction { get; set; }` | Gemstone refraction constant |
+| `FresnelIndexOfRefraction` | `public double` | Fresnel variant of the above |
+| `RefractionGlossiness` | `public double RefractionGlossiness { get; set; }` | Clarity of the transmitted image |
+| `ReflectionGlossiness` | `public double ReflectionGlossiness { get; set; }` | Sharpness of reflections |
+| `FresnelReflections` | `public bool` | Enables Fresnel-weighted reflection |
+| `AlphaTransparency` | `public bool` | Whether `Transparency` maps to alpha |
+| `IsPhysicallyBased` | `public bool IsPhysicallyBased { get; }` | Whether the PBR path is active |
+| `PhysicallyBased` | `public PhysicallyBasedMaterial PhysicallyBased { get; }` | PBR sub-object (declared in a file this check could not read — see §4) |
+| `SetBitmapTexture(string)` / `SetBitmapTexture(Texture)` / `SetBitmapTexture(string, Bitmap)` | `public bool SetBitmapTexture(...)` | Image-based textures (Task 4) |
+| `GetBitmapTexture()` / `GetTextures()` / `GetTexture(...)` | `public Texture` / `public Texture[]` | Reading back a mapped texture for diagnostics |
+| `SetBumpTexture(string)` / `SetBumpTexture(Texture)` / `SetBumpTexture(string, Bitmap)` | `public bool SetBumpTexture(...)` | Bump-style surface detail (Task 4.5) |
+| `SetTransparencyTexture(...)` / `SetEnvironmentTexture(...)` | `public bool` | Transparency and environment textures |
+| `SetUserString(string, string)` / `GetUserString(string)` / `UserStringCount` / `GetUserStrings()` | `public bool` / `public string` | **Persistence of the material's provenance and physical link** — see §5 |
+| `CommitChanges()` | `public bool CommitChanges()` | Committing a modified document material |
+| `Name` | `override string Name` | Display name |
+| `RenderMaterialInstanceId` | `public Guid RenderMaterialInstanceId { get; set; }` | Link from the legacy material to an RDK render material |
+| `RDKMaterialID` | `public Guid RDKMaterialID { get; }` | RDK identity |
+| `UseCount` / `IsDefaultMaterial` / `IsDocumentControlled` | `public int` / `bool` / `bool` | Material health and default detection |
+| `CompareAppearance(Material, Material)` | `public static int CompareAppearance(...)` | Before/after comparison (Task 5.7) |
+| `Default()` | `public void Default()` | Restore-to-default (Task 5.4) |
+| `CopyFrom(Material)` | `public void CopyFrom(Material)` | Duplication (Task 1.6) |
+
+## 3. `MaterialTable` — verified
+
+`public sealed class MaterialTable` is present. In RhinoCommon a document exposes it as `RhinoDoc.Materials`. The exact
+`RhinoDoc.Materials` property is **not** in the inspectable binding (it is SDK-side), so it is recorded in §4.
+
+## 4. What cannot be verified here
+
+These are referenced in the published source but **inside `#if RHINO_SDK`**, or in files the contents API would not serve.
+They are therefore *authored, not verified*, and every use in Phase 17 source is marked as such.
+
+| API | Where it appears | Why it cannot be verified | Consequence for Phase 17 |
+|---|---|---|---|
+| `Rhino.Render.RenderContent` | `src/dotnet/RDK/rdk_content.cs` (`namespace Rhino.Render`, `public abstract class RenderContent : IDisposable`) | The RDK tree is RhinoCommon-only; `RHINO_SDK` is not defined in the rhino3dm build | The RDK content pipeline is **not** driven directly. Materials are set through `Material` and its user strings |
+| `Rhino.Render.RenderMaterial` | referenced from `Material.RenderMaterial` inside `#if RHINO_SDK` | SDK-gated | Not called |
+| `Rhino.Render.RenderWindow` | `src/dotnet/rhino/rhinosdkplugin.cs`, `NotifyIntermediateUpdate(RenderWindow rw)` | SDK-gated | No live render *window* is opened |
+| `RenderParams` | **zero** hits in the published binding | Absent entirely | No `RenderParams` call is authored at all |
+| `ViewCaptureSettings` / `RhinoDoc.Views` capture | `GetPrintWindow(ref ViewCaptureSettings)` in `rhinosdkget.cs`; the type itself is not in a file this check could read | Partially visible, type unread | Viewport capture is authored behind a refusal path, not claimed |
+| `PhysicallyBasedMaterial` | returned by `Material.PhysicallyBased`, declared in a file not served | Declaration unread | Only touched through `IsPhysicallyBased` + `PhysicallyBased` property access; no member of it is assumed |
+| Rhino 8 *rendering plug-in* invocation (Rhino Render / Raytraced) | Not in any binding | It is a Rhino application feature, not a library type | **No code path claims to press "Render"** |
+
+### Why this matters rather than being pedantry
+
+The brief asks for "photorealistic rendering" using "verified Rhino 8 capabilities". Two different things could be meant, and
+they have very different verification status:
+
+1. **Assigning realistic materials and configuring the scene so Rhino's own renderer produces a photorealistic image.** This
+   needs only `Material` and documented scene types — verified above.
+2. **This code driving the render engine itself** — starting a render job, receiving progress, cancelling, writing a PNG.
+   This needs `Rhino.Render`, which is not inspectable here.
+
+Phase 17 implements (1) completely and prepares (2) behind an explicit refusal. It does not implement a fake renderer and does
+not report success for a render it did not perform. A rendered image is only ever produced by Rhino, and this code either
+receives one from a verified host call or says it cannot.
+
+## 5. Persistence strategy, and why user strings
+
+A material's *appearance* lives in Rhino's material. A material's **provenance** — which physical `JewelleryMaterial` it
+represents, which gemstone preset, which version — must survive a save and reopen, and must never be inferred from the colour.
+
+`Material.SetUserString(string, string)` / `GetUserString(string)` are verified, so the provenance is stored as user strings on
+the material itself:
+
+```
+jj.material.physicalId       -> "jj.metal.gold.yellow.18"
+jj.material.physicalVersion  -> "1"
+jj.material.appearanceId     -> "jj.appearance.metal.gold.yellow.polished"
+jj.material.appearanceVersion-> "2"
+jj.material.category         -> "Metal"
+jj.material.schema           -> "1"
+```
+
+This is the same rule Phase 10 applied to solids: identity travels with the object, not in a side file that can be lost. It
+also means a material shared between two documents carries its own provenance rather than depending on a catalogue both must
+agree on.
+
+**A stored hex colour does not prove an alloy.** The physical link is an *id and version*; the appearance is a separate record
+with its own id and version. Phase 17's whole separation of concerns rests on those being two different fields.
+
+## 6. Licensing
+
+Nothing in this phase bundles, ships, or redistributes a render engine, an HDR environment, or a texture. Materials are
+numeric appearance parameters plus optional user-supplied image paths. Task 4.1's texture inputs are *paths chosen by the
+user*; no texture is copied into the repository, and the domain never embeds image data. This keeps the redistribution
+obligation where it belongs — with whoever supplies the texture — and is recorded here so a later phase cannot quietly add a
+bundled HDR without re-reading this paragraph.
+
+## 7. Verification state summary
+
+| Area | State |
+|---|---|
+| `Material` colour / reflectivity / shine / transparency / IOR / glossiness | **Signature-verified** from published source |
+| `Material` texture setters and getters | **Signature-verified** |
+| `Material` user-string persistence | **Signature-verified** |
+| `Material.Default`, `CopyFrom`, `CompareAppearance` | **Signature-verified** |
+| `MaterialTable` existence | **Signature-verified** |
+| `RhinoDoc.Materials` property | **Authored** — SDK-gated |
+| `PhysicallyBasedMaterial` members | **Authored** — declaration unread; not assumed |
+| `Rhino.Render.*` (RDK, RenderMaterial, RenderWindow) | **Not available** — SDK-gated |
+| `RenderParams` | **Absent** from the published binding |
+| Live render job start / progress / cancel | **Not available** — application feature, not a library type |
+| Viewport capture | **Authored behind a refusal** |
+| Anything executed | **Nothing.** No Rhino 8, no .NET SDK in this environment |
