@@ -977,6 +977,58 @@
                                             Style="{StaticResource ToolbarButton}" Padding="8,4"
                                             AutomationProperties.Name="Recommend components for the request" />
                                 </Grid>
+                                <!-- assembly and packaging -->
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="ASSEMBLY NAME" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ComponentAssemblyName, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="120" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Assembly name" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="SPACING MM" Style="{StaticResource EyebrowText}" />
+                                        <TextBox Text="{Binding ComponentAssemblySpacingMm, UpdateSourceTrigger=PropertyChanged}"
+                                                 MaxLength="12" Margin="0,3,0,0"
+                                                 AutomationProperties.Name="Assembly spacing in millimetres" />
+                                    </StackPanel>
+                                    <Button Grid.Column="4" Content="Insert assembly" Command="{Binding InsertAssemblyCommand}"
+                                            Style="{StaticResource ToolbarButton}" VerticalAlignment="Bottom" Padding="8,4"
+                                            AutomationProperties.Name="Insert the recommended components as one assembly"
+                                            ToolTip="Builds and validates the assembly, then inserts it all-or-nothing" />
+                                </Grid>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="0" Content="Export package" Command="{Binding ExportLibraryCommand}"
+                                            Style="{StaticResource ToolbarButton}" Padding="8,4"
+                                            AutomationProperties.Name="Export the library to a package file"
+                                            ToolTip="Writes a validated package containing each component's recipe, not triangles" />
+                                    <Button Grid.Column="2" Content="Import package" Command="{Binding ImportLibraryCommand}"
+                                            Style="{StaticResource ToolbarButton}" Padding="8,4"
+                                            AutomationProperties.Name="Merge a component package into the library"
+                                            ToolTip="Merges; never replaces what you already have" />
+                                    <Button Grid.Column="4" Content="Back up" Command="{Binding BackupLibraryCommand}"
+                                            Style="{StaticResource ToolbarButton}" Padding="8,4"
+                                            AutomationProperties.Name="Back up the component library" />
+                                </Grid>
+                                <TextBlock Text="{Binding ComponentLibraryPath}" TextWrapping="Wrap" FontSize="9"
+                                           Style="{DynamicResource MutedText}" Margin="0,4,0,0"
+                                           AutomationProperties.Name="Last component library file path" />
+
                                 <ItemsControl ItemsSource="{Binding ComponentRecommendations}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>

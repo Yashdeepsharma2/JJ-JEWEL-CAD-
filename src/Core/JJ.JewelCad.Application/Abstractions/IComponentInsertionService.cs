@@ -8,8 +8,31 @@ public enum ComponentInsertionOperation
     Insert = 0,
     Regenerate = 1,
     Remove = 2,
-    Inspect = 3
+    Inspect = 3,
+
+    /// <summary>Inserts several components as one structure. Carries <see cref="ComponentInsertionRequest.AssemblyNodes"/>
+    /// and no single component id, which is why it is a separate member rather than a flag on <see cref="Insert"/>.</summary>
+    InsertAssembly = 4
 }
+
+/// <summary>
+/// One placed component inside an assembly request.
+///
+/// <see cref="ParentNodeId"/> is what makes nesting real: a child's offset is interpreted in its parent's frame by the
+/// host, so moving a parent moves everything under it.
+/// </summary>
+public sealed record ComponentInsertionNode(
+    string NodeId,
+    string ComponentId,
+    int ComponentVersion,
+    double OffsetXMillimeters,
+    double OffsetYMillimeters,
+    double OffsetZMillimeters,
+    double RotationXRadians,
+    double RotationYRadians,
+    double RotationZRadians,
+    double Scale,
+    string? ParentNodeId = null);
 
 /// <summary>Where a component goes when it is inserted.</summary>
 public enum ComponentInsertionPlacement
@@ -45,13 +68,15 @@ public sealed record ComponentInsertionRequest(
     double? PlaneNormalY = null,
     double? PlaneNormalZ = null,
     double? Scale = null,
-    string? AssemblyName = null)
+    string? AssemblyName = null,
+    IReadOnlyList<ComponentInsertionNode>? AssemblyNodes = null)
 {
     /// <summary>True when the operation changes the document and needs a one-time approval.</summary>
     public static bool RequiresApproval(ComponentInsertionOperation operation) =>
         operation is ComponentInsertionOperation.Insert
             or ComponentInsertionOperation.Regenerate
-            or ComponentInsertionOperation.Remove;
+            or ComponentInsertionOperation.Remove
+            or ComponentInsertionOperation.InsertAssembly;
 
     /// <summary>
     /// Structural validation performed before anything reaches the host. A caller cannot skip this by constructing the
@@ -64,6 +89,40 @@ public sealed record ComponentInsertionRequest(
         if (!Enum.IsDefined(typeof(ComponentInsertionPlacement), Placement))
             return "The component placement is unsupported.";
         if (string.IsNullOrWhiteSpace(DesignId)) return "A design id is required.";
+        if (!string.IsNullOrWhiteSpace(ComponentId) && ComponentVersion < 1)
+            return "A component version of at least 1 is required.";
+
+        if (Operation == ComponentInsertionOperation.InsertAssembly)
+        {
+            if (string.IsNullOrWhiteSpace(ComponentId))
+                return "An assembly needs an assembly id.";
+            if (AssemblyNodes is null || AssemblyNodes.Count == 0)
+                return "An assembly needs at least one node.";
+            if (AssemblyNodes.Count > 256) return "An assembly is limited to 256 nodes.";
+            var nodeIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var node in AssemblyNodes)
+            {
+                if (string.IsNullOrWhiteSpace(node.NodeId)) return "Every assembly node needs an id.";
+                if (!nodeIds.Add(node.NodeId))
+                    return $"Assembly node id '{node.NodeId}' appears more than once.";
+                if (string.IsNullOrWhiteSpace(node.ComponentId))
+                    return $"Assembly node '{node.NodeId}' has no component id.";
+                if (node.Scale is <= 0d or > 100d)
+                    return $"Assembly node '{node.NodeId}' has an unsupported scale.";
+                if (node.ParentNodeId is { } parent && string.Equals(parent, node.NodeId, StringComparison.Ordinal))
+                    return $"Assembly node '{node.NodeId}' cannot be its own parent.";
+            }
+            foreach (var node in AssemblyNodes)
+            {
+                if (node.ParentNodeId is { } parent && !nodeIds.Contains(parent))
+                    return $"Assembly node '{node.NodeId}' names parent '{parent}', which is not in the assembly.";
+            }
+        }
+        else if (AssemblyNodes is { Count: > 0 })
+        {
+            return "Only an assembly insert may carry assembly nodes.";
+        }
+
         if (string.IsNullOrWhiteSpace(ComponentId)) return "A component id is required.";
         if (ComponentVersion < 1) return "A component version of at least 1 is required.";
         if (string.IsNullOrWhiteSpace(DocumentId)) return "A document id is required.";

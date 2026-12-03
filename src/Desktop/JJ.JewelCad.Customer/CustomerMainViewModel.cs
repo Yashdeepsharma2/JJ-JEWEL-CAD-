@@ -97,6 +97,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         ComponentAiAdvisor componentAdvisor,
         IComponentInsertionService componentInsertion,
         IComponentLibraryStore componentStore,
+        IComponentLibraryFilePicker componentFilePicker,
         IAuditLog auditLog,
         IUserInteractionService userInteraction,
         ITextAttachmentPicker attachmentPicker,
@@ -123,7 +124,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InitializeOrnament(ornaments, ornamentDesign, ornamentTemplates, auditLog);
         InitializeWristwear(wristwear, auditLog);
         InitializeSurface(advancedGeometry);
-        InitializeComponentLibrary(componentLibrary, componentAdvisor, componentInsertion, componentStore, auditLog);
+        InitializeComponentLibrary(componentLibrary, componentAdvisor, componentInsertion, componentStore,
+            componentFilePicker, auditLog);
 
         _availableProviders = _modelCatalog.GetProviders();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);

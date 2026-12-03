@@ -306,6 +306,7 @@ public sealed partial class CustomerMainViewModel
     private IComponentInsertionService _componentInsertion = null!;
     private IComponentLibraryStore _componentStore = null!;
     private IAuditLog _componentAuditLog = null!;
+    private IComponentLibraryFilePicker _componentFilePicker = null!;
 
     private string _componentSearch = string.Empty;
     private string _componentDetailStatus = "Select a component to see its details.";
@@ -313,6 +314,9 @@ public sealed partial class CustomerMainViewModel
     private string _componentLibraryStatus = "The component library is ready.";
     private string _componentRenameText = string.Empty;
     private string _componentAiRequest = string.Empty;
+    private string _componentAssemblyName = "Component assembly";
+    private string _componentAssemblySpacingMm = "8";
+    private string _componentLibraryPath = string.Empty;
     private ComponentListEntry? _selectedComponentEntry;
     private ComponentCategory? _selectedComponentCategory;
     private ComponentKind? _selectedComponentKind;
@@ -360,6 +364,10 @@ public sealed partial class CustomerMainViewModel
     public AsyncRelayCommand InspectComponentsCommand { get; private set; } = null!;
     public AsyncRelayCommand RecommendComponentsCommand { get; private set; } = null!;
     public RelayCommand ClearComponentSearchCommand { get; private set; } = null!;
+    public AsyncRelayCommand InsertAssemblyCommand { get; private set; } = null!;
+    public AsyncRelayCommand ExportLibraryCommand { get; private set; } = null!;
+    public AsyncRelayCommand ImportLibraryCommand { get; private set; } = null!;
+    public AsyncRelayCommand BackupLibraryCommand { get; private set; } = null!;
 
     public string ComponentSearch
     {
@@ -497,8 +505,10 @@ public sealed partial class CustomerMainViewModel
         ComponentInsertedInstanceId.Length > 0 && !ComponentIsBusy && IsRhinoConnected;
 
     private void InitializeComponentLibrary(ComponentLibraryService library, ComponentAiAdvisor advisor,
-        IComponentInsertionService insertion, IComponentLibraryStore store, IAuditLog auditLog)
+        IComponentInsertionService insertion, IComponentLibraryStore store, IComponentLibraryFilePicker filePicker,
+        IAuditLog auditLog)
     {
+        _componentFilePicker = filePicker ?? throw new ArgumentNullException(nameof(filePicker));
         _componentLibrary = library ?? throw new ArgumentNullException(nameof(library));
         _componentAdvisor = advisor ?? throw new ArgumentNullException(nameof(advisor));
         _componentInsertion = insertion ?? throw new ArgumentNullException(nameof(insertion));
@@ -521,6 +531,10 @@ public sealed partial class CustomerMainViewModel
             () => !ComponentIsBusy && IsRhinoConnected);
         RecommendComponentsCommand = new AsyncRelayCommand(RecommendComponentsAsync,
             () => !ComponentIsBusy && ComponentAiRequest.Trim().Length > 0);
+        InsertAssemblyCommand = new AsyncRelayCommand(InsertAssemblyAsync, CanRunInsertAssembly);
+        ExportLibraryCommand = new AsyncRelayCommand(ExportLibraryAsync, () => !ComponentIsBusy);
+        ImportLibraryCommand = new AsyncRelayCommand(ImportLibraryAsync, () => !ComponentIsBusy);
+        BackupLibraryCommand = new AsyncRelayCommand(BackupLibraryAsync, () => !ComponentIsBusy);
         ClearComponentSearchCommand = new RelayCommand(() =>
         {
             ComponentSearch = string.Empty;
@@ -530,7 +544,8 @@ public sealed partial class CustomerMainViewModel
 
         foreach (var command in new[] { SaveComponentCommand, DuplicateComponentCommand, DeleteComponentCommand,
                      RenameComponentCommand, PreviewComponentCommand, InsertComponentCommand, RegenerateComponentCommand,
-                     InspectComponentsCommand })
+                     InspectComponentsCommand, InsertAssemblyCommand, ExportLibraryCommand, ImportLibraryCommand,
+                     BackupLibraryCommand })
         {
             command.ExecutionFailed += (_, e) => ReportFailure(e.Exception,
                 "The component library operation failed. The library file was not changed and Rhino was not modified " +
@@ -555,11 +570,18 @@ public sealed partial class CustomerMainViewModel
         !ComponentIsBusy && IsRhinoConnected && SelectedComponentEntry is not null &&
         ComponentParameters.All(row => row.IsValid);
 
+    /// <summary>An assembly needs at least two parts to be a structure and a name the user will recognise in the audit
+    /// log. Both are evaluated before the button enables rather than after it is pressed.</summary>
+    private bool CanRunInsertAssembly() =>
+        !ComponentIsBusy && IsRhinoConnected && ComponentRecommendations.Count >= 2 &&
+        ComponentAssemblyName.Trim().Length > 0;
+
     /// <summary>Called when the Rhino connection changes. Insert and regenerate are gated on it, so they must be
     /// re-evaluated the moment it flips rather than staying enabled after Rhino goes away.</summary>
     private void RaiseComponentConnectionDependentCommands()
     {
         InsertComponentCommand?.RaiseCanExecuteChanged();
+        InsertAssemblyCommand?.RaiseCanExecuteChanged();
         RegenerateComponentCommand?.RaiseCanExecuteChanged();
         InspectComponentsCommand?.RaiseCanExecuteChanged();
         RaisePropertyChanged(nameof(CanRegenerateComponent));
@@ -574,6 +596,7 @@ public sealed partial class CustomerMainViewModel
         RenameComponentCommand?.RaiseCanExecuteChanged();
         PreviewComponentCommand?.RaiseCanExecuteChanged();
         InsertComponentCommand?.RaiseCanExecuteChanged();
+        InsertAssemblyCommand?.RaiseCanExecuteChanged();
         RegenerateComponentCommand?.RaiseCanExecuteChanged();
         InspectComponentsCommand?.RaiseCanExecuteChanged();
         RecommendComponentsCommand?.RaiseCanExecuteChanged();
@@ -584,6 +607,26 @@ public sealed partial class CustomerMainViewModel
         RaisePropertyChanged(nameof(HasComponentRecommendations));
         RaisePropertyChanged(nameof(CanRegenerateComponent));
     }
+    public string ComponentAssemblyName
+    {
+        get => _componentAssemblyName;
+        set => SetProperty(ref _componentAssemblyName, Truncate(value, 120));
+    }
+
+    /// <summary>Centre-to-centre spacing used when assembling the recommended parts in a row. Editable because a
+    /// chain of components spaced at a guessed distance is a layout the user has to undo by hand.</summary>
+    public string ComponentAssemblySpacingMm
+    {
+        get => _componentAssemblySpacingMm;
+        set => SetProperty(ref _componentAssemblySpacingMm, Truncate(value, 12));
+    }
+
+    public string ComponentLibraryPath
+    {
+        get => _componentLibraryPath;
+        private set => SetProperty(ref _componentLibraryPath, value);
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Operations. Each of these is reachable from a button, and each one either changes the persisted library, or sends a
     // typed operation to Rhino, or does both. None of them only sets a status message.
@@ -1138,6 +1181,300 @@ public sealed partial class CustomerMainViewModel
             }
         }
         return flattened;
+    }
+
+
+    /// <summary>
+    /// Inserts the currently recommended components as one assembly.
+    ///
+    /// The assembly is a real <see cref="ComponentAssembly"/>: nodes are laid out along X at the user's spacing, the
+    /// domain validates the whole structure (parent references, cycles, collisions, disconnections) before anything is
+    /// sent, and the host resolves and builds every node before it touches the document. A refusal anywhere leaves the
+    /// document exactly as it was.
+    ///
+    /// Spacing along X rather than at the origin is not cosmetic: stacking several parts at 0,0,0 makes every collision
+    /// check fail and every node overlap, so a default that "worked" would have to be a default that ignored geometry.
+    /// </summary>
+    private async Task InsertAssemblyAsync(CancellationToken cancellationToken)
+    {
+        var chosen = ComponentRecommendations.Select(item => item.Component).ToArray();
+        if (chosen.Length < 2)
+        {
+            ComponentLastResult = "Ask for at least two components before building an assembly.";
+            Status = ComponentLastResult;
+            return;
+        }
+
+        if (!TryParseNumber(ComponentAssemblySpacingMm, out var spacing) || spacing <= 0d || spacing > 1000d)
+        {
+            ComponentLastResult = "The assembly spacing must be a positive number of millimetres, at most 1000.";
+            Status = ComponentLastResult;
+            return;
+        }
+
+        var document = await _documents.GetActiveDocumentAsync(cancellationToken).ConfigureAwait(true);
+        if (document is null)
+        {
+            ComponentLastResult = "Open a document in Rhino 8 before inserting an assembly.";
+            Status = ComponentLastResult;
+            return;
+        }
+
+        ComponentAssembly assembly;
+        AssemblyValidationResult validation;
+        try
+        {
+            // The first chosen component is the root; every other part is nested under it. Nesting is not a detail:
+            // ComponentAssembly.Validate reports a node that is neither connected nor parented as
+            // assembly.node.disconnected, which is an ERROR, so a flat list of unconnected nodes would be refused
+            // every single time. Measured in t_assembly_ui before this was changed.
+            var nodes = new List<AssemblyNode>(chosen.Length);
+            var rootNodeId = "node-0";
+            for (var index = 0; index < chosen.Length; index++)
+            {
+                var component = chosen[index];
+                nodes.Add(new AssemblyNode(
+                    "node-" + index.ToString(CultureInfo.InvariantCulture),
+                    component,
+                    ComponentPlacement.At(spacing * index, 0d, 0d),
+                    connections: null,
+                    parameterValues: null,
+                    parentNodeId: index == 0 ? null : rootNodeId));
+            }
+            assembly = new ComponentAssembly(
+                BuildAssemblySlug(),
+                ComponentAssemblyName.Trim().Length == 0 ? "Component assembly" : ComponentAssemblyName.Trim(),
+                nodes);
+            validation = assembly.Validate();
+        }
+        catch (DomainValidationException exception)
+        {
+            ComponentLastResult = "The assembly could not be built: " + exception.Message;
+            Status = ComponentLastResult;
+            return;
+        }
+
+        if (!validation.IsValid)
+        {
+            // Report the actual structural problem rather than a generic failure: "two nodes collide" and "a node has
+            // no connection" are fixed in completely different ways.
+            ComponentLastResult = "The assembly was refused before insertion: " +
+                                  string.Join("; ", validation.Issues
+                                      .Where(issue => issue.Severity == GeometryValidationSeverity.Error)
+                                      .Take(3)
+                                      .Select(issue => issue.Message));
+            Status = ComponentLastResult;
+            return;
+        }
+
+        var confirmation =
+            $"Insert assembly '{assembly.Name}' into Rhino document '{document.Name}' (revision {document.Revision}).\n\n" +
+            $"{assembly.Nodes.Count} component(s), spaced {spacing.ToString("0.##", CultureInfo.InvariantCulture)} mm along X:\n" +
+            string.Join("\n", assembly.Nodes.Select((node, index) =>
+                $"  {index + 1}. {node.Component.Metadata.Name} at " +
+                $"{node.Placement.OffsetXMillimeters.ToString("0.##", CultureInfo.InvariantCulture)} mm")) +
+            "\n\nEvery node is resolved and built before Rhino writes anything, so a failure leaves the document " +
+            "untouched. The assembly is inserted as managed objects that can be regenerated later. Continue?";
+
+        var confirmed = await _userInteraction
+            .ConfirmAsync("Insert component assembly in Rhino", confirmation, cancellationToken)
+            .ConfigureAwait(true);
+        if (!confirmed)
+        {
+            ComponentLastResult = "Assembly insert canceled. No Rhino operation was sent.";
+            Status = ComponentLastResult;
+            return;
+        }
+
+        var approvalId = CreateAssemblyApprovalId(assembly, document.DocumentId, spacing);
+        var request = new ComponentInsertionRequest(
+            ComponentInsertionOperation.InsertAssembly,
+            document.DocumentId,
+            assembly.AssemblyId,
+            assembly.Nodes.Max(node => node.Component.Metadata.Version),
+            approvalId,
+            document.DocumentId,
+            document.Revision,
+            InstanceId: Guid.NewGuid().ToString("N"),
+            ComponentName: assembly.Name,
+            Placement: ComponentInsertionPlacement.Origin,
+            Scale: 1d,
+            AssemblyName: assembly.Name,
+            AssemblyNodes: assembly.Nodes
+                .Select(node => new ComponentInsertionNode(
+                    node.NodeId,
+                    node.ComponentId,
+                    node.Component.Metadata.Version,
+                    node.Placement.OffsetXMillimeters,
+                    node.Placement.OffsetYMillimeters,
+                    node.Placement.OffsetZMillimeters,
+                    node.Placement.RotationXRadians,
+                    node.Placement.RotationYRadians,
+                    node.Placement.RotationZRadians,
+                    node.Placement.Scale,
+                    node.ParentNodeId))
+                .ToArray());
+
+        ComponentIsBusy = true;
+        try
+        {
+            await WriteComponentAuditAsync("assembly.approved", assembly.AssemblyId, cancellationToken)
+                .ConfigureAwait(true);
+            Status = "Inserting component assembly in Rhino 8\u2026";
+            var result = await _componentInsertion.ExecuteAsync(request, cancellationToken).ConfigureAwait(true);
+            await WriteComponentAuditAsync(result.Succeeded ? "assembly.completed" : "assembly.failed",
+                assembly.AssemblyId, cancellationToken).ConfigureAwait(true);
+
+            if (result.Succeeded)
+            {
+                ComponentLastResult =
+                    $"Inserted '{assembly.Name}': {result.Objects.Count} object(s) across {assembly.Nodes.Count} " +
+                    $"node(s), volume {result.TotalVolumeCubicMillimeters.ToString("0.###", CultureInfo.InvariantCulture)} mm\u00b3.";
+                Status = ComponentLastResult;
+                UpdateRhinoStatus(await _rhino.GetSessionAsync(cancellationToken).ConfigureAwait(true));
+            }
+            else
+            {
+                ReportComponentResult("Assembly insert", result);
+            }
+        }
+        finally
+        {
+            ComponentIsBusy = false;
+        }
+    }
+
+    private static string BuildAssemblySlug() =>
+        "asm-" + Guid.NewGuid().ToString("N")[..16];
+
+    /// <summary>As with a single component, the approval binds the whole assembly: its id, its document and its
+    /// spacing. A confirmation for one layout cannot authorise a different one.</summary>
+    private static string CreateAssemblyApprovalId(ComponentAssembly assembly, string documentId, double spacing)
+    {
+        var material = string.Join("|", new[]
+        {
+            "JJ-JEWEL-CAD", "assembly-approval", Guid.NewGuid().ToString("N"),
+            DateTimeOffset.UtcNow.UtcTicks.ToString(CultureInfo.InvariantCulture),
+            assembly.AssemblyId, documentId,
+            spacing.ToString("R", CultureInfo.InvariantCulture),
+            string.Join(",", assembly.Nodes
+                .OrderBy(node => node.NodeId, StringComparer.Ordinal)
+                .Select(node => node.NodeId + "@" + node.ComponentId + ":" +
+                                node.Placement.OffsetXMillimeters.ToString("R", CultureInfo.InvariantCulture)))
+        });
+        var bytes = Encoding.UTF8.GetBytes(material);
+        try
+        {
+            using var sha = SHA256.Create();
+            return Convert.ToHexString(sha.ComputeHash(bytes)).ToLowerInvariant();
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    /// <summary>Writes a portable package. Exported next to the user's documents rather than into the application
+    /// folder, so a package can be sent to another machine without hunting for it.</summary>
+    private async Task ExportLibraryAsync(CancellationToken cancellationToken)
+    {
+        var path = await _componentFilePicker
+            .ChooseSavePathAsync("Export component library", "jewel-library.json", cancellationToken)
+            .ConfigureAwait(true);
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            ComponentLastResult = "Export canceled. No file was written.";
+            Status = ComponentLastResult;
+            return;
+        }
+
+        ComponentIsBusy = true;
+        try
+        {
+            await Task.Yield();
+            _componentLibrary.ExportToFile(path);
+            ComponentLibraryPath = path;
+            ComponentLastResult = $"Exported {_componentLibrary.Search().Count} component(s) to {path}.";
+            Status = ComponentLastResult;
+        }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException
+            or UnauthorizedAccessException or DomainValidationException)
+        {
+            ComponentLastResult = "The library could not be exported: " + exception.Message;
+            Status = ComponentLastResult;
+        }
+        finally
+        {
+            ComponentIsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Imports a package by merging it, never by replacing.
+    ///
+    /// Replace is available on the service and deliberately not offered here: a single mis-click would delete every
+    /// component the user has made. Merge skips duplicates and reports them.
+    /// </summary>
+    private async Task ImportLibraryAsync(CancellationToken cancellationToken)
+    {
+        var path = await _componentFilePicker
+            .ChooseOpenPathAsync("Import component library", cancellationToken)
+            .ConfigureAwait(true);
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            ComponentLastResult = "Import canceled. The library was not changed.";
+            Status = ComponentLastResult;
+            return;
+        }
+
+        ComponentIsBusy = true;
+        try
+        {
+            await Task.Yield();
+            var result = _componentLibrary.ImportFromFile(path, ComponentImportMode.MergeSkipDuplicates);
+            RefreshComponentList();
+            var diagnostics = result.Diagnostics.Count == 0
+                ? string.Empty
+                : " " + string.Join(" ", result.Diagnostics.Take(3));
+            ComponentLastResult = result.Succeeded
+                ? $"Imported {result.ImportedCount} new, upgraded {result.UpgradedCount}, skipped " +
+                  $"{result.SkippedCount} already-present component(s).{diagnostics}"
+                : $"The package was refused and the library is unchanged.{diagnostics}";
+            Status = ComponentLastResult;
+        }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException
+            or UnauthorizedAccessException)
+        {
+            ComponentLastResult = "The package could not be read: " + exception.Message;
+            Status = ComponentLastResult;
+        }
+        finally
+        {
+            ComponentIsBusy = false;
+        }
+    }
+
+    private async Task BackupLibraryAsync(CancellationToken cancellationToken)
+    {
+        ComponentIsBusy = true;
+        try
+        {
+            await Task.Yield();
+            var backupPath = _componentLibrary.Backup();
+            ComponentLibraryPath = backupPath;
+            ComponentLastResult = $"Backed up the library to {backupPath}.";
+            Status = ComponentLastResult;
+        }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException
+            or UnauthorizedAccessException)
+        {
+            ComponentLastResult = "The library could not be backed up: " + exception.Message;
+            Status = ComponentLastResult;
+        }
+        finally
+        {
+            ComponentIsBusy = false;
+        }
     }
 
     /// <summary>

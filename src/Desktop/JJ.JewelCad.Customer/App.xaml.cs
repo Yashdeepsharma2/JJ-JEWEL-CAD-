@@ -57,6 +57,7 @@ public partial class App : Application
             builder.Services.AddJewelCadCustomerApplication(builder.Configuration, builder.Environment.EnvironmentName);
             builder.Services.AddSingleton<IUserInteractionService, WpfUserInteractionService>();
             builder.Services.AddSingleton<ITextAttachmentPicker, WpfTextAttachmentPicker>();
+            builder.Services.AddSingleton<IComponentLibraryFilePicker, WpfComponentLibraryFilePicker>();
             builder.Services.AddSingleton<IWindowPlacementStore, JsonWindowPlacementStore>();
             builder.Services.AddSingleton<CustomerMainViewModel>();
             builder.Services.AddSingleton<MainWindow>();

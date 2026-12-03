@@ -79,6 +79,7 @@ public sealed partial class NamedPipeRhinoClient : IComponentInsertionService
                 ComponentInsertionOperation.Regenerate => RhinoComponentOperationKind.RegenerateComponent,
                 ComponentInsertionOperation.Remove => RhinoComponentOperationKind.RemoveComponent,
                 ComponentInsertionOperation.Inspect => RhinoComponentOperationKind.InspectComponents,
+                ComponentInsertionOperation.InsertAssembly => RhinoComponentOperationKind.InsertAssembly,
                 _ => RhinoComponentOperationKind.ValidateComponent
             },
             DesignId: request.DesignId,
@@ -102,7 +103,21 @@ public sealed partial class NamedPipeRhinoClient : IComponentInsertionService
             PlaneNormalY: request.PlaneNormalY,
             PlaneNormalZ: request.PlaneNormalZ,
             Scale: request.Scale,
-            AssemblyNodes: null,
+            AssemblyNodes: request.AssemblyNodes?
+                .Select(node => new RhinoAssemblyNode(
+                    node.NodeId,
+                    node.ComponentId,
+                    node.ComponentVersion,
+                    node.OffsetXMillimeters,
+                    node.OffsetYMillimeters,
+                    node.OffsetZMillimeters,
+                    node.RotationXRadians,
+                    node.RotationYRadians,
+                    node.RotationZRadians,
+                    node.Scale,
+                    null,
+                    node.ParentNodeId))
+                .ToArray(),
             AssemblyName: request.AssemblyName,
             ApprovalId: request.ApprovalId);
 

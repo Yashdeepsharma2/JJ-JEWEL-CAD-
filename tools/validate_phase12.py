@@ -179,7 +179,25 @@ def main() -> int:
     ], "component library panel surface")
 
     # Every command must be bound to a handler that acts, never to a status-only stub.
-    require_absent(panel, ["InsertAssemblyAsync", "NotImplementedException", "WithDefaultValues"], "panel stubs")
+    require_absent(panel, ["NotImplementedException", "WithDefaultValues"], "panel stubs")
+    # An assembly button is allowed back only as a real one: it must construct a ComponentAssembly, validate it with the
+    # domain, and send it. A handler that only composed a status string is what this asserts against.
+    require(panel, [
+        "new ComponentAssembly(",
+        "assembly.Validate()",
+        "ComponentInsertionOperation.InsertAssembly",
+        "InsertAssemblyCommand = new AsyncRelayCommand(InsertAssemblyAsync",
+    ], "assembly insert is real")
+
+    # T7 import/export must be reachable from the UI, not only from the service.
+    require(panel, [
+        "_componentLibrary.ExportToFile(",
+        "_componentLibrary.ImportFromFile(",
+        "_componentLibrary.Backup(",
+    ], "library import/export reachable")
+    require("src/Desktop/JJ.JewelCad.Customer/WpfComponentLibraryFilePicker.cs", [
+        "SaveFileDialog", "OpenFileDialog",
+    ], "library package picker")
     require(panel, ["IsBuiltInComponent", "IsEditable => !Definition.IsDerived"], "panel edit rules")
 
     xaml = read("src/Desktop/JJ.JewelCad.Customer/MainWindow.xaml")
