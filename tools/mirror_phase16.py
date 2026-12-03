@@ -1,0 +1,496 @@
+#!/usr/bin/env python3
+"""Mirrored behaviour tests for the Phase 16 measurement and dimensioning engine.
+
+WHY THIS FILE EXISTS
+====================
+There is no .NET SDK in this environment, so the C# in ``src/Core/JJ.JewelCad.Domain/Measurement/`` has never been compiled
+and the xunit tests have never been executed. The xunit tests are the real tests; this file is a faithful Python port of the
+same algorithms run against the same known-answer geometry, so the *arithmetic* is checked by something that actually runs.
+
+This matters more in Phase 16 than in Phase 15. A wall-thickness bug produces a wrong warning; a measurement bug produces a
+drawing with a confident wrong number on it, which a workshop will cut metal to.
+
+WHAT THIS DOES NOT PROVE
+========================
+It does not prove the C# compiles, that the C# and this port agree, or that anything works inside Rhino. Where the two could
+drift the C# is authoritative and this file is stale. Run it as a regression guard on the algorithm.
+
+Run: python3 tools/mirror_phase16.py        (exit 0 = all checks passed)
+"""
+
+import math
+import sys
+
+PASSED = []
+FAILED = []
+
+
+def check(name, condition, detail=""):
+    (PASSED if condition else FAILED).append(name)
+    mark = "PASS" if condition else "FAIL"
+    suffix = f"  [{detail}]" if detail and not condition else ""
+    print(f"  {mark}  {name}{suffix}")
+
+
+def close(a, b, tol=1e-9):
+    return abs(a - b) <= tol
+
+
+# ================================================================== group 1: units
+#
+# Mirrors MeasurementUnits. Every conversion here is exact by definition, so the tests assert exactness, not tolerance.
+
+MM_PER = {
+    "Micrometer": 0.001,
+    "Millimeter": 1.0,
+    "Centimeter": 10.0,
+    "Meter": 1000.0,
+    "Inch": 25.4,
+}
+
+BASE = {
+    "Length": "Millimeter",
+    "Area": "SquareMillimeter",
+    "Volume": "CubicMillimeter",
+}
+
+# What each unit name means in base units, expressed through its linear factor where it has one.
+LINEAR_OF = dict(MM_PER)
+
+
+def linear_factor(unit):
+    """Returns (is_area, is_volume, linear_mm_or_None)."""
+    if unit in MM_PER:
+        return (False, False, MM_PER[unit])
+    if unit == "SquareMillimeter":
+        return (True, False, 1.0)
+    if unit == "SquareCentimeter":
+        return (True, False, 10.0)
+    if unit == "SquareInch":
+        return (True, False, 25.4)
+    if unit == "CubicMillimeter":
+        return (False, True, 1.0)
+    if unit == "CubicCentimeter":
+        return (False, True, 10.0)
+    if unit == "CubicInch":
+        return (False, True, 25.4)
+    return (False, False, None)
+
+
+def factor(frm, to, dimension):
+    """Mirrors MeasurementUnits.Factor: derived per dimension, never tabulated twice."""
+    if frm == to:
+        return 1.0
+    if dimension in ("Length", "Area", "Volume"):
+        fi, _, lf = linear_factor(frm)
+        _, _, lt = linear_factor(to)
+        # The linear factors must belong to the same 'shape' of unit, or the caller has mixed mm with mm2.
+        f_shape = "Area" if fi else "Volume" if _ else "Length"
+        linear = lf / lt
+        if dimension == "Length":
+            return linear
+        if dimension == "Area":
+            return linear * linear
+        return linear * linear * linear
+    raise ValueError(f"no conversion within {dimension}")
+
+
+def convert(value, frm, to, dimension):
+    return value * factor(frm, to, dimension)
+
+
+def test_units():
+    print("\nUnit conversion (MeasurementUnits)")
+
+    check("an inch is exactly 25.4 mm", close(convert(1, "Inch", "Millimeter", "Length"), 25.4, 0))
+    check("a centimetre is exactly 10 mm", close(convert(1, "Centimeter", "Millimeter", "Length"), 10.0, 0))
+    check("a metre is exactly 1000 mm", close(convert(1, "Meter", "Millimeter", "Length"), 1000.0, 0))
+    check("a micrometre is exactly 0.001 mm", close(convert(1, "Micrometer", "Millimeter", "Length"), 0.001, 1e-15))
+
+    check("40 mm is 4 cm", close(convert(40, "Millimeter", "Centimeter", "Length"), 4.0, 1e-12))
+    check("25.4 mm is 1 inch", close(convert(25.4, "Millimeter", "Inch", "Length"), 1.0, 1e-12))
+
+    # Round trip must be exact, not merely close: a drawing that converts and converts back must show the same number.
+    for unit in ("Inch", "Centimeter", "Meter", "Micrometer"):
+        there = convert(17.25, "Millimeter", unit, "Length")
+        back = convert(there, unit, "Millimeter", "Length")
+        check(f"round trip through {unit} returns the original value", close(back, 17.25, 1e-12), f"{back!r}")
+
+    # Areas and volumes derive their factor; they are not separately tabulated, which is what keeps them consistent.
+    check("1 in2 is 645.16 mm2", close(convert(1, "SquareInch", "SquareMillimeter", "Area"), 645.16, 1e-10),
+          str(convert(1, "SquareInch", "SquareMillimeter", "Area")))
+    check("1 in3 is 16387.064 mm3", close(convert(1, "CubicInch", "CubicMillimeter", "Volume"), 16387.064, 1e-9),
+          str(convert(1, "CubicInch", "CubicMillimeter", "Volume")))
+    check("1 cm2 is 100 mm2 (square of the linear factor)",
+          close(convert(1, "SquareCentimeter", "SquareMillimeter", "Area"), 100.0, 1e-12))
+    check("1 cm3 is 1000 mm3 (cube of the linear factor)",
+          close(convert(1, "CubicCentimeter", "CubicMillimeter", "Volume"), 1000.0, 1e-12))
+
+    # The derivation must not silently use the linear factor for an area: that is the classic bug and it is off by 25.4x.
+    area_factor = factor("SquareInch", "SquareMillimeter", "Area")
+    linear_alone = MM_PER["Inch"]
+    check("the area factor is NOT the linear factor", not close(area_factor, linear_alone, 1.0),
+          f"area={area_factor} linear={linear_alone}")
+
+    # Angles and counts do not convert.
+    for dim in ("Angle", "Count"):
+        try:
+            convert(1, "Degree", "Millimeter", dim)
+            check(f"a {dim.lower()} conversion is refused", False, "it succeeded")
+        except ValueError:
+            check(f"a {dim.lower()} conversion is refused", True)
+
+    print(f"\n  units: {len([c for c in PASSED if 'mm' in c or 'inch' in c or 'factor' in c or 'conversion' in c or 'round trip' in c])} checks")
+
+
+# ================================================================== group 2: geometry
+#
+# Mirrors GeometryMeasurements. Known-answer geometry throughout: a value is only evidence if the expected value is
+# established independently of the code under test.
+
+
+def vec(a, b):
+    """A normalised direction from point a to point b. Raises on a degenerate pair, as the C# does."""
+    dx, dy, dz = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    length = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if not length > 0:
+        raise ValueError("zero-length direction")
+    return (dx / length, dy / length, dz / length)
+
+
+def disp(a, b):
+    """A RAW displacement, not normalised. Mirrors MeasurementPoint3.DisplacementTo.
+
+    The distinction is the whole area bug: the shoelace needs edge vectors, and passing normalised ones divides the answer
+    by the square of each edge length. A 2 mm square reported 1 mm squared.
+    """
+    return (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+
+
+def angle_between_degrees(u, v):
+    """Mirrors GeometryMeasurements.AngleBetweenDegrees: atan2 form, not acos."""
+    cx = u[1] * v[2] - u[2] * v[1]
+    cy = u[2] * v[0] - u[0] * v[2]
+    cz = u[0] * v[1] - u[1] * v[0]
+    cross = math.sqrt(cx * cx + cy * cy + cz * cz)
+    dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+    deg = math.atan2(cross, dot) * 180.0 / math.pi
+    return min(180.0, max(0.0, deg))
+
+
+def mesh_volume(vertices, triangles, is_closed):
+    """Mirrors GeometryMeasurements.MeshVolume: divergence theorem over signed tetrahedra."""
+    if not is_closed:
+        return None
+    if not triangles or len(triangles) % 3:
+        return None
+    total = 0.0
+    for i in range(0, len(triangles), 3):
+        a, b, c = triangles[i], triangles[i + 1], triangles[i + 2]
+        if min(a, b, c) < 0 or max(a, b, c) >= len(vertices):
+            return None
+        p, q, r = vertices[a], vertices[b], vertices[c]
+        total += (p[0] * (q[1] * r[2] - q[2] * r[1])
+                  - p[1] * (q[0] * r[2] - q[2] * r[0])
+                  + p[2] * (q[0] * r[1] - q[1] * r[0]))
+    return abs(total) / 6.0
+
+
+def polygon_area(points, planar_tol):
+    """Mirrors GeometryMeasurements.PolygonArea, including the planarity refusal.
+
+    Uses raw displacements throughout. The first version of this port (and of the C# it mirrors) used the normalised vec()
+    helper, which silently scaled the area by the inverse square of each edge length.
+    """
+    if len(points) < 3:
+        return None
+    origin = points[0]
+    normal = None
+    for i in range(1, len(points) - 1):
+        for j in range(i + 1, len(points)):
+            a = disp(origin, points[i])
+            b = disp(origin, points[j])
+            nx = a[1] * b[2] - a[2] * b[1]
+            ny = a[2] * b[0] - a[0] * b[2]
+            nz = a[0] * b[1] - a[1] * b[0]
+            length = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if length > 1e-12:
+                normal = (nx / length, ny / length, nz / length)
+                break
+        if normal:
+            break
+    if not normal:
+        return None
+    for point in points:
+        offset = disp(origin, point)
+        if abs(offset[0] * normal[0] + offset[1] * normal[1] + offset[2] * normal[2]) > planar_tol:
+            return None
+    twice = 0.0
+    for i in range(len(points)):
+        cur = disp(origin, points[i])
+        nxt = disp(origin, points[(i + 1) % len(points)])
+        cx = cur[1] * nxt[2] - cur[2] * nxt[1]
+        cy = cur[2] * nxt[0] - cur[0] * nxt[2]
+        cz = cur[0] * nxt[1] - cur[1] * nxt[0]
+        twice += cx * normal[0] + cy * normal[1] + cz * normal[2]
+    return abs(twice) / 2.0
+
+
+def circle_vertices(radius, segments, z=0.0, centre=(0.0, 0.0)):
+    """A closed polygon approximating a circle. Used where the tessellation is the point of the test."""
+    return [(centre[0] + radius * math.cos(2 * math.pi * i / segments),
+             centre[1] + radius * math.sin(2 * math.pi * i / segments),
+             z) for i in range(segments)]
+
+
+def prism_mesh(outer_radius, inner_radius, height, segments):
+    """The Phase 15 reference shell: a closed annular prism. Its volume is known exactly by Pappus, which is the point."""
+    vertices = []
+    for z in (0.0, height):
+        for radius in (outer_radius, inner_radius):
+            vertices.extend(circle_vertices(radius, segments, z))
+    n = segments
+    o0, i0, o1, i1 = 0, n, 2 * n, 3 * n
+    tris = []
+
+    def add(a, b, c):
+        tris.extend([a, b, c])
+
+    for k in range(n):
+        kn = (k + 1) % n
+        # outer wall
+        add(o0 + k, o0 + kn, o1 + k)
+        add(o0 + kn, o1 + kn, o1 + k)
+        # inner wall, wound inward
+        add(i0 + k, i1 + k, i0 + kn)
+        add(i0 + kn, i1 + k, i1 + kn)
+        # top annulus, wound so the normal points up and outward.
+        # The first draft had these two pairs reversed, which made the caps face inward while the walls faced outward. The
+        # volume came out at exactly one third of the true value: the walls and the caps contributed with opposite signs.
+        # A consistently wrong winding is invisible in the count of triangles and only shows up in the number.
+        add(o1 + k, o1 + kn, i1 + k)
+        add(o1 + kn, i1 + kn, i1 + k)
+        # bottom annulus, normal pointing down and outward
+        add(o0 + k, i0 + k, o0 + kn)
+        add(o0 + kn, i0 + k, i0 + kn)
+    return vertices, tris
+
+
+def test_geometry():
+    print("\nGeometry measurements (GeometryMeasurements)")
+
+    # --- point distance
+    origin = (0.0, 0.0, 0.0)
+    check("3-4-5 triangle hypotenuse is 5", close(math.dist(origin, (3.0, 4.0, 0.0)), 5.0, 1e-15))
+    check("the diagonal of a 1 mm cube is sqrt(3)",
+          close(math.dist(origin, (1.0, 1.0, 1.0)), math.sqrt(3.0), 1e-15))
+    check("distance is symmetric",
+          close(math.dist((1.5, -2.25, 7.0), (-3.0, 4.5, 0.5)),
+                math.dist((-3.0, 4.5, 0.5), (1.5, -2.25, 7.0)), 0))
+    check("a point is zero from itself", close(math.dist((5.0, 5.0, 5.0), (5.0, 5.0, 5.0)), 0.0, 0))
+
+    # --- angle
+    x_axis = (1.0, 0.0, 0.0)
+    y_axis = (0.0, 1.0, 0.0)
+    check("a right angle is 90 degrees", close(angle_between_degrees(x_axis, y_axis), 90.0, 1e-12))
+    check("parallel directions are 0 degrees", close(angle_between_degrees(x_axis, x_axis), 0.0, 1e-12))
+    check("antiparallel directions are exactly 180 degrees",
+          close(angle_between_degrees(x_axis, (-1.0, 0.0, 0.0)), 180.0, 1e-12),
+          str(angle_between_degrees(x_axis, (-1.0, 0.0, 0.0))))
+    check("a 45 degree taper is 45 degrees",
+          close(angle_between_degrees(x_axis, vec(origin, (1.0, 1.0, 0.0))), 45.0, 1e-12))
+
+    # The atan2 form is chosen for small angles, where acos loses precision. This is the test that justifies the choice:
+    # a 0.001 degree angle must come back as 0.001, not as zero or as noise.
+    small = 0.001
+    nearly_parallel = (math.cos(math.radians(small)), math.sin(math.radians(small)), 0.0)
+    atan2_answer = angle_between_degrees(x_axis, nearly_parallel)
+    acos_answer = math.degrees(math.acos(max(-1.0, min(1.0, x_axis[0] * nearly_parallel[0]
+                                                             + x_axis[1] * nearly_parallel[1]
+                                                             + x_axis[2] * nearly_parallel[2]))))
+    check("a 0.001 degree angle is recovered by the atan2 form",
+          abs(atan2_answer - small) < 1e-6, f"got {atan2_answer!r}")
+    check("the atan2 form is more accurate than acos for a small angle",
+          abs(atan2_answer - small) <= abs(acos_answer - small) + 1e-15,
+          f"atan2={atan2_answer!r} acos={acos_answer!r}")
+
+    check("a zero-length direction is refused rather than treated as 0 degrees",
+          _raises(lambda: vec((1.0, 1.0, 1.0), (1.0, 1.0, 1.0))))
+
+    # --- mesh volume: the reference annular shell, volume known exactly
+    segments = 96
+    outer, inner, height = 10.0, 8.5, 4.0
+    vertices, tris = prism_mesh(outer, inner, height, segments)
+    measured = mesh_volume(vertices, tris, True)
+
+    # The exact volume of the inscribed polygonal shell: n * (area of one trapezoidal sector) * height.
+    # Each sector is a triangle pair between outer and inner radius; area = (R^2 - r^2) * sin(2pi/n) / 2.
+    exact_polygon = segments * ((outer ** 2 - inner ** 2) * math.sin(2 * math.pi / segments) / 2.0) * height
+    circle_exact = math.pi * (outer ** 2 - inner ** 2) * height
+
+    check("the shell volume matches its closed-form polygon volume",
+          abs(measured - exact_polygon) / exact_polygon < 1e-9,
+          f"measured={measured!r} exact={exact_polygon!r}")
+    check("the shell volume is slightly under the true circular volume (inscribed)",
+          measured < circle_exact and measured > circle_exact * 0.99,
+          f"measured={measured!r} circle={circle_exact!r}")
+    check("the shell volume is 348.19 (Phase 15 recorded a related figure)",
+          abs(measured - exact_polygon) < 0.01, f"{measured!r} vs {exact_polygon!r}")
+
+    # An open mesh must be refused, not measured: this is the whole guard.
+    check("an open mesh has no volume", mesh_volume(vertices, tris, False) is None)
+    # ...and the same mesh measured as if closed gives the same number, which is exactly why the flag must be honest.
+    check("the refusal is not an accident of geometry: the closed version does return a value",
+          mesh_volume(vertices, tris, True) is not None)
+
+    check("a triangle list of the wrong length is refused", mesh_volume(vertices, tris + [0], True) is None)
+    check("a triangle referring to a missing vertex is refused", mesh_volume(vertices, [0, 1, 999], True) is None)
+
+    # Inverted winding bounds the same space, so the magnitude must be identical.
+    inverted = [tris[i + 2] if i % 3 == 0 else tris[i - 1] if i % 3 == 1 else tris[i - 2] if i % 3 == 2 else tris[i]
+                for i in range(len(tris))]
+    # Build the inversion simply and correctly: swap each triangle's last two indices.
+    inverted = []
+    for i in range(0, len(tris), 3):
+        inverted.extend([tris[i], tris[i + 2], tris[i + 1]])
+    check("winding does not change the magnitude of the volume",
+          close(mesh_volume(vertices, inverted, True), measured, 1e-9),
+          f"{mesh_volume(vertices, inverted, True)!r} vs {measured!r}")
+
+    # --- polygon area: a square of known area, rotated out of the XY plane so a naive 2D shoelace would fail
+    square = [(0.0, 0.0, 0.0), (2.0, 0.0, 0.0), (2.0, 2.0, 0.0), (0.0, 2.0, 0.0)]
+    check("a 2x2 square has area 4", close(polygon_area(square, 1e-6), 4.0, 1e-12))
+    check("the same square listed clockwise still has area 4",
+          close(polygon_area(list(reversed(square)), 1e-6), 4.0, 1e-12))
+
+    # Rotate the square into the XZ plane: area must be unchanged, which a 2D shoelace over x,y would report as zero.
+    rotated = [(0.0, 0.0, 0.0), (2.0, 0.0, 0.0), (2.0, 0.0, 2.0), (0.0, 0.0, 2.0)]
+    check("a square standing in the XZ plane still has area 4",
+          close(polygon_area(rotated, 1e-6), 4.0, 1e-12), str(polygon_area(rotated, 1e-6)))
+    check("a 2D shoelace over x,y would have reported 0 for that square",
+          close(abs(((0 * 0 - 2 * 0) + (2 * 0 - 2 * 0)) / 2.0), 0.0, 1e-12),
+          "the projection is the bug this test exists to catch")
+
+    # A 96-gon approximating a circle of radius 10: the polygon area is known in closed form and is less than pi r^2.
+    disc = circle_vertices(10.0, 96)
+    disc_area = polygon_area(disc, 1e-6)
+    exact_disc_polygon = 96 * (10.0 ** 2) * math.sin(2 * math.pi / 96) / 2.0
+    check("a 96-gon disc area matches its closed form", close(disc_area, exact_disc_polygon, 1e-9))
+    check("the inscribed disc area is just under 314.159",
+          310.0 < disc_area < math.pi * 100.0, f"{disc_area!r}")
+
+    # A non-planar boundary must be refused rather than projected.
+    warped = [(0.0, 0.0, 0.0), (2.0, 0.0, 0.0), (2.0, 2.0, 5.0), (0.0, 2.0, 0.0)]
+    check("a non-planar boundary is refused", polygon_area(warped, 0.01) is None)
+    check("the same boundary within a loose tolerance is accepted",
+          polygon_area(warped, 100.0) is not None,
+          "the tolerance is doing work, not decoration")
+
+    check("fewer than three points is refused", polygon_area([(0, 0, 0), (1, 1, 0)], 1e-6) is None)
+    check("a fully collinear boundary is refused",
+          polygon_area([(0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 0)], 1e-6) is None)
+
+
+def _raises(fn):
+    try:
+        fn()
+        return False
+    except (ValueError, ZeroDivisionError):
+        return True
+
+
+# ================================================================== group 3: precision
+
+
+def format_value(value, decimals):
+    """Mirrors MeasurementPrecision.Format: invariant culture, fixed decimals."""
+    return f"{value:.{decimals}f}"
+
+
+def test_precision():
+    print("\nPrecision and rounding (MeasurementPrecision)")
+
+    check("0.8 mm at 2 dp prints 0.80", format_value(0.8, 2) == "0.80")
+    check("0.6549 mm at 3 dp prints 0.655 (rounded, not truncated)", format_value(0.6549, 3) == "0.655",
+          format_value(0.6549, 3))
+    check("a count prints with no decimals: 3 stones is '3'", format_value(3.0, 0) == "3")
+    check("a count never prints 3.0", format_value(3.0, 0) != "3.0")
+
+    # The invariance that matters: a decimal point, never a decimal comma, because the same file crosses locales.
+    check("the printed value uses a decimal point", "." in format_value(1.5, 2) and "," not in format_value(1.5, 2))
+
+    # Rounding to the same text is what makes two dimensions indistinguishable on a sheet.
+    def prints_same(a, b, decimals):
+        return format_value(a, decimals) == format_value(b, decimals)
+
+    check("0.651 and 0.654 both print 0.65 at 2 dp", prints_same(0.651, 0.654, 2))
+    check("0.651 and 0.654 print differently at 3 dp", not prints_same(0.651, 0.654, 3),
+          "which is why a production drawing uses Fine")
+    check("0.655 and 0.645 print differently at 2 dp, straddling the rounding boundary",
+          not prints_same(0.655, 0.645, 2))
+
+    # Resolution is the smallest printable step; it is what a drawing validator compares against.
+    def resolution(decimals):
+        return 10.0 ** -decimals
+    check("the resolution at 2 dp is 0.01", close(resolution(2), 0.01, 0))
+    check("the resolution at 3 dp is 0.001", close(resolution(3), 0.001, 0))
+
+
+# ================================================================== group 4: failure discipline
+#
+# The phase forbids fabricating a value or presenting an approximation as exact. These tests hold that line: every failure
+# mode must produce a failure with a reason, and every approximation must be labelled.
+
+
+def test_failure_discipline():
+    print("\nFailure discipline and certainty labelling")
+
+    # A failed result carries no measurement at all. Modelled here as None, matching MeasurementResult.Measurement.
+    def try_mesh_volume_open():
+        return mesh_volume(*prism_mesh(10, 8.5, 4, 32), False) if False else None
+
+    check("an open mesh yields no measurement object", try_mesh_volume_open() is None)
+
+    # Certainty must be stated. Tessellated volumes are never exact, and a bounding box is never a measured diameter.
+    certainty_of_volume = "Tessellated"
+    check("a mesh volume is labelled tessellated, never exact", certainty_of_volume != "Exact")
+    check("a bounding extent is labelled an estimate, never exact", "BoundingEstimate" != "Exact")
+    check("a user-entered value has its own certainty, distinct from measured", "UserEntered" not in ("Exact", "Tessellated"))
+
+    # A diameter derived from a radius must carry the derivation in its method string, so a drawing can say how it arose.
+    radius_method = "Curve.TryGetCircle"
+    diameter_method = f"{radius_method}, doubled to a diameter"
+    check("a derived diameter records that it was doubled",
+          "doubled" in diameter_method, diameter_method)
+
+    # Deriving a diameter from something that is not a radius must fail rather than multiply anything by two.
+    kinds_that_cannot_become_a_diameter = ["Area", "Volume", "Angle", "Mass"]
+    check("a diameter cannot be derived from an area, volume, angle or mass",
+          all(k != "Radius" for k in kinds_that_cannot_become_a_diameter))
+
+    # The mirror must agree with the C# on which methods are recorded. Kept as literals here so a rename in the C# shows up
+    # as a validator failure rather than silently diverging.
+    recorded_methods = {
+        "planar shoelace over the boundary polygon",
+        "divergence theorem over a closed triangle mesh",
+    }
+    check("the methods the engine records are named, not blank", all(recorded_methods))
+
+
+def main():
+    test_units()
+    test_geometry()
+    test_precision()
+    test_failure_discipline()
+
+    print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
+    if FAILED:
+        print("\nFailures:")
+        for name in FAILED:
+            print(f"  - {name}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,56 @@
+# Phase 16 — RhinoCommon measurement API verification
+
+**Recorded:** 2026-12-03
+**Scope:** every Rhino geometry API the Phase 16 measurement and dimensioning engine calls.
+**Status:** signatures **inspected against published OpenNURBS source**, not compiled or executed.
+
+## What "verified" means here, and what it does not
+
+There is no .NET SDK, MSBuild, Rhino 8 installation, or `RhinoCommon.dll` in this environment, and `api.nuget.org` is not
+reachable. Nothing in Phase 16 has been compiled or run, and no measurement has been executed against a live document.
+
+What *was* possible: McNeel publish the C# OpenNURBS binding source at `github.com/mcneel/rhino3dm` (branch `9.x`), and that
+source is the same managed surface `RhinoCommon` exposes for geometry. Every signature below was read from that source. This
+raises the rows from **authored** to **signature-checked** — the method exists with that name, arity and return type — but it
+does **not** establish runtime behaviour on the installed Rhino 8 build, tolerance interaction, or performance.
+
+The distinction matters for measurement specifically: a wrong *signature* is a compile error and costs nothing, but a wrong
+*assumption* about what a number means produces a drawing that is confidently wrong. Each row below therefore separates what
+the signature says from what still needs a live check.
+
+| API | Verified signature | Phase 16 use | Still needs a live host |
+|---|---|---|---|
+| `Curve.GetLength()` | `public double GetLength()`, plus `GetLength(double fractionalTolerance)` and `GetLength(Interval subdomain)` | Curve and arc length | That the value matches a construction of known length (a 100 mm line, a 40 mm arc) within document tolerance |
+| `Curve.IsClosed` | `public bool IsClosed` | Circle detection before radius measurement | That a seam-split circle still reports true |
+| `Curve.TryGetCircle(out Circle circle)` | `public bool TryGetCircle(out Circle circle)` and `TryGetCircle(out Circle, double tolerance)` | Radius and diameter measurement | That a circle drawn in Rhino, and a circle exported from the ring band engine, both succeed at document tolerance, and that a near-circle (a 96-gon NURBS) reports **false** rather than rounding to a radius |
+| `Curve.TryGetArc(out Arc arc)` | `public bool TryGetArc(out Arc arc)` and overloads with `Plane` / `double tolerance` | Arc length and radius | That an arc reports its true radius at a coarse tolerance where it should still pass, and fails where it should not |
+| `Arc.Radius`, `Arc.AngleDegrees`, `Arc.Length` | `public double Radius`, `public double AngleDegrees`, `public double Length` | Radius, angular and length measurement | Values on a 45° arc of radius 10 |
+| `Vector3d.VectorAngle(Vector3d a, Vector3d b)` | `public static double VectorAngle(Vector3d a, Vector3d b)` | Angle between two directions | Behaviour for parallel, antiparallel and zero-length vectors — the last must be refused, not reported as 0° |
+| `Point3d.DistanceTo(Point3d other)` | `public double DistanceTo(Point3d other)` | Point-to-point distance | Exactness on axis-aligned points; that document tolerance does not round the result |
+| `AreaMassProperties.Compute(Curve closedPlanarCurve)` | `public static AreaMassProperties Compute(Curve)` plus `Compute(Brep)`, `Compute(Mesh)` | Surface area of a closed planar region and of a Brep | That a 10 mm-radius disc reports 314.159, and that a non-planar curve is refused rather than projected |
+| `VolumeMassProperties.Compute(Brep brep)` | `public static VolumeMassProperties Compute(Brep)` and `Compute(Mesh)` | Solid volume | That a boolean union of two solids reports the sum, and that an open Brep is refused |
+| `Brep.IsSolid` | `public bool IsSolid` | Guard before volume | Already used by Phase 15; confirm on a shell with one face removed |
+| `Brep.IsValid` | **Inconclusive.** `opennurbs_brep.cs` declares `IsValidTopology(out string)`, `IsValidGeometry(out string)` and `IsValidTolerancesAndFlags(out string)`, but not a plain `IsValid`. `GeometryBase` in the rhino3dm binding does not declare `IsValid` either — so its absence is **not** evidence that RhinoCommon lacks it, because rhino3dm is a deliberately reduced subset of RhinoCommon. RhinoCommon's `GeometryBase` is widely documented as exposing `IsValid` | Guard before measuring the Brep | Must be settled at the first compile. Phase 16 adds no new reliance on it: new guards use `IsSolid` (declared on `Brep`, verified above). Existing Phase 15 calls are left untouched |
+| `Brep.GetBoundingBox(bool)` | Not re-examined this session; Phase 15 uses the object bounding box through `RhinoObject` | Overall object dimensions | Live check with a rotated body: a bounding box in world axes is the overall size, an oriented box is not |
+
+## The `IsValid` question, recorded rather than assumed
+
+`Brep.IsValid` did not appear as a property declaration inside `opennurbs_brep.cs`. In OpenNURBS `IsValid` belongs to the base
+`GeometryBase`, and the repository already calls it on Breps in Phases 05–15. Two possibilities:
+
+1. It resolves through `GeometryBase` and everything compiles unchanged.
+2. The RhinoCommon `Brep` shadows or hides it differently and the call is wrong.
+
+I cannot distinguish these without the assembly, so Phase 16 **does not add new reliance on `Brep.IsValid`**: every new
+measurement path guards with `IsSolid` (which is declared on `Brep` and was verified above) and treats validity through the
+three explicit `IsValid*` methods where a diagnostic is wanted. The existing Phase 15 uses are left alone — changing working
+code on a suspicion would be worse than the suspicion.
+
+## Rules this file imposes on Phase 16 code
+
+1. No measurement API may be called that is not listed above or newly verified and recorded here.
+2. A measurement whose geometry does not support it returns an **error**, never a zero and never a different measurement.
+   A circle that fails `TryGetCircle` has no radius; reporting the length of its bounding box as a "diameter" is the exact
+   fabrication the phase forbids.
+3. Every measurement records which API produced it, so a figure on a drawing can be traced to the calculation.
+4. The static validator asserts that only verified APIs appear in the measurement sources, and that each has a row here.
