@@ -750,10 +750,27 @@ public sealed partial class CustomerMainViewModel
         try
         {
             var template = _ornamentTemplates.Get(_selectedOrnamentTemplate.TemplateId);
-            var blueprint = template.Components[0];
+            if (template.Components.Count == 0)
+            {
+                OrnamentLastResult = $"Template '{template.Name}' has no components to load.";
+                return;
+            }
+
+            // Only a single-component template can be applied by a workspace that edits one component at a time.
+            // Previously this loaded Components[0] and then reported "{Count} component(s)", which told the user a
+            // three-part necklace had been loaded when two of its parts had been silently dropped.
+            if (template.Components.Count > 1)
+            {
+                OrnamentLastResult =
+                    $"Template '{template.Name}' holds {template.Components.Count} components. This workspace edits one " +
+                    $"component at a time, so only the first ({template.Components[0].DisplayName}) can be applied. " +
+                    "Nothing was loaded.";
+                return;
+            }
+
             OrnamentCategoryName = template.OrnamentCategory.ToString();
-            ApplyOrnamentBlueprint(blueprint);
-            OrnamentLastResult = $"Loaded template '{template.Name}' ({template.Components.Count} component(s)).";
+            ApplyOrnamentBlueprint(template.Components[0]);
+            OrnamentLastResult = $"Loaded template '{template.Name}'.";
         }
         catch (DomainValidationException exception)
         {
