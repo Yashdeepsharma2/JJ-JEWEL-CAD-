@@ -421,6 +421,62 @@ client_text = (INFRA / "NamedPipeRhinoClient.cs").read_text()
 if not re.search(r'ValidationOperationExecute &&\s*\n\s*welcome\.MinorVersion < RhinoIpcOperations\.ValidationOperationsMinimumMinorVersion', client_text):
     fail("the desktop client does not check the negotiated version before sending a validation request")
 
+# ---------------------------------------------------------------- the workspace cannot invent a result
+DESKTOP = ROOT / "src" / "Desktop" / "JJ.JewelCad.Customer"
+workspace = (DESKTOP / "ValidationWorkspaceViewModel.cs").read_text()
+workspace_words = re.sub(r'"\s*\+\s*"', "", workspace)
+workspace_words = re.sub(r"\s+", " ", workspace_words)
+
+# The disclaimer must come from the result, not be a constant the view can drift away from.
+if not re.search(r'public string Disclaimer => _current\?\.Disclaimer \?\? string\.Empty', workspace):
+    fail("the workspace does not take its disclaimer from the result, so a changed disclaimer in the host would leave the "
+         "UI showing a stale one")
+# No result must never render as a pass.
+if not re.search(r'if \(result is null\)', workspace):
+    fail("the workspace does not handle a null result, so a failed run could be shown as a completed one")
+if not re.search(r'Nothing is known about this model from this run', workspace_words):
+    fail("a failed run is not described as leaving the design unknown")
+if not re.search(r'No result is not a clean result', workspace) and not re.search(r'not a pass', workspace_words):
+    fail("the workspace does not state that an absent result is not a pass")
+# The verdict must be presentable for every ladder rung, or one collapses into a generic label.
+for verdict in ("NotManufacturable", "GeometricallyValidRulesViolated", "SatisfiesProfiledRulesWithGaps", "SatisfiesProfiledRules"):
+    if f'"{verdict}"' not in workspace:
+        fail(f"the workspace has no label for the verdict {verdict}, so that rung would display as a raw enum name")
+# The UI must not be able to compute a verdict of its own.
+if re.search(r'GeometryIsValid \?\s*"OK"', workspace):
+    fail("the workspace computes its own verdict instead of displaying the host's")
+# Measured-vs-limit must be shown, not just a verdict word.
+if not re.search(r'public string MeasurementText', workspace):
+    fail("a finding does not show its measured value against the limit")
+# Filtering must not be able to hide an error.
+if not re.search(r'ValidationSeverityFilter\.ErrorsOnly => IsError', workspace):
+    fail("the errors-only filter does not select errors")
+
+partial = (DESKTOP / "CustomerMainViewModel.Validation.cs").read_text()
+partial_words = re.sub(r'"\s*\+\s*"', "", partial)
+partial_words = re.sub(r"\s+", " ", partial_words)
+# An unavailable transport must say so rather than the button silently doing nothing. Checked inside the command body
+# specifically: the phrase also appears in the transport setter, so a whole-file check passed a command that had been gutted
+# into a silent no-op. That is the difference between a validator and a spell-checker.
+command_body = re.search(
+    r'private async Task ValidateDocumentAsync\([^)]*\)\s*\{(.*?)\n    \}', partial, re.S)
+if command_body is None:
+    fail("the validate-document command could not be located")
+else:
+    body = re.sub(r"\s+", " ", re.sub(r'"\s*\+\s*"', "", command_body.group(1)))
+    if not re.search(r'_validationRunner is null', body):
+        fail("the validate-document command does not check whether a transport exists")
+    guard = re.search(r'if \(_validationRunner is null\)\s*\{(.*?)\}', body, re.S)
+    if guard is None:
+        fail("the validate-document command has no unavailable-transport guard")
+    elif not re.search(r'no Rhino transport is connected', guard.group(1)):
+        fail("the validate-document command returns silently when no transport exists, so the button would look dead")
+if not re.search(r'public bool IsValidationAvailable', partial):
+    fail("the workspace cannot report whether validation is available at all")
+# The request scope and operation must be derived from one choice, or they can disagree and the contract rejects them.
+if not re.search(r'_validationIncludeAssembly\s*\?\s*RhinoValidationOperationKind\.ValidateAssembly', partial):
+    fail("the validation request does not derive its scope and operation from the same choice")
+
 for problem in FAIL:
     print("  - " + problem)
 print(f"Phase 15 checks: {len(FAIL)} problems across {len(sources)} domain files")
