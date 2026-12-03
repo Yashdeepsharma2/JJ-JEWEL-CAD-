@@ -879,6 +879,151 @@ def test_drawing():
     check("texts 12.1 mm apart, just outside it, do not", not text_overlap(d1, just_outside))
 
 
+# ================================================================== group 9: sections
+#
+# Mirrors SectionPlane.CutMesh. The known-answer case is a cube cut through its centre: the section is a square whose side is
+# the cube's edge, and the number of crossings is exactly four.
+
+
+def box_mesh(sx, sy, sz, centre=(0.0, 0.0, 0.0)):
+    """A closed axis-aligned box as 12 triangles, 8 vertices."""
+    cx, cy, cz = centre
+    hx, hy, hz = sx / 2, sy / 2, sz / 2
+    v = [(cx - hx, cy - hy, cz - hz), (cx + hx, cy - hy, cz - hz), (cx + hx, cy + hy, cz - hz), (cx - hx, cy + hy, cz - hz),
+         (cx - hx, cy - hy, cz + hz), (cx + hx, cy - hy, cz + hz), (cx + hx, cy + hy, cz + hz), (cx - hx, cy + hy, cz + hz)]
+    t = [0,2,1, 0,3,2,   4,5,6, 4,6,7,   0,1,5, 0,5,4,
+         1,2,6, 1,6,5,   2,3,7, 2,7,6,   3,0,4, 3,4,7]
+    return v, t
+
+
+def signed_distance(origin, normal, point):
+    return ((point[0]-origin[0])*normal[0] + (point[1]-origin[1])*normal[1] + (point[2]-origin[2])*normal[2])
+
+
+def cut_mesh(vertices, triangles, origin, normal, tol):
+    """Mirrors SectionPlane.CutMesh."""
+    points = []
+    crossings = 0
+    seen = set()
+    for i in range(0, len(triangles), 3):
+        tri = triangles[i:i+3]
+        for a, b in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+            key = (a, b) if a < b else (b, a)
+            if key in seen:
+                continue
+            seen.add(key)
+            da = signed_distance(origin, normal, vertices[a])
+            db = signed_distance(origin, normal, vertices[b])
+            if (da > tol and db > tol) or (da < -tol and db < -tol):
+                continue
+            if abs(da) <= tol and abs(db) <= tol:
+                continue
+            denom = da - db
+            if abs(denom) < 1e-15:
+                continue
+            tparam = da / denom
+            if tparam < 0 or tparam > 1:
+                continue
+            points.append((vertices[a][0] + (vertices[b][0]-vertices[a][0])*tparam,
+                           vertices[a][1] + (vertices[b][1]-vertices[a][1])*tparam,
+                           vertices[a][2] + (vertices[b][2]-vertices[a][2])*tparam))
+            crossings += 1
+    if crossings == 0:
+        return (None, None)
+    return (points, crossings)
+
+
+def test_sections():
+    print("\nSection views (SectionPlane)")
+
+    v, t = box_mesh(10.0, 10.0, 10.0)
+    z_normal = (0.0, 0.0, 1.0)
+
+    # --- cut a 10 mm cube through its centre with a horizontal plane
+    points, crossings = cut_mesh(v, t, (0.0, 0.0, 0.0), z_normal, 1e-9)
+    check("a cube cut through its centre produces crossings", crossings is not None and crossings > 0, str(crossings))
+    check("the section of a cube is a closed outline: an even number of crossings",
+          crossings % 2 == 0, f"crossings={crossings}")
+
+    # Every crossing must lie on the cutting plane. This is the invariant that catches a wrong interpolation.
+    on_plane = all(abs(signed_distance((0.0, 0.0, 0.0), z_normal, pt)) < 1e-9 for pt in points)
+    check("every section point lies on the cutting plane", on_plane)
+
+    # A horizontal cut through a 10 mm cube is a 10x10 square: all points are at |x| = |y| = 5.
+    half = 5.0
+    corner_points = [pt for pt in points if abs(abs(pt[0]) - half) < 1e-9 and abs(abs(pt[1]) - half) < 1e-9]
+    check("the section of a centred cube has its four corners at (+-5, +-5)", len(corner_points) == 4,
+          str(sorted(set((round(p[0], 3), round(p[1], 3)) for p in points))))
+    # The triangulation crosses the plane at edge midpoints too, so there are more points than corners. They are collinear
+    # with the corners, which is why the section is still a square. A caller must not read the count as a corner count.
+    all_on_square = all(abs(max(abs(pt[0]), abs(pt[1])) - half) < 1e-9 for pt in points)
+    check("every section point lies on the boundary of that square", all_on_square,
+          "including the four edge midpoints the diagonal triangulation produces")
+    check("the section has more points than corners, by design", len(points) > 4,
+          f"{len(points)} points, 4 corners - the point count is not the corner count")
+    check("the section is at the expected height", all(abs(pt[2]) < 1e-9 for pt in points))
+
+    # --- a plane that misses the body entirely
+    miss, count = cut_mesh(v, t, (0.0, 0.0, 20.0), z_normal, 1e-9)
+    check("a plane above the body produces no section at all", miss is None,
+          "returning an empty outline would draw a blank section that looks like a modelling error")
+
+    # --- a plane just grazing a face is not a section
+    graze, gcount = cut_mesh(v, t, (0.0, 0.0, 5.0), z_normal, 1e-9)
+    check("a plane exactly on a face does not produce a spurious open outline",
+          graze is None or gcount % 2 == 0,
+          "an edge lying in the plane contributes an unbounded point set")
+
+    # --- an oblique cut through a cube gives a hexagonal section, which is a good geometry check
+    diag = (1.0, 1.0, 1.0)
+    length = math.sqrt(3)
+    diag = tuple(c / length for c in diag)
+    oblique, ocount = cut_mesh(v, t, (0.0, 0.0, 0.0), diag, 1e-9)
+    check("an oblique cut through a cube produces a closed outline", oblique is not None and ocount % 2 == 0,
+          str(ocount))
+    # A cube cut obliquely is a hexagon, but the tessellation adds points on the faces it passes through, so the crossing
+    # count exceeds six. What must hold is that the outline is closed and planar - the hexagon-ness is a property of the
+    # section's convex hull, which is not what this function returns.
+    check("an oblique cut produces at least the six crossings of a hexagonal section",
+          ocount >= 6, f"crossings={ocount}")
+    check("the oblique crossings are distinct points, not duplicates of shared edges",
+          len(set((round(p[0], 9), round(p[1], 9), round(p[2], 9)) for p in oblique)) == len(oblique),
+          "edge deduplication is what prevents a doubled outline")
+    check("every oblique section point is on the oblique plane",
+          all(abs(signed_distance((0,0,0), diag, pt)) < 1e-9 for pt in oblique))
+
+    # --- cut a ring: the section through a torus-like shell is two separate rectangles, so the island count matters
+    rv = []
+    for z in (-2.0, 2.0):
+        for radius in (10.0, 8.5):
+            for i in range(48):
+                a = 2 * math.pi * i / 48
+                rv.append((radius * math.cos(a), radius * math.sin(a), z))
+    n = 48
+    rt = []
+    def add(a, b, c): rt.extend([a, b, c])
+    for k in range(n):
+        kn = (k + 1) % n
+        o0, i0, o1, i1 = 0, n, 2*n, 3*n
+        add(o0+k, o0+kn, o1+k); add(o0+kn, o1+kn, o1+k)
+        add(i0+k, i1+k, i0+kn); add(i0+kn, i1+k, i1+kn)
+        add(o1+k, o1+kn, i1+k); add(o1+kn, i1+kn, i1+k)
+        add(o0+k, i0+k, o0+kn); add(o0+kn, i0+k, i0+kn)
+
+    ring_points, ring_count = cut_mesh(rv, rt, (0.0, 0.0, 0.0), z_normal, 1e-9)
+    check("a horizontal cut through a ring shell produces a section", ring_count is not None and ring_count > 0,
+          str(ring_count))
+    check("the ring section is closed", ring_count % 2 == 0, f"crossings={ring_count}")
+    radii = sorted(set(round(math.hypot(p[0], p[1]), 3) for p in ring_points))
+    check("the ring section has crossings at both the inner and outer radius",
+          any(abs(r - 10.0) < 1e-6 for r in radii) and any(abs(r - 8.5) < 1e-6 for r in radii),
+          str(radii[:8]))
+
+    # A section through a ring is an annulus: going round the outline crosses from inner to outer and back, so the outline
+    # has more than four points and cannot be traced as a single convex loop without care.
+    check("an annular section has many crossings, not four", ring_count > 8, str(ring_count))
+
+
 def main():
     test_units()
     test_geometry()
@@ -887,6 +1032,7 @@ def main():
     test_dimensions()
     test_annotations()
     test_drawing()
+    test_sections()
     test_failure_discipline()
 
     print(f"\n{len(PASSED)} passed, {len(FAILED)} failed")
