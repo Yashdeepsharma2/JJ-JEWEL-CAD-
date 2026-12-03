@@ -23,6 +23,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoOrnamentCommandService _ornament;
     private readonly RhinoWristwearCommandService _wristwear;
     private readonly RhinoSurfaceCommandService _surface;
+    private readonly RhinoComponentCommandService _component;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -37,6 +38,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoOrnamentCommandService ornament,
         RhinoWristwearCommandService wristwear,
         RhinoSurfaceCommandService surface,
+        RhinoComponentCommandService component,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -48,6 +50,7 @@ internal sealed class RhinoIpcDispatcher
         _ornament = ornament ?? throw new ArgumentNullException(nameof(ornament));
         _wristwear = wristwear ?? throw new ArgumentNullException(nameof(wristwear));
         _surface = surface ?? throw new ArgumentNullException(nameof(surface));
+        _component = component ?? throw new ArgumentNullException(nameof(component));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -80,6 +83,10 @@ internal sealed class RhinoIpcDispatcher
         if (request.Operation == RhinoIpcOperations.WristwearOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.WristwearOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed wristwear operations require protocol minor version 7 or later.");
+        if (request.Operation == RhinoIpcOperations.ComponentOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.ComponentOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.version.unsupported",
+                $"The component operation requires protocol minor version {RhinoIpcOperations.ComponentOperationsMinimumMinorVersion} or later.");
         if (request.Operation == RhinoIpcOperations.SurfaceOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.SurfaceOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed advanced-surface operations require protocol minor version 8 or later.");
@@ -191,6 +198,19 @@ internal sealed class RhinoIpcDispatcher
             RhinoSurfaceRequest.RequiresApproval(surfaceRequest.Operation) &&
             !IsApprovalId(surfaceRequest.ApprovalId))
             return Failure(request, "approval.required", "A valid, one-time advanced-surface approval identifier is required.");
+        // The component family carries its own typed approval. The payload validation enforces both directions; this is
+        // the dispatch-layer backstop, and it must return a failure rather than fall through, or an unapproved mutation
+        // would reach the host handler.
+        if (request.Payload.Component is { } componentRequest &&
+            RhinoComponentRequest.RequiresApproval(componentRequest.Operation) &&
+            !IsApprovalId(componentRequest.ApprovalId))
+            return Failure(request, "approval.required",
+                "A valid, one-time component approval identifier is required.");
+        if (request.Payload.Component is { } componentInspection &&
+            !RhinoComponentRequest.RequiresApproval(componentInspection.Operation) &&
+            !string.IsNullOrWhiteSpace(componentInspection.ApprovalId))
+            return Failure(request, "ipc.payload.shape",
+                "A component inspection must not carry an approval identifier.");
         if (request.Payload.Surface is { } inspectionRequest &&
             !RhinoSurfaceRequest.RequiresApproval(inspectionRequest.Operation) &&
             !string.IsNullOrWhiteSpace(inspectionRequest.ApprovalId))
@@ -265,6 +285,18 @@ internal sealed class RhinoIpcDispatcher
     {
         var result = _surface.Execute(request, document, cancellationToken);
         return Success(request, CreateResponse(document, surfaceResult: result));
+    }
+
+    internal IpcResponse<RhinoToolResponse> ExecuteComponent(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var componentRequest = request.Payload.Component!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The component operation was cancelled before it started.");
+        var result = _component.Execute(document, componentRequest, request.DocumentRevision);
+        return Success(request, CreateResponse(document, componentResult: result));
     }
 
     internal IpcResponse<RhinoToolResponse> GetDocumentSnapshot(IpcEnvelope<RhinoToolRequest> request, RhinoDoc? document)
@@ -551,7 +583,8 @@ internal sealed class RhinoIpcDispatcher
         RhinoSettingResult? settingResult = null,
         RhinoOrnamentResult? ornamentResult = null,
         RhinoWristwearResult? wristwearResult = null,
-        RhinoSurfaceResult? surfaceResult = null)
+        RhinoSurfaceResult? surfaceResult = null,
+        RhinoComponentResult? componentResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -571,7 +604,8 @@ internal sealed class RhinoIpcDispatcher
             settingResult: settingResult,
             ornamentResult: ornamentResult,
             wristwearResult: wristwearResult,
-            surfaceResult: surfaceResult);
+            surfaceResult: surfaceResult,
+            componentResult: componentResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -615,6 +649,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.OrnamentOperationExecute => payload.Ornament?.DocumentId,
         RhinoIpcOperations.WristwearOperationExecute => payload.Wristwear?.DocumentId,
         RhinoIpcOperations.SurfaceOperationExecute => payload.Surface?.DocumentId,
+        RhinoIpcOperations.ComponentOperationExecute => payload.Component?.DesignId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

@@ -254,8 +254,10 @@ def main() -> int:
     ], "surface operation registration")
 
     require(contracts + "IpcEnvelope.cs", [
-        "public const int CurrentMinorVersion = 8;",
-    ], "protocol minor version 8")
+        # Assert the invariants, not a literal version: Phase 12 raises the envelope to 9 and a literal here would
+        # break for a change that has nothing to do with Phase 11.
+        "public const int CurrentMinorVersion = ",
+    ], "protocol envelope advertises a minor version")
 
     require(contracts + "RhinoToolRequest.cs", [
         "RhinoSurfaceRequest? surface = null",

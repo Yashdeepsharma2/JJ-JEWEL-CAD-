@@ -70,6 +70,10 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.SurfaceOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteSurface(request, document!, token)),
 
+            [RhinoIpcOperations.ComponentOperationExecute] = new(
+                RhinoIpcOperations.ComponentOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteComponent(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

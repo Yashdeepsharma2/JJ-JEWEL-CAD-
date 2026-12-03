@@ -55,6 +55,23 @@ public sealed class JJJewelCadPlugin : PlugIn
             services.AddSingleton<RhinoWristwearCommandService>();
             services.AddSingleton<JJ.JewelCad.Domain.AdvancedGeometryEngine>();
             services.AddSingleton<RhinoSurfaceCommandService>();
+            // The host resolves components through the same standard collection the customer application ships, so a
+            // component id means the same thing on both sides of the IPC boundary.
+            services.AddSingleton(_ =>
+            {
+                var standard = JJ.JewelCad.Domain.StandardComponentLibrary.CreateAll();
+                var index = standard.ToDictionary(
+                    component => component.Metadata.ComponentId + "@" + component.Metadata.Version,
+                    component => component, StringComparer.Ordinal);
+                return new ComponentGeometryResolver(
+                    (id, version) => index.TryGetValue(id + "@" + version, out var found)
+                        ? found
+                        : standard.Where(component =>
+                                string.Equals(component.Metadata.ComponentId, id, StringComparison.Ordinal))
+                            .OrderByDescending(component => component.Metadata.Version)
+                            .FirstOrDefault());
+            });
+            services.AddSingleton<RhinoComponentCommandService>();
             services.AddSingleton<RhinoIpcDispatcher>();
             services.AddSingleton<RhinoIpcServer>();
 
