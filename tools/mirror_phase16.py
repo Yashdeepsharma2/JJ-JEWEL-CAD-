@@ -317,6 +317,28 @@ def test_geometry():
     check("a zero-length direction is refused rather than treated as 0 degrees",
           _raises(lambda: vec((1.0, 1.0, 1.0), (1.0, 1.0, 1.0))))
 
+    # --- a unit cube, the smallest known-answer volume. Side 1, so the answer is 1.
+    cube_v = [(0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)]
+    cube_t = [0,2,1, 0,3,2,  4,5,6, 4,6,7,  0,1,5, 0,5,4,  1,2,6, 1,6,5,  2,3,7, 2,7,6,  3,0,4, 3,4,7]
+    cube_volume = mesh_volume(cube_v, cube_t, True)
+    check("a unit cube mesh has volume exactly 1", close(cube_volume, 1.0, 1e-12), str(cube_volume))
+
+    # Every triangle must face outward, or the signed sum under-reports. This catches the winding defect the annular shell
+    # fixture had, at the smallest possible scale.
+    def faces_outward(vertices, triangles):
+        centre = tuple(sum(v[k] for v in vertices) / len(vertices) for k in range(3))
+        for i in range(0, len(triangles), 3):
+            p, q, r = vertices[triangles[i]], vertices[triangles[i+1]], vertices[triangles[i+2]]
+            u = tuple(q[k]-p[k] for k in range(3))
+            w = tuple(r[k]-p[k] for k in range(3))
+            n = (u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0])
+            mid = tuple((p[k]+q[k]+r[k])/3 - centre[k] for k in range(3))
+            if sum(n[k]*mid[k] for k in range(3)) <= 0:
+                return False
+        return True
+
+    check("every cube triangle faces outward", faces_outward(cube_v, cube_t))
+
     # --- mesh volume: the reference annular shell, volume known exactly
     segments = 96
     outer, inner, height = 10.0, 8.5, 4.0
