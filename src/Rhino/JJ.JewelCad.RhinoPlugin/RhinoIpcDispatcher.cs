@@ -24,6 +24,10 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoWristwearCommandService _wristwear;
     private readonly RhinoSurfaceCommandService _surface;
     private readonly RhinoComponentCommandService _component;
+    private readonly RhinoTextCommandService _text;
+    private readonly RhinoValidationCommandService _validation;
+    private readonly RhinoMeasurementCommandService _measurement;
+    private readonly RhinoViewProjectionService _views;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -39,6 +43,10 @@ internal sealed class RhinoIpcDispatcher
         RhinoWristwearCommandService wristwear,
         RhinoSurfaceCommandService surface,
         RhinoComponentCommandService component,
+        RhinoTextCommandService text,
+        RhinoValidationCommandService validation,
+        RhinoMeasurementCommandService measurement,
+        RhinoViewProjectionService views,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -51,6 +59,10 @@ internal sealed class RhinoIpcDispatcher
         _wristwear = wristwear ?? throw new ArgumentNullException(nameof(wristwear));
         _surface = surface ?? throw new ArgumentNullException(nameof(surface));
         _component = component ?? throw new ArgumentNullException(nameof(component));
+        _text = text ?? throw new ArgumentNullException(nameof(text));
+        _validation = validation ?? throw new ArgumentNullException(nameof(validation));
+        _measurement = measurement ?? throw new ArgumentNullException(nameof(measurement));
+        _views = views ?? throw new ArgumentNullException(nameof(views));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -83,6 +95,17 @@ internal sealed class RhinoIpcDispatcher
         if (request.Operation == RhinoIpcOperations.WristwearOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.WristwearOperationsMinimumMinorVersion)
             return Failure(request, "ipc.feature.unavailable", "Typed wristwear operations require protocol minor version 7 or later.");
+        if (request.Operation == RhinoIpcOperations.ValidationOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.ValidationOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable",
+                $"Manufacturing validation requires protocol minor version {RhinoIpcOperations.ValidationOperationsMinimumMinorVersion} or later.");
+        if (request.Operation == RhinoIpcOperations.TextOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.TextOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable", "Typed text operations require protocol minor version 10 or later.");
+        if (request.Operation == RhinoIpcOperations.MeasurementOperationExecute &&
+            request.MinorVersion < RhinoIpcOperations.MeasurementOperationsMinimumMinorVersion)
+            return Failure(request, "ipc.feature.unavailable",
+                $"Measurement requires protocol minor version {RhinoIpcOperations.MeasurementOperationsMinimumMinorVersion} or later.");
         if (request.Operation == RhinoIpcOperations.ComponentOperationExecute &&
             request.MinorVersion < RhinoIpcOperations.ComponentOperationsMinimumMinorVersion)
             return Failure(request, "ipc.version.unsupported",
@@ -297,6 +320,215 @@ internal sealed class RhinoIpcDispatcher
             return Failure(request, "ipc.cancelled", "The component operation was cancelled before it started.");
         var result = _component.Execute(document, componentRequest, request.DocumentRevision);
         return Success(request, CreateResponse(document, componentResult: result));
+    }
+
+    /// <summary>
+    /// Runs a manufacturing validation.
+    ///
+    /// This is a read. It changes nothing, so it needs no approval and takes no revision before and after; the revision is
+    /// recorded on the result only so a stored report can be matched to the document state it describes. A validation
+    /// that could not run returns a failure, never an empty passing result.
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteValidation(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var validationRequest = request.Payload.Validation!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The validation was cancelled before it started.");
+
+        RhinoValidationResult? result;
+        string? error;
+        try
+        {
+            (result, error) = _validation.Execute(document, validationRequest);
+        }
+        catch (Exception exception)
+        {
+            // The inspector walks arbitrary geometry. A failure there is a failure to inspect, and must not surface as a
+            // validation that found nothing wrong.
+            _logger.LogError(new EventId(4202, "ValidationFailed"), exception,
+                "Manufacturing validation could not complete.");
+            return Failure(request, "validation.failed",
+                "The validation could not complete, so nothing is known about this design. " + exception.Message);
+        }
+
+        if (result is null)
+            return Failure(request, "validation.unavailable",
+                error ?? "The validation produced no result, so nothing is known about this design.");
+
+        return Success(request, CreateResponse(document, validationResult: result));
+    }
+
+    /// <summary>
+    /// Runs a measurement request against the live document.
+    ///
+    /// Measurement is a read, so there is no approval path and no change record. What there is, is the same discipline as
+    /// validation: a host failure is a failure to measure, never a result with no measurements that a caller could read as
+    /// "nothing to report".
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteMeasurement(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var measurementRequest = request.Payload.Measurement!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The measurement was cancelled before it started.");
+
+        RhinoMeasurementResult? result;
+        string? error;
+        try
+        {
+            (result, error) = _measurement.Execute(document, measurementRequest);
+        }
+        catch (Exception exception)
+        {
+            // The measurement service walks arbitrary geometry. A failure there is a failure to measure, and must not surface
+            // as a result containing no measurements.
+            _logger.LogError(new EventId(4302, "MeasurementDispatchFailed"), exception,
+                "A measurement request could not complete.");
+            return Failure(request, "measurement.failed",
+                "The measurement could not complete, so nothing is known about this geometry. " + exception.Message);
+        }
+
+        if (result is null)
+            return Failure(request, "measurement.unavailable",
+                error ?? "The measurement produced no result, so nothing is known about this geometry.");
+
+        return Success(request, CreateResponse(document, measurementResult: result));
+    }
+
+    /// <summary>
+    /// Runs a drawing-view request against the live document.
+    ///
+    /// A view is a read: it projects geometry and changes nothing, so there is no approval path and no change record. The
+    /// failure discipline is the same as measurement — a host failure is a failure to draw, never a result with no line work
+    /// that a caller could read as "this body has no edges".
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteView(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var viewRequest = request.Payload.View!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The view was cancelled before it started.");
+
+        // Every id is resolved before anything is projected. A request that names three bodies and one bad id is refused
+        // whole, because a view drawn from two of the three would look complete and be wrong.
+        var objects = new List<RhinoObject>(viewRequest.TargetObjectIds.Count);
+        foreach (var id in viewRequest.TargetObjectIds)
+        {
+            if (!Guid.TryParse(id, out var objectId))
+                return Failure(request, "view.request.invalid", $"'{id}' is not a Rhino object id.");
+
+            var rhinoObject = document.Objects.FindId(objectId);
+            if (rhinoObject is null)
+                return Failure(request, "view.target.missing",
+                    $"The object {id} is not in this document, so no view of it can be drawn.");
+
+            objects.Add(rhinoObject);
+        }
+
+        ViewGeometry? geometry;
+        string? error;
+        try
+        {
+            (geometry, error) = _views.Project(document, objects, viewRequest.ToDrawingViewDirection());
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(new EventId(4403, "ViewDispatchFailed"), exception, "A view request could not complete.");
+            return Failure(request, "view.failed",
+                "The view could not be produced, so nothing has been drawn. " + exception.Message);
+        }
+
+        if (geometry is null)
+            return Failure(request, "view.unavailable",
+                error ?? "The view produced no result, so nothing has been drawn.");
+
+        // The scale is chosen from the sheet area the caller gave, or 1:1 when it gave none. A view that does not fit is
+        // returned at the smallest scale with Fits=false rather than refused: the jeweller needs to see that the body exists
+        // and is too large for the sheet, not an error with nothing in it.
+        var viewResult = RhinoViewResult.FromGeometry(
+            viewRequest.Direction,
+            geometry,
+            viewRequest.AvailableWidthMillimeters,
+            viewRequest.AvailableHeightMillimeters);
+
+        return Success(request, CreateResponse(document, viewResult: viewResult));
+    }
+
+    /// <summary>
+    /// Runs a text operation.
+    ///
+    /// Approval is decided here rather than by the registry entry, because one command covers six operations and only three of
+    /// them are destructive. The check happens before the engine is called, so an unapproved engraving never reaches the
+    /// document at all.
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteText(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var textRequest = request.Payload.Text!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The text operation was cancelled before it started.");
+
+        if (textRequest.RequiresApproval && string.IsNullOrWhiteSpace(textRequest.ApprovalId))
+            return Failure(request, "text.approval.required",
+                "This text operation changes existing geometry and needs the user's approval first.");
+
+        // Captured before the engine runs: "unchanged" can only be judged against the state the client last saw, and by the
+        // time the geometry exists the revision has already moved.
+        var revisionBefore = _revisions.GetRevision(document);
+        var sequenceBefore = _revisions.GetCurrentSequence();
+
+        var result = _text.Execute(document, textRequest);
+        var resultError = result.Validate();
+        if (resultError is not null)
+        {
+            // A self-inconsistent result means the host produced something it cannot describe. Reporting it as a failure is
+            // the only honest option: committing geometry whose report is wrong is worse than refusing it.
+            _logger.LogError(new EventId(3210, "TextResultInvalid"), "Text result failed self-validation: {Error}", resultError);
+            return Failure(request, "text.result.invalid", "The text operation produced an inconsistent result and was not committed.");
+        }
+
+        if (!result.Succeeded)
+            return Failure(request, result.ErrorCode ?? "text.failed", result.ErrorMessage ?? "The text operation failed.");
+
+        RecordTextChange(document, revisionBefore, sequenceBefore, result);
+        return Success(request, CreateResponse(document, textResult: result));
+    }
+
+    /// <summary>
+    /// Records the change so the change feed reports it, exactly as the other geometry operations do.
+    ///
+    /// The record is written after the geometry is committed, because a change recorded before it happened would tell a
+    /// watching client to reload a document that has not changed yet.
+    /// </summary>
+    private void RecordTextChange(RhinoDoc document, string revisionBefore, long sequenceBefore, RhinoTextResult result)
+    {
+        var ids = new List<string>(result.CurveObjectIds);
+        foreach (var part in result.Parts) ids.Add(part.RhinoObjectId);
+
+        try
+        {
+            _revisions.RecordChangeIfUnchanged(
+                document,
+                revisionBefore,
+                sequenceBefore,
+                "text.changed",
+                ids.ToArray(),
+                incrementsRevision: true);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+        {
+            _logger.LogDebug(new EventId(3211, "TextChangeRecordFailed"), exception,
+                "The text geometry was created but the change feed could not be updated.");
+        }
     }
 
     internal IpcResponse<RhinoToolResponse> GetDocumentSnapshot(IpcEnvelope<RhinoToolRequest> request, RhinoDoc? document)
@@ -584,7 +816,11 @@ internal sealed class RhinoIpcDispatcher
         RhinoOrnamentResult? ornamentResult = null,
         RhinoWristwearResult? wristwearResult = null,
         RhinoSurfaceResult? surfaceResult = null,
-        RhinoComponentResult? componentResult = null)
+        RhinoComponentResult? componentResult = null,
+        RhinoTextResult? textResult = null,
+        RhinoValidationResult? validationResult = null,
+        RhinoMeasurementResult? measurementResult = null,
+        RhinoViewResult? viewResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -605,7 +841,11 @@ internal sealed class RhinoIpcDispatcher
             ornamentResult: ornamentResult,
             wristwearResult: wristwearResult,
             surfaceResult: surfaceResult,
-            componentResult: componentResult);
+            componentResult: componentResult,
+            textResult: textResult,
+            validationResult: validationResult,
+            measurementResult: measurementResult,
+            viewResult: viewResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -650,6 +890,15 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.WristwearOperationExecute => payload.Wristwear?.DocumentId,
         RhinoIpcOperations.SurfaceOperationExecute => payload.Surface?.DocumentId,
         RhinoIpcOperations.ComponentOperationExecute => payload.Component?.DesignId,
+        // Text, validation, measurement and view each carry their own document id. They were missing from this switch, and
+        // because the registry marks all four as requiring a document with no active-document fallback, every one of those
+        // operations would have been refused as "document unavailable" before doing any work - a request that is well formed
+        // and can never succeed. Surface looked handled because it has a case, but its request type had no DocumentId member
+        // at all, which is a compile error rather than a refusal.
+        RhinoIpcOperations.TextOperationExecute => payload.Text?.DocumentId,
+        RhinoIpcOperations.ValidationOperationExecute => payload.Validation?.DocumentId,
+        RhinoIpcOperations.MeasurementOperationExecute => payload.Measurement?.DocumentId,
+        RhinoIpcOperations.ViewOperationExecute => payload.View?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

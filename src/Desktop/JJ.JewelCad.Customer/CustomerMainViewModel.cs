@@ -129,6 +129,12 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
         _availableProviders = _modelCatalog.GetProviders();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+        ValidateDocumentCommand = new AsyncRelayCommand(ValidateDocumentAsync);
+        ValidateDocumentCommand.ExecutionFailed += (_, e) =>
+            ReportFailure(e.Exception, "The manufacturing check did not complete. Nothing is known about this model from this run.");
+        OpenValidationWorkspaceCommand = new AsyncRelayCommand(OpenValidationWorkspaceAsync);
+        OpenValidationWorkspaceCommand.ExecutionFailed += (_, e) =>
+            ReportFailure(e.Exception, "The validation workspace could not be opened.");
         RefreshCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Refresh failed. Check the Rhino connection and account configuration.");
         ConnectRhinoCommand = new AsyncRelayCommand(ConnectRhinoAsync);
         ConnectRhinoCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Rhino connection failed. Confirm Rhino 8 and the JJ-JEWEL-CAD plugin are running.");
@@ -378,6 +384,17 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public ObservableCollection<ConversationMessageViewModel> ConversationMessages => _conversationMessages;
 
     public AsyncRelayCommand RefreshCommand { get; }
+
+    /// <summary>
+    /// Runs a manufacturing validation against the active Rhino document.
+    ///
+    /// Until a runner is supplied the command refuses and says why, rather than appearing to work. A validation control that
+    /// looks enabled and then quietly does nothing is the exact fake control the project forbids.
+    /// </summary>
+    public AsyncRelayCommand ValidateDocumentCommand { get; }
+
+    /// <summary>Reveals the validation workspace: the findings list, the severity filter and the before/after comparison.</summary>
+    public AsyncRelayCommand OpenValidationWorkspaceCommand { get; }
     public AsyncRelayCommand ConnectRhinoCommand { get; }
     public AsyncRelayCommand SaveSettingsCommand { get; }
     public AsyncRelayCommand SignOutCommand { get; }
@@ -955,6 +972,20 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             new ToolItemViewModel("Regenerate gemstone", "Rebuild the managed gemstone from the current cut parameters; asks for confirmation first.", "gemstone gem regenerate rebuild", RegenerateGemstoneCommand),
             new ToolItemViewModel("Inspect gemstone", "Read the persisted gemstone component and its measured volume without changing anything.", "gemstone gem inspect volume carat", InspectGemstoneCommand),
             new ToolItemViewModel("Save to catalogue", "Save the current gemstone parameters to the local reusable catalogue.", "catalogue library stone save gem", SaveGemstoneToCatalogueCommand)
+        }, isExpanded: true),
+        new ToolCategoryViewModel("Manufacturing validation", "Inspect the model against a configured profile", new[]
+        {
+            new ToolItemViewModel(
+                "Validate current document",
+                "Runs the geometry integrity, wall thickness, clearance and setting checks against the selected profile. " +
+                "Reports what was measured, which rules ran, and what could not be checked.",
+                "validate check manufacturing wall thickness integrity profile",
+                ValidateDocumentCommand),
+            new ToolItemViewModel(
+                "Open validation workspace",
+                "Show the findings list, filter by severity, and compare the last two runs.",
+                "validation workspace findings compare before after",
+                OpenValidationWorkspaceCommand)
         }, isExpanded: true),
         new ToolCategoryViewModel("Coming soon", "Unavailable tools are shown but cannot be run", new[]
         {

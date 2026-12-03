@@ -27,6 +27,17 @@ VALIDATORS = (
     "validate_phase12.py",
     "validate_phase12_backend.py",
     "validate_phase13.py",
+    "validate_phase14.py",
+    "validate_phase15.py",
+    "validate_phase16.py",
+    # Not a static check: a Python port of the Phase 15 geometry and rules that actually executes, because there is no
+    # .NET toolchain here. It was previously kept in a gitignored scratch directory and was destroyed by an environment
+    # reset, which silently removed the only behavioural evidence the phase had. It lives here now so it runs on every
+    # repository check and cannot be lost again.
+    "mirror_phase15.py",
+    # The Phase 16 counterpart, same reasoning. Covers unit conversion, the measurement arithmetic, dimension association,
+    # annotation labels and sheet validation.
+    "mirror_phase16.py",
     "validate_project_foundation.py",
     # Not phase validators: cross-file C# checks that a per-file parse cannot
     # perform. A duplicate member across partial parts (CS0111) and a wrong
@@ -34,6 +45,11 @@ VALIDATORS = (
     # in isolation, so they are checked here.
     "check_csharp_duplicates.py",
     "check_csharp_arity.py",
+    # Also cross-file, and the third class a per-file parse cannot see: an IPC operation that is registered but cannot be
+    # dispatched. Two shipped defects were exactly that - a payload member read that no type declared (a compile error), and
+    # four operations registered as requiring a document with no route to resolve one (a well-formed request that could
+    # never succeed, refused as "document unavailable" before doing any work).
+    "check_ipc_dispatch.py",
 )
 
 

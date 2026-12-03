@@ -41,7 +41,16 @@ public sealed class IpcEnvelope<TPayload>
     }
 
     public const int CurrentMajorVersion = 1;
-    public const int CurrentMinorVersion = 9;
+
+    /// <summary>
+    /// The highest protocol minor version this build speaks. Bumped per feature: 10 added the typed text operations,
+    /// 11 added manufacturing validation.
+    ///
+    /// A client and a host negotiate the highest version both understand, so raising this is safe against an older host:
+    /// the negotiation settles on the older number and the per-operation gates then refuse only the operations the older
+    /// host genuinely cannot perform.
+    /// </summary>
+    public const int CurrentMinorVersion = 13;
 
     public int MajorVersion { get; set; }
     public int MinorVersion { get; set; }

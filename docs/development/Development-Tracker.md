@@ -74,3 +74,127 @@ The validator was itself mutation-tested: eleven defect classes were injected on
 It found twenty-plus real defects while the phase was being written — invalid enum names in four choice lists, an empty
 `Bracelet` category, seventeen controls that no renderer read, and a ring band that closed perfectly but was inside-out.
 No .NET SDK, WPF or Rhino is present, so no build, execution or geometry claim is made.
+
+## Phase 14 progress (request-specific, separate from the PDF plan)
+
+| Task | Status | Evidence | Not done |
+|---:|---|---|---|
+| T01–T05 | Source | Text engine: font parsing, counter resolution by nesting, raised/recessed/flush solids, validated closed curves, placement on planar/cylindrical/arc geometry with arc-length fidelity, nameplate sizing from measured lettering | No compile, no Rhino execution |
+| T06–T09 | Source | `text.operation.execute` at protocol minor version 10, typed request/result contracts, approval gate for destructive operations, client and host version gates | Not executed in a live session |
+| T10 | Not complete | `validate_phase14.py` passes; gaps listed below | Full sweep requires a toolchain |
+
+Gaps recorded at close: engrave/recessed paths are planar only; `ImportLogo` is refused rather than implemented; there is no
+dedicated WPF text workspace; the Phase-14 report document was not written.
+
+## Phase 15 progress (request-specific, separate from the PDF plan)
+
+**Manufacturing parameters and CAD design validation engine.** The distinguishing requirement of this phase is that four
+different claims stay separate: geometrically valid CAD, satisfying configured constraints, appearing suitable for a chosen
+manufacturing workflow, and requiring expert inspection. The engine never raises the third claim on its own, and every report
+carries a disclaimer stating what it is not.
+
+| Task | Status | Evidence | Not done |
+|---:|---|---|---|
+| T01 | Source | `Manufacturing/ValidationFinding.cs`, `ManufacturingRule.cs`, `ManufacturingProfile.cs`, `ManufacturingValidationEngine.cs`: severity/category model, versioned rules, coverage gaps, reproducibility key and digest, record of every parameter and rule version used, selection-or-document scope | No compile |
+| T02 | Source | `JewelleryMaterial.cs`: gold (yellow/white/rose by karat), silver, platinum, palladium and custom; density is unit-aware (g/cm³ in, mm³→g out); nominal-versus-certified confidence with a required source for certified figures; catalogue with plausibility screening; versioning | No supplier data available, so all 11 shipped materials are `NominalReference` |
+| T03 | Source | `StandardProfiles.cs` (6 guidance profiles), `WallThicknessAnalyser.cs`: 0.8/0.7/0.5/0.9/0.6 mm walls per category, prong diameters, clearance, channel and pavé spacing, measured-versus-limit on every finding | No `dotnet test` |
+| T04 | Source | `GeometryIntegrityInspector.cs`: open edges, non-manifold edges, degenerate triangles, self-intersections (with an honest `-1` = not checked), duplicates, signed volume, winding; `RhinoManufacturingInspector.cs` defers to `Brep.IsValid`/`Brep.IsSolid` | Safe repair with rollback is **not implemented** |
+| T05 | Source | `StoneSettingValidator.cs`: seat bearing and coverage, prong contact, bezel wall, channel depth, pavé spacing, collisions and unsupported contacts, aggregated worst-case across stones with per-feature gating | No visual markers; no representative ring/pendant/earring/bracelet test geometry |
+| T06 | Source | `WeightEstimation.cs`: model metal, gemstone (null not zero), model total, production metal, measured weight, each with a `BasisStatement`; documented formula and unit conversion | No uncertainty interval beyond the stated assumptions |
+| T07 | Source | Six `ApplicationDefault` guidance profiles; authority statements; effective dates; provenance keys; `profile.not_current` and `profile.no_rules` findings; import/export as a versioned JSON file (`ManufacturingProfileFile`) with consistency checks at import, and a registry that makes an imported profile resolvable by the host (`ManufacturingProfileRegistry`, 12 uncompiled tests) | Admin-published org profiles and customer private profiles with permissions are **not implemented** |
+| T08 | Source | `ValidationWorkspaceViewModel.cs` and `CustomerMainViewModel.Validation.cs`: findings list, severity filters, measured-versus-limit display, before/after comparison, honest unavailable state; `validation.operation.execute` at protocol minor 11 | Locate-in-Rhino and marker/highlighting are **not wired**; never rendered |
+| T09 | Not started | — | AI-assisted corrections: explain, propose, approve, allow-listed ops, revalidate, undo |
+| T10 | Not complete | This table, the validator and the test suite below | Full sweep requires a toolchain |
+
+Static: `validate_phase15.py` runs ~110 checks over the ten domain files plus the wire path and the workspace,
+including test-suite presence and the specific claim-ladder assertions. It is wired into `validate_repository.py` alongside
+the fifteen earlier phase validators and the two cross-file C# checks, all passing.
+
+Mirrored behaviour (no .NET toolchain, so these are Python ports of the C# logic, not the C# itself):
+`tools/mirror_phase15.py`, **38 checks, 0 failures**, now committed and executed by `validate_repository.py` on every run.
+It previously lived in a gitignored `.scratch/` directory and was erased by an environment reset — a measurement that cannot
+be re-run is not a measurement, so it lives in `tools/` now.
+
+Rebuilding it from scratch found a real defect, and fixing it was possible without a compiler because the Python port
+and the C# implement the same algorithm. On the reference shell the reported minimum wall **changed when only the height
+changed** — 2 mm tall read 1.499196 mm, 4 mm tall read 0.999364 mm, with a 1.5 mm wall in both. The figure tracked the cap
+thickness: samples were cast along a blend of the face and smoothed vertex normals, which on a flat cap tilts the ray down
+the body, and the perpendicular correction against the opposite flat face turns that long path into a small number. Casting
+along the face's own normal gives 1.499196 mm at every height from 2 mm to 16 mm. Three checks now guard it, and
+reintroducing the blend fails two named mirror checks and two named validator checks.
+
+Written but never compiled: 61 domain tests and 24 workspace tests. They have been reconciled member by member against the
+committed sources — every constructor, property and method they call was dumped from the source rather than assumed — but no
+compiler has seen them.
+
+The validator was mutation-tested: a consolidated sweep of **ten defect classes** injected one at a time, all **10 caught**.
+Getting there exposed three faults in the checks and the tests themselves rather than in the code they were meant to guard:
+
+- a shell-winding check that encoded the *old* buggy pattern, so reverting the fix still passed;
+- an unavailable-transport check that matched a phrase in a different method, so gutting the command into a silent no-op
+  still passed;
+- a mutation script whose replacement left the code uncompilable rather than wrong, which made a working check look broken.
+
+Each was fixed and re-verified. The sweep is now a single script so a future phase can re-run all ten in one command.
+
+## Phase 16 progress (request-specific, separate from the PDF plan)
+
+| Task | State | Evidence |
+|---|---|---|
+| T01 Measurement architecture | Source | `Measurement`, `MeasurementUnits`, `MeasurementPrecision`, `MeasurementResult`, `MeasurementSource`; 70 static checks |
+| T02 Jewellery measurements | Source | `JewelleryMeasurements` + the Rhino adapter's per-kind paths; 18 mirror checks |
+| T03 Dimensioning engine | Source | `Dimension`, `DimensionStyle`, `DimensionPlacement`, association and `Remeasure`; 18 mirror checks |
+| T04 Annotations and labels | Source | `Annotation`, `AnnotationLabels`; 10 mirror checks |
+| T05 Automatic 2D views | **Partial** | `DrawingView` exists; **no host projection**, so no view can be generated from a Brep |
+| T06 Sections and details | Domain source | `SectionPlane.CutMesh` and `TraceOutline`; 17 mirror checks. No Rhino Brep meshing path |
+| T07 Sheets and title blocks | Source | ISO A4–A1, Letter, Tabloid; orientation; margins; `TitleBlock` with every required field |
+| T08 Drawing validation and export | **Partial** | `TechnicalDrawing.Validate()` covers eleven fault kinds; **no PDF or DXF export** |
+| T09 WPF and Rhino integration | **Partial** | `RhinoMeasurementCommandService`, `measurement.operation.execute` at minor 12, `MeasurementWorkspaceViewModel`. No XAML, no AI view advice, no locate-in-Rhino |
+| T10 Sweep | Not complete | See the report |
+
+### Verification status
+
+Nothing compiled, nothing executed in Rhino. `tools/mirror_phase16.py` runs **164 checks, 0 failures** over the arithmetic;
+`tools/validate_phase16.py` runs roughly **80 static checks, 0 problems**.
+
+The API verification is stronger than previous phases and still short of verified: every Rhino geometry API used is recorded in
+`Phase-16-RhinoMeasurementApiVerification.md` with its signature read from McNeel's published OpenNURBS binding source, which is
+reachable where NuGet is not. That is signature-checked, not runtime-verified, and the document says so per row.
+
+**Two defects were found by measurement, not by reading:**
+
+- `GeometryMeasurements.PolygonArea` used a normalised vector type for the shoelace, dividing every area by the square of its
+  edge lengths. A 2 mm square reported 1 mm²; a 96-gon disc of radius 10 reported 1.54 instead of 310. Found because the
+  mirror's first run showed area = expected/4. Reintroducing it fails five named checks.
+- The annular shell fixture's cap triangles were wound inward while the walls were wound outward, so its volume came out at
+  exactly one third of the truth. A consistently wrong winding is invisible in a triangle count and shows only in the number.
+
+One unverified API was **removed rather than shipped**: `BrepEdge.EdgeIndex` appears in neither the inspected source nor
+elsewhere in this repository, and a description string is not worth a compile risk.
+
+**Four more defects were found by asking whether an IPC operation could actually run**, which is a question no validator was
+asking:
+
+- `RhinoIpcDispatcher` read `payload.Surface?.DocumentId`; `RhinoSurfaceRequest` declared no such member. That is a compile
+  error (CS1061) in Phase 13 code, invisible to seventeen phase validators because each one parses a single file.
+- Text, validation and measurement were registered as requiring a document with no active-document fallback, and the
+  dispatcher had no route to resolve one for any of them. Every such request would have been refused as "document
+  unavailable" before doing any work — a well-formed request that can never succeed. **Phase 16's own measurement engine was
+  among them.**
+- `RhinoTextRequest`, `RhinoValidationRequest` and `RhinoMeasurementRequest` had no `DocumentId` member at all.
+- During the fix, adding a `View` payload property without a constructor parameter meant a payload variant that could never be
+  set; the new checker caught it in the same change that introduced it.
+
+`tools/check_ipc_dispatch.py` now checks all three shapes permanently, and each was verified by reintroducing the defect and
+watching it fail. It joins `check_csharp_duplicates` and `check_csharp_arity` as a cross-file check in
+`validate_repository.py` — now **3 cross-file checks**.
+
+### What blocks Phase 16 sign-off
+
+1. No compile and no executed test. A single `dotnet build` on a Windows host with Rhino 8 would settle the `Brep.IsValid`
+   question and a dozen signatures at once — and would have caught the surface `DocumentId` compile error immediately.
+2. No export. PDF and DXF writers are neither in the geometry binding nor in any API this environment can inspect.
+
+Drawing view generation is **no longer a blocker**: `opennurbs_hiddenlinedrawing.cs` is in the published source and
+`RhinoViewProjectionService` is written against it. An earlier version of this tracker said that API "could not be inspected";
+that claim was asserted without searching for the file, and it was wrong.

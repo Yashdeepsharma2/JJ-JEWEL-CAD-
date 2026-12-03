@@ -74,6 +74,29 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.ComponentOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteComponent(request, document!, token)),
 
+            // Text operations require the user's approval only when they change existing geometry (engrave, emboss,
+            // regenerate), which is decided per request inside the dispatcher rather than by the command entry - a single
+            // entry cannot express "approval depends on which of six operations was asked for".
+            [RhinoIpcOperations.TextOperationExecute] = new(
+                RhinoIpcOperations.TextOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteText(request, document!, token)),
+
+            // Validation is a read-only inspection: it requires a document but never an approval, because it cannot change
+            // anything. An empty selection is answered with a result that says so rather than an error.
+            [RhinoIpcOperations.ValidationOperationExecute] = new(
+                RhinoIpcOperations.ValidationOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteValidation(request, document!, token)),
+
+            // Measurement is a read: it needs a document and never an approval, because measuring geometry cannot change it.
+            [RhinoIpcOperations.MeasurementOperationExecute] = new(
+                RhinoIpcOperations.MeasurementOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteMeasurement(request, document!, token)),
+
+            // A view is a read like measurement: it needs a document, never an approval, and cannot change geometry.
+            [RhinoIpcOperations.ViewOperationExecute] = new(
+                RhinoIpcOperations.ViewOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteView(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

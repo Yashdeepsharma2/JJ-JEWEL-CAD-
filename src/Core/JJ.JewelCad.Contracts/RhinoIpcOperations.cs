@@ -22,6 +22,20 @@ public static class RhinoIpcOperations
     public const int SurfaceOperationsMinimumMinorVersion = 8;
     public const string ComponentOperationExecute = "component.operation.execute";
     public const int ComponentOperationsMinimumMinorVersion = 9;
+    public const string TextOperationExecute = "text.operation.execute";
+    public const int TextOperationsMinimumMinorVersion = 10;
+    public const string ValidationOperationExecute = "validation.operation.execute";
+    public const int ValidationOperationsMinimumMinorVersion = 11;
+    public const string MeasurementOperationExecute = "measurement.operation.execute";
+    public const int MeasurementOperationsMinimumMinorVersion = 12;
+
+    /// <summary>
+    /// Projects a drawing view from live geometry. Minor 13, not folded into 12: a plugin built against minor 12 does not
+    /// know this operation, and claiming it does would let a new desktop talk to an old plugin and get a silent
+    /// "unsupported" for a view the user believes was drawn.
+    /// </summary>
+    public const string ViewOperationExecute = "view.operation.execute";
+    public const int ViewOperationsMinimumMinorVersion = 13;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

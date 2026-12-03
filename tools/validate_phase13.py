@@ -508,6 +508,42 @@ check("SettingDefinition.Create" in read(TEMPLATES / "SettingTemplateRenderer.cs
       "the setting renderer should build a real SettingDefinition, not a parallel one")
 
 
+# --- 11. target-framework compatibility ---------------------------------------------------------------------------
+# The Domain, Application and Contracts projects target netstandard2.0, where these APIs do not exist. A call would be a
+# compile error, and the repository already documents the same constraint in GemstoneOutline.Clamp, so this is checked
+# rather than left to a compiler that is not available in this environment.
+NETSTANDARD2_UNSUPPORTED = {
+    "Math.Clamp(": "use a local Clamp helper",
+    "Math.Clamp<": "use a local Clamp helper",
+    "MathF.": "System.MathF is not in netstandard2.0",
+    "String.Split('": "use Split(char, options) overload present in netstandard2.0",
+    "string.Contains(char": "use Contains(string) with StringComparison",
+    "System.Text.Rune": "System.Text.Rune is not in netstandard2.0",
+    "string.StartsWith(char": "use StartsWith(string, StringComparison)",
+    "string.EndsWith(char": "use EndsWith(string, StringComparison)",
+}
+for project in ("Domain", "Application", "Contracts"):
+    base = ROOT / "src" / "Core" / f"JJ.JewelCad.{project}"
+    if not base.is_dir():
+        continue
+    for path in base.rglob("*.cs"):
+        source = read(path)
+        # Ignore the explanatory comment that documents the constraint itself.
+        lines = [line for line in source.splitlines() if not line.strip().startswith("///")]
+        body = "\n".join(lines)
+        for token, advice in NETSTANDARD2_UNSUPPORTED.items():
+            if token in body:
+                FAILURES.append(
+                    f"{path.relative_to(ROOT)} uses '{token}', unavailable on netstandard2.0: {advice}")
+                globals()["CHECKS"] = CHECKS + 1
+
+# Every file in these projects must sit under a project whose TargetFramework is netstandard2.0; assert the target is
+# what the rules above assume, so a future retarget does not silently invalidate them.
+for project in ("Domain",):
+    csproj = ROOT / "src" / "Core" / f"JJ.JewelCad.{project}" / f"JJ.JewelCad.{project}.csproj"
+    check("netstandard2.0" in read(csproj), f"{project} is no longer netstandard2.0",
+          "the compatibility rules in this validator assume that target framework")
+
 # --- report --------------------------------------------------------------------------------------------------------
 print(f"Phase 13 template checks: {CHECKS} assertions")
 if FAILURES:

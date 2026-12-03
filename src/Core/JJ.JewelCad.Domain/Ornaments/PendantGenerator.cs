@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Text;
+
 namespace JJ.JewelCad.Domain;
 
 /// <summary>
@@ -41,7 +43,7 @@ public sealed class PendantGenerator : IOrnamentGenerator
             case PendantStyle.Initial:
             case PendantStyle.Name:
                 parts.Add(Body(component, outline, dimensions, configuration.RecessedCentre));
-                AddEngravedPlate(component, configuration, parts);
+                AddEngravedPlate(component, configuration, parts, issues, FontSource);
                 break;
             case PendantStyle.ReligiousSymbol:
                 parts.Add(Body(component, outline, dimensions, false));
@@ -163,12 +165,24 @@ public sealed class PendantGenerator : IOrnamentGenerator
             GeometryValidationSeverity.Information));
     }
 
-    /// <summary>An engraved plate: a recessed well whose floor carries raised strokes for the characters.</summary>
+    /// <summary>
+    /// An engraved plate: a recessed well whose floor carries the customer's initials as real letterforms.
+    ///
+    /// This replaced a placeholder that drew up to three identical vertical bars per character, which made "A" and "B"
+    /// geometrically identical and any two names indistinguishable in the metal. The lettering now comes from the same
+    /// engine the Text workspace uses, so the pendant inherits real outlines, real counters and the same validation.
+    ///
+    /// The font is supplied by the caller through <see cref="PendantGenerator.FontSource"/> for one reason: the Domain has no
+    /// font files of its own, and a domain object must not go looking on the filesystem for one. When no font is supplied the
+    /// well is built on its own and the issue list says so, which is honest - better than bars that look like letters.
+    /// </summary>
     private static void AddEngravedPlate(
-        OrnamentComponent component, PendantConfiguration configuration, List<OrnamentPart> parts)
+        OrnamentComponent component, PendantConfiguration configuration, List<OrnamentPart> parts,
+        List<GeometryValidationIssue> issues, IFontOutlineSource? font)
     {
         var dimensions = configuration.Dimensions;
         var text = (configuration.InitialText ?? "A").Trim();
+        if (text.Length == 0) text = "A";
         var plateWidth = dimensions.WidthMillimeters * 0.66d;
         var plateHeight = dimensions.HeightMillimeters * 0.44d;
         var z = dimensions.ThicknessMillimeters * 0.5d;
@@ -176,30 +190,68 @@ public sealed class PendantGenerator : IOrnamentGenerator
         parts.Add(new OrnamentPart(OrnamentPartKind.Plate, "Engraving well", component.ComponentId,
             BuildPlate(outline, z - dimensions.ThicknessMillimeters * 0.18d, z + dimensions.ThicknessMillimeters * 0.02d, 0d)));
 
-        // Raised character strokes: each character gets a bar whose width follows the character count so the text
-        // always fits inside the well instead of overflowing it.
-        var strokes = Math.Min(OrnamentPendantText.MaximumStrokesPerCharacter * text.Length,
-            OrnamentPendantText.MaximumTotalStrokes);
-        var strokeWidth = Math.Min(plateWidth * 0.8d / Math.Max(1, text.Length),
-            plateHeight * 0.55d / Math.Max(1, OrnamentPendantText.MaximumStrokesPerCharacter));
-        var index = 0;
-        for (var character = 0; character < text.Length; character++)
+        if (font is null)
         {
-            var centreX = text.Length == 1
-                ? 0d
-                : -plateWidth * 0.5d + plateWidth * (character + 0.5d) / text.Length;
-            var strokeCount = Math.Min(OrnamentPendantText.MaximumStrokesPerCharacter, strokes - index);
-            for (var stroke = 0; stroke < strokeCount; stroke++)
-            {
-                var offset = strokeCount == 1 ? 0d : (stroke - (strokeCount - 1) * 0.5d) * strokeWidth * 0.42d;
-                var bar = OrnamentMeshPrimitives.Sweep(new[]
-                {
-                    new SettingMesh.Vertex(centreX + offset, -plateHeight * 0.3d, z),
-                    new SettingMesh.Vertex(centreX + offset, plateHeight * 0.3d, z)
-                }, Math.Max(0.18d, strokeWidth * 0.09d), 8);
-                parts.Add(new OrnamentPart(OrnamentPartKind.Decorative, $"Engraved stroke {index + 1}", component.ComponentId, bar));
-                index++;
-            }
+            issues.Add(new GeometryValidationIssue("ornament.pendant.text.no_font",
+                "No font was supplied, so the initials are shown as an empty well rather than as letter shapes. Supply a "
+                + "font through PendantGenerator.FontSource to engrave real lettering.",
+                GeometryValidationSeverity.Warning));
+            return;
+        }
+
+        // The lettering is sized to fit the well with a margin, then centred on it. The size comes from the well rather than
+        // from the configuration's own dimension, so a name never overflows the plate it is engraved into.
+        var size = Math.Min(plateHeight * 0.62d, plateWidth * 0.9d / Math.Max(1, text.Length));
+        if (size < JewelleryText.MinimumSizeMillimeters)
+        {
+            issues.Add(new GeometryValidationIssue("ornament.pendant.text.too_small",
+                $"'{text}' would need to be {size:0.##} mm to fit a {plateWidth:0.##} x {plateHeight:0.##} mm well, below the " +
+                $"{JewelleryText.MinimumSizeMillimeters} mm minimum. Shorten the text or widen the pendant.",
+                GeometryValidationSeverity.Warning));
+            return;
+        }
+
+        var descriptor = new FontDescriptor(font.FaceName, "Regular", FontFamilyCategory.Serif, FontOrigin.Bundled);
+        var lettering = new JewelleryText(text, descriptor, size, alignment: TextAlignment.Centre,
+            baseline: TextBaseline.Middle);
+        var layout = TextLayoutEngine.Layout(lettering, font);
+
+        // Centre the laid-out block on the well's floor and lift it to that floor.
+        var offsetX = -(layout.MinimumX + layout.MaximumX) / 2d;
+        var offsetY = -(layout.MinimumY + layout.MaximumY) / 2d;
+        var floorZ = z - dimensions.ThicknessMillimeters * 0.18d;
+        var relief = Math.Min(dimensions.ThicknessMillimeters * 0.12d, 0.4d);
+        if (relief < TextSolidBuilder.MinimumReliefMillimeters) relief = TextSolidBuilder.MinimumReliefMillimeters;
+
+        var rebased = new TextLayout(
+            layout.Glyphs.Select(glyph => new PlacedGlyph(glyph.CodePoint, glyph.GlyphIndex,
+                glyph.X + offsetX, glyph.Y + offsetY, glyph.EmMillimeters, glyph.IsWhitespace)).ToArray(),
+            layout.WidthMillimeters, layout.HeightMillimeters,
+            layout.MinimumX + offsetX, layout.MinimumY + offsetY,
+            layout.MaximumX + offsetX, layout.MaximumY + offsetY,
+            layout.MissingCharacters, layout.Issues);
+
+        var solids = TextSolidBuilder.BuildRaised(rebased, font, relief);
+        foreach (var issue in solids.Issues)
+        {
+            if (issue.Severity == GeometryValidationSeverity.Error)
+                issues.Add(new GeometryValidationIssue(issue.Code, issue.Message, issue.Severity));
+        }
+
+        foreach (var letter in solids.Letters)
+        {
+            var lifted = letter.Mesh.Vertices
+                .Select(vertex => new SettingMesh.Vertex(vertex.X, vertex.Y, vertex.Z + floorZ))
+                .ToArray();
+            parts.Add(new OrnamentPart(OrnamentPartKind.Decorative, $"Letter {letter.Text}", component.ComponentId,
+                new SettingMesh(lifted, letter.Mesh.TriangleIndices)));
+        }
+
+        if (solids.Letters.Count == 0)
+        {
+            issues.Add(new GeometryValidationIssue("ornament.pendant.text.failed",
+                $"'{text}' produced no letter geometry, so the well is left empty.",
+                GeometryValidationSeverity.Warning));
         }
     }
 
