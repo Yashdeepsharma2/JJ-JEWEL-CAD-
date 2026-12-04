@@ -103,6 +103,12 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.MaterialOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteMaterial(request, document!, token)),
 
+            // An animation frame moves objects and is undoable as one step. It requires a document because a frame is applied to
+            // specific objects, and it requires no plan approval: nothing is manufactured by a preview.
+            [RhinoIpcOperations.AnimationOperationExecute] = new(
+                RhinoIpcOperations.AnimationOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteAnimation(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

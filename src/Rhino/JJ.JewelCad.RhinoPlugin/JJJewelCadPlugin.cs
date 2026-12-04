@@ -95,6 +95,7 @@ public sealed class JJJewelCadPlugin : PlugIn
             services.AddSingleton<RhinoMeasurementCommandService>();
             services.AddSingleton<RhinoViewProjectionService>();
             services.AddSingleton<RhinoMaterialCommandService>();
+            services.AddSingleton<RhinoAnimationCommandService>();
             services.AddSingleton<RhinoRenderCommandService>();
 
             services.AddSingleton<RhinoIpcDispatcher>();

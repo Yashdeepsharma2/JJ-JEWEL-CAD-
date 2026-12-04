@@ -43,6 +43,13 @@ public static class RhinoIpcOperations
     /// </summary>
     public const string MaterialOperationExecute = "material.operation.execute";
     public const int MaterialOperationsMinimumMinorVersion = 14;
+
+    /// <summary>
+    /// Poses, resets and captures animation frames on live geometry. Minor 15, not folded into 14: a minor-14 plugin has no
+    /// animation service and would answer "unsupported" for a request the caller believes is a frame it can see.
+    /// </summary>
+    public const string AnimationOperationExecute = "animation.operation.execute";
+    public const int AnimationOperationsMinimumMinorVersion = 15;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

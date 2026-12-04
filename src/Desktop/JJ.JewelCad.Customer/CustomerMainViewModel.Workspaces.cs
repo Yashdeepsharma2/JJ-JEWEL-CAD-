@@ -7,7 +7,10 @@ public enum CustomerWorkspace
 {
     Design = 0,
     Materials = 1,
-    Measurements = 2
+    Measurements = 2,
+
+    /// <summary>The animation workspace: sequences, playback and frame export.</summary>
+    Animation = 3
 }
 
 /// <summary>
@@ -36,11 +39,13 @@ public sealed partial class CustomerMainViewModel
             RaisePropertyChanged(nameof(IsDesignWorkspaceVisible));
             RaisePropertyChanged(nameof(IsMaterialWorkspaceVisible));
             RaisePropertyChanged(nameof(IsMeasurementWorkspaceVisible));
+            RaisePropertyChanged(nameof(IsAnimationWorkspaceVisible));
             RaisePropertyChanged(nameof(ActiveWorkspaceName));
 
             ShowDesignWorkspaceCommand.RaiseCanExecuteChanged();
             ShowMaterialWorkspaceCommand.RaiseCanExecuteChanged();
             ShowMeasurementWorkspaceCommand.RaiseCanExecuteChanged();
+            ShowAnimationWorkspaceCommand.RaiseCanExecuteChanged();
         }
     }
 
@@ -49,12 +54,14 @@ public sealed partial class CustomerMainViewModel
     {
         CustomerWorkspace.Materials => "Materials",
         CustomerWorkspace.Measurements => "Measurements",
+        CustomerWorkspace.Animation => "Animation",
         _ => "Design"
     };
 
     public bool IsDesignWorkspaceVisible => ActiveWorkspace == CustomerWorkspace.Design;
     public bool IsMaterialWorkspaceVisible => ActiveWorkspace == CustomerWorkspace.Materials;
     public bool IsMeasurementWorkspaceVisible => ActiveWorkspace == CustomerWorkspace.Measurements;
+    public bool IsAnimationWorkspaceVisible => ActiveWorkspace == CustomerWorkspace.Animation;
 
     /// <summary>Returns to the design workspace. Disabled when already there, so the button reflects the state.</summary>
     public RelayCommand ShowDesignWorkspaceCommand { get; private set; } = null!;
@@ -64,6 +71,9 @@ public sealed partial class CustomerMainViewModel
 
     /// <summary>Shows the measurement workspace.</summary>
     public RelayCommand ShowMeasurementWorkspaceCommand { get; private set; } = null!;
+
+    /// <summary>Shows the animation workspace.</summary>
+    public RelayCommand ShowAnimationWorkspaceCommand { get; private set; } = null!;
 
     /// <summary>
     /// Creates the navigation commands.
@@ -79,6 +89,8 @@ public sealed partial class CustomerMainViewModel
             () => ActiveWorkspace != CustomerWorkspace.Materials);
         ShowMeasurementWorkspaceCommand = new RelayCommand(() => ShowWorkspace(CustomerWorkspace.Measurements),
             () => ActiveWorkspace != CustomerWorkspace.Measurements);
+        ShowAnimationWorkspaceCommand = new RelayCommand(() => ShowWorkspace(CustomerWorkspace.Animation),
+            () => ActiveWorkspace != CustomerWorkspace.Animation);
     }
 
     /// <summary>Switches the centre column. Safe to call with the workspace already active.</summary>

@@ -101,7 +101,7 @@ They are therefore *authored, not verified*, and every use in Phase 17 source is
 | `Rhino.Render.RenderMaterial` | referenced from `Material.RenderMaterial` inside `#if RHINO_SDK` | SDK-gated | Not called |
 | `Rhino.Render.RenderWindow` | `src/dotnet/rhino/rhinosdkplugin.cs`, `NotifyIntermediateUpdate(RenderWindow rw)` | SDK-gated | No live render *window* is opened |
 | `RenderParams` | **zero** hits in the published binding | Absent entirely | No `RenderParams` call is authored at all |
-| `ViewCaptureSettings` / `RhinoDoc.Views` capture | `GetPrintWindow(ref ViewCaptureSettings)` in `rhinosdkget.cs`; the type itself is not in a file this check could read | Partially visible, type unread | Viewport capture is authored behind a refusal path, not claimed |
+| `ViewCaptureSettings` | `GetPrintWindow(ref ViewCaptureSettings)` in `rhinosdkget.cs`; the type itself is not in a file this check could read | Partially visible, type unread | Not used. See the correction below: the capture route that *is* verified does not need it |
 | `PhysicallyBasedMaterial` | returned by `Material.PhysicallyBased`, declared in a file not served | Declaration unread | Only touched through `IsPhysicallyBased` + `PhysicallyBased` property access; no member of it is assumed |
 | Rhino 8 *rendering plug-in* invocation (Rhino Render / Raytraced) | Not in any binding | It is a Rhino application feature, not a library type | **No code path claims to press "Render"** |
 
@@ -118,6 +118,49 @@ they have very different verification status:
 Phase 17 implements (1) completely and prepares (2) behind an explicit refusal. It does not implement a fake renderer and does
 not report success for a render it did not perform. A rendered image is only ever produced by Rhino, and this code either
 receives one from a verified host call or says it cannot.
+
+### Correction (Phase 18): viewport capture **is** available, and Phase 17 was wrong to say otherwise
+
+This document originally recorded viewport capture as unavailable. That was incorrect, and it is worth recording precisely
+because it changed a deliverable.
+
+`RhinoView` is in `src/dotnet/rhino/rhinosdkview.cs` in the published binding, and it declares:
+
+| Member | Signature | Verified at |
+|---|---|---|
+| `CaptureToBitmap()` | `public System.Drawing.Bitmap CaptureToBitmap()` | `rhinosdkview.cs:310` |
+| `CaptureToBitmap(Size)` | `public System.Drawing.Bitmap CaptureToBitmap(System.Drawing.Size size)` | `rhinosdkview.cs:321` |
+| `CaptureToBitmap(Size, bool, bool, bool)` | portal size plus grid/axes flags | `rhinosdkview.cs:344` |
+| `CaptureToBitmap(Size, DisplayModeDescription)` | sized capture through a named display mode | `rhinosdkview.cs:384` |
+| `CaptureToBitmap(Size, DisplayPipelineAttributes)` | sized capture with explicit pipeline attributes | `rhinosdkview.cs:412` |
+| `Redraw()` | `public void Redraw()` | `rhinosdkview.cs:190` |
+| `ActiveViewport` | `public virtual RhinoViewport ActiveViewport` | `rhinosdkview.cs:488` |
+
+and `RhinoViewport` (`src/dotnet/rhino/rhinosdkviewport.cs`) declares the camera setters:
+
+| Member | Signature | Verified at |
+|---|---|---|
+| `SetCameraLocation` | `public void SetCameraLocation(Point3d cameraLocation, bool updateTargetLocation)` | `rhinosdkviewport.cs:430` |
+| `SetCameraTarget` | `public void SetCameraTarget(Point3d targetLocation, bool updateCameraLocation)` | `rhinosdkviewport.cs:390` |
+| `SetCameraLocations` | `public void SetCameraLocations(Point3d targetLocation, Point3d cameraLocation)` | `rhinosdkviewport.cs:405` |
+| `CameraLocation` / `CameraTarget` / `CameraUp` / `CameraAngle` | getters | `rhinosdkviewport.cs:1506 / 356 / 1535 / 333` |
+
+**What this means.** A camera animation can be *previewed in the genuine Rhino viewport* (set camera, redraw) and a frame can be
+*captured to a bitmap*, then encoded to PNG. That is exactly the frame-by-frame path an image-sequence export needs, and it was
+available in Phase 17 all along.
+
+**What is still not verified.** `CaptureToBitmap` returns `System.Drawing.Bitmap`, so a PNG encoder is ours to supply rather than
+Rhino's. The `DisplayModeDescription` overload needs a display mode that this binding does not let us enumerate, so the sized
+overload without a mode is the one used. And none of this has been *executed* — it is signature-verified from published source,
+which is a weaker claim than a run, and Phase 18 records it as such.
+
+**Why the error happened.** The Phase 17 check searched for `ViewCaptureSettings` and `RenderWindow`, found neither in a readable
+form, and generalised from that to "viewport capture is unavailable" without searching for the capture method itself. The lesson
+is the same one Phase 16 recorded about the hidden-line API: *"we cannot do this" is a claim that needs the same checking as any
+other*, and this document made that mistake twice. The search that would have found it — `CaptureToBitmap` against the published
+repo — takes one query.
+
+---
 
 ## 6. Persistence strategy, and why user strings
 
@@ -168,5 +211,5 @@ bundled HDR without re-reading this paragraph.
 | `Rhino.Render.*` (RDK, RenderMaterial, RenderWindow) | **Not available** — SDK-gated |
 | `RenderParams` | **Absent** from the published binding |
 | Live render job start / progress / cancel | **Not available** — application feature, not a library type |
-| Viewport capture | **Authored behind a refusal** |
+| Viewport capture | **Signature-verified in Phase 18** — `RhinoView.CaptureToBitmap`, `Redraw`, `RhinoViewport.SetCameraLocation/Target`. Phase 17 wrongly recorded this as unavailable; see the correction in §5 |
 | Anything executed | **Nothing.** No Rhino 8, no .NET SDK in this environment |

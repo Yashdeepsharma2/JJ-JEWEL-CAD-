@@ -29,6 +29,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoMeasurementCommandService _measurement;
     private readonly RhinoViewProjectionService _views;
     private readonly RhinoMaterialCommandService _materials;
+    private readonly RhinoAnimationCommandService _animation;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -49,6 +50,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoMeasurementCommandService measurement,
         RhinoViewProjectionService views,
         RhinoMaterialCommandService materials,
+        RhinoAnimationCommandService animation,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -66,6 +68,7 @@ internal sealed class RhinoIpcDispatcher
         _measurement = measurement ?? throw new ArgumentNullException(nameof(measurement));
         _views = views ?? throw new ArgumentNullException(nameof(views));
         _materials = materials ?? throw new ArgumentNullException(nameof(materials));
+        _animation = animation ?? throw new ArgumentNullException(nameof(animation));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -439,6 +442,40 @@ internal sealed class RhinoIpcDispatcher
                 error ?? "The material operation produced no result, so nothing is claimed.");
 
         return Success(request, CreateResponse(document, materialResult: result));
+    }
+
+    /// <summary>
+    /// Runs an animation request against the live document.
+    ///
+    /// <para>Poses are applied to object frames, which move a display without touching geometry, and every request runs inside a
+    /// single undo record so a preview is one undo step. A partial application is returned as a result with refusals rather than as
+    /// an error, because "nine of ten objects moved" is information the caller needs — but the response is never a silent success
+    /// with nothing moved, since the service refuses that itself.</para>
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteAnimation(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var animationRequest = request.Payload.Animation!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The animation operation was cancelled before it started.");
+
+        RhinoAnimationResult result;
+        try
+        {
+            result = _animation.Execute(document, animationRequest, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(new EventId(4504, "AnimationDispatchFailed"), exception,
+                "An animation request could not complete.");
+            return Failure(request, "animation.failed",
+                "The animation operation could not complete. Any objects posed before the failure are in one undo step in Rhino, " +
+                "so the document can be put back. " + exception.Message);
+        }
+
+        return Success(request, CreateResponse(document, animationResult: result));
     }
 
     /// <summary>
@@ -862,7 +899,8 @@ internal sealed class RhinoIpcDispatcher
         RhinoValidationResult? validationResult = null,
         RhinoMeasurementResult? measurementResult = null,
         RhinoViewResult? viewResult = null,
-        RhinoMaterialResult? materialResult = null)
+        RhinoMaterialResult? materialResult = null,
+        RhinoAnimationResult? animationResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -888,7 +926,8 @@ internal sealed class RhinoIpcDispatcher
             validationResult: validationResult,
             measurementResult: measurementResult,
             viewResult: viewResult,
-            materialResult: materialResult);
+            materialResult: materialResult,
+            animationResult: animationResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -943,6 +982,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.MeasurementOperationExecute => payload.Measurement?.DocumentId,
         RhinoIpcOperations.ViewOperationExecute => payload.View?.DocumentId,
         RhinoIpcOperations.MaterialOperationExecute => payload.Material?.DocumentId,
+        RhinoIpcOperations.AnimationOperationExecute => payload.Animation?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

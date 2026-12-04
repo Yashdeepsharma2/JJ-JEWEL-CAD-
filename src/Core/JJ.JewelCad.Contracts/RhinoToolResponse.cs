@@ -28,7 +28,8 @@ public sealed class RhinoToolResponse
         RhinoValidationResult? validationResult = null,
         RhinoMeasurementResult? measurementResult = null,
         RhinoViewResult? viewResult = null,
-        RhinoMaterialResult? materialResult = null)
+        RhinoMaterialResult? materialResult = null,
+        RhinoAnimationResult? animationResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -55,6 +56,7 @@ public sealed class RhinoToolResponse
         MeasurementResult = measurementResult;
         ViewResult = viewResult;
         MaterialResult = materialResult;
+        AnimationResult = animationResult;
     }
 
     public string? DocumentId { get; }
@@ -94,4 +96,12 @@ public sealed class RhinoToolResponse
 
     /// <summary>What the document holds after a material operation.</summary>
     public RhinoMaterialResult? MaterialResult { get; }
+
+    /// <summary>
+    /// What an animation operation did: which objects it moved, which it refused, and where a captured frame was written.
+    ///
+    /// Present only for an animation request. A caller that gets null here and asked for an animation should treat that as a
+    /// failure, not as an animation that applied to nothing.
+    /// </summary>
+    public RhinoAnimationResult? AnimationResult { get; }
 }

@@ -190,6 +190,7 @@ def check_document_routes(operations: dict[str, tuple[bool, bool, str]], routed:
         "MeasurementOperationExecute": "Measurement",
         "ViewOperationExecute": "View",
         "MaterialOperationExecute": "Material",
+        "AnimationOperationExecute": "Animation",
         "ObjectsList": "ObjectQuery",
         "ObjectInspect": "ObjectQuery",
         "SelectionGet": "Selection",
