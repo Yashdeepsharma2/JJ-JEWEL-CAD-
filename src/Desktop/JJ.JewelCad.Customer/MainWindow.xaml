@@ -44,6 +44,9 @@
         <KeyBinding Key="K" Modifiers="Control" Command="{x:Static ApplicationCommands.Find}" />
         <KeyBinding Key="D1" Modifiers="Control" Command="{Binding ToggleToolsPanelCommand}" />
         <KeyBinding Key="D2" Modifiers="Control" Command="{Binding ToggleAiPanelCommand}" />
+        <KeyBinding Key="D3" Modifiers="Control" Command="{Binding ShowMaterialWorkspaceCommand}" />
+        <KeyBinding Key="D4" Modifiers="Control" Command="{Binding ShowMeasurementWorkspaceCommand}" />
+        <KeyBinding Key="D5" Modifiers="Control" Command="{Binding ShowDesignWorkspaceCommand}" />
     </Window.InputBindings>
     <Window.CommandBindings>
         <CommandBinding Command="{x:Static ApplicationCommands.Find}"
@@ -138,6 +141,13 @@
                             ToolTip="Send a consented brief to the selected provider (Ctrl+Enter)" />
                     <Button Content="AI Workspace" Command="{Binding ToggleAiPanelCommand}"
                             Style="{StaticResource ToolbarButton}" ToolTip="Show or hide the AI plan workspace (Ctrl+2)" />
+                    <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="8,6" />
+                    <Button Content="Design" Command="{Binding ShowDesignWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Return to the design workspace (Ctrl+5)" />
+                    <Button Content="Materials" Command="{Binding ShowMaterialWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Browse materials and approve an assignment (Ctrl+3)" />
+                    <Button Content="Measurements" Command="{Binding ShowMeasurementWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Measure the Rhino selection (Ctrl+4)" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="THEME" Style="{StaticResource EyebrowText}" VerticalAlignment="Center" Margin="0,0,7,0" />
@@ -2673,30 +2683,18 @@
                             </StackPanel>
                         </Border>
 
-                        <!--
-                            MATERIALS AND MEASUREMENTS.
-                            Both are full workspaces rather than inline cards, so the shell hosts them directly. Each view is
-                            bound to its own view model and every control in it is live; nothing here is a preview of a feature
-                            that does not exist.
-                        -->
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0">
-                            <StackPanel>
-                                <TextBlock Text="MATERIALS" Style="{StaticResource EyebrowText}" Margin="16,14,16,0" />
-                                <TextBlock Text="Browse the appearance library, prepare an assignment, and approve it. A material changes how the piece is shown; it never changes the geometry the workshop cuts."
-                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="16,4,16,10" />
-                                <local:MaterialWorkspaceView DataContext="{Binding MaterialWorkspace}" Height="560" />
-                            </StackPanel>
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Height="600"
+                                Visibility="{Binding IsMaterialWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                            <local:MaterialWorkspaceView DataContext="{Binding MaterialWorkspace}" />
                         </Border>
 
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0">
-                            <StackPanel>
-                                <TextBlock Text="MEASUREMENTS" Style="{StaticResource EyebrowText}" Margin="16,14,16,0" />
-                                <TextBlock Text="Measure the selection in Rhino. Every figure carries the method that produced it and how certain it is; a figure that could not be taken is listed with the reason."
-                                           Style="{StaticResource MutedText}" FontSize="11" TextWrapping="Wrap" Margin="16,4,16,10" />
-                                <local:MeasurementWorkspaceView DataContext="{Binding MeasurementWorkspace}" Height="420" />
-                            </StackPanel>
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Height="600"
+                                Visibility="{Binding IsMeasurementWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                            <local:MeasurementWorkspaceView DataContext="{Binding MeasurementWorkspace}" />
                         </Border>
                     </StackPanel>
                     </ScrollViewer>

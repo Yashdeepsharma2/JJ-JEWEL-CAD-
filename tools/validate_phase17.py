@@ -578,6 +578,24 @@ check("every workspace view is referenced by the shell",
       all(f"local:{name}" in shell for name in views),
       "orphaned views: " + ", ".join(name for name in views if f"local:{name}" not in shell))
 
+# Navigation: a workspace the user can reach with one click, and a state model that cannot be invalid.
+navigation = read(DESKTOP / "CustomerMainViewModel.Workspaces.cs")
+check("the shell can switch to the material and measurement workspaces",
+      "ShowMaterialWorkspaceCommand" in navigation and "ShowMeasurementWorkspaceCommand" in navigation,
+      "a complete workspace with no way to open it is indistinguishable from one never written")
+check("the switcher is one enum, not three flags",
+      "enum CustomerWorkspace" in navigation and "ActiveWorkspace ==" in navigation,
+      "three booleans admit 'two visible' and 'none visible'; one property cannot")
+check("the switcher is keyboard reachable",
+      'Key="D3"' in shell and 'Key="D4"' in shell)
+check("the toolbar exposes each workspace",
+      'Content="Materials"' in shell and 'Content="Measurements"' in shell and 'Content="Design"' in shell)
+check("switching is initialised in the constructor before any binding reads it",
+      "InitialiseWorkspaceNavigation();" in read(DESKTOP / "CustomerMainViewModel.cs"),
+      "a command left null at construction is a button that throws on first click")
+check("the active workspace's name is available for status and automation",
+      "ActiveWorkspaceName" in navigation)
+
 # The measurement workspace's own contract: a filter command and a working cancel.
 measurement_vm = read(DESKTOP / "MeasurementWorkspaceViewModel.cs")
 check("the measurement workspace has a working certainty filter command",
