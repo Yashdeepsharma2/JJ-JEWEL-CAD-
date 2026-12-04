@@ -32,6 +32,11 @@ public sealed class MeasurementWorkspaceViewModel : ObservableObject
         _measure = measure;
         _reportError = reportError;
         MeasureSelectionCommand = new AsyncRelayCommand(MeasureSelectionAsync, () => CanMeasure);
+
+        // Filtering is a display concern, so a command that cycles it is honest: it changes which rows are listed and nothing
+        // else. The result summary keeps counting every figure including the hidden ones.
+        CycleCertaintyFilterCommand = new RelayCommand(CycleCertaintyFilter, () => HasResult);
+        CancelMeasurementCommand = new RelayCommand(MeasureSelectionCommand.Cancel, () => MeasureSelectionCommand.CanCancel);
     }
 
     /// <summary>The measurements from the most recent run, filtered for display.</summary>
@@ -41,6 +46,12 @@ public sealed class MeasurementWorkspaceViewModel : ObservableObject
     public ObservableCollection<MeasurementRefusalViewModel> Refusals { get; } = new();
 
     public AsyncRelayCommand MeasureSelectionCommand { get; }
+
+    /// <summary>Cycles which figures are listed, by certainty.</summary>
+    public RelayCommand CycleCertaintyFilterCommand { get; }
+
+    /// <summary>Cancels a measurement in progress. Only enabled while one is running.</summary>
+    public RelayCommand CancelMeasurementCommand { get; }
 
     /// <summary>The run itself, including the figures hidden by the filter.</summary>
     public MeasurementRunViewModel? Current
@@ -66,6 +77,10 @@ public sealed class MeasurementWorkspaceViewModel : ObservableObject
             if (!SetProperty(ref _isMeasuring, value)) return;
             RaisePropertyChanged(nameof(CanMeasure));
             MeasureSelectionCommand.RaiseCanExecuteChanged();
+
+            // Cancel becomes available the moment a run starts and unavailable the moment it ends. Without this the button
+            // would appear during a measurement but stay disabled, which is the fake-control shape.
+            CancelMeasurementCommand.RaiseCanExecuteChanged();
         }
     }
 
@@ -101,8 +116,28 @@ public sealed class MeasurementWorkspaceViewModel : ObservableObject
         set
         {
             if (!SetProperty(ref _certaintyFilter, value)) return;
+            RaisePropertyChanged(nameof(CertaintyFilterLabel));
             ApplyFilter();
         }
+    }
+
+    /// <summary>The filter button's caption, which names the state rather than the next action so it reads as a setting.</summary>
+    public string CertaintyFilterLabel => CertaintyFilter switch
+    {
+        MeasurementCertaintyFilter.ExactOnly => "Showing exact only",
+        MeasurementCertaintyFilter.ApproximateOnly => "Showing approximate only",
+        _ => "Showing all"
+    };
+
+    /// <summary>Advances the filter. Pure display state: it never changes a figure or the result itself.</summary>
+    public void CycleCertaintyFilter()
+    {
+        CertaintyFilter = CertaintyFilter switch
+        {
+            MeasurementCertaintyFilter.All => MeasurementCertaintyFilter.ExactOnly,
+            MeasurementCertaintyFilter.ExactOnly => MeasurementCertaintyFilter.ApproximateOnly,
+            _ => MeasurementCertaintyFilter.All
+        };
     }
 
     /// <summary>True when a transport is connected and the workspace can measure.</summary>

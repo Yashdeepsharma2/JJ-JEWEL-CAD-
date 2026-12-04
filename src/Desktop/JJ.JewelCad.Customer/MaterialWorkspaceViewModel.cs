@@ -104,7 +104,6 @@ public sealed class MaterialWorkspaceViewModel : ObservableObject
         _apply = apply;
 
         RefreshCommand = new RelayCommand(() => Refresh());
-        SelectCommand = new RelayCommand(Select, () => Selected is not null);
         DuplicateCommand = new RelayCommand(Duplicate, () => Selected is not null);
         // Enabled whenever a material is chosen, even with no targets yet. A disabled button explains nothing; pressing it with
         // no selection in Rhino should say what to do, which is what PrepareAssignment does.
@@ -131,7 +130,6 @@ public sealed class MaterialWorkspaceViewModel : ObservableObject
     public ObservableCollection<string> TargetObjectIds { get; } = new();
 
     public RelayCommand RefreshCommand { get; }
-    public RelayCommand SelectCommand { get; }
     public RelayCommand DuplicateCommand { get; }
     public RelayCommand AssignCommand { get; }
     public AsyncRelayCommand ApprovePendingCommand { get; }
@@ -287,12 +285,6 @@ public sealed class MaterialWorkspaceViewModel : ObservableObject
     {
         var match = Presets.FirstOrDefault(row => string.Equals(row.Id, appearanceId, StringComparison.OrdinalIgnoreCase));
         if (match is not null) Selected = match;
-    }
-
-    private void Select()
-    {
-        // Selection is set by the view binding; this command exists so keyboard activation behaves the same as a click.
-        if (Selected is not null) StatusMessage = $"{Selected.Name} selected.";
     }
 
     /// <summary>
@@ -495,7 +487,6 @@ public sealed class MaterialWorkspaceViewModel : ObservableObject
 
     private void RaiseCommands()
     {
-        SelectCommand.RaiseCanExecuteChanged();
         DuplicateCommand.RaiseCanExecuteChanged();
         AssignCommand.RaiseCanExecuteChanged();
         ApprovePendingCommand.RaiseCanExecuteChanged();

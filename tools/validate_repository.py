@@ -55,6 +55,9 @@ VALIDATORS = (
     # four operations registered as requiring a document with no route to resolve one (a well-formed request that could
     # never succeed, refused as "document unavailable" before doing any work).
     "check_ipc_dispatch.py",
+    # The fourth cross-file class: a command whose handler never leaves its own status text. It compiles, it binds, it enables,
+    # and it reports success - which is exactly why a static per-file parse cannot see it and why the brief forbids it.
+    "check_command_handlers.py",
 )
 
 

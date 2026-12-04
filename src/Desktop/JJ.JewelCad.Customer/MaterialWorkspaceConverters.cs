@@ -49,3 +49,26 @@ public sealed class ZeroToVisibleConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException("The empty-state converter is one-way.");
 }
+
+/// <summary>
+/// Visible when true, collapsed when false — or the reverse when the parameter is "Invert".
+///
+/// WPF's built-in <see cref="BooleanToVisibilityConverter"/> cannot invert, and "show this panel when there is no result" is
+/// half the empty states in a workspace. This exists so that a value-to-visibility binding never needs a second property on the
+/// view model purely to be negated.
+/// </summary>
+public sealed class BoolToVisibilityConverter : IValueConverter
+{
+    public static BoolToVisibilityConverter Instance { get; } = new();
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var flag = value is true;
+        if (parameter is string text && text.Equals("Invert", StringComparison.OrdinalIgnoreCase)) flag = !flag;
+
+        return flag ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException("Visibility is one-way.");
+}

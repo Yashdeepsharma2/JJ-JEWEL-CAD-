@@ -547,6 +547,54 @@ check("every rig is a three-light setup or a stated exception",
       presentation.count("LightRole.Key") >= 3,
       "a single key light leaves a black side and reads as a modelling error")
 
+# ================================================== group 11: the workspaces are reachable, not just written
+
+print("\n=== a view nothing hosts is not a feature ===")
+
+shell = read(DESKTOP / "MainWindow.xaml")
+main_material = read(DESKTOP / "CustomerMainViewModel.Material.cs")
+main_measurement = read(DESKTOP / "CustomerMainViewModel.Measurement.cs")
+
+# A UserControl that compiles but appears in no window is dead code, and Phase 16's report recorded exactly that gap.
+for view, owner_property in (("MaterialWorkspaceView", "MaterialWorkspace"), ("MeasurementWorkspaceView", "MeasurementWorkspace")):
+    check(f"{view} is hosted by the shell",
+          f"local:{view}" in shell,
+          "a view the shell never instantiates cannot be seen by a user")
+    check(f"{view}'s data context is bound to a real property",
+          f'DataContext="{{Binding {owner_property}}}"' in shell)
+
+check("the material workspace is owned by the main view model",
+      "public MaterialWorkspaceViewModel MaterialWorkspace =>" in main_material)
+check("the measurement workspace is owned by the main view model",
+      "public MeasurementWorkspaceViewModel MeasurementWorkspace =>" in main_measurement)
+check("both workspaces have an injected transport rather than a fabricated one",
+      "AttachMaterialTransport" in main_material and "AttachMeasurementTransport" in main_measurement)
+check("a missing transport is reported, never simulated",
+      "no Rhino transport is connected" in main_material and "no Rhino transport is connected" in main_measurement)
+
+# Every view file in the desktop project must be referenced by the shell, so the next one cannot be orphaned either.
+views = sorted(path.stem for path in DESKTOP.glob("*WorkspaceView.xaml"))
+check("every workspace view is referenced by the shell",
+      all(f"local:{name}" in shell for name in views),
+      "orphaned views: " + ", ".join(name for name in views if f"local:{name}" not in shell))
+
+# The measurement workspace's own contract: a filter command and a working cancel.
+measurement_vm = read(DESKTOP / "MeasurementWorkspaceViewModel.cs")
+check("the measurement workspace has a working certainty filter command",
+      "CycleCertaintyFilterCommand" in measurement_vm and "public void CycleCertaintyFilter()" in measurement_vm)
+check("the measurement filter names its state rather than its next action",
+      "CertaintyFilterLabel" in measurement_vm,
+      "a button whose text changes meaning mid-cycle is ambiguous")
+check("cancel is enabled only while a measurement runs",
+      "CancelMeasurementCommand.RaiseCanExecuteChanged();" in measurement_vm)
+check("a null measurement is not reported as zero",
+      "this is not a result of zero" in measurement_vm)
+
+measurement_view = read(DESKTOP / "MeasurementWorkspaceView.xaml")
+check("refusals are shown before results, not hidden behind a tab",
+      measurement_view.index("NOT MEASURED") < measurement_view.index("RESULT"),
+      "a figure that could not be taken matters more than one that could")
+
 # ================================================================== summary
 
 print()
