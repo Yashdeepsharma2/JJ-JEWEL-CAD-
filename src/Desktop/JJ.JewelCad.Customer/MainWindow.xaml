@@ -48,6 +48,7 @@
         <KeyBinding Key="D4" Modifiers="Control" Command="{Binding ShowMeasurementWorkspaceCommand}" />
         <KeyBinding Key="D6" Modifiers="Control" Command="{Binding ShowAnimationWorkspaceCommand}" />
         <KeyBinding Key="D7" Modifiers="Control" Command="{Binding ShowRenderingWorkspaceCommand}" />
+        <KeyBinding Key="D8" Modifiers="Control" Command="{Binding ShowExportWorkspaceCommand}" />
         <KeyBinding Key="D5" Modifiers="Control" Command="{Binding ShowDesignWorkspaceCommand}" />
     </Window.InputBindings>
     <Window.CommandBindings>
@@ -152,6 +153,7 @@
                             Style="{StaticResource ToolbarButton}" ToolTip="Measure the Rhino selection (Ctrl+4)" />
                     <Button Content="Animation" Command="{Binding ShowAnimationWorkspaceCommand}"
                             Style="{StaticResource ToolbarButton}" ToolTip="Build and export a presentation sequence (Ctrl+6)" />
+                    <Button Content="Export" Command="{Binding ShowExportWorkspaceCommand}" />
                     <Button Content="Rendering" Command="{Binding ShowRenderingWorkspaceCommand}"
                             Style="{StaticResource ToolbarButton}" ToolTip="Build a studio scene, light it and render it to an image (Ctrl+7)" />
                 </StackPanel>
@@ -2715,6 +2717,7 @@
                                 Height="760"
                                 Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
                             <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
+                            <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
                         </Border>
                     </StackPanel>
                     </ScrollViewer>

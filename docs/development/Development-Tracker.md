@@ -241,3 +241,33 @@ Raytraced engine render. Only the capture path was verifiable from McNeel's publ
 
 **Refused, with the reason in the code:** depth of field, sample counts, denoising, exposure, bloom, EXR, WebP, HDR, video, and
 per-light throw masks. None is on the inspected capture path, so none is offered.
+
+## Phase 20 progress (request-specific, separate from the PDF plan)
+
+Export, format interoperability and manufacturing validation. A new `Domain/Export/` namespace: twelve formats' worth of catalogue with a
+support state that starts `Unknown`, requests whose path and extension must agree by construction, an outcome type that cannot report
+completion without a file, a format matrix whose every row is evidence rather than a constant, mesh preparation in the three terms a casting
+service quotes, five-valued manufacturing findings, a profile library where provenance is required, a build layout that refuses to call itself
+slicing, a typed AI export plan with no script and no path, and a production package that cannot carry a secret.
+
+The host exports through `Export`/`ExportSelected` and **never** `SaveAs`, because every `SaveAs` overload sets `UpdateDocumentPath = true`
+and repoints the open document at the export — after which a Ctrl+S writes the model into the STL. Files are read back from the file system
+after writing; a return value of `true` from Rhino is not treated as a file.
+
+The WPF export workspace is reachable from the shell toolbar and Ctrl+8.
+
+**Status: `IMPLEMENTED BUT NOT FULLY VERIFIED`.** Every task has real code and none has been executed. `validate_phase20.py` runs 101
+static checks; there is no mirror for this phase, because the arithmetic that would be mirrored — a path, a byte count, a bounding box — is
+Rhino's to perform and a Python port of it would prove nothing about the host.
+
+**Not completed: actual exports.** The brief requires real files in each format, opened and checked. No Rhino here means nothing has been
+written. Phase-20-Report §6 lists what is unproven; the API record §6 lists the five checks to run first on a machine that has one.
+
+**Two corrections worth carrying forward.** An earlier pass concluded from the *Python* binding that `MeshingParameters` had no chord-height
+and no maximum-edge-length control. It was wrong: `Tolerance` **is** chord height, and `MaximumEdgeLength` and `RefineAngleInDegrees` both
+exist. The Python binder is a partial surface and absence from it means nothing until the C# is read. Nine other members that looked
+plausible — `Intersection.MeshRay`, `BoundingBox.Empty`, `MeshFace.Center()`, `RhinoDoc.FileVersion` and five more — do not exist and were
+caught before they shipped.
+
+**Refused, with the reason in the code:** slicing, printer-ready jobs, STL exporter option keys, a public file-type catalogue, PDF drawing
+export, self-intersection testing, stone-seat clearance, prong strength, and any claim that a geometric check is a manufacturing approval.

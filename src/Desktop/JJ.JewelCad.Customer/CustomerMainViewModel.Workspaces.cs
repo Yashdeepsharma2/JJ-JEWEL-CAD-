@@ -13,7 +13,10 @@ public enum CustomerWorkspace
     Animation = 3,
 
     /// <summary>The rendering workspace: studio scenes, lighting, the render queue and image export.</summary>
-    Rendering = 4
+    Rendering = 4,
+
+    /// <summary>The export and manufacturing workspace: format evidence, file export, mesh and process validation.</summary>
+    Export = 5
 }
 
 /// <summary>
@@ -51,6 +54,7 @@ public sealed partial class CustomerMainViewModel
             ShowMeasurementWorkspaceCommand.RaiseCanExecuteChanged();
             ShowAnimationWorkspaceCommand.RaiseCanExecuteChanged();
             ShowRenderingWorkspaceCommand.RaiseCanExecuteChanged();
+            ShowExportWorkspaceCommand.RaiseCanExecuteChanged();
         }
     }
 
@@ -85,6 +89,9 @@ public sealed partial class CustomerMainViewModel
     /// <summary>Shows the rendering workspace.</summary>
     public RelayCommand ShowRenderingWorkspaceCommand { get; private set; } = null!;
 
+    /// <summary>Shows the export and manufacturing workspace.</summary>
+    public RelayCommand ShowExportWorkspaceCommand { get; private set; } = null!;
+
     /// <summary>
     /// Creates the navigation commands.
     ///
@@ -103,6 +110,8 @@ public sealed partial class CustomerMainViewModel
             () => ActiveWorkspace != CustomerWorkspace.Animation);
         ShowRenderingWorkspaceCommand = new RelayCommand(() => ShowWorkspace(CustomerWorkspace.Rendering),
             () => ActiveWorkspace != CustomerWorkspace.Rendering);
+        ShowExportWorkspaceCommand = new RelayCommand(() => ShowWorkspace(CustomerWorkspace.Export),
+            () => ActiveWorkspace != CustomerWorkspace.Export);
     }
 
     /// <summary>Switches the centre column. Safe to call with the workspace already active.</summary>
