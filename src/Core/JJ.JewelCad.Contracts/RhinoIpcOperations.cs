@@ -50,6 +50,13 @@ public static class RhinoIpcOperations
     /// </summary>
     public const string AnimationOperationExecute = "animation.operation.execute";
     public const int AnimationOperationsMinimumMinorVersion = 15;
+
+    /// <summary>
+    /// Applies studio lighting and captures the viewport. Minor 16, not folded into 15: a minor-15 plugin has no render scene service and
+    /// would answer "unsupported" for a request the caller believes is a picture it can open.
+    /// </summary>
+    public const string RenderOperationExecute = "render.operation.execute";
+    public const int RenderOperationsMinimumMinorVersion = 16;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

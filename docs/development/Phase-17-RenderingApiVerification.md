@@ -160,6 +160,41 @@ is the same one Phase 16 recorded about the hidden-line API: *"we cannot do this
 other*, and this document made that mistake twice. The search that would have found it — `CaptureToBitmap` against the published
 repo — takes one query.
 
+### Correction (Phase 19): render settings, lights and masking **are** available
+
+§5 generalised a second time, and this correction supersedes it in three places. The rule from the previous correction applied
+and was not applied: a claim that something is absent needs the same evidence as a claim that it is present.
+
+| §5 claim | Status after Phase 19 | Evidence |
+|---|---|---|
+| `RenderParams` absent, so no render settings can be set | **Superseded.** `RhinoDoc.RenderSettings` is declared and readable. | `rhinosdkdoc.cs`: `public RenderSettings RenderSettings { get; set; }`. `Rhino.Render.RenderSettings` declares `TransparentBackground`, `ShadowmapLevel`, `ScaleBackgroundToFit`, `GroundPlane`, `Sun`, `Skylight`, `SafeFrame`, `RenderChannels`, `LinearWorkflow` and `Dithering`. |
+| No way to control the scene's lighting | **Superseded.** A document's lights are a first-class table. | `rhinosdkdoc.cs`: `public LightTable Lights`. `LightTable`: `Add(Geometry.Light)`→`int`, `Modify`, `Delete(int, bool)`, `Find(Guid, bool)`→`int`, `FindIndex(int)`, `Count`, `Sun`, `Skylight`. |
+| No masking or per-object inclusion | **Superseded for channels.** `RenderChannels.Mode` and `CustomList` exist. | Verified in the same `RenderSettings` declaration. What is *not* verified is per-light throwing masks; see below. |
+
+**What this unblocks.** Phase 19 applies a studio's lights to the document, sets the ground plane and skylight, and captures the
+viewport. That is real scene configuration on real geometry, and it is why `RhinoRenderCommandService`'s blanket refusal is now
+narrower than it claims.
+
+**What remains genuinely absent**, and is therefore refused rather than offered:
+
+| Still absent | Consequence |
+|---|---|
+| Depth of field / focus control | No focal distance or aperture member was found on `RhinoViewport`. A DOF control would be a number nothing reads. |
+| Sample count, ray-tracing depth, denoising | No such member was found on `RenderSettings` or on `ViewCapture`. `RenderTier.High` supersamples by capturing at 2× and downscaling, and says so; it does not change a sample count. |
+| Creating a `RenderContent` from a file path | The RDK content pipeline is still RhinoCommon-only and was not inspectable. |
+| A video encoder | None. Image sequences only. |
+| A synchronous render-to-file call | `Rhino.Render` exposes no callable job-completion member in the inspected surface. `RhinoApp.RunScript` is synchronous only from inside a script-runner command, which this plugin does not get to be. |
+
+**What "render" means in Phase 19, stated precisely.** It is a *viewport capture*: the real geometry, the real materials, the real
+lights and ground plane the document holds, rendered by Rhino's viewport display pipeline at a chosen resolution and written by
+this code. It is not a Rhino Render or Raytraced engine render, because that engine's job control was not inspectable. The UI says
+"viewport capture" and never "ray-traced", and the phase report records the distinction rather than blurring it.
+
+**Not executed.** Every member above is signature-verified from McNeel's published source. None has been run: there is no Rhino and
+no .NET toolchain in this environment. A signature check is a weaker claim than a run, and `RhinoRenderSceneService` is written to
+report a failure at the point of use rather than assume success — which is the only honest posture available without a host to test
+against.
+
 ---
 
 ## 6. Persistence strategy, and why user strings

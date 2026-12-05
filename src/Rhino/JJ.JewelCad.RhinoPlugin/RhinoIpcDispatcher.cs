@@ -30,6 +30,7 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoViewProjectionService _views;
     private readonly RhinoMaterialCommandService _materials;
     private readonly RhinoAnimationCommandService _animation;
+    private readonly RhinoRenderSceneService _renderScenes;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -51,6 +52,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoViewProjectionService views,
         RhinoMaterialCommandService materials,
         RhinoAnimationCommandService animation,
+        RhinoRenderSceneService renderScenes,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -69,6 +71,7 @@ internal sealed class RhinoIpcDispatcher
         _views = views ?? throw new ArgumentNullException(nameof(views));
         _materials = materials ?? throw new ArgumentNullException(nameof(materials));
         _animation = animation ?? throw new ArgumentNullException(nameof(animation));
+        _renderScenes = renderScenes ?? throw new ArgumentNullException(nameof(renderScenes));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -476,6 +479,39 @@ internal sealed class RhinoIpcDispatcher
         }
 
         return Success(request, CreateResponse(document, animationResult: result));
+    }
+
+    /// <summary>
+    /// Runs a rendering request against the live document: applies a studio scene and, when asked, captures the viewport.
+    ///
+    /// <para>Applying a scene adds lights and sets the ground plane inside one undo record, so the change is a single step a user can undo.
+    /// A capture that fails returns a refusal naming the reason and leaves <c>ImagePath</c> null — there is no path to a file that was not
+    /// written.</para>
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteRender(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var renderRequest = request.Payload.Render!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The rendering operation was cancelled before it started.");
+
+        RhinoRenderResult result;
+        try
+        {
+            result = _renderScenes.Execute(document, renderRequest, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(new EventId(4505, "RenderDispatchFailed"), exception,
+                "A rendering operation could not complete.");
+            return Failure(request, "render.failed",
+                "The rendering operation could not complete. Any lights added before the failure are in one undo step in Rhino, so " +
+                "the document can be put back. " + exception.Message);
+        }
+
+        return Success(request, CreateResponse(document, renderResult: result));
     }
 
     /// <summary>
@@ -900,7 +936,9 @@ internal sealed class RhinoIpcDispatcher
         RhinoMeasurementResult? measurementResult = null,
         RhinoViewResult? viewResult = null,
         RhinoMaterialResult? materialResult = null,
-        RhinoAnimationResult? animationResult = null)
+        RhinoAnimationResult? animationResult = null,
+        RhinoRenderResult? renderResult = null,
+        RhinoRenderResult? renderResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -927,7 +965,8 @@ internal sealed class RhinoIpcDispatcher
             measurementResult: measurementResult,
             viewResult: viewResult,
             materialResult: materialResult,
-            animationResult: animationResult);
+            animationResult: animationResult,
+            renderResult: renderResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -983,6 +1022,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.ViewOperationExecute => payload.View?.DocumentId,
         RhinoIpcOperations.MaterialOperationExecute => payload.Material?.DocumentId,
         RhinoIpcOperations.AnimationOperationExecute => payload.Animation?.DocumentId,
+        RhinoIpcOperations.RenderOperationExecute => payload.Render?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

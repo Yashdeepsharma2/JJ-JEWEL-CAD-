@@ -47,6 +47,7 @@
         <KeyBinding Key="D3" Modifiers="Control" Command="{Binding ShowMaterialWorkspaceCommand}" />
         <KeyBinding Key="D4" Modifiers="Control" Command="{Binding ShowMeasurementWorkspaceCommand}" />
         <KeyBinding Key="D6" Modifiers="Control" Command="{Binding ShowAnimationWorkspaceCommand}" />
+        <KeyBinding Key="D7" Modifiers="Control" Command="{Binding ShowRenderingWorkspaceCommand}" />
         <KeyBinding Key="D5" Modifiers="Control" Command="{Binding ShowDesignWorkspaceCommand}" />
     </Window.InputBindings>
     <Window.CommandBindings>
@@ -151,6 +152,8 @@
                             Style="{StaticResource ToolbarButton}" ToolTip="Measure the Rhino selection (Ctrl+4)" />
                     <Button Content="Animation" Command="{Binding ShowAnimationWorkspaceCommand}"
                             Style="{StaticResource ToolbarButton}" ToolTip="Build and export a presentation sequence (Ctrl+6)" />
+                    <Button Content="Rendering" Command="{Binding ShowRenderingWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Build a studio scene, light it and render it to an image (Ctrl+7)" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="THEME" Style="{StaticResource EyebrowText}" VerticalAlignment="Center" Margin="0,0,7,0" />
@@ -2705,6 +2708,13 @@
                                 Height="600"
                                 Visibility="{Binding IsAnimationWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
                             <local:AnimationWorkspaceView DataContext="{Binding AnimationWorkspace}" />
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Height="760"
+                                Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                            <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
                         </Border>
                     </StackPanel>
                     </ScrollViewer>

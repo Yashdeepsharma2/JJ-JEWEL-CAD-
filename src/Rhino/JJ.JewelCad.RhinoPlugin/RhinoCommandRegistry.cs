@@ -109,6 +109,12 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.AnimationOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteAnimation(request, document!, token)),
 
+            // Applying a scene adds lights and changes the ground plane, so it requires a document and is undoable. Capturing changes
+            // nothing and writes a file, which no approval gate governs: nothing is manufactured by a picture.
+            [RhinoIpcOperations.RenderOperationExecute] = new(
+                RhinoIpcOperations.RenderOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteRender(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

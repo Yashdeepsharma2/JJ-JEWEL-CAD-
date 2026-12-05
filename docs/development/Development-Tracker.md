@@ -198,3 +198,46 @@ watching it fail. It joins `check_csharp_duplicates` and `check_csharp_arity` as
 Drawing view generation is **no longer a blocker**: `opennurbs_hiddenlinedrawing.cs` is in the published source and
 `RhinoViewProjectionService` is written against it. An earlier version of this tracker said that API "could not be inspected";
 that claim was asserted without searching for the file, and it was wrong.
+## Phase 17 progress (request-specific, separate from the PDF plan)
+
+Materials, lighting presets and render-job validation. `Domain/Materials/` holds 27 polished metal appearances, 12 brushed, 10 satin,
+2 matte, 2 hammered, 2 oxidised and 2 rhodium, plus 16 gemstone appearances with real refractive indices. Shader parameters are kept
+separate from physical material records, and a material's provenance is stored in Rhino user strings so it survives a save.
+
+**Status: `IMPLEMENTED BUT NOT FULLY VERIFIED`.** No compile, no executed test.
+
+**Corrected in Phase 19.** This phase's verification document concluded that no part of Rhino's rendering configuration was inspectable.
+Two parts were: `RhinoDoc.RenderSettings` and `RhinoDoc.Lights`. Both are now in use. The document carries a correction section.
+
+## Phase 18 progress (request-specific, separate from the PDF plan)
+
+Animation domain: timeline, keyframes with easing, exploded views, mechanical joints, path movement, chain articulation, camera
+animation, playback and frame export. 16 domain files, contracts, IPC at minor 15, a host service, and a WPF workspace with transport.
+
+**Status: `IMPLEMENTED BUT NOT FULLY VERIFIED`.** Camera preview is `BLOCKED BY EXTERNAL DEPENDENCY`; video export is `NOT COMPLETED`
+and no exported video has ever been produced, because Rhino's SDK has no encoder and this build has none of its own.
+
+## Phase 19 progress (request-specific, separate from the PDF plan)
+
+Rendering. A new `Domain/Rendering/` namespace: immutable versioned scenes, polar studio lighting, nine category rigs, six
+environments, nine camera compositions, a bounded render queue, an output type that refuses what the writer cannot produce, an
+in-session scene library with forward-only restore, and an AI interpreter that emits typed plans against the shipped catalogue.
+
+Two-tone and three-tone metal schemes (six of them) and per-stone lighting recommendations are added to the Phase 17 material layer
+rather than beside it. The host service applies lights through `LightTable`, sets the ground plane through `RenderSettings`, captures
+through `Display.ViewCapture`, writes the file itself, and reads it back before claiming it exists.
+
+The WPF rendering workspace is reachable from the shell toolbar and Ctrl+7.
+
+**Status: `IMPLEMENTED BUT NOT FULLY VERIFIED`.** Every task has real code and none has been executed. `validate_phase19.py` runs 135
+static checks and `mirror_phase19.py` runs 73 executable ones, and the mirror found a real defect in the High-tier capture ceiling.
+
+**Not completed: actual renders.** The brief requires real output from real CAD models for a gold ring, a diamond engagement ring, a
+gemstone pendant, earrings and a bracelet, opened and checked. No Rhino here means no picture has been produced. Phase-19-Report §4
+lists the eight checks to run first on a machine that has one.
+
+**The distinction the phase insists on.** This is a viewport capture of real geometry, materials and lights — not a Rhino Render or
+Raytraced engine render. Only the capture path was verifiable from McNeel's published source; the engine's job control was not.
+
+**Refused, with the reason in the code:** depth of field, sample counts, denoising, exposure, bloom, EXR, WebP, HDR, video, and
+per-light throw masks. None is on the inspected capture path, so none is offered.

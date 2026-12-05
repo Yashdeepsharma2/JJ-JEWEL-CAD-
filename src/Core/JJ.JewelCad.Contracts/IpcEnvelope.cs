@@ -50,7 +50,7 @@ public sealed class IpcEnvelope<TPayload>
     /// the negotiation settles on the older number and the per-operation gates then refuse only the operations the older
     /// host genuinely cannot perform.
     /// </summary>
-    public const int CurrentMinorVersion = 15;
+    public const int CurrentMinorVersion = 16;
 
     public int MajorVersion { get; set; }
     public int MinorVersion { get; set; }

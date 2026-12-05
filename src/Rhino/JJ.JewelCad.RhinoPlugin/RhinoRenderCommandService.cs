@@ -5,24 +5,22 @@ using Microsoft.Extensions.Logging;
 namespace JJ.JewelCad.RhinoPlugin;
 
 /// <summary>
-/// The render service: what Phase 17 can and cannot honestly do about producing an image.
+/// The Phase 17 render job service: validates a <see cref="RenderJob"/> and refuses it.
 ///
-/// <para><b>This service does not render.</b> That is the whole of its design, and it is deliberate rather than unfinished.</para>
+/// <para><b>Correction (Phase 19).</b> This type's original premise — that no part of Rhino's rendering configuration was inspectable —
+/// was superseded. <c>RhinoDoc.RenderSettings</c>, <c>RhinoDoc.Lights</c> and <c>ViewCapture</c> are all verified and are used by
+/// <see cref="RhinoRenderSceneService"/>, which applies a studio scene and writes a real image. This type is retained because its job
+/// validation is still correct and its refusal is still accurate for the one thing it names: a full render-engine job.</para>
 ///
-/// <para>Task 8 asks for photorealistic rendering with progress, cancellation, transparent backgrounds and PNG/JPEG output. Those
-/// need Rhino's render engine interface — <c>Rhino.Render</c>, the RDK content pipeline, <c>RenderWindow</c>, or the rendering
-/// plug-in's own job control. Every one of those is compiled only when <c>RHINO_SDK</c> is defined, and the published binding
-/// this environment can inspect defines <c>RHINO3DM_BUILD</c> instead. <c>RenderParams</c> does not appear in the published
-/// source at all. The verification document §5 records each of these with the evidence.</para>
+/// <para><b>What it refuses, precisely.</b> Not "rendering". It refuses a <see cref="RenderJob"/> — a request for sample-counted engine
+/// output with progress and cancellation — because no callable job-completion member exists in the inspected <c>Rhino.Render</c> surface.
+/// What Phase 19 delivers instead is a viewport capture: the same geometry, materials and lights, rendered by the display pipeline at a
+/// chosen resolution. The distinction is recorded rather than blurred, because a user told "render" and handed a viewport capture should be
+/// told which one they have.</para>
 ///
-/// <para>So the choice is between two bad outcomes and one honest one. A fabricated renderer would produce an image that is not
-/// from Rhino, attached to a design version, which is exactly the "mock success message" the brief forbids. A silent failure
-/// would leave a user waiting for a picture that never arrives. This service takes the third option: it validates the job
-/// fully, states precisely what it would need in order to run it, and refuses.</para>
-///
-/// <para><b>What is real here.</b> The job validation is complete and is worth having: an impossible job — a transparent JPEG,
-/// a resolution beyond the engine's ceiling, a JPEG quality on a PNG — is refused with a reason before any rendering is
-/// attempted. When a verified engine interface is available, <see cref="Execute"/> is the single method that changes.</para>
+/// <para><b>Why it still refuses rather than calling the capture path.</b> A <see cref="RenderJob"/> carries a sample count and a quality tier
+/// that describe engine work. Silently satisfying it with a viewport capture would return an image that does not match the request it answered.
+/// The capture path has its own request type, <c>RhinoRenderRequest</c>, which says what it will do.</para>
 /// </summary>
 internal sealed class RhinoRenderCommandService
 {
@@ -62,8 +60,9 @@ internal sealed class RhinoRenderCommandService
         var problems = job.IncompatibilitiesWith(capabilities);
 
         var reason =
-            "This build cannot start a render. Rhino's render engine interface was not verifiable from the environment this " +
-            "was built in, so no image can be produced and none is claimed." +
+            "This build cannot start a render-engine job: no callable job-completion member exists in the inspected Rhino.Render " +
+            "surface, so engine output cannot be driven and none is claimed. A viewport capture is available instead, through the " +
+            "rendering workspace." +
             (problems.Count == 0
                 ? string.Empty
                 : " The requested job also has these problems: " + string.Join(" ", problems));

@@ -29,7 +29,8 @@ public sealed class RhinoToolResponse
         RhinoMeasurementResult? measurementResult = null,
         RhinoViewResult? viewResult = null,
         RhinoMaterialResult? materialResult = null,
-        RhinoAnimationResult? animationResult = null)
+        RhinoAnimationResult? animationResult = null,
+        RhinoRenderResult? renderResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -57,6 +58,7 @@ public sealed class RhinoToolResponse
         ViewResult = viewResult;
         MaterialResult = materialResult;
         AnimationResult = animationResult;
+        RenderResult = renderResult;
     }
 
     public string? DocumentId { get; }
@@ -104,4 +106,12 @@ public sealed class RhinoToolResponse
     /// failure, not as an animation that applied to nothing.
     /// </summary>
     public RhinoAnimationResult? AnimationResult { get; }
+
+    /// <summary>
+    /// What a rendering operation did: which lights it created, which file it wrote, and where the image landed.
+    ///
+    /// Present only for a rendering request. A caller that gets null here and asked for a render should treat that as a failure, not as a
+    /// render that produced no image by choice.
+    /// </summary>
+    public RhinoRenderResult? RenderResult { get; }
 }
