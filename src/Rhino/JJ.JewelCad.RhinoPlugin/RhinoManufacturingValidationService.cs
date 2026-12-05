@@ -249,25 +249,31 @@ internal sealed class RhinoManufacturingValidationService
                 suggestedAction: "Rebuild the affected solids from clean surfaces.");
     }
 
-    /// <summary>Overall size, against any maximum the profile states.</summary>
+    /// <summary>
+    /// Overall size, against the build envelope the profile states.
+    ///
+    /// <para>Compared as a box rather than a diagonal, because a build volume is a box. A 40 mm ring on a 30 × 30 × 50 mm platform does not fit even
+    /// though its diagonal is 50 mm, and a diagonal comparison would say it did.</para>
+    /// </summary>
     private static ManufacturingFinding CheckBoundingDimensions(
         ManufacturingProfile profile,
         IReadOnlyList<(string Name, Mesh Mesh)> meshes)
     {
-        var max = profile.MaximumDimensionMm;
+        var volume = new[] { profile.BuildVolumeXmm, profile.BuildVolumeYmm, profile.BuildVolumeZmm };
 
-        if (max is null || max <= 0d)
+        if (volume.All(limit => limit is null || limit <= 0d))
         {
             return new ManufacturingFinding(
                 ManufacturingCheckKind.BoundingDimensions,
                 ManufacturingCheckResult.NoLimitInProfile,
                 MeshIssueSeverity.NotEvaluated,
                 "(all objects)",
-                "The selected profile states no maximum build dimension.",
-                suggestedAction: "Enter your provider's build envelope if the size needs checking.");
+                "The selected profile states no build volume, so the size was not checked against one.",
+                suggestedAction: "Enter your printer's build volume in the profile if the size needs checking.");
         }
 
-        var largest = 0d;
+        var largest = default(Rhino.Geometry.BoundingBox);
+        var largestDiagonal = -1d;
         var largestObject = "(nothing)";
 
         foreach (var (name, mesh) in meshes)
@@ -275,28 +281,61 @@ internal sealed class RhinoManufacturingValidationService
             var box = mesh.GetBoundingBox(false);
             if (!box.IsValid) continue;
 
-            var diagonal = box.Diagonal.Length;
-
-            if (diagonal > largest)
+            // BoundingBox.Empty is not on the inspected surface, so "nothing seen yet" is tracked as a sentinel diagonal rather than as a box.
+            if (box.Diagonal.Length > largestDiagonal)
             {
-                largest = diagonal;
+                largest = box;
+                largestDiagonal = box.Diagonal.Length;
                 largestObject = name;
             }
         }
 
-        var passed = largest <= max.Value;
+        if (largestDiagonal < 0d)
+        {
+            return new ManufacturingFinding(
+                ManufacturingCheckKind.BoundingDimensions,
+                ManufacturingCheckResult.NotEvaluated,
+                MeshIssueSeverity.NotEvaluated,
+                "(nothing)",
+                "No object had a valid bounding box, so no size could be compared to the build volume.");
+        }
+
+        var size = new[] { largest.Max.X - largest.Min.X, largest.Max.Y - largest.Min.Y, largest.Max.Z - largest.Min.Z };
+        var axes = new[] { "X", "Y", "Z" };
+
+        // Checked in the orientation the piece is in. A user who needs it to fit rotated must rotate it and check again, because a build-fit claim
+        // about an orientation nobody chose would be a claim about a different piece.
+        for (var axis = 0; axis < 3; axis++)
+        {
+            var limit = volume[axis];
+
+            if (limit is null || limit <= 0d) continue;
+
+            if (size[axis] > limit.Value)
+            {
+                return new ManufacturingFinding(
+                    ManufacturingCheckKind.BoundingDimensions,
+                    ManufacturingCheckResult.Failed,
+                    MeshIssueSeverity.Blocking,
+                    largestObject,
+                    $"The largest object is {size[axis]:0.##} mm on {axes[axis]}, against a stated build volume of {limit.Value:0.##} mm on that axis.",
+                    measuredMm: size[axis],
+                    limitMm: limit,
+                    suggestedAction: "Rotate the piece to fit, split it into components, or choose a process with a larger build volume.");
+            }
+        }
+
+        var detail = string.Join(" × ", Enumerable.Range(0, 3).Select(axis =>
+            volume[axis] is { } limit && limit > 0d ? $"{size[axis]:0.##}/{limit:0.##} mm" : $"{size[axis]:0.##} mm (no limit)"));
 
         return new ManufacturingFinding(
             ManufacturingCheckKind.BoundingDimensions,
-            passed ? ManufacturingCheckResult.Passed : ManufacturingCheckResult.Failed,
-            passed ? MeshIssueSeverity.Note : MeshIssueSeverity.Blocking,
+            ManufacturingCheckResult.Passed,
+            MeshIssueSeverity.Note,
             largestObject,
-            $"The largest object measures {largest:0.##} mm across its bounding diagonal, against a stated maximum of {max.Value:0.##} mm.",
-            measuredMm: largest,
-            limitMm: max,
-            suggestedAction: passed
-                ? string.Empty
-                : "The piece does not fit the process envelope. Split it into components, or choose a process with a larger build volume.");
+            $"The largest object fits the stated build volume: {detail}.",
+            measuredMm: size.Max(),
+            limitMm: volume.Where(limit => limit is > 0d).Cast<double>().DefaultIfEmpty(0d).Max());
     }
 
     /// <summary>

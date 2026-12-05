@@ -57,6 +57,13 @@ public static class RhinoIpcOperations
     /// </summary>
     public const string RenderOperationExecute = "render.operation.execute";
     public const int RenderOperationsMinimumMinorVersion = 16;
+
+    /// <summary>
+    /// Writes CAD files, validates meshes and builds production packages. Minor 17, not folded into 16: a minor-16 plugin has no export
+    /// service and would answer "unsupported" for a request the caller believes is a STEP file on disk.
+    /// </summary>
+    public const string ExportOperationExecute = "export.operation.execute";
+    public const int ExportOperationsMinimumMinorVersion = 17;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

@@ -167,3 +167,48 @@ typed enum, never from user text or AI output.
 3. `doc.SaveAs` on a copy leaves the original document's path unchanged afterwards.
 4. `Mesh.CreateFromBrep(brep, mp)` returns a closed mesh for a closed solid, and `GetNakedEdges()` is empty.
 5. Reopening an exported STEP with `RhinoDoc.ReadFile` produces geometry whose bounding box matches the source within tolerance.
+
+---
+
+## 7. Members verified later, while writing the host services
+
+Reading the C# source to write `RhinoExportService`, `RhinoMeshPreparationService` and `RhinoManufacturingValidationService` turned up
+members this record had not yet listed, and **one correction to §5**. They are recorded here so the next phase inherits the verified list
+rather than re-deriving it.
+
+| Member | Signature | Verified in | Used for |
+|---|---|---|---|
+| `Mesh.GetBoundingBox` | `GetBoundingBox(bool accurate)` (on `GeometryBase`) | `GeometryBase.rst.txt` | Build-fit extent, duplicate detection |
+| `File3dmObjectTable.GetBoundingBox` | `GetBoundingBox()` | `File3dmObjectTable.rst.txt` | Reopening a written 3dm |
+| `Mesh.ClosestPoint` | `ClosestPoint(Point3d, out Point3d, out Vector3d, double)` → `int` | `opennurbs_mesh.cs` | Wall-thickness sampled measurement |
+| `Mesh.CreateBooleanIntersection` | `CreateBooleanIntersection(IEnumerable<Mesh>, IEnumerable<Mesh>)` → `Mesh[]` | `opennurbs_mesh.cs` | Component-overlap detection |
+| `Mesh.CreateFromExtrusion` | `CreateFromExtrusion(Extrusion, MeshingParameters)` → `Mesh` | `opennurbs_mesh.cs` | Meshing extrusions |
+| `Vector3d` operator set | `CrossProduct`, `Multiply(Vector3d, Vector3d)`, `operator -`(Point3d, Point3d), `Unitize()`, `Length` | `opennurbs_point.cs` | Face normals and centroids, computed by hand because `MeshFace` has only `A/B/C/D` |
+| `RhinoDoc.Objects` selection | `Select(Guid)`, `UnselectAll()`, `GetSelectedObjects(bool, bool)`, `FindId(Guid)` | `rhinosdkdoc.cs` | Scoped exports, restored afterwards |
+| `RhinoDoc` document facts | `Name`, `Path`, `ModelUnitSystem`, `ModelAbsoluteTolerance` | `rhinosdkdoc.cs` | Manifest and snapshot |
+| `Transform.Rotation` / `BoundingBox.Transform` | `Rotation(Vector3d, double, Point3d)`; `Transform(Transform)` → `bool` | `Transform.rst.txt`, `BoundingBox.rst.txt` | Rotated extents rather than an axis swap |
+
+### Correction to §5: chord height and maximum edge length **do exist**
+
+§5 said "STL chord height / angle tolerance as exporter options — key names not published" and an earlier version of this record concluded from
+the *Python* binding documentation that `MeshingParameters` had no chord-height and no maximum-edge-length member. **That conclusion was
+wrong.** The C# source settles it:
+
+| Member | What it actually is |
+|---|---|
+| `MeshingParameters.Tolerance` | *"the maximum allowed edge deviation… measured between the center of the mesh edge and the surface"* — **this is chord height** |
+| `MeshingParameters.RefineAngleInDegrees` | angle tolerance, in degrees (a radians member exists alongside it) |
+| `MeshingParameters.MaximumEdgeLength` | maximum edge length, directly |
+
+So all three controls the brief asks for are settable, and `MeshPreparationSettings` sets all three by those names. The lesson is recorded
+because it is the same lesson as the `GetNakedEdges` miss: **the Python binder is a partial surface, and absence from it is not absence from
+RhinoCommon.** A member must be confirmed against `opennurbs_*.cs` or the `.rst.txt` reference before it is either used or declared missing.
+
+### A member that genuinely is not there
+
+`Intersection.MeshRay` is absent from `Intersection` in this runtime — the documented methods are `ArcArc`, `CircleCircle`, `LineBox`,
+`LineCircle`, `LineCylinder`, `LineLine`, `LinePlane`, `LineSphere`, `PlaneCircle`, `PlanePlane`, `PlanePlanePlane`, `PlaneSphere`,
+`SphereSphere`. `BoundingBox.Empty` and `BoundingBox.Union` are likewise absent from the inspected surface and are not used.
+
+Wall thickness therefore uses `ClosestPoint` with a normal out-parameter, and the finding says plainly that it is a **sampled** estimate and
+that a thin fin can be overstated because the nearest opposite face lies along it rather than through it.

@@ -23,7 +23,8 @@ public sealed class RhinoToolRequest
         RhinoViewRequest? view = null,
         RhinoMaterialRequest? material = null,
         RhinoAnimationRequest? animation = null,
-        RhinoRenderRequest? render = null)
+        RhinoRenderRequest? render = null,
+        RhinoExportRequest? export = null)
     {
         Document = document;
         Geometry = geometry;
@@ -45,6 +46,7 @@ public sealed class RhinoToolRequest
         Material = material;
         Animation = animation;
         Render = render;
+        Export = export;
     }
 
     public RhinoDocumentRequest? Document { get; }
@@ -79,6 +81,7 @@ public sealed class RhinoToolRequest
 
     /// <summary>A rendering operation: apply a studio scene and capture the viewport.</summary>
     public RhinoRenderRequest? Render { get; }
+    public RhinoExportRequest? Export { get; }
 
     public static RhinoToolRequest ForDocumentSnapshot(string? documentId = null) => new(document: new RhinoDocumentRequest(documentId));
     public static RhinoToolRequest ForDocumentList() => new(document: new RhinoDocumentRequest());
@@ -114,6 +117,9 @@ public sealed class RhinoToolRequest
     public static RhinoToolRequest ForAnimation(RhinoAnimationRequest animation) =>
         new(animation: animation);
 
+    public static RhinoToolRequest ForExport(RhinoExportRequest export) =>
+        new(export: export);
+
     public static RhinoToolRequest ForRender(RhinoRenderRequest render) =>
         new(render: render);
 
@@ -139,50 +145,50 @@ public sealed class RhinoToolRequest
                            (Wristwear is null ? 0 : 1) + (Surface is null ? 0 : 1) +
                            (Component is null ? 0 : 1) + (Text is null ? 0 : 1) + (Validation is null ? 0 : 1) +
                            (Measurement is null ? 0 : 1) + (View is null ? 0 : 1) + (Material is null ? 0 : 1) +
-                           (Animation is null ? 0 : 1) + (Render is null ? 0 : 1);
+                           (Animation is null ? 0 : 1) + (Render is null ? 0 : 1) + (Export is null ? 0 : 1);
         if (payloadCount != 1) return new ServiceError("ipc.payload.shape", "Exactly one typed payload variant is required.");
 
         switch (operation)
         {
             case RhinoIpcOperations.DocumentSnapshotGet:
-                if (Document is null || Geometry is not null || ObjectQuery is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                if (Document is null || Geometry is not null || ObjectQuery is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 return ValidateOptionalDocumentId(Document.DocumentId);
 
             case RhinoIpcOperations.DocumentList:
-                if (Document is null || Geometry is not null || ObjectQuery is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                if (Document is null || Geometry is not null || ObjectQuery is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 return Document.DocumentId is null ? null : new ServiceError("ipc.payload.invalid", "A document list request cannot target one document.");
 
             case RhinoIpcOperations.GeometryOperationExecute:
-                if (Geometry is null || Document is not null || ObjectQuery is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                if (Geometry is null || Document is not null || ObjectQuery is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 return ValidateGeometry(Geometry);
 
             case RhinoIpcOperations.JewelleryOperationExecute:
                 if (Jewellery is null || Document is not null || Geometry is not null || ObjectQuery is not null || Selection is not null ||
-                    Changes is not null || RingDesign is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Changes is not null || RingDesign is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var jewelleryError = Jewellery.Validate();
                 return jewelleryError is null ? null : new ServiceError("jewellery.request.invalid", jewelleryError);
 
             case RhinoIpcOperations.RingDesignOperationExecute:
                 if (RingDesign is null || Document is not null || Geometry is not null || ObjectQuery is not null || Selection is not null ||
-                    Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var ringDesignError = RingDesign.Validate();
                 return ringDesignError is null ? null : new ServiceError("ring.design.request.invalid", ringDesignError);
 
             case RhinoIpcOperations.GemstoneOperationExecute:
                 if (Gemstone is null || Document is not null || Geometry is not null || ObjectQuery is not null || Selection is not null ||
-                    Changes is not null || Jewellery is not null || RingDesign is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Changes is not null || Jewellery is not null || RingDesign is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var gemstoneError = Gemstone.Validate();
                 return gemstoneError is null ? null : new ServiceError("gemstone.request.invalid", gemstoneError);
 
             case RhinoIpcOperations.SettingOperationExecute:
                 if (Setting is null || Document is not null || Geometry is not null || ObjectQuery is not null || Selection is not null ||
-                    Changes is not null || Jewellery is not null || RingDesign is not null || Gemstone is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Changes is not null || Jewellery is not null || RingDesign is not null || Gemstone is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var settingError = Setting.Validate();
                 return settingError is null ? null : new ServiceError("setting.request.invalid", settingError);
@@ -190,7 +196,7 @@ public sealed class RhinoToolRequest
             case RhinoIpcOperations.OrnamentOperationExecute:
                 if (Ornament is null || Document is not null || Geometry is not null || ObjectQuery is not null || Selection is not null ||
                     Changes is not null || Jewellery is not null || RingDesign is not null || Gemstone is not null || Setting is not null ||
-                    Surface is not null || Component is not null || Wristwear is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Surface is not null || Component is not null || Wristwear is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var ornamentError = Ornament.Validate();
                 return ornamentError is null ? null : new ServiceError("ornament.request.invalid", ornamentError);
@@ -198,34 +204,34 @@ public sealed class RhinoToolRequest
             case RhinoIpcOperations.WristwearOperationExecute:
                 if (Wristwear is null || Document is not null || Geometry is not null || ObjectQuery is not null || Selection is not null ||
                     Changes is not null || Jewellery is not null || RingDesign is not null || Gemstone is not null || Setting is not null ||
-                    Ornament is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Ornament is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var wristwearError = Wristwear.Validate();
                 return wristwearError is null ? null : new ServiceError("wristwear.request.invalid", wristwearError);
 
             case RhinoIpcOperations.ObjectsList:
-                if (ObjectQuery is null || Document is not null || Geometry is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                if (ObjectQuery is null || Document is not null || Geometry is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 if (!IsBounded(ObjectQuery.DocumentId, 200) || ObjectQuery.Offset is < 0 or > 100_000 || ObjectQuery.Limit is < 1 or > 200 || ObjectQuery.ObjectId is not null)
                     return new ServiceError("ipc.payload.invalid", "Object list query is outside supported bounds.");
                 return null;
 
             case RhinoIpcOperations.ObjectInspect:
-                if (ObjectQuery is null || Document is not null || Geometry is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                if (ObjectQuery is null || Document is not null || Geometry is not null || Selection is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 if (!IsBounded(ObjectQuery.DocumentId, 200) || !Guid.TryParse(ObjectQuery.ObjectId, out _) || ObjectQuery.Offset != 0 || ObjectQuery.Limit != 100)
                     return new ServiceError("ipc.payload.invalid", "Object inspection query is invalid.");
                 return null;
 
             case RhinoIpcOperations.SelectionGet:
-                if (Selection is null || Document is not null || Geometry is not null || ObjectQuery is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                if (Selection is null || Document is not null || Geometry is not null || ObjectQuery is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 if (!IsBounded(Selection.DocumentId, 200) || Selection.Mode != RhinoSelectionMode.Get || Selection.ObjectIds.Length != 0)
                     return new ServiceError("ipc.payload.invalid", "Selection query is invalid.");
                 return null;
 
             case RhinoIpcOperations.SelectionSet:
-                if (Selection is null || Document is not null || Geometry is not null || ObjectQuery is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                if (Selection is null || Document is not null || Geometry is not null || ObjectQuery is not null || Changes is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 if (!IsBounded(Selection.DocumentId, 200) || !Enum.IsDefined(typeof(RhinoSelectionMode), Selection.Mode) || Selection.Mode == RhinoSelectionMode.Get || Selection.ObjectIds.Length > 500)
                     return new ServiceError("ipc.payload.invalid", "Selection update is outside supported bounds.");
@@ -238,7 +244,7 @@ public sealed class RhinoToolRequest
                 return null;
 
             case RhinoIpcOperations.DocumentChangesGet:
-                if (Changes is null || Document is not null || Geometry is not null || ObjectQuery is not null || Selection is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                if (Changes is null || Document is not null || Geometry is not null || ObjectQuery is not null || Selection is not null || Jewellery is not null || Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null || Surface is not null || Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 if (!IsBounded(Changes.DocumentId, 200) || Changes.AfterSequence < 0 || Changes.Limit is < 1 or > 200)
                     return new ServiceError("ipc.payload.invalid", "Change-feed query is outside supported bounds.");
@@ -248,7 +254,7 @@ public sealed class RhinoToolRequest
                 if (Surface is null || Document is not null || Geometry is not null || ObjectQuery is not null ||
                     Selection is not null || Changes is not null || Jewellery is not null || RingDesign is not null ||
                     Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null ||
-                    Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Component is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var surfaceError = Surface.Validate();
                 return surfaceError is null ? null : new ServiceError("surface.request.invalid", surfaceError);
@@ -257,7 +263,7 @@ public sealed class RhinoToolRequest
                 if (Component is null || Document is not null || Geometry is not null || ObjectQuery is not null ||
                     Selection is not null || Changes is not null || Jewellery is not null || RingDesign is not null ||
                     Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null ||
-                    Surface is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Surface is not null || Text is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var componentError = Component.Validate();
                 return componentError is null
@@ -268,7 +274,7 @@ public sealed class RhinoToolRequest
                 if (Text is null || Document is not null || Geometry is not null || ObjectQuery is not null ||
                     Selection is not null || Changes is not null || Jewellery is not null || RingDesign is not null ||
                     Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null ||
-                    Surface is not null || Component is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Surface is not null || Component is not null || Validation is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
                 var textError = Text.Validate();
                 return textError is null ? null : new ServiceError("text.request.invalid", textError);
@@ -277,7 +283,7 @@ public sealed class RhinoToolRequest
                 if (Validation is null || Document is not null || Geometry is not null || ObjectQuery is not null ||
                     Selection is not null || Changes is not null || Jewellery is not null || RingDesign is not null ||
                     Gemstone is not null || Setting is not null || Ornament is not null || Wristwear is not null ||
-                    Surface is not null || Component is not null || Text is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null)
+                    Surface is not null || Component is not null || Text is not null || Measurement is not null || View is not null || Material is not null || Animation is not null || Render is not null || Export is not null)
                     return WrongPayload();
 
                 // A validation request is a read, and RhinoValidationRequest has no approval field by construction. An

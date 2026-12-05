@@ -31,6 +31,9 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoMaterialCommandService _materials;
     private readonly RhinoAnimationCommandService _animation;
     private readonly RhinoRenderSceneService _renderScenes;
+    private readonly RhinoExportService _exports;
+    private readonly RhinoMeshPreparationService _meshPreparation;
+    private readonly RhinoManufacturingValidationService _manufacturingValidation;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -53,6 +56,9 @@ internal sealed class RhinoIpcDispatcher
         RhinoMaterialCommandService materials,
         RhinoAnimationCommandService animation,
         RhinoRenderSceneService renderScenes,
+        RhinoExportService exports,
+        RhinoMeshPreparationService meshPreparation,
+        RhinoManufacturingValidationService manufacturingValidation,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -72,6 +78,9 @@ internal sealed class RhinoIpcDispatcher
         _materials = materials ?? throw new ArgumentNullException(nameof(materials));
         _animation = animation ?? throw new ArgumentNullException(nameof(animation));
         _renderScenes = renderScenes ?? throw new ArgumentNullException(nameof(renderScenes));
+        _exports = exports ?? throw new ArgumentNullException(nameof(exports));
+        _meshPreparation = meshPreparation ?? throw new ArgumentNullException(nameof(meshPreparation));
+        _manufacturingValidation = manufacturingValidation ?? throw new ArgumentNullException(nameof(manufacturingValidation));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -938,7 +947,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoMaterialResult? materialResult = null,
         RhinoAnimationResult? animationResult = null,
         RhinoRenderResult? renderResult = null,
-        RhinoRenderResult? renderResult = null)
+        RhinoExportResult? exportResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -966,7 +975,8 @@ internal sealed class RhinoIpcDispatcher
             viewResult: viewResult,
             materialResult: materialResult,
             animationResult: animationResult,
-            renderResult: renderResult);
+            renderResult: renderResult,
+            exportResult: exportResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -1023,6 +1033,7 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.MaterialOperationExecute => payload.Material?.DocumentId,
         RhinoIpcOperations.AnimationOperationExecute => payload.Animation?.DocumentId,
         RhinoIpcOperations.RenderOperationExecute => payload.Render?.DocumentId,
+        RhinoIpcOperations.ExportOperationExecute => payload.Export?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

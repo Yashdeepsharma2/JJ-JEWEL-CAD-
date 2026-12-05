@@ -82,6 +82,37 @@ public sealed record ExportRequest
     /// <summary>A line a manifest can carry: what was written and what it lost.</summary>
     public string Description => $"{Format.DisplayName} — {Scope.ToString().ToLowerInvariant()} — {FilePath}";
 
+    /// <summary>
+    /// A request built from a format id and a path.
+    ///
+    /// <para>The extension is taken from the format rather than accepted from the caller, so a request can never name a format and a mismatched
+    /// extension: "STEP" written to a ".stl" is a file that opens in nothing, and it is the kind of mistake a UI can make when a user types a name
+    /// and picks a format separately.</para>
+    /// </summary>
+    public static ExportRequest ForFormat(
+        string id,
+        string documentId,
+        string formatId,
+        ExportScope scope,
+        string folder,
+        string fileNameWithoutExtension,
+        IEnumerable<string>? objectIds = null)
+    {
+        var format = ExportFormats.ById(formatId)
+            ?? throw new DomainValidationException(
+                $"'{formatId}' is not a format this build knows about.", nameof(formatId));
+
+        if (string.IsNullOrWhiteSpace(folder))
+            throw new DomainValidationException("An export needs a folder to write into.", nameof(folder));
+
+        if (string.IsNullOrWhiteSpace(fileNameWithoutExtension))
+            throw new DomainValidationException("An export needs a file name.", nameof(fileNameWithoutExtension));
+
+        var path = System.IO.Path.Combine(folder, fileNameWithoutExtension.Trim() + "." + format.PrimaryExtension);
+
+        return new ExportRequest(id, documentId, format, scope, path, objectIds);
+    }
+
     public ExportRequest(
         string id,
         string documentId,

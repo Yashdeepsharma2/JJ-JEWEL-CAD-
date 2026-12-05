@@ -115,6 +115,12 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.RenderOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteRender(request, document!, token)),
 
+            // Export writes files. It requires a document because it needs geometry and a unit system to write them from, and it sits
+            // behind the approval gate: a file that goes to a casting house is a manufacturing act, not a preview.
+            [RhinoIpcOperations.ExportOperationExecute] = new(
+                RhinoIpcOperations.ExportOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: true,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteExport(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

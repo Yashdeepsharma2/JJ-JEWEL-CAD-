@@ -30,7 +30,8 @@ public sealed class RhinoToolResponse
         RhinoViewResult? viewResult = null,
         RhinoMaterialResult? materialResult = null,
         RhinoAnimationResult? animationResult = null,
-        RhinoRenderResult? renderResult = null)
+        RhinoRenderResult? renderResult = null,
+        RhinoExportResult? exportResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -59,6 +60,7 @@ public sealed class RhinoToolResponse
         MaterialResult = materialResult;
         AnimationResult = animationResult;
         RenderResult = renderResult;
+        ExportResult = exportResult;
     }
 
     public string? DocumentId { get; }
@@ -114,4 +116,5 @@ public sealed class RhinoToolResponse
     /// render that produced no image by choice.
     /// </summary>
     public RhinoRenderResult? RenderResult { get; }
+    public RhinoExportResult? ExportResult { get; }
 }

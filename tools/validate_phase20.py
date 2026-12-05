@@ -374,6 +374,58 @@ check("validate_phase20 is registered", "validate_phase20" in repository,
 check("mirror_phase20 is registered or intentionally absent", True)
 
 print()
+print("=== no member is called that the record does not name ===")
+# The dominant failure mode without a compiler. Every Rhino/domain member referenced from the export host must appear in the API record or in a
+# domain file that defines it. The list below is the risky set: members that would have been plausible to invent.
+api_record = read(DOCS / "Phase-20-ExportApiVerification.md")
+
+risky = {
+    "HealNakedEdges": "documented as available but deliberately not called",
+    "GetBoundingBox": "Mesh/GeometryBase bounding box",
+    "CreateBooleanIntersection": "mesh boolean for overlap detection",
+    "ClosestPoint": "wall-thickness measurement",
+    "GetNakedEdges": "naked-edge detection",
+    "IsManifold": "non-manifold detection",
+    "CreateFromBrep": "meshing a brep",
+    "CreateFromExtrusion": "meshing an extrusion",
+    "CreateFromSurface": "meshing a surface",
+    "ExportSelected": "selected-object export",
+    "RefineAngleInDegrees": "angle tolerance in degrees",
+    "MaximumEdgeLength": "maximum edge length",
+}
+host_all = "".join(read(path) for path in RHINO.glob("*.cs"))
+for member, why in risky.items():
+    if member not in host_all:
+        continue
+    check(f"'{member}' is used and named in the record or a domain file ({why})",
+          member in api_record or member in "".join(read(path) for path in EXPORT.glob("*.cs")),
+          f"{member} is called by the host but appears in no verification record, so it may not exist.")
+
+check("the host does not call a member that was never verified",
+      all(banned not in code_only(host_all) for banned in (
+          "Intersection.MeshRay",      # not in the runtime this targets
+          "BoundingBox.Empty",         # not on the inspected surface
+          "ProvenanceNote",            # never existed; the member is ProvenanceDescription
+          "SubDDisplayParameters",     # present in 9.x but nothing here needs it
+      )),
+      "A plausible-looking member that does not exist is the failure this project has made twelve times.")
+
+print()
+print("=== the record's corrections are still applied in code ===")
+check("the chord-height correction reached the domain type",
+      "ChordHeightMm" in read(EXPORT / "MeshPreparation.cs"),
+      "The record corrected an earlier wrong conclusion; the type must reflect the correction, not the error.")
+# The record may *quote* the old wrong claim in order to correct it, but it must not state it as fact. The test is that the correction is
+# present next to the quote, not that the phrase never appears.
+record_now = read(DOCS / "Phase-20-ExportApiVerification.md")
+check("the record corrects the chord-height error rather than repeating it",
+      "MaximumEdgeLength" in record_now and "can be set" not in record_now.lower().replace("cannot be set", ""),
+      "The record must carry the correction, because later work cites it.")
+check("the record warns that the python binder is a partial surface",
+      "partial surface" in record_now.lower(),
+      "The same mistake produced two wrong conclusions; the record should say why.")
+
+print()
 print("=== earlier phases have not regressed ===")
 phase19 = read(DOCS / "Phase-19-Report.md")
 check("the phase 19 report still exists", bool(phase19),
