@@ -1,0 +1,239 @@
+<UserControl x:Class="JJ.JewelCad.Customer.AnimationWorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:JJ.JewelCad.Customer"
+             mc:Ignorable="d"
+             d:DesignHeight="720" d:DesignWidth="1100">
+
+    <!--
+        The animation workspace: sequences, a timeline of tracks, transport controls, and an export panel.
+
+        Two things are deliberately absent. There is no video export button, because Rhino's SDK captures images and has no video
+        encoder, and this build has none of its own; the export panel says so in fixed text rather than offering a greyed button
+        that implies a capability behind a licence. There is no keyframe curve editor, because the domain does not yet expose
+        per-channel easing editing and a graph nobody can drag would be decoration.
+
+        The disclaimer panel is bound to the view model and is visible whenever the sequence describes itself as a mechanical
+        preview or a simplified chain. It is not a tooltip and not collapsible: the brief requires these previews to be identified
+        as previews, and a caveat behind a disclosure triangle is a caveat nobody reads.
+    -->
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BooleanToVisibility" />
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- header: the sequence and its length -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelBrush}" Padding="16,12"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding TimelineName}" FontSize="18" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="{Binding CurrentFrameLabel}" Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Text="  ·  " Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Text="{Binding LoopLabel}" Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Text="  ·  " Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Text="{Binding TotalFrames, StringFormat={}{0} frames}"
+                                   Foreground="{DynamicResource MutedTextBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="New sequence" Foreground="{DynamicResource MutedTextBrush}"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox Text="{Binding NewSequenceName, UpdateSourceTrigger=PropertyChanged}" Width="120"
+                             VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox Text="{Binding NewSequenceSeconds, UpdateSourceTrigger=PropertyChanged}" Width="56"
+                             VerticalAlignment="Center" Margin="0,0,4,0" />
+                    <TextBlock Text="s" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center"
+                               Margin="0,0,12,0" />
+                    <Button Content="Turntable" Command="{Binding CreateTurntableCommand}" Margin="0,0,6,0" />
+                    <Button Content="Exploded view" Command="{Binding CreateExplodedViewCommand}" Margin="0,0,6,0" />
+                    <Button Content="Joint cycle" Command="{Binding CreateJointCycleCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- disclaimer: shown only when the sequence makes a mechanical or chain claim -->
+        <Border Grid.Row="1" Background="{DynamicResource WarningBrush}" Padding="16,10"
+                Visibility="{Binding HasDisclaimer, Converter={StaticResource BooleanToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="Visual preview, not an engineering simulation" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="{Binding Disclaimer}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Foreground="{DynamicResource TextBrush}" />
+            </StackPanel>
+        </Border>
+
+        <!-- body: tracks on the left, timeline and export on the right -->
+        <Grid Grid.Row="2" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="280" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,8">
+                    <TextBlock Text="Tracks" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                               VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Duplicate" Command="{Binding DuplicateTrackCommand}" Margin="0,0,6,0" />
+                        <Button Content="Delete" Command="{Binding DeleteTrackCommand}" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                    <DataGrid ItemsSource="{Binding Tracks}" AutoGenerateColumns="False"
+                              SelectedItem="{Binding SelectedTrack, Mode=TwoWay}"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                              Background="Transparent" RowBackground="Transparent"
+                              BorderThickness="0" CanUserAddRows="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Track" Binding="{Binding Name}" Width="2*" />
+                            <DataGridTextColumn Header="Kind" Binding="{Binding TargetKind}" Width="*" />
+                            <DataGridTextColumn Header="Target" Binding="{Binding TargetId}" Width="2*" />
+                            <DataGridTextColumn Header="Keys" Binding="{Binding KeyframeCount}" Width="60" />
+                            <DataGridTextColumn Header="From" Binding="{Binding FirstFrame}" Width="60" />
+                            <DataGridTextColumn Header="To" Binding="{Binding LastFrame}" Width="60" />
+                            <DataGridCheckBoxColumn Header="Mechanical" Binding="{Binding IsMechanical}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                          Background="Transparent" />
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- markers -->
+                    <TextBlock Text="Markers" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                               Margin="0,0,0,6" />
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" Padding="8" Margin="0,0,0,12">
+                        <ItemsControl ItemsSource="{Binding Markers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="48" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Percent}"
+                                                   Foreground="{DynamicResource AccentBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource TextBrush}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                    <!-- export -->
+                    <TextBlock Text="Export" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                               Margin="0,0,0,6" />
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ExportDescription}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,10" />
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Directory" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextBrush}" Margin="0,0,8,0" />
+                                <TextBox Grid.Column="1" Text="{Binding OutputDirectory, Mode=OneWay}"
+                                         IsReadOnly="True" VerticalAlignment="Center" />
+                                <Button Grid.Column="2" Content="Choose…" Margin="6,0,0,0"
+                                        Command="{Binding ChooseOutputDirectoryCommand}" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Width" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextBrush}" Margin="0,0,8,0" />
+                                <TextBox Grid.Column="1" Text="{Binding ExportWidth, UpdateSourceTrigger=PropertyChanged}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="Height" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextBrush}" Margin="12,0,8,0" />
+                                <TextBox Grid.Column="3" Text="{Binding ExportHeight, UpdateSourceTrigger=PropertyChanged}"
+                                         VerticalAlignment="Center" />
+                            </Grid>
+
+                            <ProgressBar Height="6" Minimum="0" Maximum="100"
+                                         Value="{Binding RenderProgress, Mode=OneWay}" Margin="0,0,0,6" />
+                            <TextBlock Text="{Binding RenderSummary}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,10" />
+
+                            <Button Content="Export PNG sequence" Command="{Binding ExportFramesCommand}"
+                                    HorizontalAlignment="Stretch" />
+
+                            <TextBlock Text="{Binding CaptureStatus}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource MutedTextBrush}" Margin="0,10,0,0" />
+                            <Button Content="Check capture support" Command="{Binding RefreshCapabilitiesCommand}"
+                                    HorizontalAlignment="Left" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- transport and status -->
+        <Border Grid.Row="3" Background="{DynamicResource PanelBrush}" Padding="16,10"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button Content="⏮" Command="{Binding StepBackCommand}" Margin="0,0,6,0" ToolTip="Previous frame" />
+                    <Button Content="▶" Command="{Binding PlayCommand}" Margin="0,0,6,0" ToolTip="Play" />
+                    <Button Content="⏸" Command="{Binding PauseCommand}" Margin="0,0,6,0" ToolTip="Pause" />
+                    <Button Content="■" Command="{Binding StopCommand}" Margin="0,0,6,0" ToolTip="Stop" />
+                    <Button Content="⏭" Command="{Binding StepForwardCommand}" Margin="0,0,16,0"
+                            ToolTip="Next frame" />
+                    <Button Content="Show this frame in Rhino" Command="{Binding PreviewFrameCommand}"
+                            Margin="0,0,6,0" />
+                    <Button Content="Reset the design" Command="{Binding ResetPoseCommand}" />
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" Margin="16,0,0,0"
+                           Foreground="{DynamicResource MutedTextBrush}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

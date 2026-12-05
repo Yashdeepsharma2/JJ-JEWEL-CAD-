@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:JJ.JewelCad.Customer.Controls"
         xmlns:vm="clr-namespace:JJ.JewelCad.Customer"
+        xmlns:local="clr-namespace:JJ.JewelCad.Customer"
         Title="JJ-JEWEL-CAD · Customer Workspace"
         Width="1380" Height="820" MinWidth="960" MinHeight="650"
         WindowStartupLocation="CenterScreen"
@@ -43,6 +44,12 @@
         <KeyBinding Key="K" Modifiers="Control" Command="{x:Static ApplicationCommands.Find}" />
         <KeyBinding Key="D1" Modifiers="Control" Command="{Binding ToggleToolsPanelCommand}" />
         <KeyBinding Key="D2" Modifiers="Control" Command="{Binding ToggleAiPanelCommand}" />
+        <KeyBinding Key="D3" Modifiers="Control" Command="{Binding ShowMaterialWorkspaceCommand}" />
+        <KeyBinding Key="D4" Modifiers="Control" Command="{Binding ShowMeasurementWorkspaceCommand}" />
+        <KeyBinding Key="D6" Modifiers="Control" Command="{Binding ShowAnimationWorkspaceCommand}" />
+        <KeyBinding Key="D7" Modifiers="Control" Command="{Binding ShowRenderingWorkspaceCommand}" />
+        <KeyBinding Key="D8" Modifiers="Control" Command="{Binding ShowExportWorkspaceCommand}" />
+        <KeyBinding Key="D5" Modifiers="Control" Command="{Binding ShowDesignWorkspaceCommand}" />
     </Window.InputBindings>
     <Window.CommandBindings>
         <CommandBinding Command="{x:Static ApplicationCommands.Find}"
@@ -137,6 +144,18 @@
                             ToolTip="Send a consented brief to the selected provider (Ctrl+Enter)" />
                     <Button Content="AI Workspace" Command="{Binding ToggleAiPanelCommand}"
                             Style="{StaticResource ToolbarButton}" ToolTip="Show or hide the AI plan workspace (Ctrl+2)" />
+                    <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="8,6" />
+                    <Button Content="Design" Command="{Binding ShowDesignWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Return to the design workspace (Ctrl+5)" />
+                    <Button Content="Materials" Command="{Binding ShowMaterialWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Browse materials and approve an assignment (Ctrl+3)" />
+                    <Button Content="Measurements" Command="{Binding ShowMeasurementWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Measure the Rhino selection (Ctrl+4)" />
+                    <Button Content="Animation" Command="{Binding ShowAnimationWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Build and export a presentation sequence (Ctrl+6)" />
+                    <Button Content="Export" Command="{Binding ShowExportWorkspaceCommand}" />
+                    <Button Content="Rendering" Command="{Binding ShowRenderingWorkspaceCommand}"
+                            Style="{StaticResource ToolbarButton}" ToolTip="Build a studio scene, light it and render it to an image (Ctrl+7)" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="THEME" Style="{StaticResource EyebrowText}" VerticalAlignment="Center" Margin="0,0,7,0" />
@@ -2670,6 +2689,35 @@
                                            FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
                                            AutomationProperties.Name="Last advanced ring operation result" />
                             </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Height="600"
+                                Visibility="{Binding IsMaterialWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                            <local:MaterialWorkspaceView DataContext="{Binding MaterialWorkspace}" />
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Height="600"
+                                Visibility="{Binding IsMeasurementWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                            <local:MeasurementWorkspaceView DataContext="{Binding MeasurementWorkspace}" />
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Height="600"
+                                Visibility="{Binding IsAnimationWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                            <local:AnimationWorkspaceView DataContext="{Binding AnimationWorkspace}" />
+                        </Border>
+
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Height="760"
+                                Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                            <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
+                            <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
                         </Border>
                     </StackPanel>
                     </ScrollViewer>

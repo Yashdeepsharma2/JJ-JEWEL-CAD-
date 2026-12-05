@@ -1,0 +1,202 @@
+<UserControl x:Class="JJ.JewelCad.Customer.RenderingWorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:JJ.JewelCad.Customer"
+             mc:Ignorable="d"
+             d:DesignHeight="760" d:DesignWidth="1200">
+
+    <!--
+        The rendering workspace: a scene browser, a studio and camera panel, an output panel and a render queue.
+
+        What is deliberately absent. There is no transparency checkbox that stays enabled under JPEG, because JPEG cannot carry an
+        alpha channel and a control that appears to set one would be lying about the file it produces. The control is disabled and
+        the reason is printed next to it. There is no sample-count or denoising field, because Rhino's inspectable SDK surface has no
+        such parameter on a viewport capture - only ViewCapture's width, height and transparency - and offering a number a user could
+        change that reaches nothing would be the definition of a fake control.
+
+        The capture-proof banner is bound, not fixed text. A render is offered before anything has been captured, on the strength of
+        the host's own capability answer; once a capture succeeds, the banner changes to say it has been demonstrated. That is the
+        difference between a claim and evidence, and the screen shows which one applies.
+    -->
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <Grid Background="#171A1F">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="340" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ============================ header ============================ -->
+        <Border Grid.Row="0" Grid.ColumnSpan="3" Background="#1E2229" BorderBrush="#2C323B" BorderThickness="0,0,0,1" Padding="16,10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="Rendering studio" FontSize="16" FontWeight="SemiBold" Foreground="#E8EAED" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Check capture support" Command="{Binding CheckCapabilitiesCommand}" Padding="10,4" Margin="0,0,8,0" />
+                    <Button Content="Apply scene" Command="{Binding ApplySceneCommand}" Padding="10,4" Margin="0,0,8,0" />
+                    <Button Content="Reset environment" Command="{Binding ResetSceneCommand}" Padding="10,4" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ============================ scene browser ============================ -->
+        <Border Grid.Row="1" Grid.Column="0" Background="#1A1E24" BorderBrush="#2C323B" BorderThickness="0,0,1,0" Padding="12">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Scenes" FontWeight="SemiBold" Foreground="#E8EAED" Margin="0,0,0,8" />
+
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBox Text="{Binding NewSceneName, UpdateSourceTrigger=PropertyChanged}" Width="140" Padding="4,3" VerticalContentAlignment="Center" />
+                    <Button Content="New" Command="{Binding CreateStudioSceneCommand}" Padding="10,3" Margin="6,0,0,0" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="{Binding CategoryName}" Command="{Binding CycleCategoryCommand}" Padding="8,3" ToolTip="Cycle the presentation category that new scenes are built for" />
+                </StackPanel>
+
+                <ListBox DockPanel.Dock="Top" Height="300" ItemsSource="{Binding Scenes}" SelectedItem="{Binding SelectedScene, Mode=TwoWay}"
+                         Background="#12151A" BorderBrush="#2C323B" Margin="0,0,0,8">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="2,3">
+                                <TextBlock Text="{Binding Name}" Foreground="#E8EAED" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Foreground="#8C949E" FontSize="11">
+                                    <Run Text="{Binding CategoryName, Mode=OneWay}" />
+                                    <Run Text="· v" /><Run Text="{Binding Version, Mode=OneWay}" />
+                                    <Run Text="· " /><Run Text="{Binding LightCount, Mode=OneWay}" /><Run Text=" lights" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding Readiness}" Foreground="#C98A3A" FontSize="11" TextWrapping="Wrap"
+                                           Visibility="{Binding IsReady, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel DockPanel.Dock="Top">
+                    <Button Content="Duplicate" Command="{Binding DuplicateSceneCommand}" Padding="8,3" Margin="0,0,0,5" HorizontalAlignment="Stretch" />
+                    <Button Content="Create lighting variations" Command="{Binding CreateVariationsCommand}" Padding="8,3" Margin="0,0,0,5" HorizontalAlignment="Stretch" />
+                    <Button Content="Next camera composition" Command="{Binding CycleCompositionCommand}" Padding="8,3" Margin="0,0,0,5" HorizontalAlignment="Stretch" />
+                    <Button Content="Restore previous version" Command="{Binding RestorePreviousVersionCommand}" Padding="8,3" HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ============================ studio + output ============================ -->
+        <ScrollViewer Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="16">
+            <StackPanel>
+                <Border Background="#1E2229" BorderBrush="#2C323B" BorderThickness="1" CornerRadius="4" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Capture support" FontWeight="SemiBold" Foreground="#E8EAED" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding CaptureStatus}" Foreground="#B9C0C9" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding FormatsHelp}" Foreground="#8C949E" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#1E2229" BorderBrush="#2C323B" BorderThickness="1" CornerRadius="4" Padding="14" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Output" FontWeight="SemiBold" Foreground="#E8EAED" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Width" Foreground="#8C949E" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding WidthPixels, UpdateSourceTrigger=PropertyChanged}" Padding="4,3" Margin="0,0,0,5" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Height" Foreground="#8C949E" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding HeightPixels, UpdateSourceTrigger=PropertyChanged}" Padding="4,3" Margin="0,0,0,5" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Format" Foreground="#8C949E" VerticalAlignment="Center" />
+                            <Button Grid.Row="2" Grid.Column="1" Content="{Binding FormatName}" Command="{Binding CycleFormatCommand}" HorizontalAlignment="Left" Padding="10,3" Margin="0,0,0,5" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Quality tier" Foreground="#8C949E" VerticalAlignment="Center" />
+                            <Button Grid.Row="3" Grid.Column="1" Content="{Binding TierName}" Command="{Binding CycleTierCommand}" HorizontalAlignment="Left" Padding="10,3" />
+                        </Grid>
+
+                        <TextBlock Text="{Binding OutputSummary}" Foreground="#8C949E" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                        <CheckBox Content="Transparent background (PNG only)" IsChecked="{Binding TransparentBackground}" IsEnabled="{Binding SupportsTransparency}" Foreground="#B9C0C9" Margin="0,0,0,8" />
+                        <TextBlock Text="Transparency is offered only for PNG because no other format this build writes carries an alpha channel. A transparent background also removes the floor's shadow, so a piece on a shadow floor loses it."
+                                   Foreground="#6E767F" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                        <TextBlock Text="JPEG quality" Foreground="#8C949E" Margin="0,0,0,4" />
+                        <Slider Minimum="40" Maximum="100" Value="{Binding JpegQuality}" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,0,0,8" />
+
+                        <DockPanel Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="Choose folder" Command="{Binding ChooseDirectoryCommand}" Padding="10,3" Margin="6,0,0,0" />
+                            <TextBlock Text="{Binding OutputDirectory}" Foreground="#B9C0C9" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding OutputDirectory}" />
+                        </DockPanel>
+                        <TextBlock Text="No output folder is chosen yet. A render writes a file, so it cannot start without one." Foreground="#C98A3A" FontSize="11" TextWrapping="Wrap"
+                                   Visibility="{Binding HasOutputDirectory, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Background="#1E2229" BorderBrush="#2C323B" BorderThickness="1" CornerRadius="4" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="This render" FontWeight="SemiBold" Foreground="#E8EAED" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Render now" Command="{Binding RenderNowCommand}" Padding="16,6" Margin="0,0,8,0" FontWeight="SemiBold" />
+                            <Button Content="Add to queue" Command="{Binding QueueRenderCommand}" Padding="12,6" />
+                        </StackPanel>
+                        <ProgressBar Value="{Binding RenderProgress}" Maximum="100" Height="4" Margin="0,10,0,0" />
+                        <TextBlock Text="{Binding LastImagePath}" Foreground="#8C949E" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <Button Content="Show the last image in its folder" Command="{Binding ExportLastImageCommand}" HorizontalAlignment="Left" Padding="10,3" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ============================ queue ============================ -->
+        <Border Grid.Row="1" Grid.Column="2" Background="#1A1E24" BorderBrush="#2C323B" BorderThickness="1,0,0,0" Padding="12">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Render queue" FontWeight="SemiBold" Foreground="#E8EAED" Margin="0,0,0,8" />
+
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Cancel all" Command="{Binding CancelQueueCommand}" Padding="10,3" Margin="0,0,6,0" />
+                    <Button Content="Clear finished" Command="{Binding ClearFinishedCommand}" Padding="10,3" />
+                </StackPanel>
+
+                <ListBox ItemsSource="{Binding QueueItems}" Background="#12151A" BorderBrush="#2C323B">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="2,3">
+                                <TextBlock Text="{Binding SceneName}" Foreground="#E8EAED" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Foreground="#8C949E" FontSize="11">
+                                    <Run Text="{Binding StateName, Mode=OneWay}" />
+                                    <Run Text=" · " /><Run Text="{Binding ProgressPercent, Mode=OneWay}" /><Run Text="%" />
+                                    <Run Text=" · " /><Run Text="{Binding Duration, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding FilePath}" Foreground="#6E767F" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip="{Binding FilePath}" />
+                                <TextBlock Text="{Binding Error}" Foreground="#C9553A" FontSize="11" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ============================ status + disclaimer ============================ -->
+        <Border Grid.Row="2" Grid.ColumnSpan="3" Background="#12151A" BorderBrush="#2C323B" BorderThickness="0,1,0,0" Padding="14,8">
+            <StackPanel>
+                <TextBlock Text="{Binding StatusMessage}" Foreground="#B9C0C9" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding Disclaimer}" Foreground="#6E767F" FontSize="11" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

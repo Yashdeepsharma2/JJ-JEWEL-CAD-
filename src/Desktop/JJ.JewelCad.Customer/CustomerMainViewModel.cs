@@ -153,6 +153,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         NewConversationCommand = new RelayCommand(StartNewConversation, CanStartNewConversation);
         ToggleToolsPanelCommand = new RelayCommand(() => ShowToolsPanel = !ShowToolsPanel);
         ToggleAiPanelCommand = new RelayCommand(() => ShowAiPanel = !ShowAiPanel);
+        InitialiseWorkspaceNavigation();
         SetThemeCommand = new ParameterRelayCommand(SetThemeFromParameter);
         DraftPointBriefCommand = new RelayCommand(
             () => SetPromptTemplate("Create one reference point at the origin for a jewellery CAD design."),

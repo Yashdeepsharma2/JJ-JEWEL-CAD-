@@ -97,6 +97,30 @@ internal sealed class RhinoCommandRegistry
                 RhinoIpcOperations.ViewOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ExecuteView(request, document!, token)),
 
+            // A material change alters appearance, never geometry. It requires a document, and no plan approval: the object a
+            // workshop cuts is untouched by a colour.
+            [RhinoIpcOperations.MaterialOperationExecute] = new(
+                RhinoIpcOperations.MaterialOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteMaterial(request, document!, token)),
+
+            // An animation frame moves objects and is undoable as one step. It requires a document because a frame is applied to
+            // specific objects, and it requires no plan approval: nothing is manufactured by a preview.
+            [RhinoIpcOperations.AnimationOperationExecute] = new(
+                RhinoIpcOperations.AnimationOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteAnimation(request, document!, token)),
+
+            // Applying a scene adds lights and changes the ground plane, so it requires a document and is undoable. Capturing changes
+            // nothing and writes a file, which no approval gate governs: nothing is manufactured by a picture.
+            [RhinoIpcOperations.RenderOperationExecute] = new(
+                RhinoIpcOperations.RenderOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteRender(request, document!, token)),
+
+            // Export writes files. It requires a document because it needs geometry and a unit system to write them from, and it sits
+            // behind the approval gate: a file that goes to a casting house is a manufacturing act, not a preview.
+            [RhinoIpcOperations.ExportOperationExecute] = new(
+                RhinoIpcOperations.ExportOperationExecute, requiresDocument: true, allowActiveDocument: false, requiresApproval: true,
+                static (dispatcher, request, document, token) => dispatcher.ExecuteExport(request, document!, token)),
+
             [RhinoIpcOperations.ObjectsList] = new(
                 RhinoIpcOperations.ObjectsList, requiresDocument: true, allowActiveDocument: false, requiresApproval: false,
                 static (dispatcher, request, document, token) => dispatcher.ListObjects(request, document!)),

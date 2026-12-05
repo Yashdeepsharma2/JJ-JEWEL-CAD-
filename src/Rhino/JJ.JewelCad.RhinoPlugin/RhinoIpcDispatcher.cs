@@ -28,6 +28,12 @@ internal sealed class RhinoIpcDispatcher
     private readonly RhinoValidationCommandService _validation;
     private readonly RhinoMeasurementCommandService _measurement;
     private readonly RhinoViewProjectionService _views;
+    private readonly RhinoMaterialCommandService _materials;
+    private readonly RhinoAnimationCommandService _animation;
+    private readonly RhinoRenderSceneService _renderScenes;
+    private readonly RhinoExportService _exports;
+    private readonly RhinoMeshPreparationService _meshPreparation;
+    private readonly RhinoManufacturingValidationService _manufacturingValidation;
     private readonly ILogger<RhinoIpcDispatcher> _logger;
     private readonly Dictionary<string, CachedOperation> _completedApprovals = new(StringComparer.Ordinal);
     private readonly Queue<string> _approvalOrder = new();
@@ -47,6 +53,12 @@ internal sealed class RhinoIpcDispatcher
         RhinoValidationCommandService validation,
         RhinoMeasurementCommandService measurement,
         RhinoViewProjectionService views,
+        RhinoMaterialCommandService materials,
+        RhinoAnimationCommandService animation,
+        RhinoRenderSceneService renderScenes,
+        RhinoExportService exports,
+        RhinoMeshPreparationService meshPreparation,
+        RhinoManufacturingValidationService manufacturingValidation,
         ILogger<RhinoIpcDispatcher> logger)
     {
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
@@ -63,6 +75,12 @@ internal sealed class RhinoIpcDispatcher
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));
         _measurement = measurement ?? throw new ArgumentNullException(nameof(measurement));
         _views = views ?? throw new ArgumentNullException(nameof(views));
+        _materials = materials ?? throw new ArgumentNullException(nameof(materials));
+        _animation = animation ?? throw new ArgumentNullException(nameof(animation));
+        _renderScenes = renderScenes ?? throw new ArgumentNullException(nameof(renderScenes));
+        _exports = exports ?? throw new ArgumentNullException(nameof(exports));
+        _meshPreparation = meshPreparation ?? throw new ArgumentNullException(nameof(meshPreparation));
+        _manufacturingValidation = manufacturingValidation ?? throw new ArgumentNullException(nameof(manufacturingValidation));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -398,6 +416,111 @@ internal sealed class RhinoIpcDispatcher
                 error ?? "The measurement produced no result, so nothing is known about this geometry.");
 
         return Success(request, CreateResponse(document, measurementResult: result));
+    }
+
+    /// <summary>
+    /// Runs a material request against the live document.
+    ///
+    /// A material change is a document mutation, so it is not free of consequence — but it does not need a plan approval, for
+    /// the same reason that setting a layer colour does not: it changes appearance, not geometry, and the geometry that a
+    /// workshop cuts is untouched. What it must never do is claim a change that Rhino refused, which is why every refusal is
+    /// returned rather than swallowed.
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteMaterial(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var materialRequest = request.Payload.Material!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The material operation was cancelled before it started.");
+
+        RhinoMaterialResult? result;
+        string? error;
+        try
+        {
+            (result, error) = _materials.Execute(document, materialRequest);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(new EventId(4503, "MaterialDispatchFailed"), exception,
+                "A material request could not complete.");
+            return Failure(request, "material.failed",
+                "The material operation could not complete, so nothing is known about what was applied. " + exception.Message);
+        }
+
+        if (result is null)
+            return Failure(request, "material.unavailable",
+                error ?? "The material operation produced no result, so nothing is claimed.");
+
+        return Success(request, CreateResponse(document, materialResult: result));
+    }
+
+    /// <summary>
+    /// Runs an animation request against the live document.
+    ///
+    /// <para>Poses are applied to object frames, which move a display without touching geometry, and every request runs inside a
+    /// single undo record so a preview is one undo step. A partial application is returned as a result with refusals rather than as
+    /// an error, because "nine of ten objects moved" is information the caller needs — but the response is never a silent success
+    /// with nothing moved, since the service refuses that itself.</para>
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteAnimation(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var animationRequest = request.Payload.Animation!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The animation operation was cancelled before it started.");
+
+        RhinoAnimationResult result;
+        try
+        {
+            result = _animation.Execute(document, animationRequest, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(new EventId(4504, "AnimationDispatchFailed"), exception,
+                "An animation request could not complete.");
+            return Failure(request, "animation.failed",
+                "The animation operation could not complete. Any objects posed before the failure are in one undo step in Rhino, " +
+                "so the document can be put back. " + exception.Message);
+        }
+
+        return Success(request, CreateResponse(document, animationResult: result));
+    }
+
+    /// <summary>
+    /// Runs a rendering request against the live document: applies a studio scene and, when asked, captures the viewport.
+    ///
+    /// <para>Applying a scene adds lights and sets the ground plane inside one undo record, so the change is a single step a user can undo.
+    /// A capture that fails returns a refusal naming the reason and leaves <c>ImagePath</c> null — there is no path to a file that was not
+    /// written.</para>
+    /// </summary>
+    internal IpcResponse<RhinoToolResponse> ExecuteRender(
+        IpcEnvelope<RhinoToolRequest> request,
+        RhinoDoc document,
+        CancellationToken cancellationToken)
+    {
+        var renderRequest = request.Payload.Render!;
+        if (cancellationToken.IsCancellationRequested)
+            return Failure(request, "ipc.cancelled", "The rendering operation was cancelled before it started.");
+
+        RhinoRenderResult result;
+        try
+        {
+            result = _renderScenes.Execute(document, renderRequest, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(new EventId(4505, "RenderDispatchFailed"), exception,
+                "A rendering operation could not complete.");
+            return Failure(request, "render.failed",
+                "The rendering operation could not complete. Any lights added before the failure are in one undo step in Rhino, so " +
+                "the document can be put back. " + exception.Message);
+        }
+
+        return Success(request, CreateResponse(document, renderResult: result));
     }
 
     /// <summary>
@@ -820,7 +943,11 @@ internal sealed class RhinoIpcDispatcher
         RhinoTextResult? textResult = null,
         RhinoValidationResult? validationResult = null,
         RhinoMeasurementResult? measurementResult = null,
-        RhinoViewResult? viewResult = null)
+        RhinoViewResult? viewResult = null,
+        RhinoMaterialResult? materialResult = null,
+        RhinoAnimationResult? animationResult = null,
+        RhinoRenderResult? renderResult = null,
+        RhinoExportResult? exportResult = null)
     {
         var snapshot = CreateSnapshot(document, IsActiveDocument(document));
         return new RhinoToolResponse(
@@ -845,7 +972,11 @@ internal sealed class RhinoIpcDispatcher
             textResult: textResult,
             validationResult: validationResult,
             measurementResult: measurementResult,
-            viewResult: viewResult);
+            viewResult: viewResult,
+            materialResult: materialResult,
+            animationResult: animationResult,
+            renderResult: renderResult,
+            exportResult: exportResult);
     }
 
     private RhinoDocumentSnapshot CreateSnapshot(RhinoDoc document, bool isActive) => CreateSnapshot(document, isActive, _revisions.GetRevision(document));
@@ -899,6 +1030,10 @@ internal sealed class RhinoIpcDispatcher
         RhinoIpcOperations.ValidationOperationExecute => payload.Validation?.DocumentId,
         RhinoIpcOperations.MeasurementOperationExecute => payload.Measurement?.DocumentId,
         RhinoIpcOperations.ViewOperationExecute => payload.View?.DocumentId,
+        RhinoIpcOperations.MaterialOperationExecute => payload.Material?.DocumentId,
+        RhinoIpcOperations.AnimationOperationExecute => payload.Animation?.DocumentId,
+        RhinoIpcOperations.RenderOperationExecute => payload.Render?.DocumentId,
+        RhinoIpcOperations.ExportOperationExecute => payload.Export?.DocumentId,
         RhinoIpcOperations.ObjectsList or RhinoIpcOperations.ObjectInspect => payload.ObjectQuery?.DocumentId,
         RhinoIpcOperations.SelectionGet or RhinoIpcOperations.SelectionSet => payload.Selection?.DocumentId,
         _ => null

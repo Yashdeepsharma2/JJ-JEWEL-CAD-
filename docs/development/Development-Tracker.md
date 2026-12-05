@@ -198,3 +198,76 @@ watching it fail. It joins `check_csharp_duplicates` and `check_csharp_arity` as
 Drawing view generation is **no longer a blocker**: `opennurbs_hiddenlinedrawing.cs` is in the published source and
 `RhinoViewProjectionService` is written against it. An earlier version of this tracker said that API "could not be inspected";
 that claim was asserted without searching for the file, and it was wrong.
+## Phase 17 progress (request-specific, separate from the PDF plan)
+
+Materials, lighting presets and render-job validation. `Domain/Materials/` holds 27 polished metal appearances, 12 brushed, 10 satin,
+2 matte, 2 hammered, 2 oxidised and 2 rhodium, plus 16 gemstone appearances with real refractive indices. Shader parameters are kept
+separate from physical material records, and a material's provenance is stored in Rhino user strings so it survives a save.
+
+**Status: `IMPLEMENTED BUT NOT FULLY VERIFIED`.** No compile, no executed test.
+
+**Corrected in Phase 19.** This phase's verification document concluded that no part of Rhino's rendering configuration was inspectable.
+Two parts were: `RhinoDoc.RenderSettings` and `RhinoDoc.Lights`. Both are now in use. The document carries a correction section.
+
+## Phase 18 progress (request-specific, separate from the PDF plan)
+
+Animation domain: timeline, keyframes with easing, exploded views, mechanical joints, path movement, chain articulation, camera
+animation, playback and frame export. 16 domain files, contracts, IPC at minor 15, a host service, and a WPF workspace with transport.
+
+**Status: `IMPLEMENTED BUT NOT FULLY VERIFIED`.** Camera preview is `BLOCKED BY EXTERNAL DEPENDENCY`; video export is `NOT COMPLETED`
+and no exported video has ever been produced, because Rhino's SDK has no encoder and this build has none of its own.
+
+## Phase 19 progress (request-specific, separate from the PDF plan)
+
+Rendering. A new `Domain/Rendering/` namespace: immutable versioned scenes, polar studio lighting, nine category rigs, six
+environments, nine camera compositions, a bounded render queue, an output type that refuses what the writer cannot produce, an
+in-session scene library with forward-only restore, and an AI interpreter that emits typed plans against the shipped catalogue.
+
+Two-tone and three-tone metal schemes (six of them) and per-stone lighting recommendations are added to the Phase 17 material layer
+rather than beside it. The host service applies lights through `LightTable`, sets the ground plane through `RenderSettings`, captures
+through `Display.ViewCapture`, writes the file itself, and reads it back before claiming it exists.
+
+The WPF rendering workspace is reachable from the shell toolbar and Ctrl+7.
+
+**Status: `IMPLEMENTED BUT NOT FULLY VERIFIED`.** Every task has real code and none has been executed. `validate_phase19.py` runs 135
+static checks and `mirror_phase19.py` runs 73 executable ones, and the mirror found a real defect in the High-tier capture ceiling.
+
+**Not completed: actual renders.** The brief requires real output from real CAD models for a gold ring, a diamond engagement ring, a
+gemstone pendant, earrings and a bracelet, opened and checked. No Rhino here means no picture has been produced. Phase-19-Report §4
+lists the eight checks to run first on a machine that has one.
+
+**The distinction the phase insists on.** This is a viewport capture of real geometry, materials and lights — not a Rhino Render or
+Raytraced engine render. Only the capture path was verifiable from McNeel's published source; the engine's job control was not.
+
+**Refused, with the reason in the code:** depth of field, sample counts, denoising, exposure, bloom, EXR, WebP, HDR, video, and
+per-light throw masks. None is on the inspected capture path, so none is offered.
+
+## Phase 20 progress (request-specific, separate from the PDF plan)
+
+Export, format interoperability and manufacturing validation. A new `Domain/Export/` namespace: twelve formats' worth of catalogue with a
+support state that starts `Unknown`, requests whose path and extension must agree by construction, an outcome type that cannot report
+completion without a file, a format matrix whose every row is evidence rather than a constant, mesh preparation in the three terms a casting
+service quotes, five-valued manufacturing findings, a profile library where provenance is required, a build layout that refuses to call itself
+slicing, a typed AI export plan with no script and no path, and a production package that cannot carry a secret.
+
+The host exports through `Export`/`ExportSelected` and **never** `SaveAs`, because every `SaveAs` overload sets `UpdateDocumentPath = true`
+and repoints the open document at the export — after which a Ctrl+S writes the model into the STL. Files are read back from the file system
+after writing; a return value of `true` from Rhino is not treated as a file.
+
+The WPF export workspace is reachable from the shell toolbar and Ctrl+8.
+
+**Status: `IMPLEMENTED BUT NOT FULLY VERIFIED`.** Every task has real code and none has been executed. `validate_phase20.py` runs 101
+static checks; there is no mirror for this phase, because the arithmetic that would be mirrored — a path, a byte count, a bounding box — is
+Rhino's to perform and a Python port of it would prove nothing about the host.
+
+**Not completed: actual exports.** The brief requires real files in each format, opened and checked. No Rhino here means nothing has been
+written. Phase-20-Report §6 lists what is unproven; the API record §6 lists the five checks to run first on a machine that has one.
+
+**Two corrections worth carrying forward.** An earlier pass concluded from the *Python* binding that `MeshingParameters` had no chord-height
+and no maximum-edge-length control. It was wrong: `Tolerance` **is** chord height, and `MaximumEdgeLength` and `RefineAngleInDegrees` both
+exist. The Python binder is a partial surface and absence from it means nothing until the C# is read. Nine other members that looked
+plausible — `Intersection.MeshRay`, `BoundingBox.Empty`, `MeshFace.Center()`, `RhinoDoc.FileVersion` and five more — do not exist and were
+caught before they shipped.
+
+**Refused, with the reason in the code:** slicing, printer-ready jobs, STL exporter option keys, a public file-type catalogue, PDF drawing
+export, self-intersection testing, stone-seat clearance, prong strength, and any claim that a geometric check is a manufacturing approval.

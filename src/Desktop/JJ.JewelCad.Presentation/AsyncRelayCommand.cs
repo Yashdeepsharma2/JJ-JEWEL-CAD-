@@ -26,7 +26,14 @@ public sealed class AsyncRelayCommand : ICommand
     public bool CanCancel => IsRunning;
     public bool CanExecute(object? parameter) => !IsRunning && (_canExecute?.Invoke() ?? true);
 
-    public async void Execute(object? parameter)
+    /// <summary>
+    /// Runs the command and returns a task that completes when it finishes.
+    ///
+    /// Separated from <see cref="Execute"/> because <see cref="ICommand.Execute"/> must be <c>async void</c>, which is
+    /// unobservable: a caller - a test, or a shutdown path - has no way to know when the work is done, and an exception surfaces
+    /// later on the dispatcher's context. This method is the observable form, and <see cref="Execute"/> is a thin wrapper over it.
+    /// </summary>
+    public async Task ExecuteAsync(object? parameter = null)
     {
         if (!CanExecute(parameter)) return;
         var cancellation = new CancellationTokenSource();
@@ -56,6 +63,8 @@ public sealed class AsyncRelayCommand : ICommand
             RaiseCanExecuteChanged();
         }
     }
+
+    public async void Execute(object? parameter) => await ExecuteAsync(parameter).ConfigureAwait(true);
 
     public void Cancel()
     {

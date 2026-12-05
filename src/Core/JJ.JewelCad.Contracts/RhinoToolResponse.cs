@@ -27,7 +27,11 @@ public sealed class RhinoToolResponse
         RhinoTextResult? textResult = null,
         RhinoValidationResult? validationResult = null,
         RhinoMeasurementResult? measurementResult = null,
-        RhinoViewResult? viewResult = null)
+        RhinoViewResult? viewResult = null,
+        RhinoMaterialResult? materialResult = null,
+        RhinoAnimationResult? animationResult = null,
+        RhinoRenderResult? renderResult = null,
+        RhinoExportResult? exportResult = null)
     {
         DocumentId = documentId;
         DocumentName = documentName;
@@ -53,6 +57,10 @@ public sealed class RhinoToolResponse
         ValidationResult = validationResult;
         MeasurementResult = measurementResult;
         ViewResult = viewResult;
+        MaterialResult = materialResult;
+        AnimationResult = animationResult;
+        RenderResult = renderResult;
+        ExportResult = exportResult;
     }
 
     public string? DocumentId { get; }
@@ -89,4 +97,24 @@ public sealed class RhinoToolResponse
 
     /// <summary>The projected view, when the request was a view operation.</summary>
     public RhinoViewResult? ViewResult { get; }
+
+    /// <summary>What the document holds after a material operation.</summary>
+    public RhinoMaterialResult? MaterialResult { get; }
+
+    /// <summary>
+    /// What an animation operation did: which objects it moved, which it refused, and where a captured frame was written.
+    ///
+    /// Present only for an animation request. A caller that gets null here and asked for an animation should treat that as a
+    /// failure, not as an animation that applied to nothing.
+    /// </summary>
+    public RhinoAnimationResult? AnimationResult { get; }
+
+    /// <summary>
+    /// What a rendering operation did: which lights it created, which file it wrote, and where the image landed.
+    ///
+    /// Present only for a rendering request. A caller that gets null here and asked for a render should treat that as a failure, not as a
+    /// render that produced no image by choice.
+    /// </summary>
+    public RhinoRenderResult? RenderResult { get; }
+    public RhinoExportResult? ExportResult { get; }
 }

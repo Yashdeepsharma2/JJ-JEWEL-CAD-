@@ -36,6 +36,34 @@ public static class RhinoIpcOperations
     /// </summary>
     public const string ViewOperationExecute = "view.operation.execute";
     public const int ViewOperationsMinimumMinorVersion = 13;
+
+    /// <summary>
+    /// Reads and applies material appearances on live geometry. Minor 14, not folded into 13: a minor-13 plugin has no material
+    /// service and would answer "unsupported" for a request the caller believes is a material change.
+    /// </summary>
+    public const string MaterialOperationExecute = "material.operation.execute";
+    public const int MaterialOperationsMinimumMinorVersion = 14;
+
+    /// <summary>
+    /// Poses, resets and captures animation frames on live geometry. Minor 15, not folded into 14: a minor-14 plugin has no
+    /// animation service and would answer "unsupported" for a request the caller believes is a frame it can see.
+    /// </summary>
+    public const string AnimationOperationExecute = "animation.operation.execute";
+    public const int AnimationOperationsMinimumMinorVersion = 15;
+
+    /// <summary>
+    /// Applies studio lighting and captures the viewport. Minor 16, not folded into 15: a minor-15 plugin has no render scene service and
+    /// would answer "unsupported" for a request the caller believes is a picture it can open.
+    /// </summary>
+    public const string RenderOperationExecute = "render.operation.execute";
+    public const int RenderOperationsMinimumMinorVersion = 16;
+
+    /// <summary>
+    /// Writes CAD files, validates meshes and builds production packages. Minor 17, not folded into 16: a minor-16 plugin has no export
+    /// service and would answer "unsupported" for a request the caller believes is a STEP file on disk.
+    /// </summary>
+    public const string ExportOperationExecute = "export.operation.execute";
+    public const int ExportOperationsMinimumMinorVersion = 17;
     public const string ObjectsList = "objects.list";
     public const string ObjectInspect = "object.inspect";
     public const string SelectionGet = "selection.get";

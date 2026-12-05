@@ -38,6 +38,15 @@ VALIDATORS = (
     # The Phase 16 counterpart, same reasoning. Covers unit conversion, the measurement arithmetic, dimension association,
     # annotation labels and sheet validation.
     "mirror_phase16.py",
+    # The Phase 17 counterparts. The static checker enforces the phase's separation of appearance from composition and its
+    # honesty about rendering; the mirror executes the colour arithmetic, the refusal rules and the assignment precedence,
+    # because nothing here compiles.
+    "validate_phase17.py",
+    "mirror_phase17.py",
+    "validate_phase18.py",
+    "validate_phase19.py",
+    "validate_phase20.py",
+    "mirror_phase18.py",
     "validate_project_foundation.py",
     # Not phase validators: cross-file C# checks that a per-file parse cannot
     # perform. A duplicate member across partial parts (CS0111) and a wrong
@@ -50,6 +59,9 @@ VALIDATORS = (
     # four operations registered as requiring a document with no route to resolve one (a well-formed request that could
     # never succeed, refused as "document unavailable" before doing any work).
     "check_ipc_dispatch.py",
+    # The fourth cross-file class: a command whose handler never leaves its own status text. It compiles, it binds, it enables,
+    # and it reports success - which is exactly why a static per-file parse cannot see it and why the brief forbids it.
+    "check_command_handlers.py",
 )
 
 
