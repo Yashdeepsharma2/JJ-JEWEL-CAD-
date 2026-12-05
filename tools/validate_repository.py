@@ -45,6 +45,7 @@ VALIDATORS = (
     "mirror_phase17.py",
     "validate_phase18.py",
     "validate_phase19.py",
+    "validate_phase20.py",
     "mirror_phase18.py",
     "validate_project_foundation.py",
     # Not phase validators: cross-file C# checks that a per-file parse cannot
