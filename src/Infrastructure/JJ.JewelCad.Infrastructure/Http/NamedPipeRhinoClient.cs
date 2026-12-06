@@ -1145,7 +1145,9 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
             Guid.NewGuid().ToString("N"),
             request.CorrelationId,
             CreateNonce(),
-            offeredProtocols);
+            offeredProtocols,
+            IpcFeatureCapabilities.RequiresExplicitChannelCount(request.Operation, request.Payload)
+                ? new[] { IpcFeatureCapabilities.ExplicitChannelCount } : null);
         await WriteFrameAsync(pipe, hello, timeout.Token).ConfigureAwait(false);
         var welcome = await ReadFrameAsync<IpcHelloResponse>(pipe, timeout.Token).ConfigureAwait(false)
             ?? throw new InvalidDataException("Rhino returned an empty IPC negotiation response.");
@@ -1157,6 +1159,13 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
             throw new InvalidDataException("Rhino plugin rejected IPC protocol negotiation.");
         if (!offeredProtocols.Contains(welcome.MajorVersion, welcome.MinorVersion))
             throw new InvalidDataException("Rhino selected a protocol version outside the desktop client's advertised range.");
+        if (IpcFeatureCapabilities.RequiresExplicitChannelCount(request.Operation, request.Payload) &&
+            !IpcFeatureCapabilities.SupportsExplicitChannelCount(welcome))
+            return new IpcResponse<RhinoToolResponse>(welcome.MajorVersion, welcome.MinorVersion,
+                request.RequestId, request.CorrelationId, false,
+                error: new ServiceError("setting.channel.capability_unverified",
+                    "Host did not negotiate explicit channel counts. No mutation was sent; update the Rhino plugin."),
+                sessionId: welcome.SessionId);
         if (request.Operation == RhinoIpcOperations.ValidationOperationExecute &&
             welcome.MinorVersion < RhinoIpcOperations.ValidationOperationsMinimumMinorVersion)
         {

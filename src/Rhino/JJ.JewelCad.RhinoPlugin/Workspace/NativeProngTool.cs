@@ -78,8 +78,8 @@ internal sealed class ProngParameterDialog : NativeSettingParameterDialog
     internal ProngParameterDialog(GemstoneDefinition stone)
     {
         Title = "JJ — Prong setting for selected gemstone"; Resizable = true; MinimumSize = new Size(460, 500);
-        foreach (var count in new[] { "4", "6", "8" }) _count.Items.Add(count);
-        _count.SelectedIndex = 1;
+        foreach (var count in new[] { "3", "4", "6", "8" }) _count.Items.Add(count);
+        _count.SelectedIndex = 2;
         var error = new Label { Text = "Defaults are proposals; review every dimension. No geometry preview." };
         var apply = new Button { Text = "Validate & Review" };
         apply.Click += (_, _) =>
@@ -87,7 +87,7 @@ internal sealed class ProngParameterDialog : NativeSettingParameterDialog
             try
             {
                 if (_count.SelectedIndex < 0) { error.Text = "Choose a prong count."; return; }
-                Parameters = NativeProngCommandCompiler.Compile(stone, new[] { 4, 6, 8 }[_count.SelectedIndex], _diameter.Value,
+                Parameters = NativeProngCommandCompiler.Compile(stone, new[] { 3, 4, 6, 8 }[_count.SelectedIndex], _diameter.Value,
                     _base.Value, _height.Value, _seat.Value, _bearing.Value, _overlap.Value, _grip.Value, _tip.Value,
                     _gallery.Checked == true, _basket.Checked == true, _sidePairs.Checked == true ? ProngLayout.SixSidePairs : ProngLayout.Uniform);
                 Close(true);
@@ -96,7 +96,7 @@ internal sealed class ProngParameterDialog : NativeSettingParameterDialog
         };
         var cancel = new Button { Text = "Cancel" }; cancel.Click += (_, _) => Close(false); AbortButton = cancel; DefaultButton = apply;
         var reset = new Button { Text = "Reset inputs" };
-        reset.Click += (_, _) => { _count.SelectedIndex = 1; _diameter.Value = 0.8; _base.Value = 1.1; _height.Value = 2.4;
+        reset.Click += (_, _) => { _count.SelectedIndex = 2; _diameter.Value = 0.8; _base.Value = 1.1; _height.Value = 2.4;
             _seat.Value = 0.6; _bearing.Value = 0.3; _overlap.Value = 0.05; _grip.Value = 0.25; _tip.Value = 0.45; _gallery.Checked = true; _basket.Checked = false; _sidePairs.Checked = false; };
         var layout = new DynamicLayout { Padding = new Padding(12), DefaultSpacing = new Size(8, 6) };
         layout.AddRow(new Label { Text = $"Stone: {stone.Name}\n{stone.Dimensions.LengthMillimeters} × {stone.Dimensions.WidthMillimeters} mm; component {stone.Id}" });

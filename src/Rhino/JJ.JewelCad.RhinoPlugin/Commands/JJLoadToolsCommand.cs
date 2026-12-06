@@ -15,7 +15,7 @@ public sealed class JJLoadToolsCommand : Command
         try
         {
             var allowed = new HashSet<string>(StringComparer.Ordinal) { "! _JJSMARTLIBRARY", "! _JJWORKSPACE", "! _JJAIWORKSHOP", "! _JJPROPERTIES",
-                "! _JJJEWELLERYVARIANT", "! _JJEMBOSS", "! _JJNAMEPLATE", "! _JJSOLIDTEXT", "! _JJENGRAVE", "! _JJPATTERN", "! _JJCONNECTOR", "! _JJASSIGNMATERIAL", "! _JJHOOP", "! _JJDANGLE", "! _JJLINKBRACELET", "! _JJSTUD", "! _JJDROPEARRING", "! _JJGEOMETRICPENDANT", "! _JJCABLENECKLACE", "! _JJCONNECTEDRING", "! _JJEDITASSEMBLY", "! _JJBANGLE", "! _JJSOLIDKADA", "! _JJFLATSHANK", "! _JJROUNDEDSHANK", "! _JJTAPEREDPROFILE", "! _JJEDITRING", "! _JJGEMSTONE",
+                "! _JJJEWELLERYVARIANT", "! _JJEMBOSS", "! _JJNAMEPLATE", "! _JJSOLIDTEXT", "! _JJENGRAVE", "! _JJPATTERN", "! _JJCONNECTOR", "! _JJASSIGNMATERIAL", "! _JJRENDERING", "! _JJANIMATION", "! _JJMANUFACTURING", "! _JJCADFILES", "! _JJSURFACEWORKSHOP", "! _JJPATTERNDESIGNER", "! _JJDECORATION", "! _JJINTELLIGENTSETTING", "! _JJHOOP", "! _JJDANGLE", "! _JJLINKBRACELET", "! _JJSTUD", "! _JJDROPEARRING", "! _JJGEOMETRICPENDANT", "! _JJCABLENECKLACE", "! _JJCONNECTEDRING", "! _JJEDITASSEMBLY", "! _JJBANGLE", "! _JJSOLIDKADA", "! _JJFLATSHANK", "! _JJROUNDEDSHANK", "! _JJTAPEREDPROFILE", "! _JJEDITRING", "! _JJGEMSTONE",
                 "! _JJPRONGSETTING", "! _JJBEZELSETTING", "! _JJEDITGEMSTONE", "! _JJPLACEGEMSTONE" };
             using var reader = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 256_000 });
             var xml = XDocument.Load(reader);

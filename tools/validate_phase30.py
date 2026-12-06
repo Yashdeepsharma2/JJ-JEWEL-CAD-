@@ -18,7 +18,7 @@ plugin=(h/'JJJewelCadPlugin.cs').read_text();assert 'Panels.RegisterPanel(this, 
 ai=(r/'src/AI/JJ.JewelCad.AI/NativeToolProposal.cs').read_text();assert 'ValidateLibrary' in ai and 'SmartComponentCatalogue.Standard().Components' in ai
 executor=(h/'Workspace/NativeToolProposalExecutor.cs').read_text();assert 'case NativeProposalTool.LibraryComponent' in executor and 'SmartComponentHost.Execute' in executor
 assert 'RunScript' not in host+ui+executor
-scripts=[s.text for s in E.parse(h/'Resources/JJ-JEWEL-CAD.rui').findall('.//script')];assert scripts.count('! _JJSMARTLIBRARY')==1 and len(scripts)==32
+scripts=[s.text for s in E.parse(h/'Resources/JJ-JEWEL-CAD.rui').findall('.//script')];assert scripts.count('! _JJSMARTLIBRARY')==1 and len(scripts)==40
 for path in [h/'JJ.JewelCad.RhinoPlugin.csproj',r/'src/Infrastructure/JJ.JewelCad.Infrastructure/JJ.JewelCad.Infrastructure.csproj']:
  for e in E.parse(path).findall('.//Compile'):
   if 'SmartComponentJson' in e.attrib['Include']: assert (path.parent/e.attrib['Include']).resolve().is_file()

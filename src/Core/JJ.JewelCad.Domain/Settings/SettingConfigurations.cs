@@ -139,17 +139,20 @@ public sealed record ChannelSettingConfiguration(
     double StoneSpacingMillimeters,
     double CurvatureDegrees,
     bool ClosedEnds,
-    bool DecorativeRim)
+    bool DecorativeRim,
+    int StoneCount = 0)
     : ISettingConfiguration
 {
     public SettingCategory Category => SettingCategory.Channel;
 
     public static ChannelSettingConfiguration Default => new(
-        ChannelStyle.Straight, 0.9d, 2.2d, 1.0d, 0.45d, 0.3d, 0d, ClosedEnds: true, DecorativeRim: false);
+        ChannelStyle.Straight, 0.9d, 2.2d, 1.0d, 0.45d, 0.3d, 0d, ClosedEnds: true, DecorativeRim: false, StoneCount: 3);
 
     public IReadOnlyList<GeometryValidationIssue> Validate()
     {
         var issues = new List<GeometryValidationIssue>();
+        if (StoneCount < 1 || StoneCount > ChannelStoneRun.MaximumStones)
+            issues.Add(ProngSettingConfiguration.Error("setting.channel.count", "Explicit channel stone count 1–24 required; legacy inferred counts require reviewed migration."));
         if (!Enum.IsDefined(typeof(ChannelStyle), Style))
             issues.Add(ProngSettingConfiguration.Error("setting.channel.style", "The channel style is unsupported."));
 

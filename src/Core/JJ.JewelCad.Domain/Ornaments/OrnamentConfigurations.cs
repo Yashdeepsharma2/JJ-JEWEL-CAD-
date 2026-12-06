@@ -243,6 +243,17 @@ public sealed record NecklaceConfiguration(
     public IReadOnlyList<GeometryValidationIssue> Validate()
     {
         var issues = new List<GeometryValidationIssue>();
+        var numeric = new[] { LengthMillimeters, LinkLengthMillimeters, LinkWidthMillimeters,
+            LinkThicknessMillimeters, LinkPitchMillimeters, BeadDiameterMillimeters };
+        if (numeric.Any(v => !Guard.IsFiniteValue(v)))
+        {
+            issues.Add(Error("ornament.necklace.nonfinite", "All chain dimensions and spacing must be finite millimetres."));
+            return issues.AsReadOnly();
+        }
+        if (Style != NecklaceStyle.BeadNecklace && LinkPitchMillimeters > 0d &&
+            Math.Floor(LengthMillimeters / Math.Max(LinkPitchMillimeters, 0.5d)) > MaximumLinks)
+            issues.Add(Error("ornament.necklace.count_limit", "Requested length/pitch exceeds 600 links. Increase pitch or split the design explicitly; no silent chain truncation."));
+
         if (!Enum.IsDefined(typeof(NecklaceStyle), Style))
             issues.Add(Error("ornament.necklace.style", "The necklace style is unsupported."));
         if (LengthMillimeters < 30d || LengthMillimeters > 2000d)

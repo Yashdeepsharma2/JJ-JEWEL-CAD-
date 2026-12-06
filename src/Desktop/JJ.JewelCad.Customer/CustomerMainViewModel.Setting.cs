@@ -37,6 +37,7 @@ public sealed partial class CustomerMainViewModel
     private string _settingChannelWall = "0.90";
     private string _settingChannelWallHeight = "2.20";
     private string _settingChannelSpacing = "0.30";
+    private string _settingChannelStoneCount = string.Empty;
     private PaveStyle _settingPaveStyle = PaveStyle.Standard;
     private int _settingPaveRows = 1;
     private int _settingPavePerRow = 5;
@@ -220,6 +221,12 @@ public sealed partial class CustomerMainViewModel
     {
         get => _settingChannelWallHeight;
         set { if (!SetProperty(ref _settingChannelWallHeight, value ?? string.Empty)) return; RefreshSettingPreview(); }
+    }
+
+    public string SettingChannelStoneCount
+    {
+        get => _settingChannelStoneCount;
+        set { if (!SetProperty(ref _settingChannelStoneCount, value ?? string.Empty)) return; RefreshSettingPreview(); }
     }
 
     public string SettingChannelSpacing
@@ -415,13 +422,14 @@ public sealed partial class CustomerMainViewModel
                 break;
 
             case SettingCategory.Channel:
+                if (!int.TryParse(_settingChannelStoneCount, out var channelStoneCount) || channelStoneCount < 1 || channelStoneCount > 24) { error = "Enter explicit channel stone count 1–24; no count inferred."; return false; }
                 if (!TryReadSettingNumber(_settingChannelWall, "channel wall", 0.4d, 3d, out var channelWall, out error)) return false;
                 if (!TryReadSettingNumber(_settingChannelWallHeight, "channel wall height", 0.6d, 8d, out var channelHeight, out error)) return false;
                 if (!TryReadSettingNumber(_settingChannelSpacing, "channel spacing", 0d, 3d, out var channelSpacing, out error)) return false;
                 configuration = new ChannelSettingConfiguration(
                     _settingChannelStyle, channelWall, channelHeight, Math.Max(0.3d, baseThickness), Math.Max(0.1d, channelHeight * 0.25d),
                     channelSpacing, _settingChannelStyle == ChannelStyle.Curved ? 60d : 0d, ClosedEnds: true,
-                    DecorativeRim: false);
+                    DecorativeRim: false, StoneCount: channelStoneCount);
                 break;
 
             case SettingCategory.Pave:

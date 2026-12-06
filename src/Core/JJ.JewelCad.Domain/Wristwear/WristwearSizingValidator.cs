@@ -54,6 +54,10 @@ public sealed record WristwearSizingRules
             throw new DomainValidationException("A maximum aspect ratio must be within [1, 20].",
                 nameof(maximumAspectRatio));
 
+        if (!Guard.IsFiniteValue(hingeAlignmentToleranceMillimeters) || hingeAlignmentToleranceMillimeters <= 0d || hingeAlignmentToleranceMillimeters > 2d ||
+            !Guard.IsFiniteValue(claspAlignmentToleranceMillimeters) || claspAlignmentToleranceMillimeters <= 0d || claspAlignmentToleranceMillimeters > 2d)
+            throw new DomainValidationException("Hinge/clasp alignment tolerances must be finite and within (0,2] mm.");
+
         MinimumWristCircumferenceMillimeters = minimumWristCircumferenceMillimeters;
         MaximumWristCircumferenceMillimeters = maximumWristCircumferenceMillimeters;
         MinimumFitAllowanceMillimeters = minimumFitAllowanceMillimeters;

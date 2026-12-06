@@ -79,16 +79,19 @@ public static class RenderImageWriter
                 $"The output directory '{output.OutputDirectory}' could not be created: {exception.Message}");
         }
 
+        if(File.Exists(output.FilePath))return RenderWriteResult.Failed("Output already exists; choose a new filename. Existing images are never overwritten.");
+        var temporary=output.FilePath+".tmp-"+Guid.NewGuid().ToString("N");
         Bitmap working = source;
 
         try
         {
             // A High-tier render captures at twice the deliverable size, so it must be brought down before encoding or the file is
             // the wrong size. High-quality bicubic is used rather than nearest, because the point of the tier is a cleaner edge.
-            if (output.RequiresDownscale &&
-                (source.Width != output.RenderResolution.Width || source.Height != output.RenderResolution.Height))
+            // Normalize to the promised deliverable dimensions. Draft/Preview may upscale their lower-resolution capture;
+            // this does not add detail or increase engine samples. High is downscaled from its larger source.
+            if (source.Width != output.WidthPixels || source.Height != output.HeightPixels)
             {
-                working = new Bitmap(output.RenderResolution.Width, output.RenderResolution.Height, PixelFormat.Format32bppArgb);
+                working = new Bitmap(output.WidthPixels, output.HeightPixels, PixelFormat.Format32bppArgb);
 
                 using var graphics = Graphics.FromImage(working);
                 graphics.CompositingMode = CompositingMode.SourceCopy;
@@ -102,9 +105,11 @@ public static class RenderImageWriter
             // A JPEG quality setting needs an encoder parameter rather than Save(path, format), so JPEG takes the encoder path and
             // every other format takes the simple one. Saving twice would encode the image twice for no benefit.
             if (output.Format == RenderOutputFormat.Jpeg)
-                SaveJpegWithQuality(working, output.FilePath, output.JpegQuality);
+                SaveJpegWithQuality(working, temporary, output.JpegQuality);
             else
-                working.Save(output.FilePath, ToImageFormat(output.Format));
+                working.Save(temporary, ToImageFormat(output.Format));
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(temporary,output.FilePath,false); // atomic non-overwriting publication; destination race is refused
         }
         catch (Exception exception)
         {
@@ -113,6 +118,7 @@ public static class RenderImageWriter
         finally
         {
             if (!ReferenceEquals(working, source)) working.Dispose();
+            if(File.Exists(temporary))try{File.Delete(temporary);}catch(IOException){ /* unclaimed temporary artifact, never an output success */ }
         }
 
         return Verify(output);
@@ -175,7 +181,7 @@ public static class RenderImageWriter
         var encoder = ImageCodecInfo.GetImageEncoders()
             .FirstOrDefault(codec => codec.FormatID == ImageFormat.Jpeg.Guid);
 
-        if (encoder is null) return;
+        if (encoder is null) throw new InvalidOperationException("JPEG encoder unavailable; no image produced.");
 
         using var parameters = new EncoderParameters(1);
         parameters.Param[0] = new EncoderParameter(Encoder.Quality, Math.Clamp(quality, 1, 100));

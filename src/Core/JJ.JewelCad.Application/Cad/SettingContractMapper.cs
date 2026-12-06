@@ -60,7 +60,7 @@ public static class SettingContractMapper
                 channel = new RhinoChannelSettingParameters(
                     (RhinoSettingChannelStyle)value.Style, value.WallThicknessMillimeters, value.WallHeightMillimeters,
                     value.FloorThicknessMillimeters, value.GrooveDepthMillimeters, value.StoneSpacingMillimeters,
-                    value.CurvatureDegrees, value.ClosedEnds, value.DecorativeRim);
+                    value.CurvatureDegrees, value.ClosedEnds, value.DecorativeRim, value.StoneCount);
                 break;
             case PaveSettingConfiguration value:
                 category = RhinoSettingCategory.Pave;

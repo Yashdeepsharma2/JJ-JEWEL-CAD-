@@ -16,6 +16,8 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../JJ.JewelCad.AI/JewelleryAnimationJson.cs" Link="Shared/JewelleryAnimationJson.cs" />
+    <Compile Include="../JJ.JewelCad.AI/VisualizationProposal.cs" Link="Shared/VisualizationProposal.cs" />
     <Compile Include="../JJ.JewelCad.AI/InspectionExplanation.cs" Link="Shared/InspectionExplanation.cs" />
     <Compile Include="../JJ.JewelCad.AI/JewelleryVision.cs" Link="Shared/JewelleryVision.cs" />
     <Compile Include="../JJ.JewelCad.AI/NativeToolProposal.cs" Link="Shared/NativeToolProposal.cs" />

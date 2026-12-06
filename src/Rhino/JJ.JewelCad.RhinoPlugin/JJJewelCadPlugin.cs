@@ -60,6 +60,8 @@ public sealed class JJJewelCadPlugin : PlugIn
         return _services is not null && _services.GetRequiredService<RhinoGemstoneCommandService>().TryReadNativeStone(document, item, out definition, out error);
     }
 
+    internal RhinoRenderSceneService NativeVisualization => _services?.GetRequiredService<RhinoRenderSceneService>() ?? throw new InvalidOperationException("Rendering scene service unavailable.");
+
     internal JJ.JewelCad.Contracts.RhinoSettingResult ExecuteNativeSetting(RhinoDoc document,
         JJ.JewelCad.Contracts.IpcEnvelope<JJ.JewelCad.Contracts.RhinoToolRequest> request, CancellationToken cancellationToken)
     {
@@ -202,6 +204,14 @@ public sealed class JJJewelCadPlugin : PlugIn
             Panels.RegisterPanel(this, typeof(AiWorkshopPanel), "JJ AI Workshop", null);
             Panels.RegisterPanel(this, typeof(SmartComponentLibraryPanel), "JJ Smart Components", null);
             Panels.RegisterPanel(this, typeof(JewelleryPropertiesPanel), "JJ Jewellery Properties", null);
+            Panels.RegisterPanel(this, typeof(JewelleryRenderingPanel), "JJ Rendering & Visualization", null);
+            Panels.RegisterPanel(this, typeof(IntelligentSettingPanel), "JJ Intelligent Stone Setting", null);
+            Panels.RegisterPanel(this, typeof(DecorationDesignerPanel), "JJ Surface Decoration", null);
+            Panels.RegisterPanel(this, typeof(PatternDesignerPanel), "JJ Pattern & Array Designer", null);
+            Panels.RegisterPanel(this, typeof(SurfaceWorkshopPanel), "JJ Advanced Surface Workshop", null);
+            Panels.RegisterPanel(this, typeof(CadFileWorkspacePanel), "JJ CAD File Workspace", null);
+            Panels.RegisterPanel(this, typeof(JewelleryManufacturingPanel), "JJ Manufacturing Preparation", null);
+            Panels.RegisterPanel(this, typeof(JewelleryAnimationPanel), "JJ Animation Studio", null);
             _revisionTracker.Start();
             _ipcServer.Start();
 

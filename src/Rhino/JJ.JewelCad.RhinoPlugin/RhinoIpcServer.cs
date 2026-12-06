@@ -125,7 +125,8 @@ internal sealed class RhinoIpcServer : IDisposable
                 IpcEnvelope<RhinoToolRequest>.CurrentMajorVersion,
                 IpcEnvelope<RhinoToolRequest>.CurrentMinorVersion,
                 sessionId,
-                serverNonce);
+                serverNonce,
+                new[] { IpcFeatureCapabilities.ExplicitChannelCount });
             var helloValidation = helloResponse.Validate();
             if (helloValidation is not null)
             {
@@ -156,6 +157,16 @@ internal sealed class RhinoIpcServer : IDisposable
                 return;
             }
 
+            if (IpcFeatureCapabilities.RequiresExplicitChannelCount(request.Operation, request.Payload) &&
+                !IpcFeatureCapabilities.SupportsExplicitChannelCount(helloResponse))
+            {
+                var refused = new IpcResponse<RhinoToolResponse>(request.MajorVersion, request.MinorVersion,
+                    request.RequestId, request.CorrelationId, false,
+                    error: new ServiceError("setting.channel.capability_unverified", "Explicit channel counts were not negotiated for this connection. No geometry operation dispatched."),
+                    sessionId: helloResponse.SessionId);
+                await WriteFrameAsync(pipe, refused, cancellationToken).ConfigureAwait(false);
+                return;
+            }
             var response = await _dispatcher.DispatchAsync(request, cancellationToken).ConfigureAwait(false);
             if (response.Validate() is not null || !string.Equals(response.SessionId, helloResponse.SessionId, StringComparison.Ordinal))
             {

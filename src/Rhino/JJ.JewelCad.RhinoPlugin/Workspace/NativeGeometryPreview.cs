@@ -20,7 +20,7 @@ internal sealed class NativeGeometryPreview : DisplayConduit, IDisposable
         {
             foreach (var brep in breps)
             {
-                if (owned.Count >= 512 || !brep.IsValid || brep is not (Brep or Curve)) throw new ArgumentException("Preview budget/geometry invalid.");
+                if (owned.Count >= 512 || !brep.IsValid || brep is not (Brep or Curve or Mesh or SubD)) throw new ArgumentException("Preview budget/geometry invalid.");
                 owned.Add(brep.Duplicate());
             }
             if (owned.Count == 0) throw new ArgumentException("No valid geometry to preview.");
@@ -46,6 +46,12 @@ internal sealed class NativeGeometryPreview : DisplayConduit, IDisposable
             {
                 if (_material is not null) e.Display.DrawBrepShaded(body, _material);
                 e.Display.DrawBrepWires(body, Color.DeepSkyBlue);
+            }
+            else if (brep is SubD subd) e.Display.DrawSubDWires(subd, Color.DeepSkyBlue, 1f);
+            else if (brep is Mesh mesh)
+            {
+                if (_material is not null) e.Display.DrawMeshShaded(mesh, _material);
+                e.Display.DrawMeshWires(mesh, Color.DeepSkyBlue);
             }
             else if (brep is Curve curve) e.Display.DrawCurve(curve, Color.DeepSkyBlue);
         }

@@ -7,7 +7,8 @@ bridge=root/'src/AI/JJ.JewelCad.AI.RhinoBridge/JJ.JewelCad.AI.RhinoBridge.csproj
 project=E.parse(bridge).getroot()
 assert project.findtext('.//TargetFramework')=='net8.0'
 linked=project.findall('.//Compile')
-assert len(linked)==11
+assert len(linked)==13
+assert any("VisualizationProposal.cs" in e.attrib["Include"] for e in linked)
 assert any("InspectionExplanation.cs" in e.attrib["Include"] for e in linked)
 assert any("JewelleryVision.cs" in e.attrib["Include"] for e in linked)
 assert any("NativeToolProposal.cs" in e.attrib["Include"] for e in linked)

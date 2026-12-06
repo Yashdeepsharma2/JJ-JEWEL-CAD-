@@ -229,7 +229,8 @@ public sealed class RhinoChannelSettingParameters
         double stoneSpacingMillimeters,
         double curvatureDegrees,
         bool closedEnds,
-        bool decorativeRim)
+        bool decorativeRim,
+        int stoneCount = 0)
     {
         Style = style;
         WallThicknessMillimeters = wallThicknessMillimeters;
@@ -240,6 +241,7 @@ public sealed class RhinoChannelSettingParameters
         CurvatureDegrees = curvatureDegrees;
         ClosedEnds = closedEnds;
         DecorativeRim = decorativeRim;
+        StoneCount = stoneCount;
     }
 
     public RhinoSettingChannelStyle Style { get; }
@@ -251,9 +253,11 @@ public sealed class RhinoChannelSettingParameters
     public double CurvatureDegrees { get; }
     public bool ClosedEnds { get; }
     public bool DecorativeRim { get; }
+    public int StoneCount { get; }
 
     public string? Validate()
     {
+        if (StoneCount is < 1 or > 24) return "Explicit channel stone count 1–24 required; no legacy count inference.";
         if (!Enum.IsDefined(typeof(RhinoSettingChannelStyle), Style)) return "The channel style is unsupported.";
         if (!RhinoSettingParameters.IsMillimetres(WallThicknessMillimeters, 0.4d, 3d)) return "Channel wall thickness must be within [0.4, 3] mm.";
         if (!RhinoSettingParameters.IsMillimetres(WallHeightMillimeters, 0.6d, 8d)) return "Channel wall height must be within [0.6, 8] mm.";

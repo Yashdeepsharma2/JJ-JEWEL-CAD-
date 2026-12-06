@@ -53,6 +53,8 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
     private JewelleryOptimizerControls? _optimizer;
     private AssemblyOptimizerControls? _assemblyOptimizer;
     private SettingOptimizerControls? _settingOptimizer;
+    private VisualizationWorkshopControls? _visualization;
+    private AnimationWorkshopControls? _animation;
     public AiWorkshopPanel(uint documentSerialNumber)
     {
         _generateTool.Click += async (_, _) => await GenerateToolAsync();
@@ -72,7 +74,7 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
         _reject.Click += (_, _) => { _proposal = null; _toolProposal = null; _preview.Text = string.Empty; _assumptions.Checked = false; UpdateAvailability(); };
         _assumptions.CheckedChanged += (_, _) => UpdateAvailability();
         _provider.SelectedIndexChanged += (_, _) => RefreshModel();
-        Disposed += (_, _) => { _disposed = true; _request?.Cancel(); _vision?.Dispose(); _scopedEditing?.Dispose(); _inspector?.Dispose(); _optimizer?.Dispose(); _assemblyOptimizer?.Dispose(); _settingOptimizer?.Dispose(); };
+        Disposed += (_, _) => { _disposed = true; _request?.Cancel(); _vision?.Dispose(); _scopedEditing?.Dispose(); _inspector?.Dispose(); _optimizer?.Dispose(); _assemblyOptimizer?.Dispose(); _settingOptimizer?.Dispose(); _visualization?.Dispose(); _animation?.Dispose(); };
         var layout = new DynamicLayout { Padding = new Padding(10), DefaultSpacing = new Size(6, 8) };
         layout.AddRow(new Label { Text = "JJ — AI Workshop (same active Rhino document)" });
         layout.AddRow(DocumentStatus); layout.AddRow(_configure);
@@ -118,6 +120,24 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
         _optimizer=new JewelleryOptimizerControls(layout,selectedVisionProvider);
         _assemblyOptimizer=new AssemblyOptimizerControls(layout);
         _settingOptimizer=new SettingOptimizerControls(layout);
+        _visualization=new VisualizationWorkshopControls(layout,selectedVisionProvider,visionPrompt);
+        _animation=new AnimationWorkshopControls(layout,selectedVisionProvider,visionPrompt);
+        layout.AddRow(new Label { Text = "CAD interoperability: no provider is authorized to choose paths, import, replace documents or export files automatically. Natural-language conversion plans are not wired yet. Use the capability matrix and explicit local review in CAD Files." });
+        layout.AddRow(new Label { Text = "Organic modelling: use supported typed local operations only. Natural-language organic plans are not wired yet; no AI scripts or arbitrary commands accepted." });
+        layout.AddRow(new Label { Text = "Pattern Designer: bounded independent native copies only. Natural-language advanced pattern schema/execution not connected yet; no image-to-pattern claim. Existing reviewed basic pattern AI route remains separate." });
+        var intelligentSetting=new Button { Text = "Intelligent Stone Setting — analyze / configure / review" };
+        intelligentSetting.Click+=(_,_)=>Panels.OpenPanel(typeof(IntelligentSettingPanel).GUID);layout.AddRow(intelligentSetting);
+        layout.AddRow(new Label { Text = "Advanced AI setting planning is not connected to this panel. Existing reviewed AI prong/bezel proposal routes remain separate; no complete provider-to-Rhino automation claim." });
+        var decoration=new Button { Text = "Surface Decoration / Engraving Designer — explicit local review" };
+        decoration.Click+=(_,_)=>Panels.OpenPanel(typeof(DecorationDesignerPanel).GUID);layout.AddRow(decoration);
+        layout.AddRow(new Label { Text = "Advanced AI decoration generation/history is not connected. No image-to-decoration or arbitrary script execution claim." });
+        var patterns=new Button { Text = "Open Pattern & Array Designer — explicit local review" };
+        patterns.Click+=(_,_)=>Panels.OpenPanel(typeof(PatternDesignerPanel).GUID);layout.AddRow(patterns);
+        var surfaces=new Button { Text = "Open advanced Curve / NURBS / SubD Workshop" };
+        surfaces.Click+=(_,_)=>Panels.OpenPanel(typeof(SurfaceWorkshopPanel).GUID);layout.AddRow(surfaces);
+        var cadFiles=new Button { Text = "CAD file analysis / verified-adapter workspace" };
+        cadFiles.Click+=(_,_)=>Panels.OpenPanel(typeof(CadFileWorkspacePanel).GUID);
+        layout.AddRow(cadFiles);
         layout.AddRow(new Label { Text = "Session history (local, not persisted or sent automatically)" }); layout.AddRow(_history);
         layout.Add(null); Content = new Scrollable { Content = layout };
         ReloadProviders();

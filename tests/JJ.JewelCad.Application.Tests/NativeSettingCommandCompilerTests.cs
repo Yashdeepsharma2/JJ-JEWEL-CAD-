@@ -9,7 +9,7 @@ public sealed class NativeSettingCommandCompilerTests
 {
     private static GemstoneDefinition Stone() => GemstoneDefinition.Create("Test stone", GemstoneCategory.Other,
         GemstoneShape.Round, GemstoneCut.RoundBrilliant, GemstoneDimensions.FromMillimeters(6, 6, 3.66));
-    [Theory] [InlineData(4)] [InlineData(6)] [InlineData(8)]
+    [Theory] [InlineData(3)] [InlineData(4)] [InlineData(6)] [InlineData(8)]
     public void ProngRequestsPreserveStoneIdentityAndSeatInputs(int count)
     {
         var stone = Stone();
@@ -20,7 +20,7 @@ public sealed class NativeSettingCommandCompilerTests
         Assert.Equal(payload.Stone.OutlineX.Length, payload.Stone.OutlineY.Length);
         Assert.True(payload.Stone.OutlineX.Length >= 8);
     }
-    [Theory] [InlineData(0)] [InlineData(3)] [InlineData(5)] [InlineData(100000)]
+    [Theory] [InlineData(0)] [InlineData(2)] [InlineData(5)] [InlineData(100000)]
     public void UnsupportedCountsReject(int count) => Assert.ThrowsAny<ArgumentException>(() => Prong(Stone(), count));
     [Theory] [InlineData(-1)] [InlineData(double.NaN)] [InlineData(double.PositiveInfinity)] [InlineData(50)]
     public void InvalidProngDimensionsReject(double diameter) => Assert.ThrowsAny<ArgumentException>(() =>

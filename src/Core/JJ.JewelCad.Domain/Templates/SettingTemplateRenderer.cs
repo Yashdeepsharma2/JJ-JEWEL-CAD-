@@ -215,7 +215,8 @@ public sealed class SettingTemplateRenderer : ITemplateRenderer
                 StoneSpacingMillimeters: spacing,
                 CurvatureDegrees: 0d,
                 ClosedEnds: true,
-                DecorativeRim: false),
+                DecorativeRim: false,
+                StoneCount: (int)NumericOf(configuration, "channelStones", 0d)),
 
             // Pavé family. The engine lays a bead pattern across a field, so the stone count becomes stones per row and
             // the total is split across rows rather than being a single flat count.

@@ -134,6 +134,7 @@ public sealed class MaterialAppearanceCatalogue
         Array.AsReadOnly(MetalAppearances.All
             .Concat(GemstoneAppearances.All)
             .Concat(EnamelAppearances.All)
+            .Concat(DecorativeMaterialAppearances.All)
             .ToArray());
 
     /// <summary>

@@ -88,6 +88,7 @@ public static class SettingPersistence
                 break;
             case ChannelSettingConfiguration channel:
                 Append(builder, "config.kind", "channel");
+                Append(builder, "config.stoneCount", channel.StoneCount.ToString(CultureInfo.InvariantCulture));
                 Append(builder, "config.style", channel.Style.ToString());
                 Append(builder, "config.wall", Number(channel.WallThicknessMillimeters));
                 Append(builder, "config.wallHeight", Number(channel.WallHeightMillimeters));
@@ -218,7 +219,8 @@ public static class SettingPersistence
                     ParseDouble(values, "config.spacing"),
                     ParseDouble(values, "config.curvature"),
                     Require(values, "config.closedEnds") == "1",
-                    Require(values, "config.rim") == "1"),
+                    Require(values, "config.rim") == "1",
+                    values.ContainsKey("config.stoneCount") ? ParseInt(values, "config.stoneCount") : 0),
                 "pave" => new PaveSettingConfiguration(
                     ParseEnum<PaveStyle>(values, "config.style"),
                     (int)ParseDouble(values, "config.rows"),
@@ -302,6 +304,13 @@ public static class SettingPersistence
     {
         if (!values.TryGetValue(key, out var value))
             throw new DomainValidationException($"The saved setting is missing '{key}'.", key);
+        return value;
+    }
+
+    private static int ParseInt(Dictionary<string, string> values, string key)
+    {
+        if (!int.TryParse(Require(values,key), NumberStyles.None, CultureInfo.InvariantCulture, out var value))
+            throw new DomainValidationException("Explicit integral channel count required.", key);
         return value;
     }
 

@@ -14,7 +14,7 @@ public static class NativeProngCommandCompiler
         if (!Guid.TryParse(stone.Id, out _)) throw new ArgumentException("The selected stone must have a stable managed component identity.");
         var stoneValidation = stone.Validate();
         if (!stoneValidation.IsValid) throw new DomainValidationException(string.Join(" ", stoneValidation.Errors.Select(e => e.Message)));
-        if (count is not (4 or 6 or 8)) throw new ArgumentException("Native prong tool supports 4, 6 or 8 prongs.");
+        if (count is not (3 or 4 or 6 or 8)) throw new ArgumentException("Native prong tool supports 3, 4, 6 or 8 prongs.");
         var config = new ProngSettingConfiguration(ProngStyle.Round, count,
             new ProngDimensions(diameterMm, baseDiameterMm, heightMm, 0, tipLengthMm),
             ProngTipShape.Rounded, ProngBaseShape.Straight, gripMm, gallery, basket, layout);
