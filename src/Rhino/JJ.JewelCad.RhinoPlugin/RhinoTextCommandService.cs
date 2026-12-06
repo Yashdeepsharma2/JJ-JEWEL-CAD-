@@ -76,6 +76,8 @@ internal sealed class RhinoTextCommandService
                 "text.font.unavailable", fontError ?? "The requested font could not be resolved.");
         }
 
+        if (resolution.WasSubstituted)
+            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(), "text.font.substitution_requires_choice", "Choose the actual available face explicitly before approval.");
         var substituted = resolution.WasSubstituted ? resolution.Font.FontId : null;
 
         try
@@ -130,29 +132,35 @@ internal sealed class RhinoTextCommandService
                 "text.curves.none", "The text produced no usable closed curves.");
 
         var added = new List<Guid>();
-        var undoSerial = document.BeginUndoRecord("JJ-JEWEL-CAD: set text as curves");
+        var success = false; var uncertain = false; uint undoSerial = 0;
         try
         {
+            if (!Workspace.NativeHostPreviewApproval.Review(document, rhinoCurves, "Text curves", System.Text.Json.JsonSerializer.Serialize(request)))
+                return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(), "preview.cancelled_or_stale", "Curve approval cancelled or stale.");
+            undoSerial = document.BeginUndoRecord("JJ reviewed text curves");
+            if (undoSerial == 0) return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(), "undo.unavailable", "Undo unavailable; no curves added.");
             foreach (var curve in rhinoCurves)
             {
-                var attributes = BuildAttributes(request, "curve");
+                using var attributes = BuildAttributes(request, "curve");
                 var id = document.Objects.AddCurve(curve, attributes);
-                if (id == Guid.Empty)
-                {
-                    RollBack(document, added, undoSerial);
-                    return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                        "text.curves.rejected", "Rhino refused one of the text curves, so nothing was added.");
-                }
+                if (id == Guid.Empty) throw new InvalidOperationException("Curve addition refused.");
                 added.Add(id);
+                if (document.Objects.FindId(id) is not { } current || !GeometryBase.GeometryEquals(current.Geometry, curve)) throw new InvalidOperationException("Curve postcondition failed.");
             }
+            success = true;
         }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+        catch
         {
-            RollBack(document, added, undoSerial);
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.curves.failed", $"The text curves could not be added: {exception.Message}");
+            foreach (var id in added.AsEnumerable().Reverse())
+                try { if (!document.Objects.Delete(id, true)) uncertain = true; } catch { uncertain = true; }
         }
-        document.EndUndoRecord(undoSerial);
+        finally
+        {
+            foreach (var curve in rhinoCurves) curve.Dispose();
+            if (undoSerial != 0) try { if (!document.EndUndoRecord(undoSerial)) { success = false; uncertain = true; } } catch { success = false; uncertain = true; }
+        }
+        if (!success) return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
+            uncertain ? "text.curves.partial_failure" : "text.curves.failed", uncertain ? "Curve transaction uncertain; inspect document before retrying." : "Curve transaction failed and rolled back.");
 
         var ids = added.Select(id => id.ToString("D")).ToArray();
         var parts = added.Select((id, index) => new RhinoTextPart(
@@ -175,285 +183,103 @@ internal sealed class RhinoTextCommandService
         RhinoDoc document, RhinoTextRequest request, JewelleryText text, IFontOutlineSource font,
         string? substitutedFont, FontResolution resolution)
     {
-        var layout = TextLayoutEngine.Layout(text, font);
-        var placement = TextPlacementEngine.Place(
-            layout, font,
-            RhinoTextGeometryEngine.ToPlacement(request), request.DepthMillimeters,
-            request.FlatteningToleranceMillimeters);
-
-        var error = RhinoTextGeometryEngine.FirstError(placement.Issues);
-        if (error is not null)
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.solid.invalid", error);
-
-        var added = new List<Guid>();
-        var parts = new List<RhinoTextPart>();
-        var undoSerial = document.BeginUndoRecord("JJ-JEWEL-CAD: create text");
-        try
-        {
-            foreach (var letter in placement.Letters)
-            {
-                if (!letter.Mesh.IsClosedManifold()) continue;
-
-                var brep = RhinoTextGeometryEngine.ToSolidBrep(document, letter.Mesh);
-                if (brep is null || !brep.IsValid)
-                {
-                    RollBack(document, added, undoSerial);
-                    return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                        "text.brep.invalid",
-                        $"The letter '{letter.Text}' could not be converted to a valid Rhino solid, so nothing was added.");
-                }
-
-                var attributes = BuildAttributes(request, "letter");
-                attributes.Name = $"{Describe(request)} / {letter.Text}";
-                var id = document.Objects.AddBrep(brep, attributes);
-                if (id == Guid.Empty)
-                {
-                    RollBack(document, added, undoSerial);
-                    return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                        "text.solid.rejected", "Rhino refused one of the text solids, so nothing was added.");
-                }
-
-                added.Add(id);
-                parts.Add(new RhinoTextPart(
-                    "letter-" + parts.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    id.ToString("D"),
-                    request.Relief == RhinoTextRelief.Recessed ? RhinoTextPartKind.Cutter : RhinoTextPartKind.Lettering,
-                    letter.Text,
-                    volumeCubicMillimeters: letter.VolumeCubicMillimeters,
-                    isClosedSolid: brep.IsSolid,
-                    contourCount: 1,
-                    counterCount: 0));
-            }
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
-        {
-            RollBack(document, added, undoSerial);
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.solid.failed", $"The text could not be created: {exception.Message}");
-        }
-        document.EndUndoRecord(undoSerial);
-
-        if (parts.Count == 0)
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.solid.empty", "The text produced no closed solids.");
-
-        // A white text on white paper is a real design possibility, so the substitution is a warning rather than a refusal:
-        // the geometry is correct, the face is not the one asked for, and the user has to be told.
-        var warnings = new List<string>(RhinoTextGeometryEngine.ToWarnings(placement.Issues));
-        if (substitutedFont is not null)
-        {
-            warnings.Add(resolution.Reason ??
-                $"The font '{request.FontFamily}' was replaced with '{substitutedFont}' for this operation.");
-        }
-
-        _redraw?.Invoke(document);
-
-        return new RhinoTextResult(request.DesignId, request.ComponentId, request.Operation.ToString(),
-            succeeded: true, parts, warnings,
-            substitutedFont: substitutedFont,
-            previousModelPreserved: false,
-            textWidthMillimeters: layout.WidthMillimeters,
-            textHeightMillimeters: layout.HeightMillimeters);
+        var lettering = RhinoTextGeometryEngine.BuildLettering(request, text, font);
+        if (!lettering.Succeeded) return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
+            "text.solid.invalid", RhinoTextGeometryEngine.FirstError(lettering.Issues) ?? "No lettering generated.");
+        var meshes = lettering.Letters.Select(l => l.Mesh).ToArray();
+        // Recessed BuildLettering returns local cutters; placement must be explicit, never an automatic host lift.
+        return CommitTextMeshes(document, request, meshes, lettering.Issues, substitutedFont, lettering.ArcLengthMillimeters, 0,
+            request.Relief == RhinoTextRelief.Recessed && request.Placement == RhinoTextPlacement.Planar);
     }
 
     private RhinoTextResult CreateNameplate(
         RhinoDoc document, RhinoTextRequest request, JewelleryText text, IFontOutlineSource font, string? substitutedFont)
     {
         var nameplate = RhinoTextGeometryEngine.BuildNameplate(request, text, font);
-        var error = RhinoTextGeometryEngine.FirstError(nameplate.Issues);
-        if (error is not null)
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.nameplate.invalid", error);
-
-        if (nameplate.Plate is null)
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.nameplate.empty", "The nameplate has no plate body.");
-
-        var added = new List<Guid>();
-        var parts = new List<RhinoTextPart>();
-        var undoSerial = document.BeginUndoRecord("JJ-JEWEL-CAD: create nameplate");
-        try
-        {
-            if (!AddBody(document, request, nameplate.Plate, "plate", RhinoTextPartKind.Plate,
-                    added, parts, out var plateError))
-            {
-                RollBack(document, added, undoSerial);
-                return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                    "text.nameplate.rejected", plateError!);
-            }
-
-            foreach (var letter in nameplate.Letters)
-            {
-                if (!AddBody(document, request, letter.Mesh, letter.Text, RhinoTextPartKind.Lettering,
-                        added, parts, out var letterError))
-                {
-                    RollBack(document, added, undoSerial);
-                    return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                        "text.nameplate.rejected", letterError!);
-                }
-            }
-
-            foreach (var attachment in nameplate.Attachments)
-            {
-                if (!AddBody(document, request, attachment, "attachment", RhinoTextPartKind.Attachment,
-                        added, parts, out var attachmentError))
-                {
-                    RollBack(document, added, undoSerial);
-                    return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                        "text.nameplate.rejected", attachmentError!);
-                }
-            }
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
-        {
-            RollBack(document, added, undoSerial);
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.nameplate.failed", $"The nameplate could not be created: {exception.Message}");
-        }
-        document.EndUndoRecord(undoSerial);
-
-        _redraw?.Invoke(document);
-
-        return new RhinoTextResult(request.DesignId, request.ComponentId, request.Operation.ToString(),
-            succeeded: true, parts, RhinoTextGeometryEngine.ToWarnings(nameplate.Issues),
-            substitutedFont: substitutedFont,
-            previousModelPreserved: false,
-            textWidthMillimeters: nameplate.LengthMillimeters,
-            textHeightMillimeters: nameplate.WidthMillimeters);
+        if (nameplate.Plate is null || nameplate.Issues.Any(i => i.Severity == GeometryValidationSeverity.Error))
+            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(), "text.nameplate.invalid",
+                RhinoTextGeometryEngine.FirstError(nameplate.Issues) ?? "No plate generated.");
+        return CommitTextMeshes(document, request, new[] { nameplate.Plate }.Concat(nameplate.Letters.Select(l => l.Mesh)).Concat(nameplate.Attachments).ToArray(),
+            nameplate.Issues, substitutedFont, nameplate.LengthMillimeters, nameplate.WidthMillimeters, false);
     }
 
-    /// <summary>
-    /// Engraves into, or embosses onto, an existing body.
-    ///
-    /// The host is found by its component id, the cutter is built and positioned against the host's own bounding box so the
-    /// text meets the surface the user is looking at, and the boolean is Rhino's. If the boolean fails or returns something
-    /// that is not a solid, the original object is never touched and the result says the model was preserved.
-    /// </summary>
+    private RhinoTextResult CommitTextMeshes(RhinoDoc document, RhinoTextRequest request, IReadOnlyList<SettingMesh> meshes,
+        IReadOnlyList<GeometryValidationIssue> issues, string? substitutedFont, double width, double height, bool translateLocal)
+    {
+        var revision = JJJewelCadPlugin.Instance?.WorkspaceRevision(document);
+        if (revision is null) return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(), "text.document.unavailable", "Document revision unavailable.");
+        using var draft = new Workspace.NativePreparedGeometry { Recipe = System.Text.Json.JsonSerializer.Serialize(request) };
+        foreach (var mesh in meshes)
+        {
+            var brep = RhinoTextGeometryEngine.ToSolidBrep(document, mesh);
+            if (brep is null) return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(), "text.solid.invalid", "Every part must convert; partial text is not committed.");
+            draft.Parts.Add(brep);
+            if ((translateLocal && !brep.Transform(Transform.Translation(request.OriginX, request.OriginY, request.OriginZ))) || !Workspace.NativeFinishingReview.Valid(brep))
+                return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(), "text.solid.invalid", "A part is not a valid closed solid at the explicit placement.");
+        }
+        if (!Workspace.NativeFinishingReview.ReviewAndCommit(document, draft, request.Operation.ToString(), revision, "Independent prepared text/nameplate solids. No manufacturing certification."))
+            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(), "text.commit.refused", "Approval cancelled/stale or transaction refused; inspect document if rollback was uncertain.");
+        var parts = draft.CommittedIds.Select((id, i) => new RhinoTextPart("part-" + i, id.ToString("D"),
+            RhinoTextPartKind.Lettering, "prepared text body", VolumeOf(draft.Parts[i]), true, 1, 0)).ToArray();
+        return new RhinoTextResult(request.DesignId, request.ComponentId, request.Operation.ToString(), true, parts,
+            RhinoTextGeometryEngine.ToWarnings(issues), substitutedFont: substitutedFont, previousModelPreserved: false,
+            textWidthMillimeters: width, textHeightMillimeters: height);
+    }
+
     private RhinoTextResult EngraveOrEmboss(
         RhinoDoc document, RhinoTextRequest request, JewelleryText text, IFontOutlineSource font,
         string? substitutedFont, bool engrave)
     {
-        var host = FindHost(document, request.HostComponentId!, request.ComponentId);
-        if (host is null)
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.host.not_found",
-                $"No body for component '{request.HostComponentId}' is present in this document.");
-
-        var hostBrep = (host.Value.Object as Brep)?.DuplicateBrep();
-        if (hostBrep is null || !hostBrep.IsValid)
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.host.not_solid", "The host object is not a valid Brep, so it cannot be engraved.");
-
-        var placementResult = RhinoTextGeometryEngine.BuildLettering(request, text, font);
-        var error = RhinoTextGeometryEngine.FirstError(placementResult.Issues);
-        if (error is not null)
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.engraving.invalid", error);
-
-        var cutterParts = new List<Brep>();
-        foreach (var letter in placementResult.Letters)
+        RhinoTextResult Refuse(string reason) => RhinoTextResult.Refused(request.DesignId, request.ComponentId,
+            request.Operation.ToString(), "text.boolean.refused", reason);
+        if (request.Placement is not (RhinoTextPlacement.Planar or RhinoTextPlacement.Cylindrical))
+            return Refuse("This boolean adapter supports explicit planar XY or world-Z cylindrical placement only; mapped relief is unavailable.");
+        var matches = document.Objects.Where(o => o.Attributes.GetUserString(ComponentIdKey) == request.HostComponentId &&
+            o.Attributes.GetUserString(ComponentIdKey) != request.ComponentId).Take(2).ToArray();
+        if (matches.Length != 1 || matches[0].IsLocked || matches[0].IsHidden || matches[0].IsReference ||
+            matches[0].Geometry is not Brep { IsSolid: true } host) return Refuse("Host must uniquely resolve to one editable solid Brep.");
+        var revision = JJJewelCadPlugin.Instance?.WorkspaceRevision(document);
+        if (revision is null) return Refuse("Document revision unavailable.");
+        using var prepared = new Workspace.NativePreparedGeometry { ReplacementId = matches[0].Id, Original = host.DuplicateBrep(),
+            Recipe = System.Text.Json.JsonSerializer.Serialize(request) };
+        var placement = RhinoTextGeometryEngine.BuildLettering(request, text, font);
+        if (!placement.Succeeded) return Refuse(RhinoTextGeometryEngine.FirstError(placement.Issues) ?? "Lettering produced no solids.");
+        using var tools = new Workspace.NativePreparedGeometry();
+        foreach (var letter in placement.Letters)
         {
             var cutter = RhinoTextGeometryEngine.ToSolidBrep(document, letter.Mesh);
-            if (cutter is null || !cutter.IsValid)
-                continue;
-            cutterParts.Add(cutter);
+            if (cutter is null) return Refuse("Every letter must become a solid; no partial-letter execution.");
+            tools.Parts.Add(cutter);
+            if (request.Relief == RhinoTextRelief.Recessed && request.Placement == RhinoTextPlacement.Planar && !cutter.Transform(Transform.Translation(request.OriginX, request.OriginY, request.OriginZ))) return Refuse("Placement failed.");
+            if (!Workspace.NativeFinishingReview.Valid(cutter)) return Refuse("Invalid letter solid.");
         }
-
-        if (cutterParts.Count == 0)
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.engraving.empty", "The text produced no usable cutter bodies.");
-
-        // Sit the lettering on the host's top face. The cutter spans -depth..0 in its own z, so lifting it to the host's
-        // maximum z puts the whole depth inside the metal. A cutter centred on the host would cut half of nothing.
-        var bounds = hostBrep.GetBoundingBox(true);
-        var lift = bounds.Max.Z + (engrave ? 0d : request.DepthMillimeters);
-        var translate = Rhino.Geometry.Transform.Translation(0d, 0d, lift);
-        foreach (var cutter in cutterParts) cutter.Transform(translate);
-
-        // One cutter per letter is correct: Rhino's boolean takes a single tool body, and an "o" is two separate solids (ring
-        // plus counter), so a multi-shell tool is expected and accepted. Joining them into one Brep first would need a join
-        // tolerance that cannot be right for every size of lettering, and a bad join merges the counter into the letter.
-        var combined = cutterParts[0];
-        if (cutterParts.Count > 1)
-        {
-            // A single Brep cannot hold disjoint shells without a join, so the extra letter cutters are unioned into one tool.
-            var unioned = Brep.CreateBooleanUnion(cutterParts, document.ModelAbsoluteTolerance);
-            if (unioned is null || unioned.Length == 0)
-                return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                    "text.engraving.cutter_union",
-                    "The letter cutters could not be combined into one tool body, so the engraving was not attempted.");
-            combined = unioned[0];
-        }
-
-        Brep[]? booleanResult;
+        Brep? working = host.DuplicateBrep();
         try
         {
-            // The two-operand forms are the ones this codebase already relies on, so they are the ones used here: a
-            // plausible-looking overload that does not exist would only be discovered on a machine with Rhino installed.
-            booleanResult = engrave
-                ? Brep.CreateBooleanDifference(hostBrep, combined, document.ModelAbsoluteTolerance)
-                : Brep.CreateBooleanUnion(new[] { hostBrep, combined }, document.ModelAbsoluteTolerance);
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
-        {
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.engraving.boolean_failed",
-                $"Rhino could not perform the {(engrave ? "engraving" : "embossing")} boolean: {exception.Message}. " +
-                "The original body was not changed.");
-        }
-
-        if (booleanResult is null || booleanResult.Length != 1 || !booleanResult[0].IsValid)
-        {
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.engraving.boolean_invalid",
-                $"The {(engrave ? "engraving" : "embossing")} boolean did not produce exactly one valid body, so the " +
-                "original was left untouched. Adjust the relief depth or the text position and try again.");
-        }
-
-        var result = booleanResult[0];
-        var added = new List<Guid>();
-        var undoSerial = document.BeginUndoRecord(engrave
-            ? "JJ-JEWEL-CAD: engrave text"
-            : "JJ-JEWEL-CAD: emboss text");
-        try
-        {
-            var attributes = BuildAttributes(request, engrave ? "engraving" : "embossing");
-            attributes.Name = Describe(request);
-            var id = document.Objects.AddBrep(result, attributes);
-            if (id == Guid.Empty)
+            foreach (var cutter in tools.Parts)
             {
-                RollBack(document, added, undoSerial);
-                return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                    "text.engraving.rejected", "Rhino refused the modified body, so the original was left untouched.");
+                using var before = VolumeMassProperties.Compute(working);
+                var result = engrave ? Brep.CreateBooleanDifference(working, cutter, document.ModelAbsoluteTolerance) :
+                    Brep.CreateBooleanUnion(new[] { working, cutter }, document.ModelAbsoluteTolerance);
+                if (result is null || result.Length != 1)
+                { if (result is not null) foreach (var part in result) part.Dispose(); return Refuse("Every letter must leave one connected solid; nothing committed."); }
+                var next = result[0];
+                using var after = VolumeMassProperties.Compute(next);
+                if (!Workspace.NativeFinishingReview.Valid(next) || before is null || after is null ||
+                    (engrave ? after.Volume >= before.Volume - Math.Pow(document.ModelAbsoluteTolerance, 3) : after.Volume <= before.Volume + Math.Pow(document.ModelAbsoluteTolerance, 3)))
+                { next.Dispose(); return Refuse("Every letter must change host volume in the requested direction. Review explicit placement/depth."); }
+                working.Dispose(); working = next;
             }
-            added.Add(id);
-
-            // The host is deleted only after the replacement has been added successfully. The other order would destroy
-            // the piece if the add failed.
-            document.Objects.Delete(host.Value.Id, true);
+            prepared.Parts.Add(working); working = null;
+            var volume = VolumeOf(prepared.Parts[0]);
+            if (!Workspace.NativeFinishingReview.ReviewAndCommit(document, prepared, engrave ? "IPC planar engraving" : "IPC planar emboss", revision,
+                "Host ID preserved; explicit world coordinates. No automatic lift. Old parametric baseline becomes stale.")) return Refuse("Geometry approval cancelled, stale or transaction refused; inspect host if rollback was reported uncertain.");
+            return new RhinoTextResult(request.DesignId, request.ComponentId, request.Operation.ToString(), true,
+                new[] { new RhinoTextPart("host", matches[0].Id.ToString("D"), RhinoTextPartKind.Host, engrave ? "engraved" : "embossed", volume, true, 1, 0) },
+                RhinoTextGeometryEngine.ToWarnings(placement.Issues), substitutedFont: substitutedFont, previousModelPreserved: false,
+                textWidthMillimeters: placement.ArcLengthMillimeters, textHeightMillimeters: 0);
         }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
-        {
-            RollBack(document, added, undoSerial);
-            return RhinoTextResult.Refused(request.DesignId, request.ComponentId, request.Operation.ToString(),
-                "text.engraving.failed", $"The engraving could not be completed: {exception.Message}");
-        }
-        document.EndUndoRecord(undoSerial);
-
-        _redraw?.Invoke(document);
-
-        var part = new RhinoTextPart(
-            "host", added[0].ToString("D"), RhinoTextPartKind.Host, engrave ? "engraved" : "embossed",
-            volumeCubicMillimeters: VolumeOf(result), isClosedSolid: result.IsSolid,
-            contourCount: 1, counterCount: 0);
-
-        return new RhinoTextResult(request.DesignId, request.ComponentId, request.Operation.ToString(),
-            succeeded: true, new[] { part }, RhinoTextGeometryEngine.ToWarnings(placementResult.Issues),
-            substitutedFont: substitutedFont,
-            previousModelPreserved: false,
-            textWidthMillimeters: placementResult.ArcLengthMillimeters,
-            textHeightMillimeters: 0d);
+        finally { working?.Dispose(); }
     }
 
     /// <summary>

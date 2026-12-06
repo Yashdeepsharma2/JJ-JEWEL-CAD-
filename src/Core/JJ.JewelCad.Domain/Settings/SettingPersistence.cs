@@ -11,12 +11,13 @@ namespace JJ.JewelCad.Domain;
 public static class SettingPersistence
 {
     public const string Header = "jjjcad-setting/1";
+    public const string LayoutHeader = "jjjcad-setting/2";
 
     public static string Serialize(SettingDefinition definition)
     {
         if (definition is null) throw new ArgumentNullException(nameof(definition));
         var builder = new StringBuilder(1024);
-        builder.Append(Header).Append('\n');
+        builder.Append(definition.Configuration is ProngSettingConfiguration p && p.Layout != ProngLayout.Uniform ? LayoutHeader : Header).Append('\n');
         Append(builder, "id", definition.Id);
         Append(builder, "name", definition.Name);
         Append(builder, "category", definition.Category.ToString());
@@ -60,6 +61,7 @@ public static class SettingPersistence
             case ProngSettingConfiguration prong:
                 Append(builder, "config.kind", "prong");
                 Append(builder, "config.style", prong.Style.ToString());
+                if (prong.Layout != ProngLayout.Uniform) Append(builder, "config.layout", prong.Layout.ToString());
                 Append(builder, "config.count", prong.ProngCount.ToString(CultureInfo.InvariantCulture));
                 Append(builder, "config.prong.diameter", Number(prong.Prong.DiameterMillimeters));
                 Append(builder, "config.prong.base", Number(prong.Prong.BaseDiameterMillimeters));
@@ -135,7 +137,7 @@ public static class SettingPersistence
     {
         if (string.IsNullOrWhiteSpace(payload)) return null;
         var lines = payload.Replace("\r\n", "\n").Split('\n');
-        if (lines.Length < 2 || !string.Equals(lines[0].Trim(), Header, StringComparison.Ordinal)) return null;
+        if (lines.Length < 2 || (lines[0].Trim() != Header && lines[0].Trim() != LayoutHeader)) return null;
 
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         for (var index = 1; index < lines.Length; index++)
@@ -147,6 +149,8 @@ public static class SettingPersistence
             values[line.Substring(0, separator)] = Unescape(line.Substring(separator + 1));
         }
 
+        if (lines[0].Trim() == LayoutHeader && !values.ContainsKey("config.layout")) return null;
+        if (lines[0].Trim() == Header && values.ContainsKey("config.layout")) return null;
         try
         {
             var outline = ParseOutline(Require(values, "stone.outline"));
@@ -193,7 +197,8 @@ public static class SettingPersistence
                     ParseEnum<ProngBaseShape>(values, "config.base"),
                     ParseDouble(values, "config.grip"),
                     Require(values, "config.rail") == "1",
-                    Require(values, "config.basket") == "1"),
+                    Require(values, "config.basket") == "1",
+                    values.ContainsKey("config.layout") ? ParseEnum<ProngLayout>(values, "config.layout") : ProngLayout.Uniform),
                 "bezel" => new BezelSettingConfiguration(
                     ParseEnum<BezelStyle>(values, "config.style"),
                     ParseDouble(values, "config.wall"),

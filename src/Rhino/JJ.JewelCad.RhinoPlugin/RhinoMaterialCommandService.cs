@@ -110,156 +110,85 @@ internal sealed class RhinoMaterialCommandService
     /// hundred copies. That matters for memory on a complex piece and it matters for editing: changing the material changes
     /// every object using it, which is what a user expects from "the ruby material".
     /// </summary>
-    private (RhinoMaterialResult?, string?) Apply(RhinoDoc document, RhinoMaterialRequest request)
+    private (RhinoMaterialResult?, string?) Apply(RhinoDoc document, RhinoMaterialRequest request) => Mutate(document, request, false);
+    private static (RhinoMaterialResult?, string?) Clear(RhinoDoc document, RhinoMaterialRequest request) => Mutate(document, request, true);
+
+    private static (RhinoMaterialResult?, string?) Mutate(RhinoDoc document, RhinoMaterialRequest request, bool clear)
     {
-        var application = request.Application!;
-        var states = new List<RhinoMaterialState>();
-        var refusals = new List<string>();
+        var targets = new List<RhinoObject>();
+        foreach (var id in request.EffectiveTargets().Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!Guid.TryParse(id, out var guid) || document.Objects.FindId(guid) is not { } target ||
+                target.IsLocked || target.IsHidden || target.IsReference)
+                return (null, "Every material target must be a present editable object; entire request refused.");
+            targets.Add(target);
+        }
+        if (targets.Count is < 1 or > 200) return (null, "Material assignment supports 1–200 explicit targets.");
+        var plugin = JJJewelCadPlugin.Instance; var revision = plugin?.WorkspaceRevision(document);
+        if (revision is null || RhinoDoc.ActiveDoc?.RuntimeSerialNumber != document.RuntimeSerialNumber) return (null, "Active document/revision unavailable.");
+        using var material = new Rhino.DocObjects.Material();
         var warnings = new List<string>();
-        var applied = 0;
-
-        // Resolve every target before touching the document. A request naming three objects and one bad id is refused whole:
-        // a material applied to two of three would look complete and be wrong.
-        var resolved = new List<RhinoObject>();
-        foreach (var id in request.EffectiveTargets())
+        if (!clear)
         {
-            if (!Guid.TryParse(id, out var objectId))
-            {
-                refusals.Add($"'{id}' is not a Rhino object id.");
-                continue;
-            }
-
-            var target = document.Objects.FindId(objectId);
-            if (target is null)
-            {
-                refusals.Add($"The object {id} is not in this document.");
-                continue;
-            }
-
-            resolved.Add(target);
+            material.Name = MaterialNameFor(request.Application!) + " " + Guid.NewGuid().ToString("N");
+            ApplyShader(material, request.Application!);
+            warnings.AddRange(ApplyTextures(material, request.Application!));
         }
-
-        if (resolved.Count == 0)
-            return (null, "None of the named objects are in this document, so no material was applied.");
-
-        var material = FindOrCreateMaterial(document, application, out var isNew);
-
-        var textureWarnings = ApplyTextures(material, application);
-        warnings.AddAll(textureWarnings);
-
-        if (!material.CommitChanges())
-            warnings.Add("Rhino did not confirm the material change. The material may not persist if the document is saved.");
-
-        foreach (var target in resolved)
+        using var review = new Eto.Forms.Dialog<bool> { Title = "JJ — material approval (including IPC requests)" };
+        var layout = Workspace.NativePatternConnectorTools.Layout();
+        layout.AddRow(new Eto.Forms.Label { Text = (clear ? "Restore layer material" : "Bind isolated actual Rhino material " + request.Application!.AppearanceId) +
+            " to " + targets.Count + " explicit objects. Appearance only, not physical composition certification. No shared material is edited." });
+        layout.AddRow(new Eto.Forms.TextArea { Text = string.Join("\n", targets.Select(t => t.Id.ToString("D"))) + "\n" +
+            System.Text.Json.JsonSerializer.Serialize(request.Application) + "\n" + string.Join("\n", warnings), ReadOnly = true, Height = 240 });
+        var approve = new Eto.Forms.Button { Text = "Approve actual binding" }; var cancel = new Eto.Forms.Button { Text = "Cancel" };
+        approve.Click += (_, _) => review.Close(true); cancel.Click += (_, _) => review.Close(false); review.AbortButton = cancel;
+        layout.AddRow(cancel, approve); review.Content = layout;
+        if (!review.ShowModal(Rhino.UI.RhinoEtoApp.MainWindow) || plugin!.WorkspaceRevision(document) != revision ||
+            RhinoDoc.ActiveDoc?.RuntimeSerialNumber != document.RuntimeSerialNumber) return (null, "Material approval cancelled or stale.");
+        if (targets.Any(t => document.Objects.FindId(t.Id) is not { IsLocked: false, IsHidden: false, IsReference: false }))
+            return (null, "Material target became unavailable.");
+        var originals = targets.ToDictionary(t => t.Id, t => t.Attributes.Duplicate());
+        var changed = new List<Guid>(); var index = -1; var success = false; var uncertain = false;
+        var undo = document.BeginUndoRecord("JJ reviewed material binding");
+        if (undo == 0) { foreach (var a in originals.Values) a.Dispose(); return (null, "Undo unavailable; no mutation."); }
+        try
         {
-            var attributes = target.Attributes.Duplicate();
-            attributes.MaterialIndex = material.Index;
-            attributes.MaterialSource = ObjectMaterialSource.MaterialFromObject;
-
-            if (!document.Objects.ModifyAttributes(target, attributes, quiet: true))
+            if (!clear) { index = document.Materials.Add(material); if (index < 0) throw new InvalidOperationException("Material table add refused."); }
+            foreach (var target in targets)
             {
-                refusals.Add($"Rhino refused the material change on object {target.Id}.");
-                continue;
+                using var attributes = originals[target.Id].Duplicate();
+                attributes.MaterialSource = clear ? ObjectMaterialSource.MaterialFromLayer : ObjectMaterialSource.MaterialFromObject;
+                if (!clear) attributes.MaterialIndex = index;
+                changed.Add(target.Id);
+                if (!document.Objects.ModifyAttributes(target.Id, attributes, true)) throw new InvalidOperationException("Binding refused.");
+                var current = document.Objects.FindId(target.Id);
+                if (current is null || current.Attributes.MaterialSource != attributes.MaterialSource ||
+                    (!clear && current.Attributes.MaterialIndex != index)) throw new InvalidOperationException("Binding postcondition failed.");
             }
-
-            applied++;
-            states.Add(ReadState(document, target));
+            success = true;
         }
-
-        _logger.LogInformation(new EventId(4501, "MaterialApplied"),
-            "Applied appearance {AppearanceId}@v{Version} to {Applied} object(s); new material: {IsNew}.",
-            application.AppearanceId, application.AppearanceVersion, applied, isNew);
-
-        return (new RhinoMaterialResult(
-            RhinoMaterialOperationKind.Apply,
+        catch
+        {
+            foreach (var id in changed.AsEnumerable().Reverse())
+                try
+                {
+                    if (!document.Objects.ModifyAttributes(id, originals[id], true)) uncertain = true;
+                    var restored = document.Objects.FindId(id);
+                    if (restored is null || restored.Attributes.MaterialIndex != originals[id].MaterialIndex || restored.Attributes.MaterialSource != originals[id].MaterialSource) uncertain = true;
+                }
+                catch { uncertain = true; }
+            if (index >= 0 && !uncertain) try { if (!document.Materials.DeleteAt(index)) uncertain = true; } catch { uncertain = true; }
+        }
+        finally
+        {
+            foreach (var a in originals.Values) a.Dispose();
+            try { if (!document.EndUndoRecord(undo)) { success = false; uncertain = true; } } catch { success = false; uncertain = true; }
+        }
+        if (!success) return (null, uncertain ? "PARTIAL/UNCERTAIN material failure: inspect document before retrying." : "Material transaction failed and rolled back.");
+        document.Views.Redraw();
+        return (new RhinoMaterialResult(clear ? RhinoMaterialOperationKind.Clear : RhinoMaterialOperationKind.Apply,
             document.RuntimeSerialNumber.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            states,
-            applied,
-            refusals,
-            warnings), null);
-    }
-
-    /// <summary>
-    /// Removes the object-level material so the layer's material shows through.
-    ///
-    /// This is the honest inverse of Apply. It does not delete the material from the table, because another object may be using
-    /// it and deleting a shared material would silently change something the user did not name.
-    /// </summary>
-    private static (RhinoMaterialResult?, string?) Clear(RhinoDoc document, RhinoMaterialRequest request)
-    {
-        var states = new List<RhinoMaterialState>();
-        var refusals = new List<string>();
-        var cleared = 0;
-
-        foreach (var id in request.EffectiveTargets())
-        {
-            if (!Guid.TryParse(id, out var objectId))
-            {
-                refusals.Add($"'{id}' is not a Rhino object id.");
-                continue;
-            }
-
-            var target = document.Objects.FindId(objectId);
-            if (target is null)
-            {
-                refusals.Add($"The object {id} is not in this document.");
-                continue;
-            }
-
-            var attributes = target.Attributes.Duplicate();
-            attributes.MaterialSource = ObjectMaterialSource.MaterialFromLayer;
-
-            if (!document.Objects.ModifyAttributes(target, attributes, quiet: true))
-            {
-                refusals.Add($"Rhino refused to clear the material on object {target.Id}.");
-                continue;
-            }
-
-            cleared++;
-            states.Add(ReadState(document, target));
-        }
-
-        return (new RhinoMaterialResult(
-            RhinoMaterialOperationKind.Clear,
-            document.RuntimeSerialNumber.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            states,
-            cleared,
-            refusals), null);
-    }
-
-    /// <summary>
-    /// Finds a document material already carrying this appearance and version, or adds one.
-    ///
-    /// Matching on the user strings rather than the name means a material renamed in Rhino's own panel is still found, and two
-    /// appearances that happen to share a name are not confused.
-    /// </summary>
-    private static Material FindOrCreateMaterial(RhinoDoc document, RhinoMaterialApplication application, out bool isNew)
-    {
-        foreach (var candidate in document.Materials)
-        {
-            if (candidate is null) continue;
-            if (!string.Equals(candidate.GetUserString(AppearanceIdKey), application.AppearanceId, StringComparison.OrdinalIgnoreCase))
-                continue;
-
-            var storedVersion = candidate.GetUserString(AppearanceVersionKey);
-            if (int.TryParse(storedVersion, out var version) && version == application.AppearanceVersion)
-            {
-                ApplyShader(candidate, application);
-                isNew = false;
-                return candidate;
-            }
-        }
-
-        var material = new Material { Name = MaterialNameFor(application) };
-        ApplyShader(material, application);
-
-        // Material.Index is get-only: the table assigns it when the material is added, and Add returns that position. Assigning
-        // it here - as my first version did - does not compile.
-        var index = document.Materials.Add(material);
-        isNew = true;
-
-        // Re-read through the table so the returned material is the document-controlled one carrying the new index.
-        return document.Materials[index];
+            targets.Select(t => ReadState(document, document.Objects.FindId(t.Id))).ToArray(), targets.Count, Array.Empty<string>(), warnings), null);
     }
 
     /// <summary>

@@ -237,7 +237,8 @@ internal static class RhinoManufacturingInspector
         RhinoDoc document,
         double thicknessThresholdMillimeters,
         out IReadOnlyList<ValidationFinding> evidence,
-        string? category = null)
+        string? category = null,
+        IEnumerable<RhinoObject>? inspectedObjects = null)
     {
         if (document is null) throw new ArgumentNullException(nameof(document));
 
@@ -248,7 +249,7 @@ internal static class RhinoManufacturingInspector
 
         var inspected = 0;
         var skipped = 0;
-        foreach (var item in document.Objects)
+        foreach (var item in inspectedObjects ?? document.Objects)
         {
             if (item is null) continue;
             if (item is CurveObject || item is SurfaceObject) { skipped++; continue; }
@@ -400,18 +401,8 @@ internal static class RhinoManufacturingInspector
     /// API would silently report zero naked edges on an open body, which reads as a pass. Asking Rhino is both simpler and the
     /// only version whose semantics are documented.
     /// </summary>
-    private static int CountNakedEdges(Brep brep)
-    {
-        try
-        {
-            var naked = brep.GetNakedEdges();
-            return naked?.Length ?? 0;
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
-        {
-            return 0;
-        }
-    }
+    internal static int CountNakedEdges(Brep brep) => brep.Edges.Count(edge => edge.Valence == EdgeAdjacency.Naked);
+    internal static int CountNonManifoldEdges(Brep brep) => brep.Edges.Count(edge => edge.Valence == EdgeAdjacency.NonManifold);
 
     /// <summary>
     /// Converts a Rhino mesh to the domain mesh, welding first so a sharing failure is not read as an open edge.

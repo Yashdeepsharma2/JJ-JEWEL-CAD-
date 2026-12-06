@@ -17,7 +17,10 @@ public enum MaterialValueConfidence
     SupplierCertified = 1,
 
     /// <summary>Established by measurement — a laboratory assay or a precise weighing of a known volume.</summary>
-    LaboratoryConfirmed = 2
+    LaboratoryConfirmed = 2,
+
+    /// <summary>User-entered density with a source note, not independently verified or certified.</summary>
+    UserProvidedUnverified = 3
 }
 
 /// <summary>The precious-metal families this installation knows how to reason about.</summary>
@@ -156,6 +159,9 @@ public sealed record JewelleryMaterial
     /// </summary>
     public string PrecisionStatement => Confidence switch
     {
+        MaterialValueConfidence.UserProvidedUnverified =>
+            $"Density {DensityGramsPerCubicCentimeter:0.####} g/cm³ is user supplied and UNVERIFIED ({Source}). " +
+            "It is not a supplier certificate, laboratory measurement or verified handbook value; derived mass is only an estimate.",
         MaterialValueConfidence.LaboratoryConfirmed =>
             $"Density {DensityGramsPerCubicCentimeter:0.####} g/cm³ was established by measurement" +
             (Source is null ? "." : $" ({Source})."),

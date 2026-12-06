@@ -2,22 +2,39 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <OutputType>Library</OutputType>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
     <AssemblyName>JJ.JewelCad.RhinoPlugin</AssemblyName>
     <RootNamespace>JJ.JewelCad.RhinoPlugin</RootNamespace>
     <RhinoSystemDir Condition="'$(RhinoSystemDir)' == '' and Exists('C:\Program Files\Rhino 8\System\RhinoCommon.dll')">C:\Program Files\Rhino 8\System</RhinoSystemDir>
     <RhinoSystemDir Condition="'$(RhinoSystemDir)' == '' and Exists('C:\Program Files\McNeel\Rhinoceros 8.0\System\RhinoCommon.dll')">C:\Program Files\McNeel\Rhinoceros 8.0\System</RhinoSystemDir>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../AI/JJ.JewelCad.AI.RhinoBridge/JJ.JewelCad.AI.RhinoBridge.csproj" />
+    <ProjectReference Include="../../Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
     <ProjectReference Include="../../Core/JJ.JewelCad.Contracts/JJ.JewelCad.Contracts.csproj" />
     <ProjectReference Include="../../Core/JJ.JewelCad.Domain/JJ.JewelCad.Domain.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
+    <Reference Include="Eto" Condition="'$(RhinoSystemDir)' != '' and Exists('$(RhinoSystemDir)\Eto.dll')">
+      <HintPath>$(RhinoSystemDir)\Eto.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Drawing.Common" Condition="'$(RhinoSystemDir)' != '' and Exists('$(RhinoSystemDir)\System.Drawing.Common.dll')">
+      <HintPath>$(RhinoSystemDir)\System.Drawing.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="RhinoCommon" Condition="'$(RhinoSystemDir)' != '' and Exists('$(RhinoSystemDir)\RhinoCommon.dll')">
       <HintPath>$(RhinoSystemDir)\RhinoCommon.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources/JJ-JEWEL-CAD.rui" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <Target Name="PackageRhinoPlugin" AfterTargets="Build">
     <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(TargetDir)JJ.JewelCad.RhinoPlugin.rhp" />
   </Target>
+  <ItemGroup>
+    <Compile Include="../../Shared/SmartComponents/SmartComponentJson.cs" Link="Shared/SmartComponentJson.cs" />
+  </ItemGroup>
 </Project>

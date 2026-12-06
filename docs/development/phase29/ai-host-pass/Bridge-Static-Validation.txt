@@ -1,0 +1,2 @@
+PASS: net8 source-sharing AI bridge, disjoint companion/host type graphs, consent/cancel/endpoint binding, DPAPI reference isolation, bounded no-redirect transport and explicit shank-only approved path.
+NOT VERIFIED: .NET compilation, DPAPI/config writes, provider auth/network, Eto UI, Rhino geometry, connected assembly or scoped AI edits.

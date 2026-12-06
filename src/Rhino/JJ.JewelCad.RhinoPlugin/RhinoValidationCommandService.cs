@@ -2,6 +2,7 @@ using JJ.JewelCad.Contracts;
 using JJ.JewelCad.Domain.Manufacturing;
 using Microsoft.Extensions.Logging;
 using Rhino;
+using Rhino.DocObjects;
 
 namespace JJ.JewelCad.RhinoPlugin;
 
@@ -64,10 +65,17 @@ internal sealed class RhinoValidationCommandService
             }
         }
 
-        // Every scope is measured through the document inspection, which walks the document's own objects and combines
-        // them worst-case into one subject. The scope is recorded on the result so a reader knows what it covers.
+        // Respect the authorized scope. An empty selection must never silently inspect the whole document.
+        RhinoObject[]? scopedObjects = null;
+        if (request.TargetObjectIds.Count > 0)
+            scopedObjects = request.TargetObjectIds.Select(id => document.Objects.FindId(Guid.Parse(id))!).ToArray();
+        else if (request.Scope == RhinoValidationScope.Selection)
+            scopedObjects = document.Objects.GetSelectedObjects(false, false).ToArray();
+        else if (request.Scope == RhinoValidationScope.Component)
+            return (null, "Component validation requires explicit target IDs; no document-wide fallback.");
+        if (scopedObjects is { Length: 0 }) return (null, "Nothing selected. No geometry was inspected.");
         var subject = RhinoManufacturingInspector.InspectDocument(
-            document, request.ThinWallThresholdMillimeters, out var evidence, request.CategoryHint);
+            document, request.ThinWallThresholdMillimeters, out var evidence, request.CategoryHint, scopedObjects);
 
         var profile = ResolveProfile(request, out var profileError);
         if (profileError is not null) return (null, profileError);

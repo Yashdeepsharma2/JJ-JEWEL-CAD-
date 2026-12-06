@@ -122,7 +122,8 @@ public sealed class RhinoProngSettingParameters
         RhinoSettingProngTip tipShape,
         double girdleGripMillimeters,
         bool addGalleryRail,
-        bool addBasket)
+        bool addBasket,
+        RhinoProngLayout layout = RhinoProngLayout.Uniform)
     {
         Style = style;
         ProngCount = prongCount;
@@ -134,7 +135,7 @@ public sealed class RhinoProngSettingParameters
         TipShape = tipShape;
         GirdleGripMillimeters = girdleGripMillimeters;
         AddGalleryRail = addGalleryRail;
-        AddBasket = addBasket;
+        AddBasket = addBasket; Layout = layout;
     }
 
     public RhinoSettingProngStyle Style { get; }
@@ -148,11 +149,15 @@ public sealed class RhinoProngSettingParameters
     public double GirdleGripMillimeters { get; }
     public bool AddGalleryRail { get; }
     public bool AddBasket { get; }
+    public RhinoProngLayout Layout { get; }
 
     public string? Validate()
     {
         if (!Enum.IsDefined(typeof(RhinoSettingProngStyle), Style)) return "The prong style is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoSettingProngTip), TipShape)) return "The prong tip shape is unsupported.";
+        if (!Enum.IsDefined(typeof(RhinoProngLayout), Layout)) return "Unsupported prong layout.";
+        if (Layout == RhinoProngLayout.SixSidePairs && (ProngCount != 6 || Style != RhinoSettingProngStyle.Round))
+            return "Six side-pairs requires six round prongs.";
         if (ProngCount is < 2 or > 8) return "A prong setting supports 2 to 8 prongs.";
         if (!RhinoSettingParameters.IsMillimetres(ProngDiameterMillimeters, 0.15d, 4d)) return "Prong diameter must be within [0.15, 4] mm.";
         if (!RhinoSettingParameters.IsMillimetres(ProngBaseDiameterMillimeters, 0.2d, 6d)) return "Prong base diameter must be within [0.2, 6] mm.";
@@ -372,3 +377,6 @@ public sealed class RhinoAdvancedSettingParameters
         return null;
     }
 }
+
+/// <summary>Bounded angular placement; not equal outline arc lengths.</summary>
+public enum RhinoProngLayout { Uniform = 0, SixSidePairs = 1 }

@@ -244,7 +244,7 @@ public sealed class ComponentAssembly
                 {
                     var parent = Node(current);
                     if (parent is null) break;
-                    parentChain.Insert(0, parent.Placement);
+                    parentChain.Add(parent.Placement);
                     current = parent.ParentNodeId;
                 }
                 foreach (var parentPlacement in parentChain)

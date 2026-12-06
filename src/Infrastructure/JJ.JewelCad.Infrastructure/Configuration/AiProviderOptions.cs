@@ -14,4 +14,7 @@ public sealed class AiProviderEndpointOptions
     public string Model { get; set; } = string.Empty;
     public string SecretReference { get; set; } = string.Empty;
     public bool Enabled { get; set; }
+    // Operator-reviewed documentation, never inferred from model name. Default off.
+    public bool VisionEnabled { get; set; }
+    public string VisionDocumentationUrl { get; set; } = string.Empty;
 }

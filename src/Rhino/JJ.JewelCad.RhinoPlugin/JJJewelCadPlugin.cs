@@ -5,13 +5,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Rhino;
 using Rhino.PlugIns;
+using Rhino.UI;
+using JJ.JewelCad.RhinoPlugin.Workspace;
 
 namespace JJ.JewelCad.RhinoPlugin;
 
 [Guid("6C3671F2-0D88-4F98-ADA6-C2F703B62002")]
 public sealed class JJJewelCadPlugin : PlugIn
 {
-    private IServiceProvider? _services;
+    private ServiceProvider? _services;
     private RhinoIpcServer? _ipcServer;
     private DocumentRevisionTracker? _revisionTracker;
     private ILogger<JJJewelCadPlugin>? _logger;
@@ -20,7 +22,93 @@ public sealed class JJJewelCadPlugin : PlugIn
     public JJJewelCadPlugin() => Instance = this;
 
     public static JJJewelCadPlugin? Instance { get; private set; }
+    private JJ.JewelCad.AI.RhinoBridge.RhinoAiBridge? _nativeAi;
+    internal JJ.JewelCad.AI.RhinoBridge.RhinoAiBridge NativeAi => _nativeAi ??= new JJ.JewelCad.AI.RhinoBridge.RhinoAiBridge();
     public bool IsIpcRunning => _ipcServer?.IsRunning == true;
+    internal string? WorkspaceRevision(RhinoDoc document) => _revisionTracker?.GetRevision(document);
+    internal bool TryReadNativeRing(RhinoDoc document, Rhino.DocObjects.RhinoObject item,
+        out JJ.JewelCad.Contracts.RhinoRingBandParameters? parameters, out string? error)
+    {
+        parameters = null; error = "Command services unavailable.";
+        return _services is not null && _services.GetRequiredService<RhinoJewelleryCommandService>().TryReadNativeEdit(document, item, out parameters, out error);
+    }
+
+    internal JJ.JewelCad.Contracts.RhinoJewelleryResult ExecuteNativeRing(RhinoDoc document,
+        JJ.JewelCad.Contracts.IpcEnvelope<JJ.JewelCad.Contracts.RhinoToolRequest> request, CancellationToken cancellationToken)
+    {
+        if (_services is null || request.Validate() is not null || request.Payload.ValidateForOperation(request.Operation) is not null ||
+            request.Operation != JJ.JewelCad.Contracts.RhinoIpcOperations.JewelleryOperationExecute || request.Deadline <= DateTimeOffset.UtcNow)
+            throw new InvalidOperationException("Native typed command context is unavailable or invalid.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return _services.GetRequiredService<RhinoJewelleryCommandService>().Execute(request, document, cancellationToken);
+    }
+
+    internal JJ.JewelCad.Contracts.RhinoGemstoneResult ExecuteNativeGemstone(RhinoDoc document,
+        JJ.JewelCad.Contracts.IpcEnvelope<JJ.JewelCad.Contracts.RhinoToolRequest> request, CancellationToken cancellationToken)
+    {
+        if (_services is null || request.Validate() is not null || request.Payload.ValidateForOperation(request.Operation) is not null ||
+            request.Operation != JJ.JewelCad.Contracts.RhinoIpcOperations.GemstoneOperationExecute || request.Deadline <= DateTimeOffset.UtcNow)
+            throw new InvalidOperationException("Native gemstone context is unavailable or invalid.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return _services.GetRequiredService<RhinoGemstoneCommandService>().Execute(request, document, cancellationToken);
+    }
+
+    internal bool TryReadNativeStone(RhinoDoc document, Rhino.DocObjects.RhinoObject item,
+        out JJ.JewelCad.Domain.GemstoneDefinition? definition, out string? error)
+    {
+        definition = null; error = "Gemstone services unavailable.";
+        return _services is not null && _services.GetRequiredService<RhinoGemstoneCommandService>().TryReadNativeStone(document, item, out definition, out error);
+    }
+
+    internal JJ.JewelCad.Contracts.RhinoSettingResult ExecuteNativeSetting(RhinoDoc document,
+        JJ.JewelCad.Contracts.IpcEnvelope<JJ.JewelCad.Contracts.RhinoToolRequest> request, CancellationToken cancellationToken)
+    {
+        if (_services is null || request.Validate() is not null || request.Payload.ValidateForOperation(request.Operation) is not null ||
+            request.Operation != JJ.JewelCad.Contracts.RhinoIpcOperations.SettingOperationExecute || request.Deadline <= DateTimeOffset.UtcNow)
+            throw new InvalidOperationException("Native setting context is unavailable or invalid.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return _services.GetRequiredService<RhinoSettingCommandService>().Execute(request, document, cancellationToken);
+    }
+
+    internal bool TryReadNativeGemstoneParameters(RhinoDoc document, Rhino.DocObjects.RhinoObject item,
+        out JJ.JewelCad.Contracts.RhinoGemstoneDefinitionParameters? parameters, out string? error)
+    {
+        parameters = null; error = "Gemstone services unavailable.";
+        return _services is not null && _services.GetRequiredService<RhinoGemstoneCommandService>().TryReadNativeParameters(document, item, out parameters, out error);
+    }
+
+    internal JJ.JewelCad.Contracts.RhinoWristwearResult ExecuteNativeWristwear(RhinoDoc document,
+        JJ.JewelCad.Contracts.IpcEnvelope<JJ.JewelCad.Contracts.RhinoToolRequest> request, CancellationToken cancellationToken)
+    {
+        if (_services is null || request.Validate() is not null || request.Payload.ValidateForOperation(request.Operation) is not null ||
+            request.Operation != JJ.JewelCad.Contracts.RhinoIpcOperations.WristwearOperationExecute || request.Deadline <= DateTimeOffset.UtcNow)
+            throw new InvalidOperationException("Native wristwear context is unavailable or invalid.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return _services.GetRequiredService<RhinoWristwearCommandService>().Execute(request, document, cancellationToken);
+    }
+
+    internal bool TryReadNativeAssembly(RhinoDoc document, Rhino.DocObjects.RhinoObject selected,
+        out JJ.JewelCad.Domain.AiDesign.JewelleryDesignSpecification? spec, out JJ.JewelCad.Domain.ProngLayout layout, out IReadOnlyList<JJ.JewelCad.Application.Cad.NativeAssemblySupport> supports, out string error)
+    {
+        supports = Array.Empty<JJ.JewelCad.Application.Cad.NativeAssemblySupport>();
+        spec = null; layout = JJ.JewelCad.Domain.ProngLayout.Uniform; error = "Assembly services unavailable.";
+        return _services is not null && _services.GetRequiredService<RhinoRingAssemblyService>().TryRead(document, selected, out spec, out layout, out supports, out error);
+    }
+    internal NativeAssemblyResult ExecuteNativeAssembly(RhinoDoc document,
+        JJ.JewelCad.Application.Cad.NativeRingAssemblyCommand request, CancellationToken cancellationToken) =>
+        _services?.GetRequiredService<RhinoRingAssemblyService>().Execute(document, request, cancellationToken) ??
+        new NativeAssemblyResult(false, false, false, "Assembly services unavailable.");
+
+    internal JJ.JewelCad.Contracts.RhinoOrnamentResult ExecuteNativeOrnament(RhinoDoc document,
+        JJ.JewelCad.Contracts.IpcEnvelope<JJ.JewelCad.Contracts.RhinoToolRequest> request, CancellationToken cancellationToken)
+    {
+        if (_services is null || request.Validate() is not null || request.Payload.ValidateForOperation(request.Operation) is not null ||
+            request.Operation != JJ.JewelCad.Contracts.RhinoIpcOperations.OrnamentOperationExecute || request.Deadline <= DateTimeOffset.UtcNow)
+            throw new InvalidOperationException("Native ornament context is unavailable or invalid.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return _services.GetRequiredService<RhinoOrnamentCommandService>().Execute(request, document, cancellationToken);
+    }
+
     public string DiagnosticsLogPath => _jsonLoggerProvider?.LogPath ?? string.Empty;
 
     protected override LoadReturnCode OnLoad(ref string errorMessage)
@@ -54,6 +142,7 @@ public sealed class JJJewelCadPlugin : PlugIn
             services.AddSingleton<RhinoOrnamentCommandService>();
             services.AddSingleton<JJ.JewelCad.Domain.WristwearEngine>();
             services.AddSingleton<RhinoWristwearCommandService>();
+            services.AddSingleton<RhinoRingAssemblyService>();
             services.AddSingleton<JJ.JewelCad.Domain.AdvancedGeometryEngine>();
             services.AddSingleton<RhinoSurfaceCommandService>();
             // The host resolves components through the same standard collection the customer application ships, so a
@@ -67,10 +156,7 @@ public sealed class JJJewelCadPlugin : PlugIn
                 return new ComponentGeometryResolver(
                     (id, version) => index.TryGetValue(id + "@" + version, out var found)
                         ? found
-                        : standard.Where(component =>
-                                string.Equals(component.Metadata.ComponentId, id, StringComparison.Ordinal))
-                            .OrderByDescending(component => component.Metadata.Version)
-                            .FirstOrDefault());
+                        : null); // Exact recorded version only; never silently regenerate using a newer definition.
             });
             services.AddSingleton<RhinoComponentCommandService>();
 
@@ -113,6 +199,9 @@ public sealed class JJJewelCadPlugin : PlugIn
             _logger = _services.GetRequiredService<ILogger<JJJewelCadPlugin>>();
             _revisionTracker = _services.GetRequiredService<DocumentRevisionTracker>();
             _ipcServer = _services.GetRequiredService<RhinoIpcServer>();
+            Panels.RegisterPanel(this, typeof(AiWorkshopPanel), "JJ AI Workshop", null);
+            Panels.RegisterPanel(this, typeof(SmartComponentLibraryPanel), "JJ Smart Components", null);
+            Panels.RegisterPanel(this, typeof(JewelleryPropertiesPanel), "JJ Jewellery Properties", null);
             _revisionTracker.Start();
             _ipcServer.Start();
 
@@ -155,6 +244,8 @@ public sealed class JJJewelCadPlugin : PlugIn
         try { _services?.Dispose(); }
         catch (Exception exception) { _logger?.LogWarning(new EventId(1005, "ContainerShutdownFailed"), exception, "Rhino plugin dependency container did not dispose cleanly."); }
 
+        try { _nativeAi?.Dispose(); } catch (Exception exception) { _logger?.LogWarning(exception, "Native AI client disposal failed."); }
+        _nativeAi = null;
         _ipcServer = null;
         _revisionTracker = null;
         _logger = null;

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>JJ.JewelCad.AI.RhinoBridge</AssemblyName>
+    <RootNamespace>JJ.JewelCad.AI.RhinoBridge</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="JJ.JewelCad.Application.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
+    <ProjectReference Include="../../Core/JJ.JewelCad.Domain/JJ.JewelCad.Domain.csproj" />
+    <ProjectReference Include="../../Core/JJ.JewelCad.Contracts/JJ.JewelCad.Contracts.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../JJ.JewelCad.AI/InspectionExplanation.cs" Link="Shared/InspectionExplanation.cs" />
+    <Compile Include="../JJ.JewelCad.AI/JewelleryVision.cs" Link="Shared/JewelleryVision.cs" />
+    <Compile Include="../JJ.JewelCad.AI/NativeToolProposal.cs" Link="Shared/NativeToolProposal.cs" />
+    <Compile Include="../JJ.JewelCad.AI/JewelleryProposalService.cs" Link="Shared/JewelleryProposalService.cs" />
+    <Compile Include="../JJ.JewelCad.AI/JewellerySpecificationJson.cs" Link="Shared/JewellerySpecificationJson.cs" />
+    <Compile Include="../JJ.JewelCad.AI/JewelleryShankCommandCompiler.cs" Link="Shared/JewelleryShankCommandCompiler.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Configuration/AiProviderOptions.cs" Link="Shared/AiProviderOptions.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpJsonClientFactory.cs" Link="Shared/HttpJsonClientFactory.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpJsonClient.cs" Link="Shared/HttpJsonClient.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpApiException.cs" Link="Shared/HttpApiException.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Security.Windows/WindowsDpapiSecretStore.cs" Link="Shared/WindowsDpapiSecretStore.cs" />
+  </ItemGroup>
+</Project>

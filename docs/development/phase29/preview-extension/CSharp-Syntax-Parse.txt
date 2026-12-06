@@ -1,0 +1,2 @@
+C# syntax parser: 704 files; 0 with syntax errors.
+Syntax only: no C# type/API resolution, build, executed tests or Rhino runtime acceptance.

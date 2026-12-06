@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/JJ.JewelCad.Infrastructure.csproj" />
+    <Compile Include="../../src/Rhino/JJ.JewelCad.RhinoPlugin/Workspace/WorkspaceCommandCatalog.cs" Link="Workspace/WorkspaceCommandCatalog.cs" />
   </ItemGroup>
 </Project>

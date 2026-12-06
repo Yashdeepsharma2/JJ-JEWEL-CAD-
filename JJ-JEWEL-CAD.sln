@@ -38,12 +38,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JJ.JewelCad.Architecture.Te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JJ.JewelCad.Customer.Tests", "tests\JJ.JewelCad.Customer.Tests\JJ.JewelCad.Customer.Tests.csproj", "{AB8A7401-1F35-4F10-A6CB-7C8A8F3D0018}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JJ.JewelCad.AI.RhinoBridge", "src\AI\JJ.JewelCad.AI.RhinoBridge\JJ.JewelCad.AI.RhinoBridge.csproj", "{AB8A7401-1F35-4F10-A6CB-7C8A8F3D0019}"
+EndProject
 Global
     GlobalSection(SolutionConfigurationPlatforms) = preSolution
         Debug|Any CPU = Debug|Any CPU
         Release|Any CPU = Release|Any CPU
     EndGlobalSection
     GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {AB8A7401-1F35-4F10-A6CB-7C8A8F3D0019}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {AB8A7401-1F35-4F10-A6CB-7C8A8F3D0019}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {AB8A7401-1F35-4F10-A6CB-7C8A8F3D0019}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {AB8A7401-1F35-4F10-A6CB-7C8A8F3D0019}.Release|Any CPU.Build.0 = Release|Any CPU
         {AB8A7401-1F35-4F10-A6CB-7C8A8F3D0001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
         {AB8A7401-1F35-4F10-A6CB-7C8A8F3D0001}.Debug|Any CPU.Build.0 = Debug|Any CPU
         {AB8A7401-1F35-4F10-A6CB-7C8A8F3D0001}.Release|Any CPU.ActiveCfg = Release|Any CPU

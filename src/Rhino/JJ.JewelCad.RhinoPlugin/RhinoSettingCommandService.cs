@@ -151,6 +151,8 @@ internal sealed class RhinoSettingCommandService
             return Failure(request, "setting.parameters.persistence_failed", "Setting parameters could not be serialized for in-document persistence.", currentRevision);
         }
 
+        if (!Workspace.NativeHostPreviewApproval.Review(document, parts.Select(p => p.Brep), "Setting", parameterJson, cancellationToken, envelope.Deadline))
+            return Failure(request, "preview.cancelled_or_stale", "Geometry approval cancelled or document changed; nothing committed.", currentRevision);
         var fingerprintOfParameters = Fingerprint(parameterJson);
         var priorRevision = currentRevision;
         var priorSequence = _revisions.GetCurrentSequence();

@@ -1,0 +1,4312 @@
+[
+  {
+    "path": ".editorconfig",
+    "bytes": 724,
+    "sha256": "d27692df2ff17c58a10887275c4f9fb0c4689fedc54f823205dae6ad09a6f269"
+  },
+  {
+    "path": ".gitattributes",
+    "bytes": 152,
+    "sha256": "76a0e71bb484df8fdb7b852ca8d2c481406035788692814ad884b896506c7188"
+  },
+  {
+    "path": ".github/CODEOWNERS",
+    "bytes": 131,
+    "sha256": "73a3c7d2e07e116a449da1dd68a476f1b846404c5c6b345ae93669470419996d"
+  },
+  {
+    "path": ".github/workflows/repository-validation.yml",
+    "bytes": 953,
+    "sha256": "019c8a97a4d9c6e74be524947848c715a0145cb996224516d851893ffbd34aa8"
+  },
+  {
+    "path": ".gitignore",
+    "bytes": 954,
+    "sha256": "d9bf4c10242063a021c69682c81cbfdd56b501acbe0ec7fe381e85858c29c5ae"
+  },
+  {
+    "path": "CONTRIBUTING.md",
+    "bytes": 3672,
+    "sha256": "56c010c7c4e6070c57e15df676b7f5590ce881a706bc0b105debf56b7dda560b"
+  },
+  {
+    "path": "Directory.Build.props",
+    "bytes": 464,
+    "sha256": "12f3124a8549c8e17fad3bd5f3fc7d091ec5f9dafbefb99ddcbd6292af06748d"
+  },
+  {
+    "path": "Directory.Packages.props",
+    "bytes": 1471,
+    "sha256": "2eb094f970cab9401c01ae4bf0f14e7927d6c0af9c2c531adb7dcdd8ec9051f2"
+  },
+  {
+    "path": "JJ-JEWEL-CAD.sln",
+    "bytes": 10472,
+    "sha256": "a9204d7e05fbcd63518c487e698736b1cbfe77882de726171770946f7b72c617"
+  },
+  {
+    "path": "JJ-JEWEL-CAD_100_Phases_10-15_Tasks_Each.pdf",
+    "bytes": 127837,
+    "sha256": "25e4407a67e3fa6de7656736b069c3b3f731c8bcc3b47afe98783deb28f9d0e2"
+  },
+  {
+    "path": "LICENSE",
+    "bytes": 541,
+    "sha256": "8ab88715abc99aec535ebc4e77fbebcc72bd24c5b791b1f71b9681dce241c55b"
+  },
+  {
+    "path": "LICENSES-AND-THIRD-PARTY-NOTICES.md",
+    "bytes": 2882,
+    "sha256": "d89640a7ca30314e531f05abbcfe17f89146177ab092d940167acd1b471ed3c7"
+  },
+  {
+    "path": "README.md",
+    "bytes": 10085,
+    "sha256": "6902f145707dbd7fd1f3c3fb23158f95d829d77bd132c62cba9ae38f015dd5de"
+  },
+  {
+    "path": "docs/architecture/Application-Communication.md",
+    "bytes": 7961,
+    "sha256": "fcd3e6d8f7ee99debbef64e234a8145b9f1022affb93dee96ff6f7f55dce9170"
+  },
+  {
+    "path": "docs/architecture/Dependency-Architecture.md",
+    "bytes": 5829,
+    "sha256": "9294230bee74707b44611854680fa0247cf8722551b4f20ccfa8c77504de2fe0"
+  },
+  {
+    "path": "docs/architecture/Integrated-CAD-Product-Direction.md",
+    "bytes": 3570,
+    "sha256": "4552348509859d913d6f82595183e38c9a22c19b516eb04abecc076315ae4cd2"
+  },
+  {
+    "path": "docs/architecture/Project-Structure.md",
+    "bytes": 5412,
+    "sha256": "773e152d8c0a5bd0e5e13a3345d9cefc9e211c9db7d9d06afbf3d8fbfea39daf"
+  },
+  {
+    "path": "docs/architecture/README.md",
+    "bytes": 18422,
+    "sha256": "5116640378f1981754df38aabf2bb66e536189a147a1e137035d12aee339b3ca"
+  },
+  {
+    "path": "docs/architecture/Rhino-Plugin-Development.md",
+    "bytes": 12281,
+    "sha256": "dc3449f9a326ef61bf5f900d3fec74d0a2c99d7402910e13acb38d040d568cf0"
+  },
+  {
+    "path": "docs/architecture/System-Architecture.md",
+    "bytes": 6348,
+    "sha256": "778acab0938a90e419e7c5c9a59acd7c07e3c23035f528ac7d8015d40945af4f"
+  },
+  {
+    "path": "docs/architecture/System-Overview.md",
+    "bytes": 6612,
+    "sha256": "5574aab9cf2e44673f4d9eecc27493b6e5a6fff22f3eb30989b47e346c3f1311"
+  },
+  {
+    "path": "docs/architecture/app-shell.md",
+    "bytes": 14182,
+    "sha256": "6d1aed156ccf5ec666cc17e272d25c0e0c736b687d0bc58ae33c05e091dcd282"
+  },
+  {
+    "path": "docs/audits/Product-Correction-Static-Validation.txt",
+    "bytes": 56208,
+    "sha256": "f425ebed2ff93d5f9bae724bc2803513037dfcc62282ca2df158cbaec872e8cc"
+  },
+  {
+    "path": "docs/audits/Product-Direction-Correction-Audit.md",
+    "bytes": 23662,
+    "sha256": "dadfae9a66fb50200a017cd4359fb3d852f66c9bad73e45361e477827fdefd31"
+  },
+  {
+    "path": "docs/audits/Repository-Inventory.json",
+    "bytes": 195283,
+    "sha256": "b9d190e27896c7985b2c62ff8cb3f235498094d64e3a5bbf2774bfb4c6bc1190"
+  },
+  {
+    "path": "docs/audits/Repository-and-Module-Inventory.md",
+    "bytes": 7978,
+    "sha256": "1cbf11e2cea277260d54776a381ead45294446edc9fe790a6a80cb8d7fdcf8a2"
+  },
+  {
+    "path": "docs/audits/current-repository/AI-Integration-Report.md",
+    "bytes": 5201,
+    "sha256": "9fc5f426c4ee66f2668fb5a248a9fcce2bc691e335edbf6aad3e949288cc6315"
+  },
+  {
+    "path": "docs/audits/current-repository/Actual-Project-Audit.md",
+    "bytes": 11848,
+    "sha256": "28b250071861560ba74b2e73ed70538cd2f006e4c0c5f1ee4f3e8fba3b6c29c3"
+  },
+  {
+    "path": "docs/audits/current-repository/Build-Attempts.json",
+    "bytes": 2696,
+    "sha256": "106d758f0a3f9b13e79ab277c834aeddb62dd58d8c455f67f9b83b1df6cacd2c"
+  },
+  {
+    "path": "docs/audits/current-repository/Build-and-Rhino-Report.md",
+    "bytes": 8377,
+    "sha256": "9b0914e0b67de45a3a277feb3364a98fe37886b39e1e81e72f05c1bf4c57ff4b"
+  },
+  {
+    "path": "docs/audits/current-repository/Geometry-and-UI-Report.md",
+    "bytes": 6845,
+    "sha256": "70215eb3f885f96fd4709cb31387763b27adfa70d4b08de5c9561cd064a20efa"
+  },
+  {
+    "path": "docs/audits/current-repository/Inventory.json",
+    "bytes": 60051,
+    "sha256": "bc4cfbb136dcd0330fd94c7e5a683db1751fdbc8a69d235d3f3eba5f38d1e8bb"
+  },
+  {
+    "path": "docs/audits/current-repository/Phase-01-27-Status.md",
+    "bytes": 9793,
+    "sha256": "a481cc3123e53e5398b53320e084d8ee827f59d3531aadcd7af95f899f2642ce"
+  },
+  {
+    "path": "docs/audits/current-repository/Phase19-Python-Mirror.txt",
+    "bytes": 281,
+    "sha256": "af28a09a2c52124958efd0b4d7d77c580941df100de93e900b5378de9da751f2"
+  },
+  {
+    "path": "docs/audits/current-repository/Repository-Inventory.md",
+    "bytes": 15430,
+    "sha256": "0d86301d18499de01c1f33b1aa2e4a4fbebd8f0fb70f9967af38b5036fbf6018"
+  },
+  {
+    "path": "docs/audits/current-repository/Static-Validation.txt",
+    "bytes": 56208,
+    "sha256": "63bf2f931720973208e70f3fede8a07df9fdec06cea7d3a762f442c9be15e5db"
+  },
+  {
+    "path": "docs/audits/current-repository/UI-Source-Findings.json",
+    "bytes": 445,
+    "sha256": "f18eeb2b1aec028664d78fbcafa151b3cd510b3c9fac3c3b563b4d9f5b5bb635"
+  },
+  {
+    "path": "docs/contracts/README.md",
+    "bytes": 17928,
+    "sha256": "a03369c33f5bcad3a855009cfc342c6ba93b2322ebd0ff9a325aff96f476189a"
+  },
+  {
+    "path": "docs/contracts/domain-contracts.schema.json",
+    "bytes": 18601,
+    "sha256": "6ed111cbf3c8ea94a6dea39e98170c5a65fc5691d8168352dad94ed666a166fd"
+  },
+  {
+    "path": "docs/contracts/examples/domain/activation.json",
+    "bytes": 326,
+    "sha256": "43b0bc8936ebcfff006944f04ff93c4607151cdc72cbb9ace6314bec7619b615"
+  },
+  {
+    "path": "docs/contracts/examples/domain/design-plan.json",
+    "bytes": 783,
+    "sha256": "65be7113890d88764edde608f94d24887b4f706d17c8928f3bb17a2f08958af1"
+  },
+  {
+    "path": "docs/contracts/examples/domain/device.json",
+    "bytes": 292,
+    "sha256": "e7b66927e82156193e53c22f8a16115ace512993fae02e63971ef406a16f470e"
+  },
+  {
+    "path": "docs/contracts/examples/domain/document-metadata.json",
+    "bytes": 410,
+    "sha256": "35c8d695740c9fdea507cf19cfd5e3af6d34474e5b21c5675f2725f99b223d0f"
+  },
+  {
+    "path": "docs/contracts/examples/domain/document-reference.json",
+    "bytes": 347,
+    "sha256": "c1f7ae72cfb30aabe1fcd4e5831cf739fb93ec732b72cd1dca38d15e9e303853"
+  },
+  {
+    "path": "docs/contracts/examples/domain/execution-result.json",
+    "bytes": 544,
+    "sha256": "52fa13dc473269167b33fc8b932d9e1c3782aaec8b7fcb2113af0f2759f5ee2a"
+  },
+  {
+    "path": "docs/contracts/examples/domain/license-plan.json",
+    "bytes": 214,
+    "sha256": "6d9fdb56eb03f95cfb5bcd5ca709f4ac13ee3937c094f0b3f048ab1e7eeacd16"
+  },
+  {
+    "path": "docs/contracts/examples/domain/model-descriptor.json",
+    "bytes": 251,
+    "sha256": "c70ca3f8b0859b5790186b23b2b271729afd0bb14e559303a0faa065c871c611"
+  },
+  {
+    "path": "docs/contracts/examples/domain/project.json",
+    "bytes": 298,
+    "sha256": "2b207eddb27d604e7026fdc654b353b788464fb29df79c6f44954f07f9d6fac4"
+  },
+  {
+    "path": "docs/contracts/examples/domain/provider-descriptor.json",
+    "bytes": 434,
+    "sha256": "45014238998e3d843ee0571ab7c19395e59a8b3e9ef5f106c1dbc0740a9f9b4f"
+  },
+  {
+    "path": "docs/contracts/examples/domain/signed-entitlement.json",
+    "bytes": 450,
+    "sha256": "e9c9bd9a2563ed215b09e439a659cbdce25a7eda02b07e01e7d79182f8e9c83c"
+  },
+  {
+    "path": "docs/contracts/examples/domain/user-profile.json",
+    "bytes": 169,
+    "sha256": "64a45a8a4b7517d056364d77dce955cb678a4d1897f4276582fb4bf4c5a42a6e"
+  },
+  {
+    "path": "docs/contracts/examples/error-response.json",
+    "bytes": 580,
+    "sha256": "97ed28200eb8a8791ea5febcba957531f7d7b967e2fa1565ef7097c0a689f250"
+  },
+  {
+    "path": "docs/contracts/examples/event.json",
+    "bytes": 439,
+    "sha256": "c84931f1e32449dfbaf8aa3b69550e3e93ab0bfc05c051334008029cf55e9144"
+  },
+  {
+    "path": "docs/contracts/examples/hello.json",
+    "bytes": 268,
+    "sha256": "5b764144511170a99dae009e1cd6ad0e307e60bf53654cf1e6c79d41d463c36c"
+  },
+  {
+    "path": "docs/contracts/examples/request.json",
+    "bytes": 448,
+    "sha256": "f78ce27c7c6492578ab247e9bec3e618780ee21fa6daf76c87351ad110a5139e"
+  },
+  {
+    "path": "docs/contracts/examples/success-response.json",
+    "bytes": 800,
+    "sha256": "0be14756a9098dfd8094fd10b1bed9a9e367a2d9c1fdb82c637b1ad492cf065e"
+  },
+  {
+    "path": "docs/contracts/ipc-envelope.schema.json",
+    "bytes": 6402,
+    "sha256": "792ff49f76866227b308b884077535a1f2a83ed83529fc8565d99be6e7930cf6"
+  },
+  {
+    "path": "docs/contracts/ipc-operations.schema.json",
+    "bytes": 2060,
+    "sha256": "f08b8586f5846e39384ee5f8984e7af0b4b78b3bc8e3176ff08acb8599b7ec84"
+  },
+  {
+    "path": "docs/decisions/ADR-0001-modular-boundaries.md",
+    "bytes": 4156,
+    "sha256": "6bc3fa2b99240289d65733e66d68878e5372fc9f5a5b47b8e0ed590c4369a96a"
+  },
+  {
+    "path": "docs/decisions/ADR-0002-dotnet-rhinocommon-target.md",
+    "bytes": 6921,
+    "sha256": "9ed0245b68d04aedc465f507f1c864caa01c423e7623c2038acc7e44b515b1d3"
+  },
+  {
+    "path": "docs/decisions/ADR-0003-wpf-mvvm-di.md",
+    "bytes": 3472,
+    "sha256": "9590c524cdea07f379fb4c4e3cd714a6c6ec523ae44e429a97a3559760fc5a9f"
+  },
+  {
+    "path": "docs/decisions/ADR-0004-rhino-connected-window.md",
+    "bytes": 5391,
+    "sha256": "08bc0ea32393fabe998283d3e4b2822538a27b2eb6cceda6dc60401881e8443c"
+  },
+  {
+    "path": "docs/decisions/ADR-0005-local-ipc.md",
+    "bytes": 6343,
+    "sha256": "3619c9e47997bbfc22f9a5ccd3b2f0ff489a84ef7574420147405d48e877d83a"
+  },
+  {
+    "path": "docs/decisions/ADR-0006-ai-adapters.md",
+    "bytes": 4078,
+    "sha256": "3db922bf2b50c9bf29e1ebd1ea6f2ab929f1f3aca1da58e617265227d41d4143"
+  },
+  {
+    "path": "docs/decisions/ADR-0007-supabase-boundary.md",
+    "bytes": 4076,
+    "sha256": "32ef27093683b7903226928a04b11f668ed7bd9023f2458f1ebb145a4a513e61"
+  },
+  {
+    "path": "docs/decisions/ADR-0008-operations-and-secrets.md",
+    "bytes": 4423,
+    "sha256": "5560c6fbc32dd84d777cf16750ca8f714f4585b09e5f264705fb68bb28ee3f22"
+  },
+  {
+    "path": "docs/decisions/ADR-0008-shared-component-catalogue.md",
+    "bytes": 4928,
+    "sha256": "ade97e9edd1198145a1977701f7f8ba6c41eb278622b6e3741ba10fe2abf4fa0"
+  },
+  {
+    "path": "docs/decisions/ADR-0009-integrated-rhino-workspace.md",
+    "bytes": 1952,
+    "sha256": "dec844b3052806111bc2611b5249694d1809066a12e14e0e94fdf47dc685e478"
+  },
+  {
+    "path": "docs/development/Build-Instructions.md",
+    "bytes": 12990,
+    "sha256": "f3b81a50e520dd6aca462a71826b000cc6b0459eece8d2afcfa2de418338c235"
+  },
+  {
+    "path": "docs/development/Development-Tracker.md",
+    "bytes": 37573,
+    "sha256": "30dbf530900b70198ed4a84aca5fea72a98b036f3bdcbc6e71f88f60b154a2f4"
+  },
+  {
+    "path": "docs/development/Environment-Setup.md",
+    "bytes": 7588,
+    "sha256": "1f66d571d4530686bcf6f30976387dd7390626c617f6c5ed8dda1dc3cf6f1f89"
+  },
+  {
+    "path": "docs/development/Phase-01-Report.md",
+    "bytes": 8515,
+    "sha256": "a7f7655ab6564251264331751409708379943598008449f256b925e210dae74f"
+  },
+  {
+    "path": "docs/development/Phase-03-Report.md",
+    "bytes": 7880,
+    "sha256": "d777f99e9848ae960f0a864b154583cdd9c4643afee3f9f98153640e7b383161"
+  },
+  {
+    "path": "docs/development/Phase-04-Report.md",
+    "bytes": 9199,
+    "sha256": "ab6661422dad93b794bc001f00c77c4b25bb5c78d9ca1ac1eb963ccd075dc96d"
+  },
+  {
+    "path": "docs/development/Phase-05-Report.md",
+    "bytes": 10330,
+    "sha256": "b2c664633f5a44a94c3ac693c11e37ba215990c48a11ed0161e9ce62f23cd21f"
+  },
+  {
+    "path": "docs/development/Phase-06-Report.md",
+    "bytes": 15902,
+    "sha256": "a9a6f0a09a1eeb9f1d7f55163931f4cc77cfdad321c191ebce5719e681b0572c"
+  },
+  {
+    "path": "docs/development/Phase-07-Report.md",
+    "bytes": 14776,
+    "sha256": "2a6572bc93445cbacce9744a92bde1e99f634fd739922b523afec601e9948e8e"
+  },
+  {
+    "path": "docs/development/Phase-08-Report.md",
+    "bytes": 22524,
+    "sha256": "d72a9bd702be106fa1e7281cd1536a505f61f6edd9f73f9ef1c0741ac6546fb0"
+  },
+  {
+    "path": "docs/development/Phase-09-Report.md",
+    "bytes": 17516,
+    "sha256": "d15d82f23bb6d1bb42c82f94ad56d347dc917dfdd843bbd70aa36b9de1195c75"
+  },
+  {
+    "path": "docs/development/Phase-10-Report.md",
+    "bytes": 20978,
+    "sha256": "c104765ca29a1408c81c5e95bd8b2b42b7aeaec9f29c5f882bbcfb2521a6ca58"
+  },
+  {
+    "path": "docs/development/Phase-11-Report.md",
+    "bytes": 22319,
+    "sha256": "854de0332459fa1065d55ee3c456663f4fe08b4cb2a147426fcef8d76c8e0217"
+  },
+  {
+    "path": "docs/development/Phase-12-Plan.md",
+    "bytes": 4275,
+    "sha256": "2ff5b376647972c0f9572f0b1e2857fe447a0f7c9412fbbe6734e40e54445518"
+  },
+  {
+    "path": "docs/development/Phase-12-Report.md",
+    "bytes": 20832,
+    "sha256": "271889f026c5439b46c9f4d3a0ce4c9ab0ce70a405c7c11b803cac82b8ab0286"
+  },
+  {
+    "path": "docs/development/Phase-13-Report.md",
+    "bytes": 14537,
+    "sha256": "fd37b14a2f4d6783b0c9118d5364b0f768c7b342f48dcaf4732aae602abe1923"
+  },
+  {
+    "path": "docs/development/Phase-15-Report.md",
+    "bytes": 21754,
+    "sha256": "ff87ae22f62390ada415d64faadfef915d68a6ce6158262a59538a8e74c1cc8f"
+  },
+  {
+    "path": "docs/development/Phase-16-Report.md",
+    "bytes": 17393,
+    "sha256": "7b7f05ced22722f53f8f97cdaaff20ed38ce995d5330b30d329c6b08cc71080d"
+  },
+  {
+    "path": "docs/development/Phase-16-RhinoMeasurementApiVerification.md",
+    "bytes": 12268,
+    "sha256": "c78b7d1d001fe2ebbf8c4265f52c085febf7f14bf2f3ace8ffae04c145c53065"
+  },
+  {
+    "path": "docs/development/Phase-17-RenderingApiVerification.md",
+    "bytes": 19847,
+    "sha256": "a136f52d59403e6129ed0d2a4261ea5599c957c5c6c0d33bb95d8664f3d54bcd"
+  },
+  {
+    "path": "docs/development/Phase-17-Report.md",
+    "bytes": 8120,
+    "sha256": "838aa4ba18cb2c119d2ccf2a8b18277da0d030a4ce7ee6c7a56b1ac33faf639c"
+  },
+  {
+    "path": "docs/development/Phase-18-Report.md",
+    "bytes": 17883,
+    "sha256": "aa3623d27dc6012adfef0caee2d4ad21f683fb62c823a39392b310cb6e706e7e"
+  },
+  {
+    "path": "docs/development/Phase-18-Rhino-Animation-Api.md",
+    "bytes": 10773,
+    "sha256": "94ec8f510509fefae11e8001afd3d0eae7b8ae9145691acf209c3aa6a455fe29"
+  },
+  {
+    "path": "docs/development/Phase-19-Report.md",
+    "bytes": 20080,
+    "sha256": "2604b35d907bf58cbb2a7ebe3671ed7379fe7a51ce440f2c252d5e306a02dd32"
+  },
+  {
+    "path": "docs/development/Phase-20-ExportApiVerification.md",
+    "bytes": 15789,
+    "sha256": "10efbcfe0454ebd061d5ac3a687309f6779df4d2252d59a9970fbdfdbc7290dc"
+  },
+  {
+    "path": "docs/development/Phase-20-Report.md",
+    "bytes": 12988,
+    "sha256": "d3847482c9fff86a60d02f99c4f4d2bf3756becb41131560b9945cea5dbd8d95"
+  },
+  {
+    "path": "docs/development/Phase-21-Report.md",
+    "bytes": 7268,
+    "sha256": "5dd5e504f8687e0b6b88ed33e8b3b6f7ab21cc50945c3df433592a0993f05141"
+  },
+  {
+    "path": "docs/development/Phase-22-Report.md",
+    "bytes": 6419,
+    "sha256": "5436ffc6cb57bd0f3db40aafd515728278f8cc145d6af160c59a1f089910652c"
+  },
+  {
+    "path": "docs/development/Phase-23-Report.md",
+    "bytes": 9169,
+    "sha256": "ddaef0368fa8547713a5a661f98358176df66e3956147e098447525aee0b1b0e"
+  },
+  {
+    "path": "docs/development/Phase-24-Previous-Phase-Audit.md",
+    "bytes": 3687,
+    "sha256": "3bb7bb45d6d7b0b6c43e01e8105ae6890cac9776bb6f4bb3c0332a9a50e35286"
+  },
+  {
+    "path": "docs/development/Phase-24-Report.md",
+    "bytes": 9436,
+    "sha256": "dd7c85cd2aec0772e82d563d5ef844bbcca7468a6f1ed0eb31f44c109b3766d3"
+  },
+  {
+    "path": "docs/development/Phase-25-Report.md",
+    "bytes": 10203,
+    "sha256": "7c79588ef96b7749c9f59310d0ce6660461c482ceec4d7a46605987fc7f34706"
+  },
+  {
+    "path": "docs/development/Phase-26-Report.md",
+    "bytes": 10990,
+    "sha256": "9f480b4b8bd1c31d04706e9036c7a49e4c04f13988fddcd2ead26d6c75c3e10b"
+  },
+  {
+    "path": "docs/development/Previous-Phases-Outstanding-Work.md",
+    "bytes": 19951,
+    "sha256": "db7c3c83b9a5bac4ddb19af2773c9e719e65ab251b3e0afce0f58b9aae2d3b7f"
+  },
+  {
+    "path": "docs/development/RhinoApiSupportMatrix.md",
+    "bytes": 19302,
+    "sha256": "e701a63bb8a1577f03a243ad26118214aa17f30987801a0534b1e2da9c38c5da"
+  },
+  {
+    "path": "docs/development/RhinoCompatibilityReport.md",
+    "bytes": 4631,
+    "sha256": "c6a49cf6858e22ebbbfd5a5535e45949e3e85a061b31a07912ac48af8bf3fce5"
+  },
+  {
+    "path": "docs/development/RhinoSdkVersionInfo.md",
+    "bytes": 4442,
+    "sha256": "6915f33502133a1c6e3f728ee5795deedc0dc649b31fbe8287000d3ccbcd4d99"
+  },
+  {
+    "path": "docs/development/ai-jewellery/Build-Attempts.json",
+    "bytes": 773,
+    "sha256": "bd6fc9e951ebb4eaf6778c6e47bf4022405d7a9ccf1cfa36a8317fa1a052f1da"
+  },
+  {
+    "path": "docs/development/ai-jewellery/Dependency-Map.md",
+    "bytes": 2264,
+    "sha256": "982375539c7ee7792ea85dc7f84b613e4a3d0d9212cdac3c90021ffc9e2ecde5"
+  },
+  {
+    "path": "docs/development/ai-jewellery/Implementation-Status.md",
+    "bytes": 6126,
+    "sha256": "448ef46963674cb043ae94c8311309a06ef0c9558ab3ea983a7430ff9157f70b"
+  },
+  {
+    "path": "docs/development/ai-jewellery/Static-Validation.txt",
+    "bytes": 56208,
+    "sha256": "cc8c1040d3581013440cd38c1bb2e2525e647d601a499a75f37878c6c7102c6c"
+  },
+  {
+    "path": "docs/development/phase28/Build-Attempts.json",
+    "bytes": 1322,
+    "sha256": "ddb5b95d37f0a8bb616b4c00dee1a938f16e005b132b31d635f3556fe634a140"
+  },
+  {
+    "path": "docs/development/phase28/File-Inventory.json",
+    "bytes": 153210,
+    "sha256": "a3f0e142f1b56118a5741b1799e3c75609e434e7976a9ee9da32e619d8fa3a68"
+  },
+  {
+    "path": "docs/development/phase28/File-Inventory.md",
+    "bytes": 1371,
+    "sha256": "60fb4307e7e07621731495101c757c0e46d059297a2b3be912fb5ebb9bbea5db"
+  },
+  {
+    "path": "docs/development/phase28/Phase-01-28-Status.md",
+    "bytes": 9471,
+    "sha256": "449a4754dc42d0a77c3de025b90614535e019e1a2822ad398d82bd5a914f18f4"
+  },
+  {
+    "path": "docs/development/phase28/Plan-and-Audit.md",
+    "bytes": 3641,
+    "sha256": "2f725d769cc9ec9dd578223168285c18ed157d6dc3a0181a8435e0449788f03a"
+  },
+  {
+    "path": "docs/development/phase28/Repository-Static-Validation.txt",
+    "bytes": 56208,
+    "sha256": "4852067881f074ed247809e7ef31271d457b968431f701b3983832bf61f4b604"
+  },
+  {
+    "path": "docs/development/phase28/Workspace-Report.md",
+    "bytes": 6282,
+    "sha256": "c8b9c5ced8a84de9fb3eb2ac31a4a2542a2ff97eb2a1428a97edb0f1af9d14e5"
+  },
+  {
+    "path": "docs/development/phase28/Workspace-Static-Validation.txt",
+    "bytes": 329,
+    "sha256": "24e7bd74abb05712b8bbe3cf295d33f40ddc35fa55714cec4bc9b2b9a3025ad6"
+  },
+  {
+    "path": "docs/development/phase29/Build-Attempts.json",
+    "bytes": 1370,
+    "sha256": "4c8b7cf928579986a04d895de56ff0238d543af8078d24323985f2fc395b72a5"
+  },
+  {
+    "path": "docs/development/phase29/Command-Registry.md",
+    "bytes": 4701,
+    "sha256": "89f24d37c60042ee6a28a6d937037d3876a14e072587ea4dcbf802f4dd515895"
+  },
+  {
+    "path": "docs/development/phase29/Command-Static-Validation.txt",
+    "bytes": 322,
+    "sha256": "9ae44c8e69c9318204d8efa797386e4cacd81b0fcf3f7e478d7766df7db79807"
+  },
+  {
+    "path": "docs/development/phase29/Engine-Audit-and-Plan.md",
+    "bytes": 2974,
+    "sha256": "0236e2a52b0779db20516da91df8f1589f4a65b14445cd7dd560b9d7eafb635a"
+  },
+  {
+    "path": "docs/development/phase29/Phase-01-29-Status.md",
+    "bytes": 9981,
+    "sha256": "9886c2f05feb508d7556ef428ee495cbdd289bf85ed742087cf0ebe1f0e32519"
+  },
+  {
+    "path": "docs/development/phase29/Phase-29-Report.md",
+    "bytes": 5624,
+    "sha256": "ed1367b82ee3bca1eb5362a4044ab5f0138b6030bf4be46be89af87c44bc745c"
+  },
+  {
+    "path": "docs/development/phase29/Repository-Static-Validation.txt",
+    "bytes": 56208,
+    "sha256": "8bc654a239217559d9cc0a16829d4616a612c9144f76d4cd224cf9aa59eabc5d"
+  },
+  {
+    "path": "docs/development/phase29/Workspace-Static-Validation.txt",
+    "bytes": 329,
+    "sha256": "24e7bd74abb05712b8bbe3cf295d33f40ddc35fa55714cec4bc9b2b9a3025ad6"
+  },
+  {
+    "path": "docs/plan/environment-assessment.md",
+    "bytes": 10704,
+    "sha256": "50e3c314566a35193339d87b8cecc927ee3f7a257159c801639b8648792b87ca"
+  },
+  {
+    "path": "docs/plan/master-build-plan.md",
+    "bytes": 146113,
+    "sha256": "07f666c928a2ed3aa100488b3135942a8ad000cfbce219bd459bd9c0ba919de4"
+  },
+  {
+    "path": "docs/plan/phase-tracker.md",
+    "bytes": 285996,
+    "sha256": "b5dda09bffbcef75b3c8b8ff91ab2c15fc8f26168a5f865950df933a1bde05a4"
+  },
+  {
+    "path": "docs/requirements/open-decisions.md",
+    "bytes": 6778,
+    "sha256": "f6fc4f36b48eb8cc57a09063f3009fe2b35da904c6d8ace2d3c36559b6142392"
+  },
+  {
+    "path": "docs/requirements/requirements-baseline.md",
+    "bytes": 28306,
+    "sha256": "c2cfaf1bf1be5b14224c821f5ee2c1e092c3db642d711764d011f282c77bfcf0"
+  },
+  {
+    "path": "docs/requirements/traceability.csv",
+    "bytes": 9698,
+    "sha256": "7f42604bb651b3c282e672a9cf6004c9e9af64ed189f6af0743a73d3979a1f70"
+  },
+  {
+    "path": "src/AI/JJ.JewelCad.AI/AiModelCatalog.cs",
+    "bytes": 1146,
+    "sha256": "93977529e5863a553d5e589fd9daff85252d8596eac442fe20afde32d1fdffeb"
+  },
+  {
+    "path": "src/AI/JJ.JewelCad.AI/AiPlanService.cs",
+    "bytes": 7146,
+    "sha256": "c9dec6fd35b0dfbbf5220e82fb55c8effb8db9867a23f5ff9e6ac6bdc3ca097e"
+  },
+  {
+    "path": "src/AI/JJ.JewelCad.AI/AiServiceCollectionExtensions.cs",
+    "bytes": 648,
+    "sha256": "4160f0f3eb9b9dadd72f612aafae86e05827da021bfe576f39561fe27bf546be"
+  },
+  {
+    "path": "src/AI/JJ.JewelCad.AI/InMemoryAiConversationService.cs",
+    "bytes": 1426,
+    "sha256": "63377bafd04095455c5e5e506f8053b49945a8a4127a76cd74c07eb1a9f0df4b"
+  },
+  {
+    "path": "src/AI/JJ.JewelCad.AI/JJ.JewelCad.AI.csproj",
+    "bytes": 832,
+    "sha256": "540914945652cc8235bb769915857b647ed58adbd35191382a87d37e0dd990da"
+  },
+  {
+    "path": "src/AI/JJ.JewelCad.AI/JewelleryProposalService.cs",
+    "bytes": 5282,
+    "sha256": "cc6bef49e6bfa28fb6172f50a16d450210747bf55d350a1130673b8c447fc198"
+  },
+  {
+    "path": "src/AI/JJ.JewelCad.AI/JewelleryShankCommandCompiler.cs",
+    "bytes": 1593,
+    "sha256": "00f3419d4ccf58b6addc5b66a17fe5ef2def063ee30b8a756942072a98d741d8"
+  },
+  {
+    "path": "src/AI/JJ.JewelCad.AI/JewellerySpecificationJson.cs",
+    "bytes": 1826,
+    "sha256": "724f8e97169c438c15d1b84d3005e6b463d76717a34e86554f0391a896cb26e4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IAdvancedGeometryModellingService.cs",
+    "bytes": 13147,
+    "sha256": "4a85b74e3a98d305ad28742bc697cffc2503378e77d4ad3644f992a025d9e869"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IAiConversationService.cs",
+    "bytes": 337,
+    "sha256": "d2eed5ba7d3a5e22ab17185efa98674ea8bb525009aa11f5017a2b73033c19b6"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IAiModelCatalog.cs",
+    "bytes": 236,
+    "sha256": "b56aed4911321922d24fae2d2b809c78e7c317e7c6aa3b9c99302d79a4ca5f38"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IAiProviderService.cs",
+    "bytes": 1437,
+    "sha256": "1df0de49da39e15561cd26ed966daa1f032d25408902c2628282f9f74995d4ba"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IApplicationConfiguration.cs",
+    "bytes": 326,
+    "sha256": "54e24444e97f2f14bfa30d37069df1bd39f5eba0e1a2ba62fc59645e1d47e635"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IApplicationSettingsService.cs",
+    "bytes": 290,
+    "sha256": "55277c37f1f4f4bae4966ae2fa33e10d242c4c9c174b9784066ec13717a62da3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IAuditLog.cs",
+    "bytes": 188,
+    "sha256": "04bdf1743b8c76d44fb621428df7b08071f19b30803b84a1178f544b31c1a680"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IAuthTokenStore.cs",
+    "bytes": 1048,
+    "sha256": "74c8270b4696f899289461dc3ce97b3b2a1ad8ad2058926e6a2f96b9d85894c0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/ICadDocumentService.cs",
+    "bytes": 890,
+    "sha256": "67e9cbd2f1ed1e07ff52a8463fdaa8c02b011afb3868e3d6fa7a7a44956b489d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IComponentInsertionService.cs",
+    "bytes": 10122,
+    "sha256": "b25e797c55982a3eb4d201b8127fd38a3c3492f0d0bce1e5d512fef5fc12c9d1"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IComponentLibraryStore.cs",
+    "bytes": 4179,
+    "sha256": "db0725ee71ab4fb6016385cc4bc5dafae67e83f37f8fd1676205ca84f413b5b3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IConfigurationService.cs",
+    "bytes": 237,
+    "sha256": "6066b9b471201c8de6c0c32329eca4be19268ebe1dade57aebb9e0b2cfd95424"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/ICustomerProfileService.cs",
+    "bytes": 309,
+    "sha256": "28c5a02eda88bda3b950248abdf45533a8217acd30d56c61ed4c1fbc73f02499"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IDatabaseAccess.cs",
+    "bytes": 764,
+    "sha256": "f7e69f012163d195dc668e286fcb8c0d606fa4adc9f6e1501ca99109865e5c8b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IDesignPlanService.cs",
+    "bytes": 485,
+    "sha256": "763b897d011ce3ec8989985d221efc6065806c79f193e4daab222aaa9e1ce4c0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IDeviceIdentityService.cs",
+    "bytes": 201,
+    "sha256": "3d061a84d1c5cd5aa8f0f89419e42d650834881dec88fa464289701bd433ffb4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IDiagnosticsExportService.cs",
+    "bytes": 187,
+    "sha256": "6cb9c8ad2c9e2b97eac9868eb8abdbab939f45752eb305075416e0176c0079e9"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IEdgeFunctionClient.cs",
+    "bytes": 243,
+    "sha256": "a1ff260d057141e7cbfef133abf1df80cda3a22574c0a0c291f1993d512a3db0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IFileExchangeService.cs",
+    "bytes": 292,
+    "sha256": "bc47597a65d0c84c4d59f95067a385a427d78f3c2eb9514715ec420424180a09"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IGemstoneCatalogueStore.cs",
+    "bytes": 1714,
+    "sha256": "3b26025e3c609d332d43b9a5df3aca06cbcaec99fc287ef849fcd2124bee660f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IGemstoneModellingService.cs",
+    "bytes": 362,
+    "sha256": "d78b0ac5797e331d5bdc8fa0df7e6a38b826e0d25691d5cc1b814c160d6ce6d7"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IGeometryOperationService.cs",
+    "bytes": 343,
+    "sha256": "e4104f2fb0aeaea99cdc35e86db48703caabbcec5b2f9f66aa2337d0b75300c7"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IInventoryMovementService.cs",
+    "bytes": 450,
+    "sha256": "6c709272abf0e863eac8f6762f85f8e9fbda0b620221616918847e464e8243ef"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/ILicenseService.cs",
+    "bytes": 518,
+    "sha256": "09fb7986821cd3e0f67bca70b4d6e1dda25e01f4e4fb76f2f74b43c4d29894c4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IObjectStorage.cs",
+    "bytes": 445,
+    "sha256": "7b8babe5e0d45550e4c91621a805a736def7b584deb84c89fc9c5cf766212f17"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IOrnamentModellingService.cs",
+    "bytes": 4029,
+    "sha256": "043adcce7c669a5d1bf5925351d4726edfb0c3ca2020acb7adad7940c52ed651"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IRhinoDocumentSessionService.cs",
+    "bytes": 356,
+    "sha256": "5582c4bbae77b4b3a333abdebdd8f5eaabeba8561e66ac616f096c1918045c47"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IRhinoToolDispatcher.cs",
+    "bytes": 278,
+    "sha256": "5238fe0341534113eeee659f3c8023b1a5bc3e01844b14c44f19a8296e36cbf0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IRingBandModellingService.cs",
+    "bytes": 359,
+    "sha256": "102faded0896974beb6c9b8ecc368cb4e83ac3112ab400a9fb9709c6d836b607"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IRingDesignModellingService.cs",
+    "bytes": 372,
+    "sha256": "d9841722c47457030540da6e899195d41a6218aec2f288cf908272ba8d993c19"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IRingDesignTemplateStore.cs",
+    "bytes": 861,
+    "sha256": "760cf7f6aa3b4b7452424abf8f1a38e8c1891d044fff450e67f8729cfe958216"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/ISecretStore.cs",
+    "bytes": 330,
+    "sha256": "64e6d62c73d0fcaadfe2336fc97dc541fc9fe41a806903d7cbc569dadcd71e07"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/ISettingModellingService.cs",
+    "bytes": 2551,
+    "sha256": "c1c8038760e4b384122ef819f15b68605d2b89b6d1d870a751d4e55fc6c56445"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/ITextModellingService.cs",
+    "bytes": 8407,
+    "sha256": "7b16985a2e22e88f2201f16a245f890325c24809c4a7625eb8df51a944d11c91"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IUserIdentityService.cs",
+    "bytes": 256,
+    "sha256": "50da38910597cb38f681fd16f880970244ad6b6a370e21a43e5b7a3a358c7e3b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IUserInteractionService.cs",
+    "bytes": 190,
+    "sha256": "0d9a2787dd82f7f39c6206b159d51ca27bb146d8217cdd1f5b33e5aad79ff2e7"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IUserSessionService.cs",
+    "bytes": 356,
+    "sha256": "b23d468b5a6ba9a92764aaece4e470be6888715068b1808ba7fcc27502c20e5b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Abstractions/IWristwearModellingService.cs",
+    "bytes": 5585,
+    "sha256": "4f6ae209965c7aefc5fef4854d1df45ff64f6761b47f4c11c879345c6312438a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Geometry/GemstoneMeshBuilder.cs",
+    "bytes": 14484,
+    "sha256": "62bea75e800803b2347447472373f781fc85c9c29667cf65ecd7493852944fa4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj",
+    "bytes": 453,
+    "sha256": "dd9161fb707e1804942f68ee2d094c1f1776a7001f39231994179c03fb001621"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/AdvancedGeometryCommandCompiler.cs",
+    "bytes": 24707,
+    "sha256": "18e77a515815cc353b3d26f098f6700330953faaee38dcc57ba7fb571d954f5f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/ComponentAiAdvisor.cs",
+    "bytes": 20451,
+    "sha256": "e8c943df2e8627536cbc842fdf5c9fbc1d6c680cd004a3e99de6600e9df11133"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/ComponentLibraryService.cs",
+    "bytes": 20701,
+    "sha256": "8443334ad3b0874c11405e063fc48cf036720fbff1bd7f520948fa459c120b03"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/DesignPlanService.cs",
+    "bytes": 5378,
+    "sha256": "5652d3399687d497564d0645a066ee962ca7d70e0a7bea05ae025a0cdf24f483"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/DesignPlanValidationService.cs",
+    "bytes": 1547,
+    "sha256": "38af133648beb9fd017fed051ad8eb1cf24ce004e051a302d4da43cfe7df3b55"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/DisconnectedRhinoDocumentSessionService.cs",
+    "bytes": 2583,
+    "sha256": "0a036a12124e9b6a87dbb34581c9168e39ea418d2d650812d4e812eaee5922aa"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/GemstoneCatalogue.cs",
+    "bytes": 9449,
+    "sha256": "a83c69a75e973dbdd3c6abacd0bd6014aa56f60ca2c13865a8984607a0bc5beb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/OrnamentCommandCompiler.cs",
+    "bytes": 17644,
+    "sha256": "b1b236007d3ba6146e60be867e73e1acff9b406435f1bb7f4a59af1e44759db9"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/OrnamentCommandPlan.cs",
+    "bytes": 7837,
+    "sha256": "2bde551f54bc6214b054ea2f36c5c67e8d0a65785da14ae0999ec38e4ac5cdd9"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/OrnamentDesignService.cs",
+    "bytes": 8326,
+    "sha256": "3cab063ba41e376cee8a68b41f367c9134607edf403f89810043c6c096249c08"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/OrnamentTemplateLibrary.cs",
+    "bytes": 15727,
+    "sha256": "345949de321e6d8c82694ce3c11081634fd8c35aea2c2962cb550e517b749701"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/RingDesignTemplateLibrary.cs",
+    "bytes": 6160,
+    "sha256": "479c1d8217b427458e142744596e4bdea3a437eb60e307336c37d5defd3220e3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/SettingDesignService.cs",
+    "bytes": 8195,
+    "sha256": "c5ef3fc69017e134cb2e38b9854261668570b132dcec6bcd15d91b70f9e51cba"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/UnavailableAdvancedGeometryModellingService.cs",
+    "bytes": 1369,
+    "sha256": "1353881619961e6c913f9695510db3faccecab524d76ec1a3db0c4c3bed7a523"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Application/Services/UnavailableRhinoGeometryOperationService.cs",
+    "bytes": 730,
+    "sha256": "8b859c2097ffb63284b7b3356aacf3a44f814eb321f3141ee97cfb633f16bea8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/Cad/NativeRingCommandRegistry.cs",
+    "bytes": 3157,
+    "sha256": "94e1466f2eec6a87c2e56d45ba8780094f7dcddf9b16e5192377ec8a0555b6ef"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs",
+    "bytes": 3887,
+    "sha256": "0659ba437de41b47b1b669a38133b3108190068c546626cb7f869cbc62b161ab"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/IpcFrameCodec.cs",
+    "bytes": 1456,
+    "sha256": "738d28b5c94f168f23f958501202f445658ced92397934e8cea6d8ea9e5af8ea"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/IpcHelloRequest.cs",
+    "bytes": 1899,
+    "sha256": "1ec9f043d8f4bd1bdbf38b95040bcba5bdad5bda262285ee4d5826f181f4da37"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/IpcHelloResponse.cs",
+    "bytes": 1997,
+    "sha256": "559dcc76dcd8ebc6d60e8125e315c4062f9c50b87ac69dbc715846772b7d1d79"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/IpcProtocolNegotiator.cs",
+    "bytes": 1841,
+    "sha256": "480a1389b939abd60a89c8971e63fff35f25baf5006262ecca7704d847be3f3a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/IpcProtocolVersionRange.cs",
+    "bytes": 1266,
+    "sha256": "04b4f7dcbe65211ee101b33f8b3179587e65d1c5c7e4191d3b426a140df91c65"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/IpcResponse.cs",
+    "bytes": 3223,
+    "sha256": "eac579b3a884933f08b3d57dfa2f4c0637f3394d4a097cfc2caf8d31d228ee9a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/JJ.JewelCad.Contracts.csproj",
+    "bytes": 248,
+    "sha256": "898a3b2915ef41059465f6945012945cb9bae9bfddcded76c84d8dd439497b89"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoAnimationContracts.cs",
+    "bytes": 16946,
+    "sha256": "766bdc4daa90d2c02803e0859b3573875d60b44762cc4bf2a69b5bbfd9e59838"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoBoundingBox.cs",
+    "bytes": 608,
+    "sha256": "2166e63d3d7d3095c2178020c81af460b7eddc46ba3e7a405ef3195a6362fce8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoChangeFeed.cs",
+    "bytes": 563,
+    "sha256": "2d1ec95178a5cb240244f510b9e38b3139083dde79c025964c46b0141c0205d2"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoChangeFeedRequest.cs",
+    "bytes": 388,
+    "sha256": "0877d9dd7d657f1629367a972816cf89d0a75c2943d7247dfd251aff6b600f7a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoComponentEnums.cs",
+    "bytes": 2632,
+    "sha256": "cbc10b15b90c67d3172e2277d6332d4772bce81cfe863e57e456622e8ff8e1f1"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoComponentRequest.cs",
+    "bytes": 8137,
+    "sha256": "e81a80228e54eb7a62a9cb32591647110975fcd3dbc9e14191915e59ae40319a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoComponentResult.cs",
+    "bytes": 6402,
+    "sha256": "f7c81f8993ef3f2289ad7dd66cdfa48b5a28d05ed406f742d25661ecd0c5fbfa"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoDocumentChange.cs",
+    "bytes": 747,
+    "sha256": "3af956139a9c89eb5c62f8342a5efda7a02ff941805c1e07aec2e0fe1562c039"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoDocumentRequest.cs",
+    "bytes": 309,
+    "sha256": "a5b6ead385ace5e4ad5b66c383a881b2bfce75414e22d01ac482f560b7ea72ba"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoDocumentSnapshot.cs",
+    "bytes": 1142,
+    "sha256": "e69f86c867b1db9087004e62902e192ff49582ca8585f82d77b7d1bd154aa2df"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoExportContracts.cs",
+    "bytes": 22633,
+    "sha256": "7678b3c75a5d3a8a94ba37a8aab08a49fc1911488093ea514af4f351ca733964"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoGemstoneDefinitionParameters.cs",
+    "bytes": 8554,
+    "sha256": "38299719ee6e9c90187909da313707ae8c443d7ac95feb08cbe3b243f25b055c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoGemstoneEnums.cs",
+    "bytes": 1058,
+    "sha256": "ce4b353293ef77a4e12c893be1d226122bcf8b8aa5ccdbe1c2e48f1078d58633"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoGemstoneParameters.cs",
+    "bytes": 1750,
+    "sha256": "e0a493a76f337833e5c65a923495060d18e1baf7c606cb3ec93707d2e90ed4b2"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoGemstoneRequest.cs",
+    "bytes": 2484,
+    "sha256": "908d1ebb951c9fc51e3e1f3b858611877422b19f7b41640eb9558a1b27d1fda5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoGemstoneResult.cs",
+    "bytes": 4880,
+    "sha256": "ba95d14aeccd3ab0c3925d6e19e9a30b865971bf376db38d6cf3104407bef972"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoGeometryKind.cs",
+    "bytes": 221,
+    "sha256": "2d544416fb71826e1d0d0991af24d5d4f8760950dc65e55136ae52c11ce7f90c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoGeometryReferenceDto.cs",
+    "bytes": 930,
+    "sha256": "487ca971f8cf4cd82a8ec9cd97faf6557a4e7ff63eb84b97756b51088b3f3028"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoGeometryRequest.cs",
+    "bytes": 1061,
+    "sha256": "895cb27df690020b8c63f585c1e30254dbfbb22e2e936b2543958c43ac7ddba0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoIpcOperations.cs",
+    "bytes": 4455,
+    "sha256": "0a32d8e941f507d151a99cf16cc8808a7e07fbd2e52ebde19fda609c483bf368"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoJewelleryOperationKind.cs",
+    "bytes": 142,
+    "sha256": "f0df60040462bf785041538ee7adf5b7b49600b1c3149c65889361bb802a885a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoJewelleryProfileKind.cs",
+    "bytes": 194,
+    "sha256": "118fc7cd71e4e81dfacf6f4ece9c5a8352e43ced100c0c00f9f4acaaf2a0be86"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoJewelleryRequest.cs",
+    "bytes": 2580,
+    "sha256": "9b992c4abbf7cf847618303673b25d5af7c7155f5f24ab7ea471268a692f7d2b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoJewelleryResult.cs",
+    "bytes": 4444,
+    "sha256": "883f05ee174f47e42a6fab7dd4b26456245165b0c98382f0657114146c088a01"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoLengthUnit.cs",
+    "bytes": 133,
+    "sha256": "f86a9b45005cd5415bc3fffc31c1605bcb306d2f60cc0194901afa213e21be7c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoMaterialContracts.cs",
+    "bytes": 16223,
+    "sha256": "048a3466d30a968efc1dcc283511d115303adf59957ede3be5e51dc931933ad2"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoMeasurementContracts.cs",
+    "bytes": 17894,
+    "sha256": "d577781dc7003932f46695c5db3ecd73732d3136fb222ef6baa3b73b1e1eff97"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoObjectQueryRequest.cs",
+    "bytes": 455,
+    "sha256": "14c721a3fdfa86a6a1e16ba633a0ef5d394efb62a703ef0c46c3a8830014c943"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoObjectSummary.cs",
+    "bytes": 729,
+    "sha256": "781c7c52fe9e2c770d3ed27236c77918147198f9e50aa291abce5f74ad2f4e72"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoOrnamentEnums.cs",
+    "bytes": 1870,
+    "sha256": "33edac543335da6c035269ff2e7b84a06635b833cff792cb6b35dbe7c03045a9"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoOrnamentParameters.cs",
+    "bytes": 17191,
+    "sha256": "215ec42ebbfa5d408aaeeaa450c8b2cd2bd6cb644aea7ad148371b5574196a4d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoOrnamentRequest.cs",
+    "bytes": 4045,
+    "sha256": "c8a2a3a3de717a6ed715584076433d0edf6fec2dcde5d8187c0b80b36a566554"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoOrnamentResult.cs",
+    "bytes": 4086,
+    "sha256": "c5180467959723fcc639b9ce23373bdf788213508b8bc2b5f8c9805fe5e25399"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoProfileVertex.cs",
+    "bytes": 328,
+    "sha256": "0dc2f4cc477cae644d9ad67b01123efa7922e26e5a2d085826c0fb945f59b114"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRenderContracts.cs",
+    "bytes": 15508,
+    "sha256": "c53dbac91ff6cae15f07365f3cee2b47a3fcb0f8315b8f7da3db17cbcba14019"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRingBandParameters.cs",
+    "bytes": 7857,
+    "sha256": "2017a2b1ea87a596da84a6d44795bdf1370d205f568827a9dc3efaadc92dd4f9"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRingDesignEnums.cs",
+    "bytes": 1270,
+    "sha256": "dd88285bcce6d6cf0bd2d786f197c50ebf6e76ef88cb55e325783529c1a07399"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRingDesignParameters.cs",
+    "bytes": 4533,
+    "sha256": "41de467c0f6388dfc870438850e7e001b65e824389fec23dbb26ae2b3147cfd8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRingDesignRequest.cs",
+    "bytes": 2614,
+    "sha256": "a523e363a912c71b0068876e4b17cb172a1657a8a053cdfe3025804a4cbcd186"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRingDesignResult.cs",
+    "bytes": 2810,
+    "sha256": "63326b9ca91a580f2d8dd14a5f9c48a2f5fea4e83ff16f6a88a2a82fbc7e3232"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRingHeadParameters.cs",
+    "bytes": 2034,
+    "sha256": "73a647560649f10e5c6d4c0e7605bfeb523394dcab625ffa0d21e6b8923c8fc8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRingShankParameters.cs",
+    "bytes": 4882,
+    "sha256": "ca28169309e4d4462d58fc99926b2b6c04b262cc5a99281451c745ddced5c89c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoRingShoulderParameters.cs",
+    "bytes": 2210,
+    "sha256": "0887d49ef550b3773a47afb028e1a7d8491067741611dbbc544511562bb4709f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSelectionRequest.cs",
+    "bytes": 468,
+    "sha256": "6f788097cdae79f2a298b5e597fbf924c2d6f805b6fc22717f23913afdf5e4ad"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSettingEnums.cs",
+    "bytes": 5501,
+    "sha256": "33635459c3b9c2b35a4950844be3f94978775597dd397fb0dc84a597d3b86154"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSettingParameters.cs",
+    "bytes": 19239,
+    "sha256": "2b2a8385d0c4deff3fc66555bb5803bc99a00a555b55e172e095e2805730a481"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSettingRequest.cs",
+    "bytes": 3370,
+    "sha256": "6dfcef65a499cbcd64075a85241bcffaa6305cfe773f474d5e910f8bf8e0a3e7"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSettingResult.cs",
+    "bytes": 5168,
+    "sha256": "5788d512a598b540ed27efc750f1e6b38ff057fee46cb804076c58c2cd6a9d23"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoStoneArrangementParameters.cs",
+    "bytes": 4883,
+    "sha256": "3fb6d153e8cbdf5ccc5ebf6ceaf1b2da335dc91793175e3be210ea4e8f0bdc52"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSurfaceEnums.cs",
+    "bytes": 3442,
+    "sha256": "46ff75cfa1091284216b4fff9757ea524caffb49238d7d3fe020dc3a666e793e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSurfaceParameters.cs",
+    "bytes": 13687,
+    "sha256": "0d50408f6229f426222d6e36de3df0e2f5046c1782e0ec72cf1cedf9d0fada14"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSurfaceRequest.cs",
+    "bytes": 10154,
+    "sha256": "74524ea261fc435dabf6b50cc11f74889539066a56e56001f285bd4538d40895"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoSurfaceResult.cs",
+    "bytes": 6354,
+    "sha256": "bb16eb81fcfd523a72ceff8133d634724d92e77c15dcb08a2f961410c38dc47b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoTextRequest.cs",
+    "bytes": 14002,
+    "sha256": "b04de784faf12add6d42291cb22079c773e19ef2a87b63ffc32a450a30447f2d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoTextResult.cs",
+    "bytes": 10036,
+    "sha256": "27f98cfee384c3004aecea32f48e0c0f4f3e4d80beefee355361153fe36b28e0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoToolRequest.cs",
+    "bytes": 32724,
+    "sha256": "e312b551f28ba6864dbbfe2c5435f25c1ee72bac3423378bdf8abef1f47547e7"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoToolResponse.cs",
+    "bytes": 5547,
+    "sha256": "1a3113693cc2b9c0b0457da492903eef3c392dd5794a8e8aa4580a33a4ee1906"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoValidationIssueDto.cs",
+    "bytes": 807,
+    "sha256": "0d6e5d558c32554b981fed300e89d7e5cbf9c11bf3a65cd5575fba38209c0d5f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoValidationRequest.cs",
+    "bytes": 13327,
+    "sha256": "54f48590471dc0bd6783b376d6d03c378e52ba9b6c4ea8adcc954e9e81423367"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoValidationSeverity.cs",
+    "bytes": 114,
+    "sha256": "a0ddfd3df6c56a8b8eca870c2d1c2336b0bebe1a662a921c6f31303649526a8c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoViewContracts.cs",
+    "bytes": 10905,
+    "sha256": "47c43e9dbe9a14ec80127c6f47d204a781ca60007cf564aac7af74ce9e3004a5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoWristwearEnums.cs",
+    "bytes": 1538,
+    "sha256": "2162c7a3d66d77ab92e7c19fe1bd881668f00a89ce804214db2a087cdb68f314"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoWristwearParameters.cs",
+    "bytes": 13125,
+    "sha256": "37617e85f10b1f81c6dca8fed2eadaba52859244a0a1e29853c9b9f0f8afb386"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoWristwearRequest.cs",
+    "bytes": 4168,
+    "sha256": "cf09de7ca561af339ecbfb564cd2c86eb2a40e2f59735479dd1221488b5a1cf5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/RhinoWristwearResult.cs",
+    "bytes": 6913,
+    "sha256": "3e55b28cda0128c63b3c1f94cef4d3192304adf1c10c8376fc8d6554385cce90"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Contracts/ServiceResult.cs",
+    "bytes": 1808,
+    "sha256": "7b0a3643bf7426bd220eeaaea6e84fdfb98345ab48efa546c647c97ecbc3a5ae"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/AiConversation.cs",
+    "bytes": 1554,
+    "sha256": "a71ac3cad3327a11001bda343b60e0920c82c39addf0adbd8dbec963a1026149"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/AiDesign/JewelleryDesignSpecification.cs",
+    "bytes": 6033,
+    "sha256": "cbfa48c37e04faf44c66dd868f87c2cd6bbabc044eb987b34bd0368eae99bacb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/AiDesign/JewelleryScopedEdit.cs",
+    "bytes": 2275,
+    "sha256": "8613530e7ba99aeb0d8142c20109d44d31d4e1edf946037879205b8954e93491"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/AiDesign/JewellerySpecificationCompiler.cs",
+    "bytes": 3714,
+    "sha256": "db173ef13fe3e8f12663cfe985386fb9b525d15527fc0e6f235a97aa841493ae"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/AiModelDescriptor.cs",
+    "bytes": 955,
+    "sha256": "b4da0e1d99712d6e9bd36ca391288996c89af8c7c4124f9c3524a0d1977b0a23"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/AiProviderDescriptor.cs",
+    "bytes": 987,
+    "sha256": "8bcec87c3a422073291b09f955cf40a2d7c63457cca0bc7dbd00642dd15c3706"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/AnimationKeyframe.cs",
+    "bytes": 9171,
+    "sha256": "846a7bddb5dffcd1b409d6306ab932968f008ab0bdbb3e2a8945efbc3dc23d30"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/AnimationPlanApplication.cs",
+    "bytes": 10690,
+    "sha256": "494b6160c54107c6feb5ed1a8afe9092c63fa058b9bcd4f165e79f28e6755c19"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/AnimationPlanner.cs",
+    "bytes": 14654,
+    "sha256": "8f5e6abbb503676cae892c4b5c3b3eedf9a4c966a4b6001b838a3207b773ea8f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/AnimationPlayback.cs",
+    "bytes": 6349,
+    "sha256": "66d25edf1e2271bd24b30cd0fd5a6df66ca751c6eba9cd57d4d91db34bf8710e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/AnimationProject.cs",
+    "bytes": 8632,
+    "sha256": "383f4e1d5854864616c9803a1d4cf55b90ba816159abbd4ead5bed3507d2e180"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/AnimationTime.cs",
+    "bytes": 5522,
+    "sha256": "a39ff2fa34bb93b6d8c096a3b9a88cca1e8f5c43975a31ae4308685f8fc57594"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/AnimationTimeline.cs",
+    "bytes": 14472,
+    "sha256": "8d6316996c111fd13bbaa2e4a3b5d1c6e6141845794d03bc4335a556828afa5b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/AnimationTrack.cs",
+    "bytes": 14692,
+    "sha256": "b4b7b78a821e0571a0ff1ee41e9e67f778ddb10b9d205cc5cb7e6707bf682ec6"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/CameraAnimation.cs",
+    "bytes": 17669,
+    "sha256": "8866b80c2f325742bfe6d53370bafd9fca3d29b7ce02a8f89e3c38370c44ef2d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/ChainArticulation.cs",
+    "bytes": 8804,
+    "sha256": "1aa07480930ff5020176893b23a431166884ed8103ca9bdf9b239ff704bdf064"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/ExplodedView.cs",
+    "bytes": 10105,
+    "sha256": "bf607cc17b90de92fa35120cd256e09da7040891e62c19c064ee5b0223440d76"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/ExplodedViewGenerator.cs",
+    "bytes": 13093,
+    "sha256": "cb21ed304b974cca892dd04e026d933d9f7cd4d207db00d350a6374103e7b358"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/ExplosionSequence.cs",
+    "bytes": 6601,
+    "sha256": "42267c3eadf5cdf193040457753b854e45206a660d2b1ddc4da6c94fefa1770c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/MechanicalJoint.cs",
+    "bytes": 8891,
+    "sha256": "58ccfc481c39ae2ab7dd58eef519f29437f9d19f3f5dcea88b2a6fab001f4b66"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/MechanicalMovement.cs",
+    "bytes": 8435,
+    "sha256": "24d25d53c5626aff35b9013b253c6ba157ddaa85130edd8c61369f7d16795154"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Animation/MovementPath.cs",
+    "bytes": 10554,
+    "sha256": "e801b662a3a4da241973ab5936d49011642f43a437b195b14fb6e3ebe3fa32fb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ApplicationSettings.cs",
+    "bytes": 977,
+    "sha256": "3a12d69c284cd24e0b3e92223c71de2167acd27f1e6b1846289e6058bda1431d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/AuditEvent.cs",
+    "bytes": 986,
+    "sha256": "839dcd879a550b9c527b793b3f254355f553c326a7b01e681c87137627628d09"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Business/CustomerRecord.cs",
+    "bytes": 2485,
+    "sha256": "d8234c49002d396acf9fad3d827776025cc04d17ed2bef349cea8a46b92ccf7d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Business/JewelleryOrder.cs",
+    "bytes": 2039,
+    "sha256": "f5c7b0fd99ec4d745833dcb8727dad219fd59eb8125a1826fa7cc5a242d3ba80"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Business/OrderWorkflow.cs",
+    "bytes": 2486,
+    "sha256": "703768dbc841030b696881d6176ba866448118ee215dd7264eaf0c9c6a94f58e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Business/QuotationPricing.cs",
+    "bytes": 5033,
+    "sha256": "7b8cf86c1364d4cfa9246ffb571b7ae35834e324314f64bf0a749f562fc3a3e6"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Business/QuotationRevision.cs",
+    "bytes": 2152,
+    "sha256": "4b4f0056287280a2c556cdfedcec9d375868555c047e3237b46cce883a127853"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/CadBounds.cs",
+    "bytes": 1094,
+    "sha256": "716c4bc26bdb876bb30a95566aa224b1728468caf53d562fb69d3abcdbb9751a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/CadDocument.cs",
+    "bytes": 1685,
+    "sha256": "16f0531c5b5c863d4b0e69dbddbaad2111a0b3084e1f7b739ae4d9a4121f9cf8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/CadDocumentChange.cs",
+    "bytes": 1032,
+    "sha256": "1cf5a0ec8c211acc0f6ac9f5d817b72b8aef91da9a1851987ef25ce5c27ab27b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/CadDocumentChangeBatch.cs",
+    "bytes": 695,
+    "sha256": "42c621a099b5514d937cf9bf55d0c9a410cb4586f41c596424913d07dbf49ebe"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/CadObjectSummary.cs",
+    "bytes": 849,
+    "sha256": "50f7d9c3001ace6a7a619e7b9cf6abe421508cd2063321d9b2db5a9ba7155e07"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/CadSelectionMode.cs",
+    "bytes": 108,
+    "sha256": "f968fad02cfd4e9bc09f744a439bc905450a04a0adfa153e18d35272521c4b3c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ComponentRegenerationStatus.cs",
+    "bytes": 149,
+    "sha256": "a6f5fa94d3c9b064bdcbe535aca6715989065511e5ad6e960dbf286ca23fdaf2"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Components/ComponentAssembly.cs",
+    "bytes": 21485,
+    "sha256": "d2a208c8649f2cb89f519fcb12c99e1ba2a720c9eb94b091243fc759affb9f9f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Components/ComponentMeshBuilder.cs",
+    "bytes": 38111,
+    "sha256": "6270c5ffca7133bd824ab9bf2a28333caa92ac1e6d0aee9e2b655fed73a5eb4d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Components/ComponentMetadata.cs",
+    "bytes": 10349,
+    "sha256": "a6f9af66404aeec7d91caeae2d0eb1697821e6bf791ecd39b743ce997dd56e0d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Components/ComponentParameterBinder.cs",
+    "bytes": 10299,
+    "sha256": "254123ddf564ca7b54ace478c046e1e2cd53590b1bdc07095dd0319aa9dcd5fb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Components/JewelleryComponentCatalog.cs",
+    "bytes": 24104,
+    "sha256": "3ffbbc77bbc9610bec7d2ab4b8ea0d02860393acb8682e8f3cd3c1067f128b2c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Components/JewelleryComponentDefinition.cs",
+    "bytes": 20131,
+    "sha256": "8a9525ccde95e235e2e8935f02c90a7b9e5e90eaa8d0ad0ee3f8674463a060c3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Components/StandardComponentLibrary.cs",
+    "bytes": 57454,
+    "sha256": "8f51e19bf80adb57156233481c86f8a01b9fa1cc22664a2f283ef956a7de7267"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/CustomerProfile.cs",
+    "bytes": 632,
+    "sha256": "cef642b667fc75738a09c28f1ac43dfcfb77b70f3c5632ad7b59ab2294d5732f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/DesignPlan.cs",
+    "bytes": 2308,
+    "sha256": "d646d0188a63e0ab54c34092951e1acc7814da7dc97d0ae7db73ca086c532242"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/DeviceInfo.cs",
+    "bytes": 944,
+    "sha256": "497cde34e834020354a5d59dc07b30b44a2024a6021ce22e5d70beb8eeb8d068"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/DomainValidationException.cs",
+    "bytes": 2549,
+    "sha256": "1bff5f0bab8a03d3f0cf1b626e3f3b4582c5c34caaa3aa85e86d01932e057bb1"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/BuildPlatform.cs",
+    "bytes": 14199,
+    "sha256": "14e45d9df50b5b11160830b037190c7081e0728f53ca1bc86dae9e2c22fda929"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/ExportFormatMatrix.cs",
+    "bytes": 7968,
+    "sha256": "44001fe093c0de12cbfbc2eb7d162688637731e5446c49fdafbf2f6dd49c398d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/ExportFormats.cs",
+    "bytes": 13426,
+    "sha256": "6fb4f2dc25e8f098a676dd241fcf08e4514a303e530af66f60743717d3467696"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/ExportPlan.cs",
+    "bytes": 11490,
+    "sha256": "7f484cfb49fd562941de3b40c6f86304aa4d5ea4d63f63d62d59c0f84f7ba964"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/ExportRequest.cs",
+    "bytes": 16201,
+    "sha256": "cf465e2dcb36c80d45ad91dc193c21c5128c480a99286c845b86b29a2ce5cf0e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/ManufacturingProfile.cs",
+    "bytes": 12767,
+    "sha256": "53054eaf38349baffaef84ccf9e5f3e671d657df1aa0f0992fa680f4c62f1cfc"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/ManufacturingProfileLibrary.cs",
+    "bytes": 9874,
+    "sha256": "99f21a479a9800e2f541045dcf140bc8af476b28d520462e90842f637e201963"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/ManufacturingValidation.cs",
+    "bytes": 11266,
+    "sha256": "c8966633380b262e9f95529acb7d414e0fa2a62b06fd64c140f85dfa13f00f56"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/MeshPreparation.cs",
+    "bytes": 10584,
+    "sha256": "083173a576d625c591bff842c3c70d1b3d08c354b76be2292e421519c30f5107"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/MeshValidation.cs",
+    "bytes": 8847,
+    "sha256": "df9b980bad563954724f93d27ff6b464b1df47155e6b8b84def30af8968438de"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Export/ProductionPackage.cs",
+    "bytes": 11895,
+    "sha256": "0ea58b2c23bbe426caeaf2325888d08fe36be2225bf47ce0eb1efc6f50a44a31"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/GemstoneParameters.cs",
+    "bytes": 3254,
+    "sha256": "fc70b9cec76213c535e7a99b8cd35229349a2b43f8dbdf9bd50bbe9316ebab69"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneCaratCalculator.cs",
+    "bytes": 8893,
+    "sha256": "cd1240c536f075b92ac5053c8fbe19edbcaf0f513688127e45cb2a077e22467c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneCatalogueEntry.cs",
+    "bytes": 4895,
+    "sha256": "0a762ae0a76a750e3f0acee745424acf230f4605fc54a75ab85aeb31a023d646"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneCategory.cs",
+    "bytes": 358,
+    "sha256": "66e4b379f5430d0b442ecdbcbccf91110fdddff0f7c1c37e0a20fdb855f608b7"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneCut.cs",
+    "bytes": 293,
+    "sha256": "06e84e463a5d90495916e6dfcbf182df7fab9599a459e4b46d8994933ab1ac6a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneCutParameters.cs",
+    "bytes": 10721,
+    "sha256": "52df3df9671dc24d27d04782f01b80a9baa01f1bcf60b4af8922b7936295eddb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneDefinition.cs",
+    "bytes": 13223,
+    "sha256": "1f582b74102ad1e0c0d62594113177f52dde7a1cefa16a399fd7408969c67f95"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneDimensions.cs",
+    "bytes": 1113,
+    "sha256": "2b16699a9922e5e6df7d99b066f73cf5806f83af670ee34bb43049505c82d86e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneMaterialPreset.cs",
+    "bytes": 6862,
+    "sha256": "57dcd188a645a575e38253a008a114c9c6ab2ca8dd135b6512cd15190a67dfee"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneMesh.cs",
+    "bytes": 5974,
+    "sha256": "cf5eebd70a2b807bf1683b4a9c5d3c99ac7f490356e045115f20dfb3c1a6cccb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneModellingRequest.cs",
+    "bytes": 3159,
+    "sha256": "2d0bc2b20b72928c64c261d99fb3cd65a977f658deed259a917785a817a12a6a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneModellingResult.cs",
+    "bytes": 4691,
+    "sha256": "7fee53c52f8fb15be7655d47339f79a53903e313939d15b49fecf71fea8dab0a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneOutline.cs",
+    "bytes": 20353,
+    "sha256": "871d37a654f323b32e1773c4c7d857c7c399f6449d676afc39503d4365cef77a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneReferenceData.cs",
+    "bytes": 4679,
+    "sha256": "68a370c1904da9d0716792cef0e08c69a1d8285cea39737a3504dad803e51b2e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Gemstones/GemstoneShape.cs",
+    "bytes": 427,
+    "sha256": "822389ae3c199181526b45d1318f0c1fc9b4db624577701495376f426c26bdbc"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/GeometryOperation.cs",
+    "bytes": 2696,
+    "sha256": "8c2cf3096c9c2ff24a8f14847cb1fdeeb77a3fd4d4874e35dd347fdf08d25840"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/GeometryReference.cs",
+    "bytes": 1054,
+    "sha256": "df334287979d5ed04ca5a1ee0bd4fc6c84dc7a88d8025e0a9b990901d4dc8724"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/GeometryRepresentationKind.cs",
+    "bytes": 118,
+    "sha256": "f9382546ed582502ce89838b26ea985e359cb8a7b95575e112563f636246b5cb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/GeometryValidationIssue.cs",
+    "bytes": 858,
+    "sha256": "ed0003cfae4a98476d1a5c9ddf1073ace2a8bd86c03657aaca17b5fd365355d4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/GeometryValidationResult.cs",
+    "bytes": 1102,
+    "sha256": "8790ed314491cd29d03ad10dab5b18b4594e537f00491611621be6f65cf6dd6f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/GeometryValidationSeverity.cs",
+    "bytes": 114,
+    "sha256": "d5f6b1ef64e796e7e017c0fc9b01a4601589641d0b96a2f4059f512c2f4109fc"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ICurveGeometryDescriptor.cs",
+    "bytes": 332,
+    "sha256": "fda920296beef6c4fca568a29c9924ff70fd125c4272a6848bff7513a8337cdb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/IJewelleryComponent.cs",
+    "bytes": 463,
+    "sha256": "c1ea390f32b118485c6375936217e73d3446971ff4fb0d72bf9de3173d59013a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/IMeshGeometryDescriptor.cs",
+    "bytes": 330,
+    "sha256": "07820a7aa65d58d1b953163ba6db677ea51db79cbffd9e3af5a66b7d36c899b3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/IParametricComponent.cs",
+    "bytes": 219,
+    "sha256": "9fd6d443d024f785e36e375cfc29bcc47e6a3ccab6a6e663f2a2b97daa9bdd1c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ISolidGeometryDescriptor.cs",
+    "bytes": 256,
+    "sha256": "d0db1cfb1e766d3e2a2549e2ba47f570de1cb514c74f656da6e0b05a854cdd20"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ISurfaceGeometryDescriptor.cs",
+    "bytes": 303,
+    "sha256": "8956a129d3add3490d74a11cd1d523cccd22311319192129c673e88fa1cb9866"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Inventory/PurchaseReceipt.cs",
+    "bytes": 918,
+    "sha256": "8d92a59f9d486893ed585e5ebac442bfe59916a9f2264dd61b5c54a318a768c5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Inventory/StockBalance.cs",
+    "bytes": 2165,
+    "sha256": "35a0bfff229002f07a9e3a3c5164eaf3c766a00cc73fd26626d8cd65331bc102"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Inventory/StockItem.cs",
+    "bytes": 5123,
+    "sha256": "2acd68eebbcf706b5f2cc5106ecc87965c671a3bbb2a42796b92bc72e00d2ec2"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Inventory/StockValuation.cs",
+    "bytes": 1691,
+    "sha256": "61dce47c5ffd2eb55a5dbe0f9ea43593c05ec301ce244cffa9e550cde5648157"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/IsExternalInit.cs",
+    "bytes": 409,
+    "sha256": "c60339a3568507947bc4a3e3de625b7e96309df71ae42aba7e6af084193a8cba"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JJ.JewelCad.Domain.csproj",
+    "bytes": 242,
+    "sha256": "ec6aa68336b3fb12db20d38000df2bb9c71992eca402aa2dc3076816daa07d34"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JewelleryDesign.cs",
+    "bytes": 2825,
+    "sha256": "d3cffa2ab26b34e6354cd617c65d5eb733a9c46837471670dc7f2a0c9e255406"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JewelleryDesignComponent.cs",
+    "bytes": 5467,
+    "sha256": "e3dd0e665b65934e730fa21aea9f91733ba7cdeb73a951221653a431d0f976ba"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JewelleryDesignMetadata.cs",
+    "bytes": 926,
+    "sha256": "9f3f7b40b302c50f3be2fc0976a72259cae1b5757f60023c16cc523e415bac92"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JewelleryModellingOperationKind.cs",
+    "bytes": 214,
+    "sha256": "a07b3f2ff3b48221e53664d22b28627bdb5fe69cc09fe0eec0b1275946a79574"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JewelleryModellingRequest.cs",
+    "bytes": 3021,
+    "sha256": "b00d7f8f5a7b1c5053dabbc57c4897e61a2aa21153d5bbe7ec07b131298e736d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JewelleryModellingResult.cs",
+    "bytes": 4175,
+    "sha256": "71e24892f121c1f4684d6f3d14098e25f7c83c874b265ef5a85f385cb3e1e832"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JewelleryProfileDefinition.cs",
+    "bytes": 6603,
+    "sha256": "3d9c54380bca5c4676183950adda6546f9d255ae2e3baa14a89b3f543b02fbf6"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/JewelleryProfileKind.cs",
+    "bytes": 186,
+    "sha256": "02c10e0569f244311d43a6ffb020907483ab03d5b3434b20ec9cad42e2da5332"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Length.cs",
+    "bytes": 3958,
+    "sha256": "95f1b0b280808b01b2fc0a91e2bbc5820c148b76261a0bff27eb6c1d55702a84"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/LengthUnit.cs",
+    "bytes": 247,
+    "sha256": "cca320dbdf52e680493fde1a9403bc07c8a14a1d90c32fe70d35d9cbfbd466eb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/LengthUnitConverter.cs",
+    "bytes": 2200,
+    "sha256": "2b881608e9ba6c5895774f28e237e5d33ed14c85b620e308cfa956e6bd937618"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/LicenseEntitlement.cs",
+    "bytes": 1840,
+    "sha256": "847b6c07f8871768cb02a88c6b59eda19b5378cda8805a658a7e4b4270c53556"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/GeometryIntegrityInspector.cs",
+    "bytes": 21403,
+    "sha256": "ac5aba9f8c4862d20174bf300d23a8e968bef092cb9bc7e796d283a79c89277a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/JewelleryMaterial.cs",
+    "bytes": 18933,
+    "sha256": "dc316b93f3653fba57c984deb3c88609876841abd923062487f67b38ac562264"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/ManufacturingProfile.cs",
+    "bytes": 9855,
+    "sha256": "bb9a34a8422ec3ef671c859b563dd75e1cf6c5eb0730087e6dd20637a834a141"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/ManufacturingRule.cs",
+    "bytes": 13908,
+    "sha256": "9b1a4523d9c827adc6d338e7e33a9b3bd854507205284a31ad392c0ca6681246"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/ManufacturingValidationEngine.cs",
+    "bytes": 21825,
+    "sha256": "c307ca2f15436f5e30c4130ed10220894b704a6634a59e65de2f33a9f0ee1b73"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/ProfileConsistency.cs",
+    "bytes": 3080,
+    "sha256": "7ebdc344404bcc1e269111c1d32452fc9a2d3d0a1681efd83732f92628b6fd3e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/StandardProfiles.cs",
+    "bytes": 17698,
+    "sha256": "a5df512683b510e9b8862e34fc82b657b4f980d33ace0641943f46ab2dfdfb71"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/StoneSettingValidator.cs",
+    "bytes": 19944,
+    "sha256": "5c1322e7448f3bcf6e4f61109bb676b81b6a2f00b474843d1c59aabab6138182"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/ValidationFinding.cs",
+    "bytes": 12700,
+    "sha256": "273dc8e5af67af8d4742d0d010c4711b4116c0788ed6b4d3639006cab2bfe56a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/WallThicknessAnalyser.cs",
+    "bytes": 31763,
+    "sha256": "0a759917175d44084e1383f7150be36477c7c124a6d128071f62e78624746fb5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Manufacturing/WeightEstimation.cs",
+    "bytes": 22055,
+    "sha256": "327c8b9f30f184b065cecb749bf1c99a9ecffede24999256275a3116c69eed68"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/GemstoneAppearances.cs",
+    "bytes": 18964,
+    "sha256": "ce0fa67524f7389ecf6881f285c8c617ea95cefd5bf10d458e20d6011d0ea37c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/LightingScene.cs",
+    "bytes": 18837,
+    "sha256": "bdc6a9c4c221fb87fad5d9b5cffa6dec3074978d79c8140bc55fe436e09ddd41"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/MaterialAppearance.cs",
+    "bytes": 17312,
+    "sha256": "1251b1796483eb96c06dfc6c4484e8be1c54e1f06665584cf0c63b8489acfeef"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/MaterialAppearanceCatalogue.cs",
+    "bytes": 13204,
+    "sha256": "5ac174d098a74a0ec2c94f755e9756e5a9db2fe3049987ccb2bc5c5d32a7dcd4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/MaterialAssignment.cs",
+    "bytes": 15661,
+    "sha256": "77983e304582e4d75533b80baafab75eee5fdac00a36915389856fb4bc644773"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/MaterialAssistant.cs",
+    "bytes": 22762,
+    "sha256": "01cde7955213a718338011bf9ea1129f2a1157698ee28ae7a8cf3929e827343c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/MetalAppearances.cs",
+    "bytes": 19439,
+    "sha256": "8fb39a40307d6fea9c8edc29783185093c528da6ec6716213a0d5af282886610"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/MetalToneSchemes.cs",
+    "bytes": 16348,
+    "sha256": "da7c090181eb213d9e7d18e3620fdeb1338e581e993a62bd90bc144b96a28667"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/PresentationComposer.cs",
+    "bytes": 10041,
+    "sha256": "036c28d217bc7bd3813a4027db4df8f3d4ebf30e66d8f381a29cc1f3cdcff647"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/PresentationPresets.cs",
+    "bytes": 8696,
+    "sha256": "aa2ccb3cc39c6a4dcc29272bf7e2e5c00713dd8aae51334bb8e03a4b05c7d846"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/PresentationScene.cs",
+    "bytes": 15371,
+    "sha256": "939c005bbb1a731aaeef28aa2c185dfc1af554a207f1e02b5e5790502d862ac9"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/RenderJob.cs",
+    "bytes": 16052,
+    "sha256": "b050b20c4c6b6a3e190c0f1ce845ba75b4b22f21f919860c61039747b38a475a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/ShaderParameters.cs",
+    "bytes": 14236,
+    "sha256": "e097100096c24969ed40dd1641ac764cb88ebbed022634ff494ad23213dce6ec"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Materials/TextureMapping.cs",
+    "bytes": 13561,
+    "sha256": "236044a740574a0939615bfaeb3626dd18c9eb239c4b637e5c7cea23c34faf59"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/Annotation.cs",
+    "bytes": 17890,
+    "sha256": "6fb61e2067326709a1b46050c287b959e45fb98e96fa51fdc9f8320510ef2c4e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/Dimension.cs",
+    "bytes": 20151,
+    "sha256": "f1ed23c12debd62412da8275dbc2376b411c693b20941d8eb457791266c49ff1"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/DrawingSheet.cs",
+    "bytes": 16570,
+    "sha256": "d86389c61190b9c4a1b045bea1842eeca87d270ab3d15fd92429b64e79672995"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/GeometryMeasurements.cs",
+    "bytes": 16044,
+    "sha256": "9ad1aabf3c8df684963a10b1fa86d63341aa4e9512327e28b38d1d7201856310"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/JewelleryMeasurements.cs",
+    "bytes": 14705,
+    "sha256": "26dfeb4cd1189281030e6a1d259c82d9a7d2315cefe9e7c302dc93d5413e61e8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/Measurement.cs",
+    "bytes": 11345,
+    "sha256": "04e6a8deb0979f2a5cf5d2d129941a3d5546255b2bf750c461bdf634504737c4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/MeasurementPrecision.cs",
+    "bytes": 10970,
+    "sha256": "623aee7a07972def922d9a5361d97919e5fc4c8efe2ce122118691889d381a9d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/MeasurementResult.cs",
+    "bytes": 4781,
+    "sha256": "04895b591216b943bf9800047b9611acb53db77c10c2ffc092b08b98d5ed26e5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/MeasurementUnits.cs",
+    "bytes": 8589,
+    "sha256": "fad3e214939c882ff463c350bda4c7b06367e3fd5977687f22c8bea5c88086f0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/Projection.cs",
+    "bytes": 6474,
+    "sha256": "efebfdab9528f2843b5cb988b3d67f13f70750d6c31f3d9cfcd83edd18c40d42"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/SectionPlane.cs",
+    "bytes": 12246,
+    "sha256": "39057e0844132c42197f9ed598b9287b794478c7c5b67cbc69efc6d48e91fba4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Measurement/TechnicalDrawing.cs",
+    "bytes": 22719,
+    "sha256": "a6b32ead9e4f97c6aece0f1d74a0bf0332cd9a3db79bbc48faca2d498a19992c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ModellingPrecision.cs",
+    "bytes": 1442,
+    "sha256": "2d45875fcb47044098c84e893f4eba56edbbb7e851f9fac0d7c094c1044acee8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/EarringGenerator.cs",
+    "bytes": 33311,
+    "sha256": "b8017de15af178490087b5e89d05a746484c8ff9f407380972dacf9d2be6364a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/NecklaceGenerator.cs",
+    "bytes": 25865,
+    "sha256": "d174c2a9511cb405e3b95432dfa8a0b7a6e9b2ffbdf0c9047a4dc60422826795"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentAttachment.cs",
+    "bytes": 6073,
+    "sha256": "21d2e45a624014280b68e7b77a37a9f4d9b57be2c595ded2ea64b142c64b1ee3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentClaspBuilder.cs",
+    "bytes": 15868,
+    "sha256": "cf59491be7ae4d65b837d38e83b78c42fa499f47d08f920232d0968f08a40da3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentComponentManager.cs",
+    "bytes": 21236,
+    "sha256": "c2b725ab5232be550af2f644254dde0d319de399a0632808a633b6c6bd065529"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentConfigurations.cs",
+    "bytes": 19445,
+    "sha256": "4360e743aac5c929e566c721347745abb79d82646a99f4e0efe965aa27f89c43"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentDefinition.cs",
+    "bytes": 17614,
+    "sha256": "e64252e10c76221e131498b3736c9189082c240300cd83de0b3f3043faeb2b5d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentEngine.cs",
+    "bytes": 5391,
+    "sha256": "97e44ae47279509ef7df6c642456f16d64c9344b34da48aaa0d7f1a843c29124"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentEnums.cs",
+    "bytes": 3336,
+    "sha256": "13737a8223c10c55839bfa95c11216ba5a2273e0b35287e9516f5c58c34aa93e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentGeneration.cs",
+    "bytes": 6628,
+    "sha256": "5ec12f0b2a6c83abb818216d4211fd7a555a430bd551a39f6368e862932252bb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentMeshPrimitives.cs",
+    "bytes": 24829,
+    "sha256": "4ab17be226267be4a0c41c2eef1f7ac73d66b6ac622cac6fddc4d6732d473488"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentPersistence.cs",
+    "bytes": 21838,
+    "sha256": "a44817e85d32faaea280c6bbc3e19ccd3c9fd460e1492b4526c82d55c0df52f3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentRepetition.cs",
+    "bytes": 14353,
+    "sha256": "e94ef7667f7f1708c7c19893fdc843dd30336ccaf955d8c6802709c889321b36"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/OrnamentTemplate.cs",
+    "bytes": 18185,
+    "sha256": "4790405d2230260710229118f794a56c60f100f050ec2f85ef14d0e1afc38f17"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Ornaments/PendantGenerator.cs",
+    "bytes": 31580,
+    "sha256": "9219ac69b17352575cc036f41868a8f73d234858154281937fdb848b4ede9128"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Packaging/DispatchReadiness.cs",
+    "bytes": 3827,
+    "sha256": "719ebb7cdcea18f38a61a8b6217d4c8ab26dbdeee6424520c1ac95f36c1ec352"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Packaging/InternalTrackingCode.cs",
+    "bytes": 2334,
+    "sha256": "fc084050741eb765f8b70da410f5fd775969c28800deb09b50f2ad083c50e6c3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Packaging/PackagingRecord.cs",
+    "bytes": 3061,
+    "sha256": "564da96c29d6aa4b6dffc629e3c7bd5e1527aaa07a55354ab64d78fa2b07cd99"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Packaging/ProductInformationDocument.cs",
+    "bytes": 1887,
+    "sha256": "1f93737c5af89c0f1756e69478a26aecc575089ed4898e8ef84f8d7218876711"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ParameterFormulaKind.cs",
+    "bytes": 188,
+    "sha256": "80c606212dff79bfa49cfa17236c140b23e2ba55e262be2abc7d9f1388889595"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ParameterUpdateResult.cs",
+    "bytes": 799,
+    "sha256": "c1f67768bc72945eeff36a595e71e5e04c8412ea75e80b72bb2e1fcbd44fb8d5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ParametricDesignModel.cs",
+    "bytes": 12429,
+    "sha256": "b520981e70bd062510a37fa4fca84c1b5a9b8af87a20a47cea7be10620ee7ee2"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ParametricModelSnapshot.cs",
+    "bytes": 1690,
+    "sha256": "64979202d90fa997769bea4fb3a40ea2c036498ee295f6518fb6b0f76e031f20"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ParametricParameterDefinition.cs",
+    "bytes": 6528,
+    "sha256": "cf22a59b830733f430036e124fce2d105ac2ec4bbe63d34f07400011e6b7602a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ParametricParameterKind.cs",
+    "bytes": 129,
+    "sha256": "78b3097efc2af98e6fe2e7ac8872117277fdcecb69e2feed2d4297540cf9f1ec"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ParametricParameterValue.cs",
+    "bytes": 3165,
+    "sha256": "34014ed494bf0d6d94cf365d0ca4227bc141a64c42e7383246733eec163cc574"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Production/MaterialReconciliation.cs",
+    "bytes": 1729,
+    "sha256": "0c1383adf0edaf720529281705d7997ec40f5effdc959e607cedbef08a41a03f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Production/ProductionJob.cs",
+    "bytes": 4070,
+    "sha256": "412c4fd8b9c4c30416fbb5672a6f7b9276f150c806b4a03e725ce9349d80d9a6"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Production/ProductionSchedule.cs",
+    "bytes": 3956,
+    "sha256": "ae57f4cc2c16e5484f545256433d75284a3040701e7711dd3c2c79a3db6d78e6"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Production/ProductionStage.cs",
+    "bytes": 3916,
+    "sha256": "49ee82f417549d45b6c9d4ba6f27a41b9bc42600c9f5d6aa43512b7662b59baf"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Production/ProductionTimeEntry.cs",
+    "bytes": 2479,
+    "sha256": "0a4c48b57361d8abbb17d6e5093ef8242f66419fb5913f5702d18c550a45acb9"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Production/ProductionWorkflow.cs",
+    "bytes": 2080,
+    "sha256": "56f7a8c1a3bdb78cdfcb860cf62eca705e99e2e5ff11dbbdb24238243411c486"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/ProfileVertex.cs",
+    "bytes": 1295,
+    "sha256": "0ac53e6c73007687849db8674da057acc3298777c8f1e7660887e37ce3aeeab0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Projects/CadProject.cs",
+    "bytes": 3977,
+    "sha256": "d4d2eb44a3d4bcffab12e8bbba1bbc55e5db8c259977eef0109d71d272efead2"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Projects/JewelleryCategory.cs",
+    "bytes": 2943,
+    "sha256": "6bd79727f7235147177588dd48f1123bcf11f40aafa47fa35b5a66579f8b368a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Projects/ProjectAssetReference.cs",
+    "bytes": 2203,
+    "sha256": "a8e4124b363e7b8017cf05ad920d123db2157fd330b0d014fb0441b3f9fe225b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Projects/ProjectHistoryEntry.cs",
+    "bytes": 2895,
+    "sha256": "12bc816e218f2d3416dbf3f4e93a383931e114eedb53a48c8868ff3822dfdca6"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Projects/ProjectQuery.cs",
+    "bytes": 2192,
+    "sha256": "a97cbe8968c7d12b509538fc6a530b3bf584385d065e37e3b88b99bc522e2bef"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Quality/DefectRecord.cs",
+    "bytes": 3154,
+    "sha256": "131e65b5322f6a50173f8344ecbca68c79c71ec213404611e48ba560d8f54439"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Quality/DimensionalCheck.cs",
+    "bytes": 1975,
+    "sha256": "e7e2d88cfebd4a391bd1161ac999b576b299beacd4363cdc38b05fe4f824575c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Quality/InspectionChecklist.cs",
+    "bytes": 3778,
+    "sha256": "8cff4555e5aa308716d5bbbeeeff822f8b620a14120d5ce23b6f9244e14bb56b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Quality/InspectionRecord.cs",
+    "bytes": 3946,
+    "sha256": "9eb877afa01493aa90f9b147fba450bc1c701fb8385541b66975b641be875119"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Quality/ReworkAssignment.cs",
+    "bytes": 2918,
+    "sha256": "8e19eddfb98e142919725ed5dce89653ac7c53d9971de76c2b7a38aed004063d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/CameraComposition.cs",
+    "bytes": 24914,
+    "sha256": "bd5feb2453f4b74f39e8720b6252e1d42feec2aea262d61af686f77e9f3a17d3"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/GemstoneLighting.cs",
+    "bytes": 10102,
+    "sha256": "0b5fa64a1fba11e55321bfbf7b30eb4551236adf9e6978d3d5acef90e1fafde5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/GemstoneSceneSettings.cs",
+    "bytes": 12303,
+    "sha256": "02eb0e851bf642ec37c31208ddc3db2a810fbb9a28740c65c25947173c22a98f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/RenderOutput.cs",
+    "bytes": 17491,
+    "sha256": "c2cbd0dd7235373c12c14c21080529cec4c904635ef0d59ad68b6fc9f8ea795e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/RenderPlan.cs",
+    "bytes": 22312,
+    "sha256": "52c0b06b11d980dbba8d897392af2bac7e8b9a0f312a11874ae250a4993de6d1"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/RenderQueue.cs",
+    "bytes": 13802,
+    "sha256": "afd9b310e49524a1916f92a25ed41ee40aa1a84d061c8a4e57c42d9f46646517"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/RenderScene.cs",
+    "bytes": 19502,
+    "sha256": "02a49ab656486c6273adae629b34f0acbea123111c9b1fbc4cc3b9be63fad11a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/RenderSceneLibrary.cs",
+    "bytes": 9084,
+    "sha256": "f9db22bf06c9b1e5af277ef6d1952ead81109b03ebb7d9219e5e3ece8ee9052b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/RenderingAssistant.cs",
+    "bytes": 23063,
+    "sha256": "48c902ceb5ebfe98a19fa4e773b6ba1c2ca0af1b88a3eb700a300193d585219f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/StudioEnvironment.cs",
+    "bytes": 14653,
+    "sha256": "823f8fa8df73ccc21830721d633d9f4e494b349a7dd956c3c8ae08b8db79c575"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/StudioLightDefinition.cs",
+    "bytes": 15058,
+    "sha256": "c932d61774f7103350950ee92ad5913d2435c892ba2c43a67642b3c240585cd7"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Rendering/StudioPresets.cs",
+    "bytes": 28021,
+    "sha256": "a60d030e3ab688cca722085b39ccbc02e39c01c73683044e697276c5a0df5511"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RhinoDocumentSession.cs",
+    "bytes": 1122,
+    "sha256": "ec3d94dac6d84ec4353aa42144f4e1fd7a81ada8b4712cc55bde0383473efcb7"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingBandParameters.cs",
+    "bytes": 5150,
+    "sha256": "a4d2ee00494f8e41ca1368e31c0685bf64e6e8001b35124fe7330536aa8f4e1c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingDesignParameters.cs",
+    "bytes": 8122,
+    "sha256": "18c0584b004ad4f1b98e8aa16560df936484b12d25c45eb4147fb6d2f1093a82"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingDesignStyles.cs",
+    "bytes": 3173,
+    "sha256": "6b21676b0adf8e4bb1121ed2579ef7daddd9ed6eeb9d2f461cf1784262c8561b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingDesignTemplate.cs",
+    "bytes": 4224,
+    "sha256": "39da3991bdee7fe459c9c5568cfc583702f65eb3dfe31087bbfe50ab8961dd87"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingHeadKind.cs",
+    "bytes": 240,
+    "sha256": "a17fb3218c2576a49864604b49fa73017730008ae604af284ec7e7016b754cf5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingHeadParameters.cs",
+    "bytes": 2947,
+    "sha256": "d4a759e9f10f5d79815eb7809673f0a193b2573b08d656af837af199612d437b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingShankKind.cs",
+    "bytes": 309,
+    "sha256": "5be65c56a481af67d71cf7cfaa833a15ad6fd8c09bf417313239ae045fdd927e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingShankParameters.cs",
+    "bytes": 6670,
+    "sha256": "df29e2adff279458239093f212a91b54ec97a6fe710bcb15cbb4520e8e827f31"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingShoulderKind.cs",
+    "bytes": 273,
+    "sha256": "626a17104e4386fdbaf649cf327ac6ae37b78b40007e59a93d4b4652adedf3db"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingShoulderParameters.cs",
+    "bytes": 4222,
+    "sha256": "ecb1a5f0a1a48f6ce1e6b89e319b6d06c070669921db9dba73de9f2cf2060bbd"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingSide.cs",
+    "bytes": 194,
+    "sha256": "7b4cdb949d5143ff15a49188da65b1f9a4cca30659f3acb2df3448e70e55d6da"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingSize.cs",
+    "bytes": 3561,
+    "sha256": "87c88f94adecbe0a342b07d838b8ec49d6f53876b7c4f27f312a74a1cd1d63b8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/RingStyleKind.cs",
+    "bytes": 380,
+    "sha256": "5830c52fd46da972e040bbf6c727dd491ed863cb49b8a6b491f8599901c30039"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/AdvancedSettingGenerator.cs",
+    "bytes": 18572,
+    "sha256": "2cf24a1be44004a0cfb3a8050166e285a2b538399cc9df6f8729c544c40497c5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/BezelSettingGenerator.cs",
+    "bytes": 14840,
+    "sha256": "2aef183c1e149acbe3e3b7b35b5310427cf9f2b8744303372196592371c5c223"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/ChannelSettingGenerator.cs",
+    "bytes": 20174,
+    "sha256": "f35198d69f22bb14c03e56412317ba58fc63c5493b7c9cfdf0693353e0178e1d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/ChannelStoneRun.cs",
+    "bytes": 6144,
+    "sha256": "75e58a52daa1cacd5019bded51eead4cc31c8bac2551f9ac3a7b0b8b88da53bb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/ISettingGenerator.cs",
+    "bytes": 1823,
+    "sha256": "6517f7f2292c75dac9542d2b979d372124b7df3bbc0cfec94d8bba010917e032"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/OutlineGeometry.cs",
+    "bytes": 13175,
+    "sha256": "553ddf1d712022c0c8bccac3cb3d3e620dd39b55c22ebfaf779f6909dac68627"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/PaveFieldLayout.cs",
+    "bytes": 10211,
+    "sha256": "5c9b9aa9f7de353c07374b13de11fa9033659038056470cc102e1c2620761ec4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/PaveSettingGenerator.cs",
+    "bytes": 13176,
+    "sha256": "01ddc41d2159e96807dd9c538eb8c4c81090dde6455115f759929040ec8536ac"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/ProngSettingGenerator.cs",
+    "bytes": 16099,
+    "sha256": "bf2fe2e9b077ee60841e337e19c71518762e3cd859191dfc93a0e1a7539ad883"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingComponentManager.cs",
+    "bytes": 15083,
+    "sha256": "d00b28110627d5629b0b428879dd55a0975fc3ab1f986048ad8d29513934d413"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingConfigurations.cs",
+    "bytes": 18704,
+    "sha256": "4a3240760de12b673f45595e782a8d744d193a7f6a6501a707e5ee595aefe101"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingDefinition.cs",
+    "bytes": 14100,
+    "sha256": "3dc1d641326366094029e15bc655b1c03a9195a11fb7effa8f6b1279ba70ab5c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingDimensionParameters.cs",
+    "bytes": 5841,
+    "sha256": "ccde3ebd7fb71a6cdd6704a951df032e3347644949b6fa42afe8fc806f54c6c2"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingEngine.cs",
+    "bytes": 5458,
+    "sha256": "4471494f728bbd6fda05f9b873f70aa6848e5fc2c147c455e6a8468e069b0193"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingEnums.cs",
+    "bytes": 2251,
+    "sha256": "743b6701f19cc9cfa49fcd308945d39d92add13af1f94cf1ea21b88467f42261"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingGenerationResult.cs",
+    "bytes": 3840,
+    "sha256": "a0efb383c7564ec2f0d113405fa6375e3e513fbb0b639b859d5d98ee7689d97b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingMesh.cs",
+    "bytes": 9973,
+    "sha256": "720d8ffac7feca37d3153c49bab11a05c2509a23a75d39ad26764d847ee32e5b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingMeshPrimitives.cs",
+    "bytes": 24844,
+    "sha256": "858b50db04db6d9cacf72d135d97ac31367725546f498f0a5e3a1463b14292a1"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingPersistence.cs",
+    "bytes": 18957,
+    "sha256": "dfabf8eebdbbaa3a21889d7d272d3083cf35b9ac63967f74dd584fc147422672"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingPlacement.cs",
+    "bytes": 4851,
+    "sha256": "fe09fb9b916a395d5519138d8082e4d73bf029b6fea6a89be133e0cb3659c59b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/SettingStoneReference.cs",
+    "bytes": 9005,
+    "sha256": "addfc6c35212d9af502c25fbccec3c3142491a257ffc4f88fce6d85e61b168dd"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/StoneEnvelope.cs",
+    "bytes": 6829,
+    "sha256": "093c7638e85ea41377c085e2934f05f17409f1b754460f161c61d9af2e8cee04"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/StoneSeatEngine.cs",
+    "bytes": 10567,
+    "sha256": "2eecdf743b8b420a7a26ab853fe0e430c36ad65bda8d18d559748e4c026de5eb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Settings/TensionLimits.cs",
+    "bytes": 3079,
+    "sha256": "b2a3d83f97f8bb5192e914509b5ccfac123be858fb33327331033e13bd5284dc"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/StoneArrangementKind.cs",
+    "bytes": 352,
+    "sha256": "2f1ec394b04602ad784233cbe1044fccfae7d020ab907ce29b3c1b9b95b40641"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/StoneArrangementParameters.cs",
+    "bytes": 14054,
+    "sha256": "3da43e32abf82266cd2912c6bbabd0872bbebcf81b8431810e73392b92c8a0e5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/StoneCutKind.cs",
+    "bytes": 262,
+    "sha256": "6820428b61399aab3f206284899daa4badd75b33b09f4df6977a2d6ec3b1ccc0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/StoneLayout.cs",
+    "bytes": 6977,
+    "sha256": "9680c3e1317fec62cea9c26a7d63bfd246751a6cd8b8fdf292750e64d235b36b"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/AdvancedGeometryEngine.cs",
+    "bytes": 17942,
+    "sha256": "bd3a79b79fe6927c0ce13c438fac43cc908e620785e8d422b9e1902582549e03"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/ContinuityAnalysis.cs",
+    "bytes": 15015,
+    "sha256": "37de0194f643c8e18a0df17273647e15023e0e436d5e5810e1e445000c7a673f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/CurveOperations.cs",
+    "bytes": 22984,
+    "sha256": "12654a3a3a7db3afeba194c472858b51ad0caf48ae71cea447d178563527eec5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/NurbsBasis.cs",
+    "bytes": 8715,
+    "sha256": "cf96cea8e76e46f51fc8ae2d7d71a3b628255911cd4df240710affabdaf6b73c"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/NurbsCurve3.cs",
+    "bytes": 21207,
+    "sha256": "38dd7f6e3cb270deacf188f5f67d57a4a89367ff72ef78db5ebc5d8e61383809"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/NurbsSurface4.cs",
+    "bytes": 10863,
+    "sha256": "210fee864c522cc6a47149c40f5322a35cb00a830ea91c0ae6ed75a473371873"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/SolidRepairEngine.cs",
+    "bytes": 16816,
+    "sha256": "182f4323a17fbd6cee7f089cdfe2a056e838fabb3b9db7564e79633445485572"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/SubdModels.cs",
+    "bytes": 16437,
+    "sha256": "5a7a5a96f2490335729da8c4828d73f684dbb730b494adee7886cced64774051"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/SubdPrimitives.cs",
+    "bytes": 21108,
+    "sha256": "def42fefbaf1be635f12f7d6b5f6134f5c50dab5a17a5ce56f334d68f1276f2f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/SurfaceDecorationBuilder.cs",
+    "bytes": 22004,
+    "sha256": "cb6335dfdbbd186b6cc6196dbf6014d63aa116585e9e9cad5316f0f843ca2ed5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/SurfaceEnums.cs",
+    "bytes": 6081,
+    "sha256": "e8fb9bcff99842e48f178fef5f132f8a2fc5f307485641df5543305636516934"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/SurfaceParameters.cs",
+    "bytes": 21825,
+    "sha256": "de94433642a15809731ac103a90b3aaffcd6aebe744036b9e925d476f2fb5c6d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Surfaces/SweepBuilders.cs",
+    "bytes": 30412,
+    "sha256": "5eb07aed3c82da0273c16f08500bc95126fecb1c115c52ab75522d8e6aced0d8"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/JewelleryTemplate.cs",
+    "bytes": 14589,
+    "sha256": "b873452f08f692acd5367745e750a0364ec4f8d4987891966bb0ccb234d0418a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/JewelleryTemplateCatalog.cs",
+    "bytes": 16134,
+    "sha256": "c02fdc3a72ae61818f3934000b905a84c04707413bffca5d2e7e34401db343b1"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/OrnamentTemplateRenderer.cs",
+    "bytes": 13102,
+    "sha256": "8c43c67a124e9223e66ff553d2609d37b8728444236219894c6f3e28df23becb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/Presets/BuiltInOrnamentTemplates.cs",
+    "bytes": 22647,
+    "sha256": "82024e62c4249365f8033a347a1f3df7e331ca948ead1aa4f10c518e05443d08"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/Presets/BuiltInRingTemplates.cs",
+    "bytes": 16983,
+    "sha256": "5183e38986717e16c16219265048854de48732e64602e9449ed372e52a7519e0"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/Presets/BuiltInSettingTemplates.cs",
+    "bytes": 17750,
+    "sha256": "e2973911a2e75bd17f7173bd328f0c341b241a2f348dd633a2a2109bc6b84007"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/Presets/BuiltInWristwearTemplates.cs",
+    "bytes": 22458,
+    "sha256": "cd647bc2488a4b0a6874900184e6b4ee735685ba57d9219b6164dad476a7a27e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/RingTemplateRenderer.cs",
+    "bytes": 17539,
+    "sha256": "f474135fcfa6a5612581c0f770f8061dcac36fd2ae5384b5068c87e8432ea062"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/SettingTemplateRenderer.cs",
+    "bytes": 19048,
+    "sha256": "f9b57728303e47309600b8b5ccd0ec2f6181c6b807ae247d8e4bb810aa3d4254"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplateCompatibilityChecker.cs",
+    "bytes": 11657,
+    "sha256": "b655c9252e55aede85a80a17617b1d9e6fb08d9e20f8e8e64b40489caa60ccc4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplateConfiguration.cs",
+    "bytes": 8078,
+    "sha256": "3ec879ad9e4a2cf6110fe9063d8a997522c9dfc5d63122e6f281fb6f3c6539df"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplateEnums.cs",
+    "bytes": 5203,
+    "sha256": "d9ef0118e2a3f979b7f7203864809468cc01a82c453d08394fe617a746a4c4c4"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplateMetadata.cs",
+    "bytes": 8335,
+    "sha256": "73466af81e4a43e9aea2161e235400edd86d50fe2e6c33af031104673371bcfb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplateMigration.cs",
+    "bytes": 13144,
+    "sha256": "1ad0adc6c9d907fbaba60b26b433f33c35610cbe3243c876aa79ca1b3384a80e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplateParameterSchema.cs",
+    "bytes": 8889,
+    "sha256": "60ea01ef5afa0a83110ca51e79faf9043830201fd61e42f678477c2fdca63b0d"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplateParameters.cs",
+    "bytes": 5005,
+    "sha256": "15c32de626e3dfab3fb094a31e6002863f754f7c76c77a644bf94c7de11aade5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplatePreview.cs",
+    "bytes": 13006,
+    "sha256": "dc3dd9bfe2ee510f8adf0785dc85e96fe8aeba1146f796c9ec5d7c17ffeb3d95"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/TemplateRender.cs",
+    "bytes": 6012,
+    "sha256": "142f20e17f8c045cc5f991741e890c4c0fcf17a24e146cd73afdd598fffbb148"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Templates/WristwearTemplateRenderer.cs",
+    "bytes": 10522,
+    "sha256": "048d3227863c70148dfea12437a784d3c2d7b0e1dd245c7f3940ebfafdcff006"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/FontDescriptor.cs",
+    "bytes": 15735,
+    "sha256": "048fdf763955a60b3194bb42d9db4359f17f7ca50fb9afbdea0eb53052d8bb8a"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/GlyphGeometry.cs",
+    "bytes": 8356,
+    "sha256": "0ac6287f72f59b7d4d8a06254c3a66e82bb29217c69ad55f47215bea92445098"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/JewelleryText.cs",
+    "bytes": 21796,
+    "sha256": "5aadd8b5d7e72c813d009572a0947f7765d386e02bf3e6a60911e79eb2419bf1"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/NameplateEngine.cs",
+    "bytes": 30383,
+    "sha256": "f73add900c90ae56070fbaa91d0ffc008e867f25768fbe45bae474238f8ac047"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/TextCurveBuilder.cs",
+    "bytes": 18621,
+    "sha256": "f1d82c9d8c143b2ca86ea6704623abb7f3a1fb9b6fa1cb356a384905a94f9925"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/TextEnums.cs",
+    "bytes": 3928,
+    "sha256": "da0fb5f149e2cbac5dc23a20f40989f1e6d5ee74a1304e48778d50cb6e829050"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/TextLayoutEngine.cs",
+    "bytes": 13259,
+    "sha256": "c22bf56c437d9f2e7beeedc255e37058771f89326944014e389cc4120c47f326"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/TextPlacementEngine.cs",
+    "bytes": 28594,
+    "sha256": "e64e57d62b1578acb529daf6139901684845dfccbedfcd9ddc1052fa4f9ad545"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/TextSolidBuilder.cs",
+    "bytes": 24410,
+    "sha256": "6025f30842483078a6528fa034827180e9a53f951e830358d6931e077ac8c329"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Text/TrueTypeFont.cs",
+    "bytes": 39083,
+    "sha256": "62db7e70ac231145be2e488e1f582a32bfba6588b8300facdb77ee3127789d5f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/UserIdentity.cs",
+    "bytes": 654,
+    "sha256": "7121b01e4385e814d0158266746f38dc2b2b95182f8ca8978c406d8ceac1b949"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/BandMeshBuilder.cs",
+    "bytes": 19763,
+    "sha256": "3b9e83536e5663b4822b27a474d79520166a1feacb2f71d5038010ba7e6cfa30"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/BangleGenerator.cs",
+    "bytes": 6770,
+    "sha256": "8a9f390740a4f117b5cef06e387f37977298e67c43500c37d17b10bb289ac588"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/BraceletGenerator.cs",
+    "bytes": 13879,
+    "sha256": "f161b33e5b77dd37051b6bd33ac44dd625ca5347f03a93f6bc0942213267dcef"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/ClaspBuilder.cs",
+    "bytes": 14239,
+    "sha256": "8cb6feaaf26ef4a552560d911a536ee472e192e206605cfd8b8b8a968a32343f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/DecorationBuilder.cs",
+    "bytes": 14624,
+    "sha256": "0fe3e993df5397c308617379a21814cf77ea711020f5810b0c6cc24ef59c5cfa"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/HingeBuilder.cs",
+    "bytes": 15226,
+    "sha256": "7adfdc04a087379f54f5d92441eaf0e61639a7dfaea6a6c95220fba0aa89080e"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/KadaGenerator.cs",
+    "bytes": 9545,
+    "sha256": "4164ebb863ed73e281de25d6604dc072ef6574b301db7cf828a060b118095efb"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/WristwearConfigurations.cs",
+    "bytes": 14841,
+    "sha256": "79d84a43e03e002fbdc684c1cbb77fcb74a050cd7909be6124fdf0a4fdfa4a5f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/WristwearDefinition.cs",
+    "bytes": 23247,
+    "sha256": "e6b19839bac3a71fc279b350e2cc120f8c743ccc9b905d862e362fb436303aff"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/WristwearEngine.cs",
+    "bytes": 14800,
+    "sha256": "892a725f4e1d2b53e29cf1584b6cf99929c59e6339839e0edbe210513b8dc79f"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/WristwearEnums.cs",
+    "bytes": 3850,
+    "sha256": "e19a2227893e22bf78445be5544df2746a84269cbbf3f0b78fa5b4fa4b685822"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/WristwearGeneration.cs",
+    "bytes": 8254,
+    "sha256": "b2b8df26ffc1108634de89ccc12ba6979e68fb8275d69d29f0ed439b432e0be9"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/WristwearParameters.cs",
+    "bytes": 19095,
+    "sha256": "7a8053ea1ea65bb07bdd8ce64092d841fa7da00baf7a173c853e36d5cd669010"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/WristwearPersistence.cs",
+    "bytes": 28422,
+    "sha256": "0406f6fe0705762896bcd689228591d1d1c24f6566269a75f9d1f61ee68006c5"
+  },
+  {
+    "path": "src/Core/JJ.JewelCad.Domain/Wristwear/WristwearSizingValidator.cs",
+    "bytes": 24189,
+    "sha256": "f91c3a7602593236545c47bcb3effd5c845bd30890c592a8943a62e26f97edd2"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/Animation/AnimationFrameRenderer.cs",
+    "bytes": 9402,
+    "sha256": "9f870abdcb3550565c49ca08779ebd20342d11bb4892636518bef9c89c53184e"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/AnimationWorkspaceView.xaml",
+    "bytes": 15286,
+    "sha256": "14c01c05ac8bc4ace9b04fbe9d0e380e73b2d3e6542e909b6b4bc59adc381ac8"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/AnimationWorkspaceView.xaml.cs",
+    "bytes": 2609,
+    "sha256": "5bb3c141bac197fe0d66ba817f9def8bf65b3ca52853a7d2966bd0234a7a8bde"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/AnimationWorkspaceViewModel.cs",
+    "bytes": 28050,
+    "sha256": "52d234496ee164cf46de958c18ea1290519b6a9cbc4c39bf3ce509d56f1b23e2"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/App.xaml",
+    "bytes": 11457,
+    "sha256": "77b5d91850dd8d907e24fd94ce224e1bfacea3bad4053e4e8fd8043f25e0d997"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/App.xaml.cs",
+    "bytes": 4799,
+    "sha256": "ce7d844db253ae6cb2b7f0d6a6c38ad77b705d6513cdf591fb7fdb5676f70ca5"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/Controls/ToolCategoryPanel.xaml",
+    "bytes": 10267,
+    "sha256": "f006690ee2c8269842d1281e6dabb6d3167f83aafce8bfec80dbc68b71fa33ca"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/Controls/ToolCategoryPanel.xaml.cs",
+    "bytes": 695,
+    "sha256": "807877e85937bf9498c29fe8c69defcc482cf8a87ab033a970462ac54bd703c4"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/ConversationMessageViewModel.cs",
+    "bytes": 731,
+    "sha256": "d9b5455636e1568475d575734448b0994bb4d8a7903a293f9c5b9338097570d6"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Animation.cs",
+    "bytes": 4014,
+    "sha256": "ba7ab3a9b857b403b4b698510f1536ff88e8bc360454133c3ef4cce2ae67e375"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.ComponentLibrary.cs",
+    "bytes": 68825,
+    "sha256": "09a1e6dc76043d504b3368b8c36bc4c4b0ade4acb9674f0132769a9d92e1da54"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Export.cs",
+    "bytes": 6481,
+    "sha256": "8349d6b78fae6f42e4d8422b44f5d3635fe00bc074f2fb83871879785353e41c"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Gemstone.cs",
+    "bytes": 35668,
+    "sha256": "b4ce042f1644810a8ee86740792021540e9b520b95d63a032932e19f088d36f5"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Material.cs",
+    "bytes": 6161,
+    "sha256": "f8c48e2713a5f3b79ea09a9a6b502a50a41493055fba2ccb37e5a27580625253"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Measurement.cs",
+    "bytes": 4765,
+    "sha256": "e6a16ed03d264770f75de5c55d27506f2af36104408b29547072ec33c7261e8f"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Ornament.cs",
+    "bytes": 43264,
+    "sha256": "107be0e3cc6878439a46b9e863ce68d3c490fc1282cd8f40c6c8c34f3d4d57f2"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Rendering.cs",
+    "bytes": 3631,
+    "sha256": "2066111b4a895d5e3f00633693fc5e33d0d19cc00b1138f38819692976e45238"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.RingBand.cs",
+    "bytes": 20208,
+    "sha256": "ed6c10081e99484c4de1c2ec8b57f1eb8a677b785aef5acfbfb6456740e0ce30"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.RingDesign.cs",
+    "bytes": 51332,
+    "sha256": "55d23bea972f3b7878e95293785983750be0778907642c8c8ab392857bf6141b"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Setting.cs",
+    "bytes": 30860,
+    "sha256": "9a969f987eaa42c62262dead6265ce322c54820849c40e1ea916f32a93e52e80"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Surface.cs",
+    "bytes": 25098,
+    "sha256": "ec627b24f507fb3eb911e7487e1f78917c8b2377ba7eecbc9fd4a1eddb605f6b"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Validation.cs",
+    "bytes": 10968,
+    "sha256": "0844dc4a7d1ae9bb3b4df70d22991ca2dae0fcab12770a059144709a7c162ee7"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Workspaces.cs",
+    "bytes": 6126,
+    "sha256": "99e6d9265f1f99064ae25d7b09ec9781cdd6fbb522a9acdbfc0003cfb71b6e1e"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.Wristwear.cs",
+    "bytes": 44565,
+    "sha256": "0a547d5298fdf52a43a2b02ce29dab9d011f98d009c952de68df9290a9644d3f"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/CustomerMainViewModel.cs",
+    "bytes": 53040,
+    "sha256": "1403191df915be37e6e9ce2bda65c776f71395a33c9ff35773983300ddfd94b5"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/ExportWorkspaceView.xaml",
+    "bytes": 13692,
+    "sha256": "e933108ff95055e2aed91b9ce5acf4a849acdc2692f41247d7d48bc4c4bf0ca0"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/ExportWorkspaceView.xaml.cs",
+    "bytes": 1148,
+    "sha256": "026d6f8a144dfdfefa66dd20433a799489443ea1e2dffc537f83122a318a11d3"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/ExportWorkspaceViewModel.cs",
+    "bytes": 26673,
+    "sha256": "8c9deb95cf6da2099eb5e663c28c8e17b3a637d6f49a9ec80f2d5a784559f17a"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/IComponentLibraryFilePicker.cs",
+    "bytes": 1025,
+    "sha256": "962d71b43eeb19f601d7a36aec8d3c1c5cde8868fc68f4f9d15451ef0b5c2532"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/ITextAttachmentPicker.cs",
+    "bytes": 119,
+    "sha256": "c28b229fe673f35c66ebceef05f2f6f254e3e76c23b63db3fcecfa03b097201e"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/JJ.JewelCad.Customer.csproj",
+    "bytes": 852,
+    "sha256": "4f181614f9445ac763bb882869c1c916eeeea9ff849435917ad0026b393e4cd6"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MainWindow.xaml",
+    "bytes": 249887,
+    "sha256": "26474b849d6f6a9aa9695804923ebb8c4b8991e919336802467bbf16e04641bd"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MainWindow.xaml.cs",
+    "bytes": 9534,
+    "sha256": "e012e2e15cb22281453cc3a77629b7319cb1755317d175d136747b7049a06288"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MaterialWorkspaceConverters.cs",
+    "bytes": 3416,
+    "sha256": "18ae1778aa74249810d72237538ce336ba1d31047adb425afa030ceb494674c4"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MaterialWorkspaceView.xaml",
+    "bytes": 16543,
+    "sha256": "25a25cc90f82d852911275d756fd2d71e6af3632cdcee12440165da4d0b4c481"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MaterialWorkspaceView.xaml.cs",
+    "bytes": 511,
+    "sha256": "3d81ac14ff5af6ddfe76d1c6a0020632fb8bb82675963945a7e8ed6ad1d81b87"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MaterialWorkspaceViewModel.cs",
+    "bytes": 21201,
+    "sha256": "dbc4b54a5291e8eb5b959c37b5022451c8d8538fe4ce697f69d5a65f1f7944ee"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MeasurementWorkspaceView.xaml",
+    "bytes": 10997,
+    "sha256": "5ef515996ae8f4d614594c474687d7f421db7687849cbb5a2f89956ec916e783"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MeasurementWorkspaceView.xaml.cs",
+    "bytes": 550,
+    "sha256": "cd69d23cdcb3ebc62b79973dc256661ed245612ff11a3a6e04c2b54810a77413"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/MeasurementWorkspaceViewModel.cs",
+    "bytes": 18754,
+    "sha256": "629b2b6968ff57cd27f9e711b925655cea6efaa85761ef16916610fd0b8e161c"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/Properties/launchSettings.json",
+    "bytes": 168,
+    "sha256": "cffcd5a9e6b66bfc404fb95c92068497d2d122740686666e767accb88891bcb1"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/RenderingWorkspaceView.xaml",
+    "bytes": 14925,
+    "sha256": "01a87e80575649d886595eb7119a05a43498a4362e782118087515d4fd08ea85"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/RenderingWorkspaceView.xaml.cs",
+    "bytes": 1101,
+    "sha256": "6096573ba7ce8360c8ada09bb92cf75a637d7a8688674133a5d292e578e1305d"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/RenderingWorkspaceViewModel.cs",
+    "bytes": 38478,
+    "sha256": "eb8f47b0991249689a11f7ea1ba508d07bb4e37c088731a96e3e86319ec48b6f"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/RingProfileOption.cs",
+    "bytes": 432,
+    "sha256": "73e296e6d57c2c7607f0d2b2c46943fbe1ea094a9584815e0383911fa708bed2"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/TextAttachmentViewModel.cs",
+    "bytes": 754,
+    "sha256": "d035d167df33d3237578280dfab08e080fe21c8e83a57212118b05b0949f5b6d"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/Themes/Dark.xaml",
+    "bytes": 1084,
+    "sha256": "a5d2f623aed80159185daded05192ba643f791ff70f7daca6051c2f3f4ea7378"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/Themes/HighContrast.xaml",
+    "bytes": 1084,
+    "sha256": "93dab180876c00a7bbfebcbf1571fd2bb23090019d4f9adfdbe3af5b53aa1c3c"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/Themes/Light.xaml",
+    "bytes": 1084,
+    "sha256": "94c5b25458b568e2eb15a9b43bfca7f25b6d9305e1442ab94ea04006b1532224"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/ToolCategoryViewModels.cs",
+    "bytes": 3364,
+    "sha256": "2f879bb20ff365c7ec60645bf10145120b28e554f14bfee2eba34d65414f3215"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/ValidationWorkspaceViewModel.cs",
+    "bytes": 16520,
+    "sha256": "abda107e3e13de6db46cbae98b1557c53a151afa722d46acb48784fb98aae1f8"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/WindowPlacementStore.cs",
+    "bytes": 4800,
+    "sha256": "dfe4d9d8f0fd6fd8f9453d53a921eb00eee138018a5f59a36985c5c4641e76a3"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/WpfComponentLibraryFilePicker.cs",
+    "bytes": 2220,
+    "sha256": "fc7b8d272f9aa44140b8642694adeaf763f7f88ce93205e5d5cc07eb1108c667"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/WpfTextAttachmentPicker.cs",
+    "bytes": 840,
+    "sha256": "8ee2b509d3380f69c1a5114c355a899aeedd14c5ddcc69cb83accac567fd305e"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/WpfUserInteractionService.cs",
+    "bytes": 798,
+    "sha256": "3ace4695a5a1620631675b1613db654f1440a2b052aca79bdae3d5a591c7b52b"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/app.manifest",
+    "bytes": 756,
+    "sha256": "5df3f771396f3f05e2af347da113bbbc8600e44f892a3bb08b000731949f1ea0"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/appsettings.Development.json",
+    "bytes": 178,
+    "sha256": "a0b11ba0583e475eb3488c74711dc77b8769a293b167421c43ed5bff68df82dd"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/appsettings.Production.json",
+    "bytes": 242,
+    "sha256": "6c42c8368775fec99aba2f2be3d7d7e18b290b28eab1a05b63a712265873b49b"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/appsettings.Test.json",
+    "bytes": 216,
+    "sha256": "585154c0d596aff77ee1e12a639f9a83b7c4ad0ec3d8b04a22564474d2647411"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Customer/appsettings.json",
+    "bytes": 720,
+    "sha256": "ba0335dc904fc0fe5b1be8790e7755667aaa71805f4d4a0fc3f131ca70ece95c"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/App.xaml",
+    "bytes": 573,
+    "sha256": "2c743a26083b26b2e8069c798cd1cd78c4171691c2932799ae896f9f7aa17e7d"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/App.xaml.cs",
+    "bytes": 2275,
+    "sha256": "b15f00c5b1f029fd5c1ce1d34cb72bdaf6d4786524c6456baee18f43a0af3151"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/JJ.JewelCad.Owner.csproj",
+    "bytes": 893,
+    "sha256": "dfd099a590fda95ac5f21bb558defee02fa87da0bf072a0e6cd2a51f9655310e"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/MainWindow.xaml",
+    "bytes": 5272,
+    "sha256": "36637169287da1a5b41998f02c8522e634de26a52618f6cd816ca13c4afb1178"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/MainWindow.xaml.cs",
+    "bytes": 915,
+    "sha256": "95ee4265431f9a197314219319266f46726554eed231da92645da99195453bbc"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/OwnerMainViewModel.cs",
+    "bytes": 7356,
+    "sha256": "5d795035f2f410b8eba8e1598c43c232615064e7bc60eb5ce9b66e6942822351"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/Properties/launchSettings.json",
+    "bytes": 170,
+    "sha256": "10c275820b50f24cccd58bd6443a45972e914f89670f50eee854f53680cd9f9e"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/appsettings.Development.json",
+    "bytes": 178,
+    "sha256": "a0b11ba0583e475eb3488c74711dc77b8769a293b167421c43ed5bff68df82dd"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/appsettings.Production.json",
+    "bytes": 198,
+    "sha256": "5dc00cda9498099753305b07f44a01db3eb511e66114f20cc6e8095c9e26f7f8"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/appsettings.Test.json",
+    "bytes": 165,
+    "sha256": "0834fc1ad4e267580c547a62ae6ebf9e3e03fb50212389b3d8a5536759917a5c"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Owner/appsettings.json",
+    "bytes": 722,
+    "sha256": "d181930b47066bcbc284bceea8c3b212b6f3bc966b82eced9116af3e4be28192"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Presentation/AsyncRelayCommand.cs",
+    "bytes": 2842,
+    "sha256": "2cbc7e5b4c4cd53c203a417bafbcd4367c44a99c4f2b5925593147fdcd11e455"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Presentation/JJ.JewelCad.Presentation.csproj",
+    "bytes": 281,
+    "sha256": "8b078a50670705d2c86050a746185f5aa04224da03bd21e219daf14f9e7f191f"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Presentation/ObservableObject.cs",
+    "bytes": 732,
+    "sha256": "c17ed7ec1402ce9cdbfc2f7ebd44d96b73b07b4b136bd226d0a96edae7bed14d"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Presentation/ParameterRelayCommand.cs",
+    "bytes": 796,
+    "sha256": "da9a6172422e62d9ef2997ac6994280677f2582a924fae5853c2527365d174d5"
+  },
+  {
+    "path": "src/Desktop/JJ.JewelCad.Presentation/RelayCommand.cs",
+    "bytes": 1053,
+    "sha256": "2df7897eb33871b0b59fa5def0258e74f4de5cc7c88de7e05cf92e08eef21f49"
+  },
+  {
+    "path": "src/Hosting/JJ.JewelCad.Hosting/ApplicationServiceCollectionExtensions.cs",
+    "bytes": 1345,
+    "sha256": "000c21b05f25b5bc1bd6278eed7ce7f9de2a5d4907a4539ba8d4048372be0ed9"
+  },
+  {
+    "path": "src/Hosting/JJ.JewelCad.Hosting/JJ.JewelCad.Hosting.csproj",
+    "bytes": 1052,
+    "sha256": "f9a58059e723b1239a0a1308f48033978952fcaaf22a9d4eef743abeb04fb81b"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Auditing/JsonLinesAuditLog.cs",
+    "bytes": 3853,
+    "sha256": "1ea8fa918c089b369d4c61c24d0a38e8aa23306a519e0e0c69aecde67e33e482"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/AiProviderOptions.cs",
+    "bytes": 599,
+    "sha256": "e9400635c70c5f6caf8e9472353e04a2993809cb3bfbe3d0b782cd38b522a1e4"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/AiProviderOptionsValidator.cs",
+    "bytes": 1727,
+    "sha256": "7482d14ec762ebd20d8ee154e4462c8cde980134a443bb54f687e2ed854c2c0e"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/ConfigurationServiceCollectionExtensions.cs",
+    "bytes": 10081,
+    "sha256": "f6d0ec36dc7db415a069ef5d283d0acf214ca79440302871b9253ecb9f266dff"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/DiagnosticOptions.cs",
+    "bytes": 357,
+    "sha256": "592e2ce35904bea402477d5cfc3b2170b84b8dcbb14f583a51edebcde2f8c0a7"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/DiagnosticOptionsValidator.cs",
+    "bytes": 702,
+    "sha256": "fc0883d570204bfc2e1ad4bcd97d0fadb5041cde84c0e6e7c2812cbb8e43b0cb"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/HttpPipelineOptions.cs",
+    "bytes": 361,
+    "sha256": "6399a484cea73c9d7e6b3e3c67493ed9bd3eb858baf24b328503247e205e94fe"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/HttpPipelineOptionsValidator.cs",
+    "bytes": 875,
+    "sha256": "dfb2f6abbeb1cf156c6d920c474abf11729978a7b4678742ccf4219182fabd60"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/IConfigurationService.cs",
+    "bytes": 1985,
+    "sha256": "b9cc9566fab8745c1472d866f6a2ad4d5b6dd84c72fdb92645bfe9a697a289b1"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/JewelCadConfigurationBuilder.cs",
+    "bytes": 871,
+    "sha256": "d62006c1385befeae33cf3b275c972e884b442c39ef40c4e7817634fe8576ee5"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/JewelCadInfrastructureRegistered.cs",
+    "bytes": 112,
+    "sha256": "304deff0ccd1bf5b2262b0306502ac5b0fd41c4416c8556b4988c38664c1bace"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/JewelCadOptions.cs",
+    "bytes": 392,
+    "sha256": "1be4320ca135a37087a2aeadd6b8d9c132d8da91fc3b91f9adef799506564933"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/JewelCadOptionsValidator.cs",
+    "bytes": 738,
+    "sha256": "276300a558160f1e6da07f5b1afb4dbfb36291338567c45fa00e5680e658832f"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/MigratingJsonSettingsService.cs",
+    "bytes": 5547,
+    "sha256": "111ef176b98ca26358014d8c8eb827de8ce91361933261ff87f7af71494c40d2"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/RhinoOptions.cs",
+    "bytes": 387,
+    "sha256": "7651d9ccce15db4a9ac1bdc883c0b9df0c2d52f8515a87e7f28242329484e0ac"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/RhinoOptionsValidator.cs",
+    "bytes": 1124,
+    "sha256": "3214be326a51856294529edeb59f15d84024191ea90a4420e0db05412c371364"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/SupabaseOptions.cs",
+    "bytes": 546,
+    "sha256": "d19c5e6ef54e5260db5bc1411d4798b6540498a47ccab537b6ad0379650015f6"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/SupabaseOptionsValidator.cs",
+    "bytes": 1656,
+    "sha256": "a4117be7952270d85f6d99d4ed4017e376a7049b5fc60ba0f4de59de10e24d94"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Diagnostics/DiagnosticsExportService.cs",
+    "bytes": 2367,
+    "sha256": "062bb5041b363900520c675639396b5eee2a544b6ef6897eb205ee3786fe14cb"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Files/JsonFileComponentLibraryStore.cs",
+    "bytes": 22263,
+    "sha256": "98731dd4813819242138d1c413b9493637b3d9a0f9f4fe76f73fc437433a8ee8"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Files/JsonFileGemstoneCatalogueStore.cs",
+    "bytes": 22164,
+    "sha256": "7b087f677cdc4363873ebcba6be416849c913939f25c39a1739901c9a5f49d51"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Files/JsonFileRingDesignTemplateStore.cs",
+    "bytes": 28867,
+    "sha256": "f6f371d754089127e4936a80bd814821ddacef9e9924097857183504519358a6"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Files/LocalFileExchangeService.cs",
+    "bytes": 3116,
+    "sha256": "f807b1429483f72d84c681cbdbf0a24a678bc8208d0783d1fca8e76991c20f31"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ProjectMetadataFile.cs",
+    "bytes": 3527,
+    "sha256": "a999985db4cc3b8e8e6b44bb322195534e11d0fc123be3bc8824912e8108acbf"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ProjectSnapshotStore.cs",
+    "bytes": 10190,
+    "sha256": "f4ef03f82dfac04ef9d662ab5928b9b0f873816be12c17606aee9ccc37109ee6"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/CorrelationHttpHandler.cs",
+    "bytes": 644,
+    "sha256": "c387d9e9531a71d0373ed8f905fdd7e64111eb4efdc356e11ff41b9792bb8f26"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpApiException.cs",
+    "bytes": 484,
+    "sha256": "4d524059da445b85a447a3fa7e64ab57c78b0127bc27fdb09dd7bef479a40d60"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpDiagnosticsHandler.cs",
+    "bytes": 1831,
+    "sha256": "2798d95591846130b3322e1ac4f5227b5a0da703c6cb65856550065e2ba4168e"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpJsonClient.cs",
+    "bytes": 3401,
+    "sha256": "d3aaf7c806d9a5cda9c13441be39f51d0f60bce922dd8064dcf8d5c95e05eb2b"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpJsonClientFactory.cs",
+    "bytes": 679,
+    "sha256": "c4a300c78fa8d25d5d8a95e5225e6f8a6b7b45e7a7494f8a7006158006fc6722"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/NamedPipeRhinoClient.Component.cs",
+    "bytes": 9357,
+    "sha256": "9d3a583be1ac77f36f1fae01fca42754546385eda9ac02188227e82cbb2c179f"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/NamedPipeRhinoClient.Ornament.cs",
+    "bytes": 15199,
+    "sha256": "23bc9b6aa1bc0b3b89b27e3a0362dffc66d05f0915094781be9eda04766bf4b7"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/NamedPipeRhinoClient.Setting.cs",
+    "bytes": 11311,
+    "sha256": "288852226cd6c4c49309d56eeda3df239f587db90b3edde90854dfc9d7242398"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/NamedPipeRhinoClient.Surface.cs",
+    "bytes": 21185,
+    "sha256": "d0c91b81059dbb9844e18bec30a6ccc7b1085dd6be794f32e9c6c44694fbc4f6"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/NamedPipeRhinoClient.Text.cs",
+    "bytes": 10714,
+    "sha256": "25969eb7cf9a616299de17cf1b12d228dfdf678f6fc11e950493a6d401d55fce"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/NamedPipeRhinoClient.Wristwear.cs",
+    "bytes": 17179,
+    "sha256": "95583799f25bf149ff1250b5ef0724f5b42aa978fa582048b557688a7299b30b"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/NamedPipeRhinoClient.cs",
+    "bytes": 71556,
+    "sha256": "524e7324d250d4dbd4147f94d2a423d4208d0d765c95a01e9ce1c130d60d462f"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Http/SafeRetryHandler.cs",
+    "bytes": 6251,
+    "sha256": "3d55de88e7f92b561d9c895bdd574d5a80374430c161b716f3c07a38777a1770"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/JJ.JewelCad.Infrastructure.csproj",
+    "bytes": 1226,
+    "sha256": "5b33974c8137a752e5c070a3902bcb334f63e7c2450d9679560183463acab613"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Logging/CorrelationContext.cs",
+    "bytes": 903,
+    "sha256": "37b4025c1cab3aaf72bcd8d8dc56b95a59e172617ce8319081349d74050ff761"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Logging/RedactedJsonLoggerProvider.cs",
+    "bytes": 7640,
+    "sha256": "a685b0a6720438e8e833f236949b85cb454179a58314f3ed8f98445683fc944f"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Logging/SensitiveDataRedactor.cs",
+    "bytes": 2706,
+    "sha256": "4a7796d2a863af36ea34609ccb042b02425c2f1d4562f8ae49e09a6f889cdbfb"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Manufacturing/ManufacturingProfileFile.cs",
+    "bytes": 14318,
+    "sha256": "ec75de48770ecb7e5d8dd8434d80e22db7a3bbaf87e1963bcb0cfe617c2429ec"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Manufacturing/ManufacturingProfileRegistry.cs",
+    "bytes": 4372,
+    "sha256": "3d4c7adddf4dcb54d0750ef3899cd921f1ebf800f75356d51dc2ddb6f11c4265"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Packaging/TrackingImageGenerator.cs",
+    "bytes": 2345,
+    "sha256": "a7f7578e12b020b78d78d686ba15703b3c1495a3088239f61ba505450b2df874"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Production/JobCardHtmlWriter.cs",
+    "bytes": 4252,
+    "sha256": "c8f9927a21e37e5080c223a83b2b15c15eea6171e763d6cad0f81efe08fe9f8c"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Infrastructure/Quality/InspectionReportFile.cs",
+    "bytes": 3262,
+    "sha256": "f3f9943b3880c19c359eb2066070cba14342ae36b11dd08c6889a6bbbe8462a0"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Security.Windows/JJ.JewelCad.Security.Windows.csproj",
+    "bytes": 547,
+    "sha256": "96b3593755807a8240f7f72f456a98e483119a9eebffec5755b4b9bc73e357d0"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Security.Windows/WindowsAuthTokenStore.cs",
+    "bytes": 2091,
+    "sha256": "9e7e113faf0ab7d0cf922ea489a87e98c0aa8cc8e2dbee8d3e317996e7023230"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Security.Windows/WindowsDeviceIdentityService.cs",
+    "bytes": 1359,
+    "sha256": "e003c917ae7b9c7a77739a6e72dae2291a8a38058d715337441ed12140180d41"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Security.Windows/WindowsDpapiSecretStore.cs",
+    "bytes": 4404,
+    "sha256": "70c79dab66a3136c204597abd18f583e9fd93dd17c13c12a2ccba40f35fe5fac"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Security.Windows/WindowsSecurityServiceCollectionExtensions.cs",
+    "bytes": 1445,
+    "sha256": "acf4b07ca4c1a1aa95ca350c11854ffdb2ccc982b70e40f37e88f543561a6fb8"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/JJ.JewelCad.Supabase.csproj",
+    "bytes": 899,
+    "sha256": "651ee2af08fcac5470ed1ab220fba59f4a3497b99f3bcdba8d9592817ba1a792"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabaseAuthService.cs",
+    "bytes": 8544,
+    "sha256": "632c8afc2bc78227b0eddffe8656c1c49d49e33457dda302e2a833d97a0b33d2"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabaseCustomerProfileService.cs",
+    "bytes": 2475,
+    "sha256": "e2eb9fd10442d616bed9c24f4d4f148d28fa71caa35f4a47a0871937c0cf5252"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabaseEdgeFunctionClient.cs",
+    "bytes": 1494,
+    "sha256": "a895429799dce9921837dde28e6bed650cb2d73c5168e7e604c21cda1f5dc190"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabaseInventoryMovementService.cs",
+    "bytes": 2390,
+    "sha256": "177b3454c1973fc636dc632acfe130e29ad6bf28861f4ad2f2d4a6f6c02114e9"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabaseObjectStorage.cs",
+    "bytes": 4492,
+    "sha256": "592f6e55670db56043f2161e30946e7a7d40164d10363e58b135efa63d1f27e8"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabasePostgrestClient.cs",
+    "bytes": 6316,
+    "sha256": "7492b37273eb33be6c152875bfe6886bb89feb023744ef91e871c1bc4d268289"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabaseRestClient.cs",
+    "bytes": 1535,
+    "sha256": "228755ff4e39804c8a754f248842b3afbf549c6b66bfe5352b59b116934aef55"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabaseServiceCollectionExtensions.cs",
+    "bytes": 1224,
+    "sha256": "fbfe035a35987628e3d141cc0df25ae26b6c8fb12b50582ba5598234a2d1f0b9"
+  },
+  {
+    "path": "src/Infrastructure/JJ.JewelCad.Supabase/SupabaseUserAccessTokenProvider.cs",
+    "bytes": 1372,
+    "sha256": "29c1844bee8307f0ffb230eec167291a386ade2d9bf3a8da30c9d52f3ad4e15e"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/EcdsaEntitlementVerifier.cs",
+    "bytes": 2763,
+    "sha256": "4a5c0985695b505e2162f4ac3276c091ef69c004942c3895ee959ab85f82cd0f"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/ISignedEntitlementVerifier.cs",
+    "bytes": 200,
+    "sha256": "7562df0013b51eb92a2d2b8c5dfb764b278a36ee0ee09b52448787e927545545"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/JJ.JewelCad.Licensing.csproj",
+    "bytes": 758,
+    "sha256": "21b3baeab193d30360b6853ac6364071babc6665eef83b0f919486de9aa1f92a"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/LicenseOptions.cs",
+    "bytes": 194,
+    "sha256": "d3d208e0b59469d39f08e6ad175568637c327b47dc12b3af3aac92ab1e57d418"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/LicenseOptionsValidator.cs",
+    "bytes": 1549,
+    "sha256": "bd240508f76375f5f06b757b2f5ff2cde92e30d04721ed609b95aee970b8a4fc"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/LicenseService.cs",
+    "bytes": 6219,
+    "sha256": "0df1adb0699551fcadcf71d08503f0985bfb0f7371a69d881c07ecbdf63a0072"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/LicensingRegistered.cs",
+    "bytes": 80,
+    "sha256": "6964d15648d30f2ad46da58121fba9293385f41f2d400368a5d1785038a279f8"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/LicensingServiceCollectionExtensions.cs",
+    "bytes": 1324,
+    "sha256": "cdaa5a0f4a72c0ba1cc5c3723e624f7a0e60665858c4b9cefed5f51af245c354"
+  },
+  {
+    "path": "src/Licensing/JJ.JewelCad.Licensing/OwnerLicensingService.cs",
+    "bytes": 1790,
+    "sha256": "a418f00bab4357d6a357f11efcda6d5795c3bedcb781b5c36ea3d007348f0f78"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/Commands/JJPluginStatusCommand.cs",
+    "bytes": 604,
+    "sha256": "7dbd9daf83d3370e6906c282fca550b43367ab5f121be33cd900a61d05a067e6"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/Commands/JJRingCommands.cs",
+    "bytes": 1259,
+    "sha256": "27243300ba4c56e6474355a0a958322ef8cde769d897f0a80f7ddbfb61462ca2"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/Commands/JJWorkspaceCommands.cs",
+    "bytes": 1292,
+    "sha256": "a125ff986fc97ad131fdd7d948c36439e6280774ed00a57d463f66309464bf43"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/DocumentRevisionTracker.cs",
+    "bytes": 12021,
+    "sha256": "188dac74f21f6528a9fefb700e16b39a0610461ba60b622c904eb7a0c33e0aff"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/JJ.JewelCad.RhinoPlugin.csproj",
+    "bytes": 1879,
+    "sha256": "8f9cf0982eb0be28fb0b252393a5e5ebe3b6d4352cb478528cddd8abaa148694"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/JJJewelCadPlugin.cs",
+    "bytes": 9687,
+    "sha256": "ebbafc2bbd543f570d5e868778cba18a43ac7d0ce94ce801dd3b264401553272"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/Rendering/RenderImageWriter.cs",
+    "bytes": 8845,
+    "sha256": "5cd946c284bae8f5103fd3b185f2e3a3f77aaf11592e282d72b10eaba44f7b61"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoAdvancedGeometryEngine.cs",
+    "bytes": 21048,
+    "sha256": "422b6da7897c97f728df413d12b8b13308c9bfd0d7980e52a69ab4b09ffbb416"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoAnimationCommandService.cs",
+    "bytes": 18559,
+    "sha256": "558426d1be0e1052279f28d2e981d49037fe219799a6b7bbb621bb9b6238bd0a"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoCommandRegistry.cs",
+    "bytes": 10867,
+    "sha256": "72c3c62d3e87a163aac060b893d819a187398aeed19a1c4357a87eccd4ba41e7"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoComponentCommandService.cs",
+    "bytes": 38966,
+    "sha256": "a96780be4d0935b8026ffba11afee21c31b1ccc7c9d68eed36a87f5710b8f894"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoExportService.cs",
+    "bytes": 13530,
+    "sha256": "0b22e4c2c479165a038fd86d36bcb2be1f17bc9771adda2c60db484e9f04c1e9"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoGemstoneCommandService.cs",
+    "bytes": 30048,
+    "sha256": "ded57ff22f2bb3e5c5b2bd85f3dde04377b08c82115b1c956e48c834c56028be"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoGemstoneGeometryEngine.cs",
+    "bytes": 11349,
+    "sha256": "c13c371d9de0d74032561d115a81c1656bbef56417ddd909ed9e5e622ba5b436"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoIpcDispatcher.Export.cs",
+    "bytes": 32633,
+    "sha256": "48890125ff06bc57026622a07a4a18d72105b420c3e125bd6aff475afd6ea866"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoIpcDispatcher.cs",
+    "bytes": 58832,
+    "sha256": "67d2fb498e673f8dafaeb2c056a46a6d4e73d81e68ad5827bd3c199e27f72472"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoIpcServer.cs",
+    "bytes": 10904,
+    "sha256": "2257c07f1b6b0bd1c80eef6fcd5ba8e177fca8bba938a165b21b01b5e6609b4b"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoJewelleryCommandService.cs",
+    "bytes": 29868,
+    "sha256": "d4ce4a2af873f4f7d2ab9b387a6d6aee0c63db6d2d77b687f745f54f0c3791a2"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoJsonLoggerProvider.cs",
+    "bytes": 3710,
+    "sha256": "27a53f39c9db6cc3e7070081de5ac1df37f0fb4fe16732082cfda7c0da736cfd"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoManufacturingInspector.cs",
+    "bytes": 24448,
+    "sha256": "9381d319fbb55cafdf27d9306d3701238b8a74059b55eac5788e2f925dc23468"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoManufacturingValidationService.cs",
+    "bytes": 22408,
+    "sha256": "b302a9652c5fa67ff3fcd8261c118172f6a2da1b3064e03ab4d7f8827815751a"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoMaterialCommandService.cs",
+    "bytes": 18643,
+    "sha256": "a26ed00beff5e7f6feb027cca147c4b7b21e870ab42fca74de01845e95939be4"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoMeasurementCommandService.cs",
+    "bytes": 39773,
+    "sha256": "36ab7f95fedba2d376fdde9c569d609008dea1b296f9ade7f53637b4e937842c"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoMeshPreparationService.cs",
+    "bytes": 18823,
+    "sha256": "91475930893924455e33ac95fefc3110638b39adf05944150534fa5ebed8b048"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoOrnamentCommandService.cs",
+    "bytes": 27647,
+    "sha256": "f2352bef85e0607abcc71be5c647f9b8538418e849c6dcb8354b249c1367fdbe"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoOrnamentGeometryEngine.cs",
+    "bytes": 11824,
+    "sha256": "91c64a4c31852894d7aff9712b0d7395ca06a60a442a3de44df10499cf182bfc"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoPluginOptions.cs",
+    "bytes": 423,
+    "sha256": "326bc393eedbf8597a65458d3e818f777145d278fe323cfc7fade8e23551977f"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoRenderCommandService.cs",
+    "bytes": 5689,
+    "sha256": "0cfa718cc2188025d733651f7d198573ad7a7a637c3a708a4c4a4c94c2db10f0"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoRenderSceneService.cs",
+    "bytes": 28572,
+    "sha256": "4842137813097d3c0207095c80db18dca398f31aff5641fede7dfdcd20167b4c"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoRingBandGeometryEngine.cs",
+    "bytes": 8647,
+    "sha256": "c3ada7681a2f17eb3ce6cb898b5973b29b7bd16a6b827477c6ad096d9a6ebf05"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoRingDesignCommandService.cs",
+    "bytes": 36964,
+    "sha256": "3bf036a6c37ca02e8304e7636a528115aa5612e0d07c1c4710c2b86addeea129"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoRingDesignGeometryEngine.cs",
+    "bytes": 29692,
+    "sha256": "d7811dc2e5fe0c2ca6ea38aa95b6efb4afb4e2207bcbdbb25c50f00dbccddb1a"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoSettingCommandService.cs",
+    "bytes": 27533,
+    "sha256": "7b71e3b57a3e603aecbc4b155981b209c8f1ba736ea553c2a6e088458d7e888c"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoSettingGeometryEngine.cs",
+    "bytes": 8718,
+    "sha256": "f19f2d976a3fd2bd3f0a88a5c3f3606c3899ff01106d0c7e90f20f233aa3b0a4"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoSurfaceCommandService.cs",
+    "bytes": 56290,
+    "sha256": "f3f3d9387878d72c2cff5ff73f4c01b6397ecf37a73e0b8f941ca8f0709faa70"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoTextCommandService.cs",
+    "bytes": 28768,
+    "sha256": "9d08fc60829e21a448e35345409f8179d03a89223abc9c5bec1538ab9c17eda7"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoTextFontLibrary.cs",
+    "bytes": 6193,
+    "sha256": "2d7ef0ae4a7689ef9169c8f014fb712a2c8a0e165712f142c96214a839451762"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoTextFontProvider.cs",
+    "bytes": 8516,
+    "sha256": "de36028e6d459f23635550055cbdcd2b7f786a062eefb8b5ce44758c178a1755"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoTextGeometryEngine.cs",
+    "bytes": 16148,
+    "sha256": "623cd98dfae24d8168a91c16e9b2cf176c5711ea51525f315af8b7c8bf0fd640"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoValidationCommandService.cs",
+    "bytes": 8920,
+    "sha256": "eba6c252300df2c7b1e5f3e6186e94edd581a9944e452ebfd6459098fecb43bf"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoViewProjectionService.cs",
+    "bytes": 12142,
+    "sha256": "4d8643e0446848f2cc6975b9fbe4030c76a20fe8ea653917f3056b721faf8750"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoWristwearCommandService.cs",
+    "bytes": 37324,
+    "sha256": "11b13022ec8c304220a8a406f54da1729146a6b4ea7b2cf93621a1d63347c149"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoWristwearGeometryEngine.cs",
+    "bytes": 12032,
+    "sha256": "d8400e5cb4a6cca2618647a1498957b7742feadbbdb7e30c9ce39466d5cbd1ba"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/SettingCommandContext.cs",
+    "bytes": 2012,
+    "sha256": "d3a4db81c6783fc142f758e42cbab1d987c9ef6f6c1094e42bb979f39ffa1d39"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/Workspace/NativeRingTool.cs",
+    "bytes": 10664,
+    "sha256": "fe344ac52fd6af414638d0cb110b586d3eff733c28b72ec6e8c7e9c1adc7be94"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/Workspace/WorkspaceCommandCatalog.cs",
+    "bytes": 3272,
+    "sha256": "d7e4cb2187f339743f094482e28cdc3e92d90548428087bed67119980b0c1a6d"
+  },
+  {
+    "path": "src/Rhino/JJ.JewelCad.RhinoPlugin/Workspace/WorkspacePanels.cs",
+    "bytes": 8775,
+    "sha256": "0e5eb952a8be13a2ab8f6b746411b7ffdac21cc9cca71a1f647ea886a78ce054"
+  },
+  {
+    "path": "supabase/functions/publish-component/index.ts",
+    "bytes": 10579,
+    "sha256": "577cff14f80dc0eaca6c01d63f5c67ade8912be08ea85a1ffbc81a918ef66949"
+  },
+  {
+    "path": "supabase/migrations/20261201000100_phase12_components.sql",
+    "bytes": 16953,
+    "sha256": "6319a8a231cecbf8ee1cfbdab07e5801cf7edf0a25abf41d37148c05ce7ced02"
+  },
+  {
+    "path": "supabase/migrations/20261201000200_phase23_inventory.sql",
+    "bytes": 7342,
+    "sha256": "0735a811565350e74269da2599d8ff6c33f636ae78cf4efd9bf65a2bd7fb7828"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/AdvancedGeometryCommandCompilerTests.cs",
+    "bytes": 6508,
+    "sha256": "5f7f737a165db850a7c3578708ff07e44e01b3ef3ab645b0a71e3e5741d435d7"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/AdvancedGeometryEngineTests.cs",
+    "bytes": 35619,
+    "sha256": "db0e18f28c41f054f83d02e83cf9d9c1248c1fcf1a217f11c27c8a2a30ac481d"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/CurveOperationsTests.cs",
+    "bytes": 13655,
+    "sha256": "15bc01bf83bd1a8eda2538e11bc0f10ed64d0bacb1704802eab46a339f0c3d32"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/DesignPlanServiceTests.cs",
+    "bytes": 3591,
+    "sha256": "d1a96775ea8f7ef8e981e9515dc7fc877a8f20edab9d05a374814bebda015e90"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/DesignPlanValidationServiceTests.cs",
+    "bytes": 1547,
+    "sha256": "58029f88877f2988d6593ae8c90913a80ec8ece81b4b7fd3eb32f5dfdd39b788"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/GemstoneCatalogueTests.cs",
+    "bytes": 5408,
+    "sha256": "a186c5549e0f7a7c83190ea0c064d69b780f6ed7d722293acf6579b6808114e3"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/GemstoneMeshBuilderTests.cs",
+    "bytes": 6994,
+    "sha256": "810e6dcd406ffc363e344f12dd602efc1ce80c6a158be74a4aa16f87ed4ece55"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/JJ.JewelCad.Application.Tests.csproj",
+    "bytes": 770,
+    "sha256": "51c1ff478f1a046a7c6ab8915a223170f9c6af3d3a6337ebbd3c4188642b863a"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/OrnamentEngineTests.cs",
+    "bytes": 29124,
+    "sha256": "107eefbaf21674807df3eb1cb9c42ce07aca6fdacb1aa3fe3f00af480ffa57bc"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/RingDesignTemplateLibraryTests.cs",
+    "bytes": 7499,
+    "sha256": "c757165e1b7690fd5c9fc5f9a443102c97289e139e9a0b361976470d6db265b4"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/SettingEngineTests.cs",
+    "bytes": 14354,
+    "sha256": "83e6920f185ce66b6af2285c253697ccc7c0e0cc783043b01665b6022ebe5469"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Application.Tests/WristwearEngineTests.cs",
+    "bytes": 34020,
+    "sha256": "0604168979f95c2a08d5fbf97d0d89d37bf983df82b49a4fbb2873af90597947"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Architecture.Tests/JJ.JewelCad.Architecture.Tests.csproj",
+    "bytes": 543,
+    "sha256": "cc5786ac5f35f5ac4b237790a4a01129595070dd046c779d2d23230d79b3051f"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Architecture.Tests/ProjectBoundaryTests.cs",
+    "bytes": 3289,
+    "sha256": "03f3fb1f595d3ca05c45d3cece9f75f40b3a9638bd50c6a08a39f7d12ef76ad6"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Customer.Tests/AsyncRelayCommandTests.cs",
+    "bytes": 2392,
+    "sha256": "636db68eb4cc671a235d7907b70118786ee80a1c29e9836757a6f631833c4cde"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Customer.Tests/JJ.JewelCad.Customer.Tests.csproj",
+    "bytes": 843,
+    "sha256": "2a96254be03a123469fd687af057469c25d59869e5c58b861431605ea1b2ee32"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Customer.Tests/JewelleryShankCommandCompilerTests.cs",
+    "bytes": 1510,
+    "sha256": "4184371eb6ca7ffa5f97633604297307b4efaad23a61dbf78293f9c41e993a7f"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Customer.Tests/JewellerySpecificationJsonTests.cs",
+    "bytes": 1041,
+    "sha256": "65a782d959d72ff0554727181cb1917621b0201f004e5cbf2375fab717107ac0"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Customer.Tests/MaterialWorkspaceTests.cs",
+    "bytes": 10784,
+    "sha256": "ce3f07fc6eaceac66680587e29d6d9eed8dd16c0e8abd397c1c39d77352149de"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Customer.Tests/ToolCategoryViewModelTests.cs",
+    "bytes": 1393,
+    "sha256": "7f03b2714e4ca242b7e3e07e8a5d5b8fb70b35240aea2ac602bef6203186e43c"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Customer.Tests/ValidationWorkspaceTests.cs",
+    "bytes": 15265,
+    "sha256": "c4dc4f097c3de103f4a2606ca7943abf0ddf31d1500189aa10b4d89a92f75272"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Customer.Tests/WindowPlacementStateTests.cs",
+    "bytes": 1484,
+    "sha256": "1b02c2dd6d8f386eb519eb8b9d83196176a4f25792312e0deb4b7c711c4e93c1"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/BusinessPricingTests.cs",
+    "bytes": 2196,
+    "sha256": "83a70c214c4efb121ad093bac8d33b3409aa53ea9ca125eefce2c7818f3ade96"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/GeometryOperationTests.cs",
+    "bytes": 1450,
+    "sha256": "3e4d21b93f91e6c44522b65764b5abbdd7733d69638567e0b692cb258d818836"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/InventoryTests.cs",
+    "bytes": 3533,
+    "sha256": "c8e9e1b288ca485a65b246004aa677f094321c1cf1fff0de931eda786f3f350c"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/JJ.JewelCad.Domain.Tests.csproj",
+    "bytes": 655,
+    "sha256": "dc622f910013962ef977951b7212bfc9005546ae0802f742b37bb2fc9146d9a3"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/JewelleryDesignStateTests.cs",
+    "bytes": 4176,
+    "sha256": "c3819c44b5786ad73dd1e8cfac42b7ed3e99b772e3546e83c66d6d46983a1a11"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/JewelleryModellingRequestTests.cs",
+    "bytes": 5761,
+    "sha256": "28e5aa09d4ea770e90ca4dd036c8801e5c6d9489ae1138e8e21a5924aed56344"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/JewellerySpecificationTests.cs",
+    "bytes": 2451,
+    "sha256": "cad8b1a5f1a00714deadd915e5246303da135f28f41903d7feb310e89fa28c44"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/LicenseEntitlementTests.cs",
+    "bytes": 936,
+    "sha256": "d342ef4b0210f4c7067803b15034cf211de4fc5e0360bc2c39afaa2ae191788b"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/ManufacturingValidationTests.cs",
+    "bytes": 33485,
+    "sha256": "9bef53eea8b40eaa1d9fb959baeae403b097bb61372f24dc3e38a3940d148e6b"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/MaterialAssistantTests.cs",
+    "bytes": 7579,
+    "sha256": "1f68b6c2d14bdd06dc48943b35ce0023704b9ed6aba52d21ac44dfff5d095f31"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/MeasurementEngineTests.cs",
+    "bytes": 3501,
+    "sha256": "b9af062be7feaac85b61e6e8f628714613f8b7dc344cfd9d34d4156bd3086cf2"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/MeasurementTests.cs",
+    "bytes": 18537,
+    "sha256": "11550484fb32d1e4a3cc72fbb5bc47497d499b9fc7439fe787199d7a0b7b3e1f"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/PackagingTests.cs",
+    "bytes": 2647,
+    "sha256": "ccb4020baea8ea8ea9fa7d26cd0e4437495c8b4907a56f6f76d12d284b5cd9c2"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/ParametricDesignModelTests.cs",
+    "bytes": 6375,
+    "sha256": "e76b06323a0962bc67079cfcf002e569bc417d15ba8fae6b42ae0ed6304eca8a"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/PresentationComposerTests.cs",
+    "bytes": 8737,
+    "sha256": "b714bd5febd0221a4e495585d44b73acdcfbec4375f47f5840230c7804532387"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/ProductionTests.cs",
+    "bytes": 4958,
+    "sha256": "1b1e68f2f72f007bcecace156bc10c664ea5abb61adfa6b1ab2bd4dbfa021630"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/ProjectDomainTests.cs",
+    "bytes": 1973,
+    "sha256": "cb217cb1e6a61b76178dcd6a1a0fd72c7992b7bde8956f89d0746fc8b859b651"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/QualityTests.cs",
+    "bytes": 6498,
+    "sha256": "d31c804d3cdc311c5b96fb350b83304e6ff105093fb1793695f4bcd1028439a6"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/RepresentativeSettingTests.cs",
+    "bytes": 11613,
+    "sha256": "f36435c70f31424c77b8fda5254696bd84a6b52cb0c7627244b95846defc56af"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/RingBandParametersTests.cs",
+    "bytes": 3634,
+    "sha256": "f21ff190cd2b40cd4a940c64cfefa59c28c7f18c695c0108f13af92be0a44186"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/RingDesignParametersTests.cs",
+    "bytes": 7357,
+    "sha256": "5560a1d5e6b7a32962cb0be563e29b812461efe6e8ebbca9468f8836f5af2511"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/StoneLayoutTests.cs",
+    "bytes": 4194,
+    "sha256": "cde867e3307162d9efb3d4fb5522547faf941ca6c40da0317a16b70272a0b0e8"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/TestMeshes.cs",
+    "bytes": 6219,
+    "sha256": "928fa54bed73bf3252b722887bd30c069e4d1d11c945d65b539d84c632d7748d"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Domain.Tests/TextDomainTests.cs",
+    "bytes": 35888,
+    "sha256": "ede1b63f4ea47a58938245b77b8a961e2c22897d45b0f8c385d1984ecf5718ff"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/InspectionReportFileTests.cs",
+    "bytes": 2844,
+    "sha256": "6be099e8de67b1f33fba3a38176c00ea1d3ea984b99a4074761f82a7a5df5adc"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/JJ.JewelCad.Infrastructure.Tests.csproj",
+    "bytes": 844,
+    "sha256": "f51dba8bfcb473625a580275e89ea4041a7563cacf9badd477318c7aef60b5f5"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/JobCardHtmlWriterTests.cs",
+    "bytes": 2516,
+    "sha256": "3e5ccad5a5e5a8159fd1827b91366362d13fdd048e7ee1657b73bf2d9cd180ae"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/JsonFileRingDesignTemplateStoreTests.cs",
+    "bytes": 6764,
+    "sha256": "db2351835313436757beb4c58dd3cad82b9b5aa9bc905f541371d857de836845"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/ManufacturingProfileFileTests.cs",
+    "bytes": 11267,
+    "sha256": "494d4641c4d7b3a46927c3c245ad74b852d8a10c9dcaa4fd90ea875a3a6c8a94"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/ManufacturingProfileRegistryTests.cs",
+    "bytes": 7215,
+    "sha256": "d519a4402b168fb0c64435ad630aea88abef296beacc8086c468ce7602bcc12d"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/NativeRingCommandTests.cs",
+    "bytes": 2659,
+    "sha256": "53475c8d2c7558200d5c234884e37be8e84eea8269430f4316162200f09c7b4d"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/ProjectSnapshotStoreTests.cs",
+    "bytes": 4296,
+    "sha256": "18a0af66df2da48556eeb31004e2f90214b4f74af082199c34d4758891c4d5cd"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/RhinoIpcProtocolTests.cs",
+    "bytes": 14258,
+    "sha256": "ad2b854654b1494621837e66256b4598b280b6b7becd05e1e2e70de46945357a"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/RhinoOrnamentProtocolTests.cs",
+    "bytes": 12043,
+    "sha256": "eb43f0a5170673275d7b4da914a9c3a448fb13204ac27be5173de26e594d3737"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/RhinoRingDesignProtocolTests.cs",
+    "bytes": 9214,
+    "sha256": "be11dd36dbd0cc17210182e3b6cd7a624ca3f986805127283f9ce220b4828da9"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/RhinoSettingProtocolTests.cs",
+    "bytes": 8643,
+    "sha256": "454211b0aa710784a9114d8a52365c22b0e4846130ad8b8cd275cdaea96758c6"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/RhinoSurfaceProtocolTests.cs",
+    "bytes": 16518,
+    "sha256": "15095d71a537a1e8657e3429da2b6356b6f6855d2c88986200b1ec7f20c93a9a"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/RhinoWristwearProtocolTests.cs",
+    "bytes": 17573,
+    "sha256": "4f48f9b02618731808cea6662fc1719f283ccef65c8dd18225ec5b648ee05819"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/SensitiveDataRedactorTests.cs",
+    "bytes": 1517,
+    "sha256": "203f95e7285a5ec3fd90ae1d802d9a93e727e123aee9984871b12543a372a660"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/TrackingImageGeneratorTests.cs",
+    "bytes": 1602,
+    "sha256": "99340f705cbf3e613b7627f9eae0a86226d063c3a56d31b384d3b2ddbd28f19a"
+  },
+  {
+    "path": "tests/JJ.JewelCad.Infrastructure.Tests/WorkspaceCommandCatalogTests.cs",
+    "bytes": 1262,
+    "sha256": "ed2cd9ec3606497779b05d372891f70f896847f9a6a64cc196600b8771d3d415"
+  },
+  {
+    "path": "tools/check_command_handlers.py",
+    "bytes": 4265,
+    "sha256": "607f96c626aeadd9cc0cbfa18a02a0dfe9ce9ed0bf7755aec8174bfa06fb48f8"
+  },
+  {
+    "path": "tools/check_csharp_arity.py",
+    "bytes": 18541,
+    "sha256": "5f50b460276d4c47a6758a81fac10ccaacee3069ad7db9a674b676d8ccb85960"
+  },
+  {
+    "path": "tools/check_csharp_duplicates.py",
+    "bytes": 8298,
+    "sha256": "7898cb13e5ab990bea7abc222e747a5808bcbd0d982400491ac9b6f79eaca727"
+  },
+  {
+    "path": "tools/check_ipc_dispatch.py",
+    "bytes": 13667,
+    "sha256": "504a087e15afef5e8a60e9b828aede93f3400a5d373a593ca0c867df8e13d38c"
+  },
+  {
+    "path": "tools/mirror_phase15.py",
+    "bytes": 32181,
+    "sha256": "9ae1b37dfa9e5678195099dcd0b782d9e2fcfc0d6291e05c5de1723975c0656f"
+  },
+  {
+    "path": "tools/mirror_phase16.py",
+    "bytes": 56105,
+    "sha256": "bc82e49dee27d3d1354c0790be79aa0364595560aef735020d82b0efa96fc3e6"
+  },
+  {
+    "path": "tools/mirror_phase17.py",
+    "bytes": 30858,
+    "sha256": "7167966c2b81590ea473156a48e4ff3853f2b3cf5ad4aa8fd0b74ab4ca3d8a61"
+  },
+  {
+    "path": "tools/mirror_phase18.py",
+    "bytes": 24020,
+    "sha256": "5e6da9501c9da9a8b7545636d0da9388c5892acea59a2874d55b46af1329154e"
+  },
+  {
+    "path": "tools/mirror_phase19.py",
+    "bytes": 22490,
+    "sha256": "d4992a3c0244e742c23d0f160799cbb063214e72bc3b2563e126a1f03f651f76"
+  },
+  {
+    "path": "tools/validate_phase01.py",
+    "bytes": 7537,
+    "sha256": "281512b345f46e7dc51f8b64b25ecfcf24bc9b10f09db003e5534ac05611f79f"
+  },
+  {
+    "path": "tools/validate_phase02.py",
+    "bytes": 6914,
+    "sha256": "b7b2e49ded69d388ed0cac327ba2d81d50bb0b84516a594aff07bba65d1d0de5"
+  },
+  {
+    "path": "tools/validate_phase03.py",
+    "bytes": 12021,
+    "sha256": "0dcb428af172917a310d4f00dfbccd3c6eefc8744fe36115e7a0e645fd98aad2"
+  },
+  {
+    "path": "tools/validate_phase04.py",
+    "bytes": 35903,
+    "sha256": "a1f84397257a9a847331d95882dac8620777dcbd4ebea0b029634b533d4b5ca9"
+  },
+  {
+    "path": "tools/validate_phase05.py",
+    "bytes": 10143,
+    "sha256": "cfeddf7472d0f8f93673eb15912a372e416b66da613e6d5f50ad4a2c66731267"
+  },
+  {
+    "path": "tools/validate_phase06.py",
+    "bytes": 15488,
+    "sha256": "ac516f8ec98535028e4035010d934590371305e605856cc17d2a80469eccb252"
+  },
+  {
+    "path": "tools/validate_phase07.py",
+    "bytes": 16632,
+    "sha256": "568050918f102c4f6068992842c279c15e3c813a93486669ec4cf5d93bfdea78"
+  },
+  {
+    "path": "tools/validate_phase08.py",
+    "bytes": 17835,
+    "sha256": "8f1e20b72bb6cb724c9a32dfd8426bbfbd7045a40d2a16533c8f322ddaa01193"
+  },
+  {
+    "path": "tools/validate_phase09.py",
+    "bytes": 17399,
+    "sha256": "8cd3abbe2f32283e86e2faeb6a5fd0d942217ae5af844248cb2605c45107de2f"
+  },
+  {
+    "path": "tools/validate_phase10.py",
+    "bytes": 24626,
+    "sha256": "40d2124f68d09687e9222c738f9468a96bb51733c850aaca77b92d633efaf69b"
+  },
+  {
+    "path": "tools/validate_phase11.py",
+    "bytes": 19945,
+    "sha256": "e67c0bf0ca591d21d6d81e62cbea14cca90f5cd403205d860187563b86bf90a2"
+  },
+  {
+    "path": "tools/validate_phase12.py",
+    "bytes": 16293,
+    "sha256": "a93e79a8454950f7eabd5ca860f2b26bce72c0dadf12a2ddfa2522218ba976b6"
+  },
+  {
+    "path": "tools/validate_phase12_backend.py",
+    "bytes": 8664,
+    "sha256": "e877cb951b7a2bd27a957998d346f7568cd11b92539baa7aa42ac7859ba22219"
+  },
+  {
+    "path": "tools/validate_phase13.py",
+    "bytes": 28055,
+    "sha256": "6863c647e31f81c660d9a6e0aafddfdff3fc12cb762d4850132ba36f201ca6c9"
+  },
+  {
+    "path": "tools/validate_phase14.py",
+    "bytes": 24568,
+    "sha256": "864e6e39fc327a7c67cd1973ec7369e9872e306b0ab17a4223387d31b05f27e9"
+  },
+  {
+    "path": "tools/validate_phase15.py",
+    "bytes": 45270,
+    "sha256": "363aa442e6c0ec7d22ed08d0ee778f72fb91b4bb85cd48c83b6ff46bba452f8f"
+  },
+  {
+    "path": "tools/validate_phase16.py",
+    "bytes": 24441,
+    "sha256": "7e46c839338f96a18654af517bda0f90b5c736f9b9cfb0513505ce7af77cb2e0"
+  },
+  {
+    "path": "tools/validate_phase17.py",
+    "bytes": 34456,
+    "sha256": "c23b2c67990dda886d78c5c2b1d22555ed211c0e0f37dd4950a98b35bd6c0b84"
+  },
+  {
+    "path": "tools/validate_phase18.py",
+    "bytes": 21829,
+    "sha256": "c8b59d4e28ddfb0e4e941eb5494a30b37b9f2ccb80867f8a494d9695d6f8376f"
+  },
+  {
+    "path": "tools/validate_phase19.py",
+    "bytes": 20488,
+    "sha256": "1ec5c5ec7503ce26db2d0ddbc9e963dbc6a489617b82c6917b7b6c8959c3d86a"
+  },
+  {
+    "path": "tools/validate_phase20.py",
+    "bytes": 22350,
+    "sha256": "a49885d0e45db8d84973aa0789160ab16f4cc055daa3e54055a779af8c37b476"
+  },
+  {
+    "path": "tools/validate_phase28_workspace.py",
+    "bytes": 2582,
+    "sha256": "b96d7f53fa2947561aef45fda10299523664066f20507527fb809861719e8819"
+  },
+  {
+    "path": "tools/validate_phase29_commands.py",
+    "bytes": 2078,
+    "sha256": "0649bc93a20af7c74541eabe887f8f05f813a316dbc13ba547a14baa16a26343"
+  },
+  {
+    "path": "tools/validate_project_foundation.py",
+    "bytes": 6255,
+    "sha256": "0d3be3d733812e19fd28598cb5caf9da5e1a9c1d7a8efb0e71f2f446557c143c"
+  },
+  {
+    "path": "tools/validate_repository.py",
+    "bytes": 4239,
+    "sha256": "08c6cb4e68046e84a230ed725821debaa19f1ba450bcc34a497111c99e6b1623"
+  },
+  {
+    "path": "tools/verify_tracking_images.py",
+    "bytes": 2508,
+    "sha256": "0965e931eda89b941b718c16b99f74b6ac9b02484bc1864abfb5e7d9c95c3e89"
+  }
+]

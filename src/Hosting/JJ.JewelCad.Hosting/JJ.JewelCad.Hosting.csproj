@@ -5,12 +5,12 @@
     <RootNamespace>JJ.JewelCad.Hosting</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
-    <ProjectReference Include="../Infrastructure/JJ.JewelCad.Infrastructure/JJ.JewelCad.Infrastructure.csproj" />
-    <ProjectReference Include="../Infrastructure/JJ.JewelCad.Security.Windows/JJ.JewelCad.Security.Windows.csproj" />
-    <ProjectReference Include="../Infrastructure/JJ.JewelCad.Supabase/JJ.JewelCad.Supabase.csproj" />
-    <ProjectReference Include="../AI/JJ.JewelCad.AI/JJ.JewelCad.AI.csproj" />
-    <ProjectReference Include="../Licensing/JJ.JewelCad.Licensing/JJ.JewelCad.Licensing.csproj" />
+    <ProjectReference Include="../../Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
+    <ProjectReference Include="../../Infrastructure/JJ.JewelCad.Infrastructure/JJ.JewelCad.Infrastructure.csproj" />
+    <ProjectReference Include="../../Infrastructure/JJ.JewelCad.Security.Windows/JJ.JewelCad.Security.Windows.csproj" />
+    <ProjectReference Include="../../Infrastructure/JJ.JewelCad.Supabase/JJ.JewelCad.Supabase.csproj" />
+    <ProjectReference Include="../../AI/JJ.JewelCad.AI/JJ.JewelCad.AI.csproj" />
+    <ProjectReference Include="../../Licensing/JJ.JewelCad.Licensing/JJ.JewelCad.Licensing.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" />

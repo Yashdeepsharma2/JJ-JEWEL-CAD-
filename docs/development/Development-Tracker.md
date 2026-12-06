@@ -1,3 +1,23 @@
+
+
+
+
+
+
+
+
+
+
+
+
+> **Standing layout / workflow requirement:** [Integrated CAD product direction](../architecture/Integrated-CAD-Product-Direction.md). MatrixGold-style top/right jewellery controls + left AI Workshop + actual Rhino 8 center must share the same document. A standalone companion/chat UI is not final acceptance.
+
+> **AI jewellery source checkpoint:** [implementation/API/status](ai-jewellery/Implementation-Status.md). Bounded spec, proposal adapter, compiler and scope checks added; full approved Rhino vertical slice is NOT IMPLEMENTED. New C# tests remain unexecuted.
+
+> **Current execution audit:** see [`Actual-Project-Audit.md`](../audits/current-repository/Actual-Project-Audit.md) and its Phase 01–27 matrix. Actual C# builds/runtime tests remain blocked; Python results are reported separately. No product phase is runtime-verified by this audit.
+
+> **Product direction correction — supersedes business-phase expansion:** JJ-JEWEL-CAD is an AI-powered jewellery CAD application with genuine Rhino 8 editable geometry, not shop ERP/POS/accounting/inventory/workshop management. Existing work is preserved; non-core business modules are frozen pending safe isolation. Historical Phase 22–26 entries are not the forward core roadmap. See [`Product-Direction-Correction-Audit.md`](../audits/Product-Direction-Correction-Audit.md) for evidence, status and the ordered AI-to-Rhino correction plan. No product module was removed by this audit.
+
 # Phase 01 Development Tracker
 
 **Overall Phase 01 status: In Progress — external verification pending.** The user authorized Phase 03 customer UI work, separately authorized request-specific Phase 04 Rhino integration work, request-specific Phase 05 jewellery domain/ring band work, request-specific Phase 06 advanced ring designing/ring creation tools work, request-specific Phase 07 gemstone database/stone modelling work, and request-specific Phase 08 advanced gemstone-setting/prong modelling work request-specific Phase 09 advanced earrings/pendants/necklaces CAD engine work request-specific Phase 10 advanced bracelet/bangles/kada CAD engine work request-specific Phase 11 advanced NURBS, SubD and organic surface engine work request-specific Phase 12 jewellery components library/smart parts/reusable design assets work and request-specific Phase 13 jewellery design templates, presets and professional design workflow work while feasible Phase 01/02 review continues. Available source, documentation, and static checks are progressing; host-dependent checks and owner/vendor inputs are listed as pending below. This status does not claim Phase 01 complete. The separate PDF-plan P001 discovery track remains recorded in `docs/plan/phase-tracker.md` and retains its own gate. Phase 05 is tracked in `Phase-05-Report.md`; Phase 06 is tracked in `Phase-06-Report.md`; Phase 07 is tracked in `Phase-07-Report.md`; Phase 08 is tracked in `Phase-08-Report.md`; Phase 09 is tracked in `Phase-09-Report.md`; Phase 10 is tracked in `Phase-10-Report.md`; Phase 11 is tracked in `Phase-11-Report.md`; Phase 12 is tracked in `Phase-12-Report.md`; Phase 13 is tracked in `Phase-13-Report.md`.
@@ -271,3 +291,28 @@ caught before they shipped.
 
 **Refused, with the reason in the code:** slicing, printer-ready jobs, STL exporter option keys, a public file-type catalogue, PDF drawing
 export, self-intersection testing, stone-seat clearance, prong strength, and any claim that a geometric check is a manufacturing approval.
+
+
+## Phase 21 — Project management (first increment)
+
+**Status: NOT COMPLETED.** Project metadata, portable asset references, owner-scoped query and non-undo history models are implemented but unverified. Local snapshot storage stages native document/assets/metadata, verifies hashes and restores only to a new folder. This is not yet a live Rhino auto-save, browser or backup scheduler. C# tests are authored but unexecuted. Existing Phase 01–20 static regression gate passes; full source audit remains open. See `Phase-21-Report.md` for task-by-task status, storage semantics, security limits and remaining work. No Phase 22 progression.
+
+## Phase 22 — Business management (first increment)
+
+**Status: NOT COMPLETED.** CRM/order identity, workflow transitions and immutable dated quotation inputs/calculation models added in `Domain/Business`. Tests authored, not executed. No deployed database, RLS verification, business UI, PDF output or customer communications. Phase 21 preserved and remains incomplete. See `Phase-22-Report.md` for exact scope and outstanding Tasks 1–10; no Phase 23 progression.
+
+## Phase 23 — Physical inventory (first increment)
+
+**Status: NOT COMPLETED.** Unit/purity/stock-balance/purchase-delivery rules and dated valuation records added. Authenticated movement adapter and draft transactional/RLS migration implemented but not deployed or runtime-tested. No inventory UI, supplier/PO workflow, order-scoped reservations, transfers, FIFO accounting or AI integration yet. C# tests authored, unexecuted. Existing baseline static gate passes. See `Phase-23-Report.md`; previous phases remain incomplete/unverified and no Phase 24 sign-off is implied.
+
+## Phase 24 — Workshop manufacturing (first increment)
+
+**Status: NOT COMPLETED.** Added `Domain/Production` with order/project-linked job metadata, explicit saved-design approval references, configurable sequential stage/rework rules, capacity conflict checking, recorded time-cost and actual-vs-estimated material reconciliation. Printable HTML writer added; not PDF and not a complete job card. New C# tests authored, unexecuted. No production database/UI/material-issue/AI workflow exists yet. Existing static regression gate passes. See `Phase-24-Report.md` and `Phase-24-Previous-Phase-Audit.md`; no Phase 25 sign-off.
+
+## Phase 25 — Quality control (first increment)
+
+**Status: NOT COMPLETED.** Added immutable checklist/inspection/reinspection records, supplied-value dimensional comparisons, provenance-separated defect reviews, rework/approval record models and JSON inspection export. No actual Rhino QC, physical inspection UI, image model, authenticated approval/dispatch service, database persistence or PDF output. Fixed Phase 24 order/project category mismatch and added regression test. Tests authored but unexecuted; existing static gate passes. Full previous-phase audit remains open. See `Phase-25-Report.md`; no Phase 26 sign-off.
+
+## Phase 26 — Packaging and dispatch (first increment)
+
+**Status: NOT COMPLETED.** Packaging specification/assignment, opaque tracking payloads, retail checksum validation, library-backed Code 128/QR SVG generators, information-document version rules and shipment transition checks added. Dispatch preflight is fail-closed pending authoritative production/QC/stock/role services. No generated images decoded, PDFs printed, shipment sent or database deployed. Tests authored but unexecuted; existing static gate passes. See `Phase-26-Report.md`; full previous-phase audit and sign-off remain open, no Phase 27 progression.

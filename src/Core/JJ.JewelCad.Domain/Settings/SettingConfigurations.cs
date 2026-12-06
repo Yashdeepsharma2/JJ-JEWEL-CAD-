@@ -22,7 +22,8 @@ public sealed record ProngSettingConfiguration(
     ProngBaseShape BaseShape,
     double GirdleGripMillimeters,
     bool AddGalleryRail,
-    bool AddBasket)
+    bool AddBasket,
+    ProngLayout Layout = ProngLayout.Uniform)
     : ISettingConfiguration
 {
     public SettingCategory Category => SettingCategory.Prong;
@@ -51,6 +52,11 @@ public sealed record ProngSettingConfiguration(
         if (!Enum.IsDefined(typeof(ProngBaseShape), BaseShape))
             issues.Add(Error("setting.prong.base", "The prong base shape is unsupported."));
 
+        if (!Enum.IsDefined(typeof(ProngLayout), Layout))
+            issues.Add(Error("setting.prong.layout", "Unsupported prong layout."));
+        if (Layout == ProngLayout.SixSidePairs && (ProngCount != 6 || Style != ProngStyle.Round))
+            issues.Add(Error("setting.prong.layout", "Six side-pairs requires exactly six round prongs."));
+
         var allowed = AllowedCounts;
         var found = false;
         foreach (var count in allowed) if (count == ProngCount) found = true;
@@ -63,7 +69,7 @@ public sealed record ProngSettingConfiguration(
         if (!Guard.IsFiniteValue(GirdleGripMillimeters) || GirdleGripMillimeters < 0d || GirdleGripMillimeters > 2d)
             issues.Add(Error("setting.prong.grip", "The girdle grip must be between 0 and 2 mm."));
 
-        if (BaseShape == ProngBaseShape.Balled && GalleryRail)
+        if (BaseShape == ProngBaseShape.Balled && AddGalleryRail)
             issues.Add(Error("setting.prong.conflict", "A balled prong base cannot be combined with a gallery rail; the rail needs a straight seat."));
 
         return issues.AsReadOnly();

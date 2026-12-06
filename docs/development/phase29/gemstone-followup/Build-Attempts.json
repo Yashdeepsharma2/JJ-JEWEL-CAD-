@@ -1,0 +1,37 @@
+[
+  {
+    "command": [
+      "dotnet",
+      "build",
+      "JJ-JEWEL-CAD.sln"
+    ],
+    "process_started": false,
+    "error": "[Errno 2] No such file or directory: 'dotnet'"
+  },
+  {
+    "command": [
+      "dotnet",
+      "test",
+      "tests/JJ.JewelCad.Application.Tests/JJ.JewelCad.Application.Tests.csproj"
+    ],
+    "process_started": false,
+    "error": "[Errno 2] No such file or directory: 'dotnet'"
+  },
+  {
+    "command": [
+      "dotnet",
+      "build",
+      "src/Rhino/JJ.JewelCad.RhinoPlugin/JJ.JewelCad.RhinoPlugin.csproj"
+    ],
+    "process_started": false,
+    "error": "[Errno 2] No such file or directory: 'dotnet'"
+  },
+  {
+    "command": [
+      "Rhino",
+      "/nosplash"
+    ],
+    "process_started": false,
+    "error": "[Errno 2] No such file or directory: 'Rhino'"
+  }
+]

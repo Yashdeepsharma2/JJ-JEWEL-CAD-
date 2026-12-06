@@ -41,7 +41,7 @@ public static class ExplosionSequence
                 nameof(view));
 
         var explodeFrame = Math.Max(1, (int)Math.Round(time.LastFrame * ExplodeFraction, MidpointRounding.AwayFromZero));
-        var holdFrame = Math.Max(explodeFrame + 1, (int)Math.Round(time.LastFrame * (ExplodeFraction + HoldFraction), MidpointRounding.AwayFromZero)));
+        var holdFrame = Math.Max(explodeFrame + 1, (int)Math.Round(time.LastFrame * (ExplodeFraction + HoldFraction), MidpointRounding.AwayFromZero));
         holdFrame = Math.Min(holdFrame, time.LastFrame - 1);
         var returnFrame = time.LastFrame;
 

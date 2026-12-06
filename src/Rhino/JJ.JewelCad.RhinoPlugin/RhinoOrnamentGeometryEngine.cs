@@ -60,8 +60,9 @@ internal static class RhinoOrnamentGeometryEngine
         {
             var mesh = ToRhinoMesh(part.Mesh);
             var brep = Brep.CreateFromMesh(mesh, false);
-            if (brep is null || !brep.IsValid)
+            if (brep is null || !brep.IsValid || !brep.IsSolid)
             {
+                brep?.Dispose(); mesh.Dispose();
                 result = OrnamentGenerationResult.Failure(component.ComponentId, "ornament.brep.invalid",
                     $"Part '{part.Label}' could not be converted to a valid Rhino Brep.");
                 return false;
@@ -94,9 +95,9 @@ internal static class RhinoOrnamentGeometryEngine
         {
             var mesh = ToRhinoMesh(part.Mesh);
             var brep = Brep.CreateFromMesh(mesh, false);
-            if (brep is null || !brep.IsValid)
+            if (brep is null || !brep.IsValid || !brep.IsSolid)
             {
-                result = null;
+                brep?.Dispose(); mesh.Dispose(); result = null;
                 return false;
             }
             built.Add((part, mesh, brep));

@@ -119,3 +119,7 @@ public enum StoneSeatMode
     ChannelGroove = 3,
     PressureContact = 4
 }
+
+/// <summary>Explicit placement, independent of tip style. Side pairs sit at -45/0/45 and 135/180/225 degrees
+/// about the local +X axis. These are angular positions on the actual outline, not equal arc spacing.</summary>
+public enum ProngLayout { Uniform = 0, SixSidePairs = 1 }

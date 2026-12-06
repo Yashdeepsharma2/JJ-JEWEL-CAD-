@@ -1,3 +1,16 @@
+
+
+
+
+
+
+
+> **Phase 29 command path:** [native typed command architecture and registry](../development/phase29/Command-Registry.md), source-only subset sharing existing ring engines.
+
+> **Phase 28 host decision:** [ADR0009](../decisions/ADR-0009-integrated-rhino-workspace.md), native Rhino dock-panel source; runtime unverified.
+
+> **Standing user-confirmed product direction:** [Integrated Rhino 8 jewellery CAD shell](Integrated-CAD-Product-Direction.md): top jewellery menus, left AI Workshop, actual Rhino center, right design panels; one shared modelling environment. Treat this as the target when interpreting ambiguous workflow requests.
+
 # JJ-JEWEL-CAD Architecture Baseline
 
 **Phase:** 002 — Architecture and technical decision records

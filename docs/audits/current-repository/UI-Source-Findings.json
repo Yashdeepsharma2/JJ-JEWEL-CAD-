@@ -1,0 +1,14 @@
+{
+  "source": "src/Desktop/JJ.JewelCad.Customer/MainWindow.xaml",
+  "method": "XML structural check of Border direct content children, not WPF compilation.",
+  "invalidSingleContentContainers": [
+    {
+      "tag": "Border",
+      "contentChildren": [
+        "RenderingWorkspaceView",
+        "ExportWorkspaceView"
+      ],
+      "visibility": "{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}"
+    }
+  ]
+}
