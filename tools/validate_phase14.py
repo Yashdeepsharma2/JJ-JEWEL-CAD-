@@ -352,9 +352,14 @@ else:
         fail("embossing does not unite the lettering with Rhino's own boolean engine")
     if not re.search(r'BeginUndoRecord', body) or not re.search(r'EndUndoRecord', body):
         fail("the text command service mutates the document outside an undo record")
-    # The host must be deleted only after the replacement body was added; the other order destroys the piece on failure.
-    if not re.search(r'AddBrep\(result,[\s\S]{0,600}Objects\.Delete\(host', body):
-        fail("the engraving deletes the original body before the replacement is added, so a failed add would destroy it")
+    # Native/IPC engraving now replaces the SAME host ID through a checked shared transaction.
+    transaction = (ROOT/"src/Rhino/JJ.JewelCad.RhinoPlugin/Workspace/NativePreparedGeometry.cs").read_text()
+    for required in ("ReplacementId", "Original = host.DuplicateBrep()", "foreach (var cutter in tools.Parts)", "ReviewAndCommit"):
+        if required not in body: fail("engraving lacks checked prepared-host path: " + required)
+    for required in ("Objects.Replace(target.Id", "priorAttributes", "EndUndoRecord", "GeometryBase.GeometryEquals"):
+        if required not in transaction: fail("shared text transaction lacks " + required)
+    if "unioned[0]" in body or "Objects.Delete(host.Value.Id" in body:
+        fail("unsafe first-cutter/deleted-host engraving path remains")
 
 # The xunit tests must actually exercise the engine, and must carry the placement-invariance assertion that caught the
 # cap-orientation defect - a suite without it would pass a body Rhino rejects.

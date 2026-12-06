@@ -145,7 +145,7 @@ internal static class RhinoSettingGeometryEngine
         ProngBaseShape.Straight,
         wire.GirdleGripMillimeters,
         wire.AddGalleryRail,
-        wire.AddBasket);
+        wire.AddBasket, (ProngLayout)wire.Layout);
 
     private static BezelSettingConfiguration ToBezel(RhinoBezelSettingParameters wire) => new(
         (BezelStyle)wire.Style,

@@ -4,6 +4,7 @@ using JJ.JewelCad.Application.Abstractions;
 
 namespace JJ.JewelCad.Security.Windows;
 
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
 public sealed class WindowsDpapiSecretStore : ISecretStore
 {
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("JJ-JEWEL-CAD|user-secrets|v1");

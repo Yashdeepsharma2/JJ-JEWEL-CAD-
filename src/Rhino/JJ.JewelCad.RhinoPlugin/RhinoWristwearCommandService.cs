@@ -81,7 +81,17 @@ internal sealed class RhinoWristwearCommandService
                 ReadDocumentRevision(currentRevision), "document.revision.stale",
                 "The request was built against a different document revision; refresh the design and retry.");
 
+        if (!string.Equals(request.DocumentId, document.RuntimeSerialNumber.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
+            return Failure(request.DesignId!, request.ComponentId ?? string.Empty, ReadDocumentRevision(currentRevision),
+                "approval.document.mismatch", "Wristwear request targets a different document.");
         var existing = FindWristwearObjects(document, request.DesignId!, request.ComponentId);
+        if (request.Operation == RhinoWristwearOperationKind.CreateWristwear &&
+            FindWristwearObjects(document, request.DesignId!, null).Length != 0)
+            return Failure(request.DesignId!, request.ComponentId ?? string.Empty, ReadDocumentRevision(currentRevision),
+                "wristwear.design.exists", "Create cannot replace an existing design. Use a separately reviewed regeneration.");
+        if (request.Operation == RhinoWristwearOperationKind.RegenerateComponent && existing.Length == 0)
+            return Failure(request.DesignId!, request.ComponentId ?? string.Empty, ReadDocumentRevision(currentRevision),
+                "wristwear.component.missing", "Regeneration requires existing managed geometry.");
         if (request.Operation == RhinoWristwearOperationKind.InspectWristwear)
             return Inspect(request, currentRevision, existing);
 
@@ -102,6 +112,12 @@ internal sealed class RhinoWristwearCommandService
         IpcEnvelope<RhinoToolRequest> envelope, RhinoWristwearRequest request, RhinoDoc document,
         string currentRevision, RhinoObject[] existing, CancellationToken cancellationToken)
     {
+        var ownedMeshes = new HashSet<Mesh>(ReferenceEqualityComparer.Instance);
+        var ownedBreps = new HashSet<Brep>(ReferenceEqualityComparer.Instance);
+        void Own(IReadOnlyList<(WristwearPart Part, Mesh Mesh, Brep Brep)> values)
+        { foreach (var item in values) { ownedMeshes.Add(item.Mesh); ownedBreps.Add(item.Brep); } }
+        try
+        {
         var parameters = request.Parameters!;
         var componentId = request.ComponentId ?? Guid.NewGuid().ToString("N");
         if (!RhinoWristwearParameters.IsStableId(componentId))
@@ -156,6 +172,7 @@ internal sealed class RhinoWristwearCommandService
             if (!RhinoWristwearGeometryEngine.TryBuildInstancedParts(component, new BraceletGenerator(),
                     out var instanced, out var instancedResult) || instancedResult is null)
             {
+                foreach (var item in instanced) { ownedMeshes.Add(item.Mesh); ownedBreps.Add(item.Brep); }
                 var failure = instancedResult is null
                     ? ("wristwear.geometry.invalid", "The bracelet geometry could not be built.")
                     : (FirstErrorCode(instancedResult.Issues), FirstErrorMessage(instancedResult.Issues));
@@ -165,11 +182,17 @@ internal sealed class RhinoWristwearCommandService
 
             instanceCount = instancedResult.Placements.Count;
             var expanded = new List<(WristwearPart, Mesh, Brep)>(instanced.Count);
-            foreach (var (part, _, brep, _, _) in instanced)
+            foreach (var item in instanced) { ownedMeshes.Add(item.Mesh); ownedBreps.Add(item.Brep); }
+            foreach (var (part, mesh, brep, transform, index) in instanced)
             {
-                // Each placement is materialised as its own real solid so Rhino receives editable objects.
-                var copy = brep.DuplicateBrep();
-                expanded.Add((part, new Mesh(), copy));
+                cancellationToken.ThrowIfCancellationRequested();
+                ownedMeshes.Add(mesh); ownedBreps.Add(brep);
+                var copy = brep.DuplicateBrep(); ownedBreps.Add(copy);
+                if (!copy.Transform(transform))
+                    return Failure(request.DesignId!, component.ComponentId, ReadDocumentRevision(currentRevision),
+                        "wristwear.instance.transform_failed", "A bracelet instance placement failed; no document objects added.");
+                var copyMesh = new Mesh(); ownedMeshes.Add(copyMesh);
+                expanded.Add((part with { Label = part.Label + " " + (index + 1) }, copyMesh, copy));
             }
             parts = expanded;
 
@@ -177,14 +200,19 @@ internal sealed class RhinoWristwearCommandService
             geometry = new WristwearGenerationResult(component.ComponentId, true,
                 instancedResult.SourceParts, issues.AsReadOnly(), BraceletGenerator.Version);
         }
-        else if (!RhinoWristwearGeometryEngine.TryBuildBrepParts(component, _engine, out parts, out geometry) ||
-                 geometry is null)
+        else
         {
-            var failed = geometry ?? WristwearGenerationResult.Failure(component.ComponentId,
-                "wristwear.geometry.invalid", "The wristwear geometry could not be built.");
-            return Failure(request.DesignId!, component.ComponentId, ReadDocumentRevision(currentRevision),
-                FirstErrorCode(failed.Issues), FirstErrorMessage(failed.Issues), failed.Issues);
+            var generated = RhinoWristwearGeometryEngine.TryBuildBrepParts(component, _engine, out parts, out geometry);
+            Own(parts);
+            if (!generated || geometry is null)
+            {
+                var failed = geometry ?? WristwearGenerationResult.Failure(component.ComponentId,
+                    "wristwear.geometry.invalid", "The wristwear geometry could not be built.");
+                return Failure(request.DesignId!, component.ComponentId, ReadDocumentRevision(currentRevision),
+                    FirstErrorCode(failed.Issues), FirstErrorMessage(failed.Issues), failed.Issues);
+            }
         }
+        cancellationToken.ThrowIfCancellationRequested();
 
         if (parts.Count == 0)
             return Failure(request.DesignId!, component.ComponentId, ReadDocumentRevision(currentRevision),
@@ -196,6 +224,8 @@ internal sealed class RhinoWristwearCommandService
                 "wristwear.geometry.transform_failed",
                 "A repeated unit could not be placed at its computed position.");
 
+        if (!Workspace.NativeHostPreviewApproval.Review(document, transformed.Select(p => p.Brep), "Wristwear", parameterJson, cancellationToken, envelope.Deadline))
+            return Failure(request.DesignId!, component.ComponentId, ReadDocumentRevision(currentRevision), "preview.cancelled_or_stale", "Geometry approval cancelled or document changed; nothing committed.");
         var priorRevision = currentRevision;
         var priorSequence = _revisions.GetCurrentSequence();
         var undoRecord = document.BeginUndoRecord(request.Operation == RhinoWristwearOperationKind.CreateWristwear
@@ -235,10 +265,10 @@ internal sealed class RhinoWristwearCommandService
                 createdIds.Add(id);
             }
 
-            if (existing.Length > 0 && !DeleteAll(document, existing))
+            if (existing.Length > 0 && !Workspace.NativeComponentReplacement.TrySwap(document, existing, createdIds, out var swapUncertain))
             {
                 RollBackStaged(document, createdIds, out var rollbackFailed);
-                cleanupFailed = rollbackFailed;
+                cleanupFailed = rollbackFailed || swapUncertain;
                 return Failure(request.DesignId!, component.ComponentId,
                     ReadDocumentRevision(_revisions.GetRevision(document)),
                     cleanupFailed
@@ -247,7 +277,7 @@ internal sealed class RhinoWristwearCommandService
                     cleanupFailed
                         ? "Rhino could not remove the previous wristwear or the staged replacement. Inspect the " +
                           "document before any retry."
-                        : "Rhino could not remove the previous wristwear. The staged replacement was removed and " +
+                        : "Stable-ID regeneration refused (including changed part count). Staged output removed and " +
                           "the last valid geometry remains.");
             }
 
@@ -333,6 +363,12 @@ internal sealed class RhinoWristwearCommandService
             summaries.AsReadOnly(), errors.AsReadOnly(), warnings.AsReadOnly(), diagnostics.AsReadOnly(),
             instanceCount, geometry.MetalVolumeCubicMillimeters, geometry.VoidVolumeCubicMillimeters,
             RhinoWristwearGeometryEngine.EngineVersion);
+        }
+        finally
+        {
+            foreach (var mesh in ownedMeshes) mesh.Dispose();
+            foreach (var brep in ownedBreps) brep.Dispose();
+        }
     }
 
     /// <summary>
@@ -348,7 +384,9 @@ internal sealed class RhinoWristwearCommandService
         for (var index = 0; index < parts.Count; index++)
         {
             var part = parts[index];
-            if (part.Brep is null || !part.Brep.IsValid) return null;
+            if (part.Brep is null || !part.Brep.IsValid || !part.Brep.IsSolid) return null;
+            if (part.Brep.SolidOrientation == BrepSolidOrientation.Inward) part.Brep.Flip();
+            if (part.Brep.SolidOrientation != BrepSolidOrientation.Outward) return null;
             if (instanceCount > 1)
             {
                 // Label each repeated part so Rhino's object list is readable; the geometry is already placed.

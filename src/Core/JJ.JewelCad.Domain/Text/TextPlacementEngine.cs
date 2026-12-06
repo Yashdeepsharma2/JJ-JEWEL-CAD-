@@ -215,6 +215,9 @@ public static class TextPlacementEngine
             throw new DomainValidationException(
                 $"A cylinder radius must be at least {TextPlacement.MinimumRadiusMillimeters} mm.", nameof(radius));
 
+        if (!Guard.IsFiniteValue(centreAngleDegrees) || Math.Abs(centreAngleDegrees) > 360 ||
+            !Guard.IsFiniteValue(zOffset) || !Guard.IsFiniteValue(textCentreX))
+            throw new DomainValidationException("Cylinder angle/offset/centre must be finite and angle within ±360 degrees.");
         var centre = centreAngleDegrees * Math.PI / 180d;
         var vertices = new List<SettingMesh.Vertex>(letter.Mesh.Vertices.Count);
 
@@ -224,9 +227,14 @@ public static class TextPlacementEngine
             // band rather than on the cylinder's seam.
             var arcLength = vertex.X - textCentreX;
             var angle = centre + arcLength / radius;
-            var x = radius * Math.Cos(angle);
-            var y = radius * Math.Sin(angle);
-            vertices.Add(new SettingMesh.Vertex(x, y, vertex.Z + zOffset));
+            // x is arc length, y is axial height, z is radial relief. Ignoring local y collapses every
+            // glyph to a zero-volume strip; using local z as axial height loses its actual relief depth.
+            var radial = radius + vertex.Z;
+            if (!Guard.IsFiniteValue(radial) || radial <= 0d)
+                throw new DomainValidationException("Relief crosses the cylinder axis; increase radius or reduce depth.");
+            var x = radial * Math.Cos(angle);
+            var y = radial * Math.Sin(angle);
+            vertices.Add(new SettingMesh.Vertex(x, y, vertex.Y + zOffset));
         }
 
         return new LetterSolid(letter.Text, letter.CodePoint, new SettingMesh(vertices, letter.Mesh.TriangleIndices));

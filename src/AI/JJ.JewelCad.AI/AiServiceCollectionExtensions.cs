@@ -9,6 +9,7 @@ public static class AiServiceCollectionExtensions
     public static IServiceCollection AddJewelCadAi(this IServiceCollection services)
     {
         services.TryAddSingleton<IAiProviderService, AiPlanService>();
+        services.TryAddSingleton<JewelleryProposalService>();
         services.TryAddSingleton<IAiModelCatalog, AiModelCatalog>();
         services.TryAddSingleton<IAiConversationService, InMemoryAiConversationService>();
         return services;

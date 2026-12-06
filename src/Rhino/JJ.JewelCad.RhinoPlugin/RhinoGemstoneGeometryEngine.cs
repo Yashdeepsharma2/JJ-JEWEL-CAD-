@@ -219,7 +219,7 @@ internal static class RhinoGemstoneGeometryEngine
 }
 
 /// <summary>Everything the command service needs from one successful geometry build.</summary>
-internal sealed class GemstoneBuildResult
+internal sealed class GemstoneBuildResult : IDisposable
 {
     public GemstoneBuildResult(GemstoneDefinition definition, Brep brep, double volumeCubicMillimeters, int vertexCount, int faceCount)
     {
@@ -232,6 +232,7 @@ internal sealed class GemstoneBuildResult
 
     public GemstoneDefinition Definition { get; }
     public Brep Brep { get; }
+    public void Dispose() => Brep.Dispose();
     public double VolumeCubicMillimeters { get; }
     public int VertexCount { get; }
     public int FaceCount { get; }

@@ -1,0 +1,58 @@
+{
+  "environmentClockUtc": "2026-12-06T04:57:45.461805+00:00",
+  "note": "Environment clock captured verbatim, not used as product/date authority.",
+  "attempts": [
+    {
+      "command": [
+        "dotnet",
+        "--info"
+      ],
+      "status": "NOT STARTED",
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: 'dotnet'"
+    },
+    {
+      "command": [
+        "dotnet",
+        "build",
+        "JJ-JEWEL-CAD.sln"
+      ],
+      "status": "NOT STARTED",
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: 'dotnet'"
+    },
+    {
+      "command": [
+        "dotnet",
+        "test",
+        "tests/JJ.JewelCad.Domain.Tests/JJ.JewelCad.Domain.Tests.csproj"
+      ],
+      "status": "NOT STARTED",
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: 'dotnet'"
+    },
+    {
+      "command": [
+        "dotnet",
+        "test",
+        "tests/JJ.JewelCad.Application.Tests/JJ.JewelCad.Application.Tests.csproj"
+      ],
+      "status": "NOT STARTED",
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: 'dotnet'"
+    },
+    {
+      "command": [
+        "dotnet",
+        "build",
+        "src/Rhino/JJ.JewelCad.RhinoPlugin/JJ.JewelCad.RhinoPlugin.csproj"
+      ],
+      "status": "NOT STARTED",
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: 'dotnet'"
+    },
+    {
+      "command": [
+        "Rhino",
+        "/nosplash"
+      ],
+      "status": "NOT STARTED",
+      "error": "FileNotFoundError: [Errno 2] No such file or directory: 'Rhino'"
+    }
+  ]
+}

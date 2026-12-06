@@ -14,6 +14,7 @@ public static class SupabaseServiceCollectionExtensions
         services.TryAddSingleton<IUserAccessTokenProvider, SupabaseUserAccessTokenProvider>();
         services.TryAddSingleton<SupabaseRestClient>();
         services.TryAddSingleton<IDatabaseAccess, SupabasePostgrestClient>();
+        services.TryAddSingleton<IInventoryMovementService, SupabaseInventoryMovementService>();
         services.TryAddSingleton<ICustomerProfileService, SupabaseCustomerProfileService>();
         services.TryAddSingleton<IObjectStorage, SupabaseObjectStorage>();
         services.TryAddSingleton<IEdgeFunctionClient, SupabaseEdgeFunctionClient>();

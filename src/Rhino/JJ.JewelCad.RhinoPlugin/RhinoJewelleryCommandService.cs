@@ -43,6 +43,23 @@ internal sealed class RhinoJewelleryCommandService
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
     }
 
+    // Native dimension edits must not silently discard manual Rhino transforms or geometry edits.
+    internal bool TryReadNativeEdit(RhinoDoc document, RhinoObject item, out RhinoRingBandParameters? parameters, out string? error)
+    {
+        parameters = null;
+        error = "Only unchanged, editable managed ring-band solids are supported by the native dimension editor.";
+        if (!IsValidEditableSolid(item) || !TryReadParameters(item, out parameters, out error) || parameters is null) return false;
+        if (!TryGetDocumentPrecision(document, out var precision, out error)) return false;
+        using var expected = RhinoRingBandGeometryEngine.Create(ToDomainParameters(parameters), precision, out var validation);
+        if (expected is null || !validation.IsValid || !GeometryBase.GeometryEquals(expected, item.Geometry))
+        {
+            parameters = null;
+            error = "Geometry differs from its stored origin-based recipe. Manual edits/transforms cannot safely be regenerated here.";
+            return false;
+        }
+        return true;
+    }
+
     public RhinoJewelleryResult Execute(
         IpcEnvelope<RhinoToolRequest> envelope,
         RhinoDoc document,
@@ -137,6 +154,8 @@ internal sealed class RhinoJewelleryCommandService
                 documentRevision: currentRevision, geometryReferences: ToReferences(document, existing));
         }
 
+        if (!Workspace.NativeHostPreviewApproval.Review(document, new[] { newBrep }, "Ring band", parameterJson, cancellationToken, envelope.Deadline))
+            return Failure(envelope, request, "preview.cancelled_or_stale", "Geometry approval cancelled or document changed; nothing committed.", documentRevision: currentRevision);
         var attributes = CreateAttributes(request, parameterJson);
         var priorRevision = currentRevision;
         var priorSequence = _revisions.GetCurrentSequence();

@@ -1,3 +1,4 @@
+using JJ.JewelCad.RhinoPlugin.Workspace;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -54,6 +55,32 @@ internal sealed class RhinoGemstoneCommandService
     public RhinoGemstoneCommandService(DocumentRevisionTracker revisions) =>
         _revisions = revisions ?? throw new ArgumentNullException(nameof(revisions));
 
+    internal bool TryReadNativeStone(RhinoDoc document, RhinoObject item, out GemstoneDefinition? definition, out string? error)
+    {
+        definition = null;
+        error = "Select one unchanged editable managed gemstone.";
+        if (item.Attributes.GetUserString(ManagedMarkerKey) != "1" || item.Attributes.GetUserString(CategoryKey) != GemstoneCategory ||
+            !IsValidEditableSolid(item) || !Guid.TryParse(item.Attributes.GetUserString(ComponentIdKey), out var component)) return false;
+        if (!TryReadParameters(item, out var parameters, out error) || parameters is null) return false;
+        if (!TryGetDocumentPrecision(document, out var precision, out error)) return false;
+        using var expected = RhinoGemstoneGeometryEngine.Create(parameters, document.ModelAbsoluteTolerance, out var validation);
+        if (expected is null || !validation.IsValid) { error = "Stored gemstone recipe did not regenerate safely."; return false; }
+        var scale = Length.MillimetersPer(precision.DisplayUnit);
+        if (scale != 1d) expected.Brep.Transform(Transform.Scale(Point3d.Origin, 1d / scale));
+        if (!ManagedGemstonePose.TryRead(item.Attributes, out var pose) || !ManagedGemstonePose.Apply(expected.Brep, document, pose))
+        { error = "Stored gemstone placement is invalid."; return false; }
+        if (!GeometryBase.GeometryEquals(expected.Brep, item.Geometry))
+        { error = "Stone was transformed or manually modified. This origin-based setting tool refuses it rather than misplacing metal."; return false; }
+        definition = expected.Definition with { Id = component.ToString("D") };
+        return true;
+    }
+
+    internal bool TryReadNativeParameters(RhinoDoc document, RhinoObject item, out RhinoGemstoneDefinitionParameters? parameters, out string? error)
+    {
+        parameters = null;
+        return TryReadNativeStone(document, item, out _, out error) && TryReadParameters(item, out parameters, out error);
+    }
+
     public RhinoGemstoneResult Execute(
         IpcEnvelope<RhinoToolRequest> envelope,
         RhinoDoc document,
@@ -81,6 +108,8 @@ internal sealed class RhinoGemstoneCommandService
         if (request.Operation == RhinoGemstoneOperationKind.InspectGemstone)
             return Inspect(envelope, request, document, currentRevision, existing);
 
+        if (request.Operation == RhinoGemstoneOperationKind.RegenerateGemstone && ManagedGemstonePose.HasSettingDependencies(document, request.ComponentId!))
+            return Failure(envelope, request, "gemstone.dependencies.require_assembly_edit", "Linked settings exist. Use an assembly-aware edit; individual stone regeneration was refused.", documentRevision: currentRevision);
         var approvalId = request.ApprovalId!;
         var fingerprint = CreateFingerprint(envelope, request, documentId);
         if (_completedApprovals.TryGetValue(approvalId, out var completed))
@@ -137,8 +166,26 @@ internal sealed class RhinoGemstoneCommandService
                 documentRevision: currentRevision, geometryReferences: ToReferences(document, existing));
         }
 
+        if (existing.Length == 1)
+        {
+            if (!ManagedGemstonePose.TryRead(existing[0].Attributes, out var pose) || !ManagedGemstonePose.Apply(build.Brep, document, pose))
+                return Failure(envelope, request, "gemstone.placement.invalid", "Stored placement is invalid; existing geometry remains untouched.", documentRevision: currentRevision);
+        }
+        if (!NativeHostPreviewApproval.Review(document, new[] { build.Brep }, "Gemstone", parameterJson, cancellationToken, envelope.Deadline))
+            return Failure(envelope, request, "preview.cancelled_or_stale", "Geometry approval cancelled or document changed; nothing committed.", documentRevision: currentRevision);
         var caratEstimate = EstimateCaratWeight(request.GemstoneParameters!, build.VolumeCubicMillimeters);
         var attributes = CreateAttributes(request, parameterJson, build.VolumeCubicMillimeters);
+        if (existing.Length == 1)
+        {
+            var preserved = existing[0].Attributes.Duplicate();
+            foreach (var key in attributes.GetUserStrings().AllKeys)
+                if (key is not null) preserved.SetUserString(key, attributes.GetUserString(key));
+            preserved.Name = attributes.Name;
+            attributes.Dispose();
+            attributes = preserved; // Keep layer, material and unrelated user metadata during regeneration.
+        }
+        if (existing.Length == 1 && existing[0].Attributes.GetUserString(ManagedGemstonePose.Key) is string poseJson)
+            attributes.SetUserString(ManagedGemstonePose.Key, poseJson);
 
         var priorRevision = currentRevision;
         var priorSequence = _revisions.GetCurrentSequence();

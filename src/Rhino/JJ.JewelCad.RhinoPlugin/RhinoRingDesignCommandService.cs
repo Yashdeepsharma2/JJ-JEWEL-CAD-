@@ -138,6 +138,8 @@ internal sealed class RhinoRingDesignCommandService
                 documentRevision: currentRevision, geometryReferences: ToReferences(document, existing));
         }
 
+        if (!Workspace.NativeHostPreviewApproval.Review(document, new[] { newBrep }, "Advanced ring", parameterJson, cancellationToken, envelope.Deadline))
+            return Failure(envelope, request, "preview.cancelled_or_stale", "Geometry approval cancelled or document changed; nothing committed.", documentRevision: currentRevision);
         var attributes = CreateAttributes(request, parameterJson);
         var priorRevision = currentRevision;
         var priorSequence = _revisions.GetCurrentSequence();

@@ -1,0 +1,874 @@
+<?xml version='1.0' encoding='utf-8'?>
+<RhinoUI major_ver="5" minor_ver="0" guid="c641f72b-45b6-5c27-809d-05da8c981727" localize="False" default_language_id="1033" dpi_scale="100">
+  <extend_rhino_menus />
+  <menus>
+    <menu guid="0bf3f7ac-36c0-5b57-9e6f-6ef98d88511f">
+      <text>
+        <locale_1033>JJ-JEWEL-CAD</locale_1033>
+      </text>
+      <menu guid="d452528d-c9aa-5aae-9ab4-4e0d67aa098b">
+        <text>
+          <locale_1033>Workspace</locale_1033>
+        </text>
+        <menu_item guid="31799137-a997-507f-98a1-810cc0d691e4">
+          <text>
+            <locale_1033>Smart Component Library</locale_1033>
+          </text>
+          <macro_id>63c6a7d6-d3a5-51fc-8a3e-4dc026d90a46</macro_id>
+        </menu_item>
+        <menu_item guid="486fc1cf-d496-5313-a7f8-b2bb81001e24">
+          <text>
+            <locale_1033>Open Integrated Panels</locale_1033>
+          </text>
+          <macro_id>159bb1de-4585-59ed-9b7d-b20f356095e3</macro_id>
+        </menu_item>
+        <menu_item guid="ae5b7055-a321-55fe-a33b-0e2022f8bd43">
+          <text>
+            <locale_1033>AI Workshop</locale_1033>
+          </text>
+          <macro_id>c554116b-fd7d-5bfb-8f95-a6deb2c286a5</macro_id>
+        </menu_item>
+        <menu_item guid="e2098c9a-7932-54c2-89c2-dcf423883715">
+          <text>
+            <locale_1033>Jewellery Properties</locale_1033>
+          </text>
+          <macro_id>17a0f988-9331-5ac5-917f-4b2919418dd0</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="69fb5f03-bd06-5431-b67c-0be11cefba7a">
+        <text>
+          <locale_1033>Ring / Shank</locale_1033>
+        </text>
+        <menu_item guid="55a73967-e936-567b-98a9-35362de43d40">
+          <text>
+            <locale_1033>Flat Shank</locale_1033>
+          </text>
+          <macro_id>06d78b23-3c5f-5be6-904f-525b802cfa81</macro_id>
+        </menu_item>
+        <menu_item guid="c5e272fe-ab44-536d-93e1-26977a300754">
+          <text>
+            <locale_1033>Rounded Shank</locale_1033>
+          </text>
+          <macro_id>fa9b7e02-ce92-5fd3-93de-fdb3cbb72b85</macro_id>
+        </menu_item>
+        <menu_item guid="49931b74-c563-5d07-898a-ff3df95bf69b">
+          <text>
+            <locale_1033>Tapered-Profile Band</locale_1033>
+          </text>
+          <macro_id>ecf8cae4-e276-5257-99cf-023b350d53cc</macro_id>
+        </menu_item>
+        <menu_item guid="094913d6-efff-5a71-88aa-048cd59b624d">
+          <text>
+            <locale_1033>Edit Ring Dimensions</locale_1033>
+          </text>
+          <macro_id>7ae7099b-5942-5c32-8398-6372d08287b2</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="805d5572-b995-51e4-ad92-22c8c1cf0849">
+        <text>
+          <locale_1033>Gemstone</locale_1033>
+        </text>
+        <menu_item guid="9b1f1dae-9360-5194-ab8b-95bd466978cd">
+          <text>
+            <locale_1033>Create Gemstone</locale_1033>
+          </text>
+          <macro_id>2a2682cc-bb15-5ec2-af84-b06fd313a634</macro_id>
+        </menu_item>
+        <menu_item guid="ac59517f-af43-5ac7-b7cf-a01464322163">
+          <text>
+            <locale_1033>Edit Gemstone Dimensions</locale_1033>
+          </text>
+          <macro_id>950ac6f7-ac09-56ba-a43c-c68feca7396f</macro_id>
+        </menu_item>
+        <menu_item guid="262c8645-1b03-546c-b7fd-27e54256a547">
+          <text>
+            <locale_1033>Place / Orient Gemstone</locale_1033>
+          </text>
+          <macro_id>066756a7-e853-5d90-964d-697da0e0c8d8</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="68b03c68-01bd-564f-8fc5-5144f8e56d32">
+        <text>
+          <locale_1033>Setting / Prongs</locale_1033>
+        </text>
+        <menu_item guid="c074f77f-fd45-542f-9b4b-8ab5fbb8ffb7">
+          <text>
+            <locale_1033>Prong Setting for Selected Stone</locale_1033>
+          </text>
+          <macro_id>c77043b6-0a1c-573a-8667-9e87806396cb</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="b3d99bcb-1d02-568f-8b8c-937ccb017fc6">
+        <text>
+          <locale_1033>Earrings</locale_1033>
+        </text>
+        <menu_item guid="3ad7cc64-133c-5730-a947-1bc1c4178b2e">
+          <text>
+            <locale_1033>Single Stud</locale_1033>
+          </text>
+          <macro_id>3542aa5b-aace-540a-9864-08dc781815cd</macro_id>
+        </menu_item>
+        <menu_item guid="8b3000b7-9cbd-5aa8-9974-806fd0bc125b">
+          <text>
+            <locale_1033>Single Drop Earring</locale_1033>
+          </text>
+          <macro_id>e72bcfd3-5d82-5db5-8991-3c1010bc8681</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="a4cc6d2e-ea50-59cf-9df7-ac48ec5f1ec9">
+        <text>
+          <locale_1033>Pendants</locale_1033>
+        </text>
+        <menu_item guid="fecc2538-9351-5f95-8aba-9dd7c4be048a">
+          <text>
+            <locale_1033>Geometric Pendant</locale_1033>
+          </text>
+          <macro_id>a5e6073c-e075-59d9-ae60-362dbdea02e1</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="dcdeba6e-ece0-5187-8851-07b7ba381167">
+        <text>
+          <locale_1033>Necklace</locale_1033>
+        </text>
+        <menu_item guid="9dcc3498-beff-59f2-9645-67a2008a63b2">
+          <text>
+            <locale_1033>Cable Necklace (no clasp)</locale_1033>
+          </text>
+          <macro_id>072fe9b7-05e1-51e3-9e39-25475068a8b4</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="1276de65-c37f-5c96-830d-bca8d92a9ac1">
+        <text>
+          <locale_1033>Ring / Assembly</locale_1033>
+        </text>
+        <menu_item guid="0748fde0-ffe6-5cb9-90a3-fae8dc377fd5">
+          <text>
+            <locale_1033>Connected Ring</locale_1033>
+          </text>
+          <macro_id>8d1c7936-9d60-509d-a03e-436c63923f1b</macro_id>
+        </menu_item>
+        <menu_item guid="ca84643d-bcea-535c-8b8e-e3b8783199ff">
+          <text>
+            <locale_1033>Scoped Assembly Edit</locale_1033>
+          </text>
+          <macro_id>e984e10f-9064-5160-8cc2-12f37435f0ed</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="195a8d94-fda0-5c7b-bb24-c73a6c525fa5">
+        <text>
+          <locale_1033>Wristwear</locale_1033>
+        </text>
+        <menu_item guid="4967e07d-1267-57d9-97f4-a3a2c8cc49c3">
+          <text>
+            <locale_1033>Link Bracelet (no clasp)</locale_1033>
+          </text>
+          <macro_id>814dfe21-b3dc-5f50-8100-6c1234090510</macro_id>
+        </menu_item>
+        <menu_item guid="d7260989-d70d-575c-91f5-909116dae95a">
+          <text>
+            <locale_1033>Closed Bangle</locale_1033>
+          </text>
+          <macro_id>0808b8e8-ce5b-5a7a-afaa-c6ed29ec1d35</macro_id>
+        </menu_item>
+        <menu_item guid="71706cec-fcc6-55dc-8045-06ad678c051c">
+          <text>
+            <locale_1033>Solid Kada</locale_1033>
+          </text>
+          <macro_id>2c42a917-d834-5b55-9d06-6fd5224155e6</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="383c4447-2bbe-51e0-a394-ba5553053866">
+        <text>
+          <locale_1033>Finishing / Variants</locale_1033>
+        </text>
+        <menu_item guid="59150a36-23c8-5804-b64d-c63ec3f292d7">
+          <text>
+            <locale_1033>Choose Jewellery Variant</locale_1033>
+          </text>
+          <macro_id>c675d3ff-769f-59e6-97b5-5ee822e284b3</macro_id>
+        </menu_item>
+        <menu_item guid="f6140ee7-078b-5563-ad74-f1ca482c64b0">
+          <text>
+            <locale_1033>Planar Emboss</locale_1033>
+          </text>
+          <macro_id>8280f312-30a1-5e00-b308-662d4090973e</macro_id>
+        </menu_item>
+        <menu_item guid="1f3e2d16-33db-5269-8f97-a5fbc93f8caf">
+          <text>
+            <locale_1033>Nameplate</locale_1033>
+          </text>
+          <macro_id>06c3e13c-294d-5fee-9157-e5562aa61bd4</macro_id>
+        </menu_item>
+        <menu_item guid="270231cf-0176-5398-8a2f-8d2f6aa05909">
+          <text>
+            <locale_1033>Solid Lettering</locale_1033>
+          </text>
+          <macro_id>ed3ccdb0-bacb-5a0c-9c45-e2f9a7c237e9</macro_id>
+        </menu_item>
+        <menu_item guid="6bb4e586-b29f-57c9-a81c-dfbb5f657438">
+          <text>
+            <locale_1033>Planar Engraving</locale_1033>
+          </text>
+          <macro_id>8da31949-0836-52ff-9249-e645c7fe3ee3</macro_id>
+        </menu_item>
+        <menu_item guid="19e02100-71ff-561e-bf98-6d77c1b5bbdb">
+          <text>
+            <locale_1033>Pattern Selected Solid</locale_1033>
+          </text>
+          <macro_id>97f52346-0f50-5a1b-9cfe-06a0842c3d14</macro_id>
+        </menu_item>
+        <menu_item guid="744815d2-35ee-559f-a415-db0970d2379c">
+          <text>
+            <locale_1033>Connector / Finding</locale_1033>
+          </text>
+          <macro_id>09a49455-5721-5886-b50b-0c73fd45a56e</macro_id>
+        </menu_item>
+        <menu_item guid="f0d6628f-c4de-50cd-ba5c-6d64ea0990ab">
+          <text>
+            <locale_1033>Actual Material Assignment</locale_1033>
+          </text>
+          <macro_id>9217217b-48d6-5909-af9b-99f8a9f73f1b</macro_id>
+        </menu_item>
+        <menu_item guid="a535870d-fc39-5e6e-9655-5f0e9d925e10">
+          <text>
+            <locale_1033>Single Hoop</locale_1033>
+          </text>
+          <macro_id>c83a11c2-6a98-5b63-9541-a05b746def6a</macro_id>
+        </menu_item>
+        <menu_item guid="60f69e67-a9cb-5d4e-bfda-77c5ee591983">
+          <text>
+            <locale_1033>Single Dangle</locale_1033>
+          </text>
+          <macro_id>45baf495-35d5-5157-af3e-7d92d5a4ef11</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="f9dc217e-bf74-5286-a2ac-30b7c9e74328">
+        <text>
+          <locale_1033>Setting / Bezels</locale_1033>
+        </text>
+        <menu_item guid="cf17f306-06ef-5864-940c-2a6800fdd74e">
+          <text>
+            <locale_1033>Full Bezel for Selected Stone</locale_1033>
+          </text>
+          <macro_id>e6d794e0-7cfc-5706-b05e-4f5218c873d9</macro_id>
+        </menu_item>
+      </menu>
+    </menu>
+  </menus>
+  <tool_bar_groups>
+    <tool_bar_group guid="1b6fdb45-576b-52ee-a4a5-f23aaaf0a918" hide_single_tab="True" single_file="True" active_tool_bar_group="cfdbcf2c-85f6-5e7f-a1e4-5deb10f69407">
+      <text>
+        <locale_1033>JJ-JEWEL-CAD</locale_1033>
+      </text>
+      <tool_bar_group_item guid="cfdbcf2c-85f6-5e7f-a1e4-5deb10f69407" major_version="1" minor_version="1">
+        <text>
+          <locale_1033>Jewellery Tools</locale_1033>
+        </text>
+        <tool_bar_id>c55e2796-dc8e-5755-a295-b3d29c17a22e</tool_bar_id>
+      </tool_bar_group_item>
+    </tool_bar_group>
+  </tool_bar_groups>
+  <tool_bars>
+    <tool_bar guid="c55e2796-dc8e-5755-a295-b3d29c17a22e" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <text>
+        <locale_1033>JJ Jewellery Tools</locale_1033>
+      </text>
+      <tool_bar_item guid="27de4939-8551-599a-b0fd-cba48e60cd34">
+        <text>
+          <locale_1033>Smart Component Library</locale_1033>
+        </text>
+        <left_macro_id>63c6a7d6-d3a5-51fc-8a3e-4dc026d90a46</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="8f54c058-2bdc-504b-ae63-540ce2d608aa">
+        <text>
+          <locale_1033>Open Integrated Panels</locale_1033>
+        </text>
+        <left_macro_id>159bb1de-4585-59ed-9b7d-b20f356095e3</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="6b61223f-7e78-546b-aacb-ad25e210f97a">
+        <text>
+          <locale_1033>AI Workshop</locale_1033>
+        </text>
+        <left_macro_id>c554116b-fd7d-5bfb-8f95-a6deb2c286a5</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="379c8ba2-1352-59db-b858-5bc1c23d651d">
+        <text>
+          <locale_1033>Jewellery Properties</locale_1033>
+        </text>
+        <left_macro_id>17a0f988-9331-5ac5-917f-4b2919418dd0</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="614a8d56-5c7a-59ae-9d03-629d73e27143">
+        <text>
+          <locale_1033>Flat Shank</locale_1033>
+        </text>
+        <left_macro_id>06d78b23-3c5f-5be6-904f-525b802cfa81</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="9822af48-9d4d-5043-ad0f-6c8645677ee5">
+        <text>
+          <locale_1033>Rounded Shank</locale_1033>
+        </text>
+        <left_macro_id>fa9b7e02-ce92-5fd3-93de-fdb3cbb72b85</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="d4e4f113-7f3a-5ac5-bece-a83780a11536">
+        <text>
+          <locale_1033>Tapered-Profile Band</locale_1033>
+        </text>
+        <left_macro_id>ecf8cae4-e276-5257-99cf-023b350d53cc</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="988a8ad8-d144-510c-94f6-d24ebd578428">
+        <text>
+          <locale_1033>Edit Ring Dimensions</locale_1033>
+        </text>
+        <left_macro_id>7ae7099b-5942-5c32-8398-6372d08287b2</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="b7226d88-075a-5e44-8cd1-8bc386c4886c">
+        <text>
+          <locale_1033>Create Gemstone</locale_1033>
+        </text>
+        <left_macro_id>2a2682cc-bb15-5ec2-af84-b06fd313a634</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="60188cc2-0fc8-5fd6-b4a3-0915c73dff05">
+        <text>
+          <locale_1033>Edit Gemstone Dimensions</locale_1033>
+        </text>
+        <left_macro_id>950ac6f7-ac09-56ba-a43c-c68feca7396f</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="95410ee3-fa51-578c-b3c4-ce5eb4d27703">
+        <text>
+          <locale_1033>Place / Orient Gemstone</locale_1033>
+        </text>
+        <left_macro_id>066756a7-e853-5d90-964d-697da0e0c8d8</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="e7256146-ddd7-59ce-8b14-505a62e1f829">
+        <text>
+          <locale_1033>Prong Setting for Selected Stone</locale_1033>
+        </text>
+        <left_macro_id>c77043b6-0a1c-573a-8667-9e87806396cb</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="7436cf36-8fd7-5192-853f-fe65da02242d">
+        <text>
+          <locale_1033>Single Stud</locale_1033>
+        </text>
+        <left_macro_id>3542aa5b-aace-540a-9864-08dc781815cd</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="9c714761-ae72-57ac-b4b8-b8b05e3b062f">
+        <text>
+          <locale_1033>Single Drop Earring</locale_1033>
+        </text>
+        <left_macro_id>e72bcfd3-5d82-5db5-8991-3c1010bc8681</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="7ed619ff-d0b6-5627-9c8e-0092f0a4ff72">
+        <text>
+          <locale_1033>Geometric Pendant</locale_1033>
+        </text>
+        <left_macro_id>a5e6073c-e075-59d9-ae60-362dbdea02e1</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="be79baf3-1a18-56e8-a21a-ee86b8ef56ff">
+        <text>
+          <locale_1033>Cable Necklace (no clasp)</locale_1033>
+        </text>
+        <left_macro_id>072fe9b7-05e1-51e3-9e39-25475068a8b4</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="2e26268c-befa-525e-8ee5-e9cc1b5b13c3">
+        <text>
+          <locale_1033>Connected Ring</locale_1033>
+        </text>
+        <left_macro_id>8d1c7936-9d60-509d-a03e-436c63923f1b</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="419b4a8a-c668-51eb-ae85-2474c33c5cd5">
+        <text>
+          <locale_1033>Scoped Assembly Edit</locale_1033>
+        </text>
+        <left_macro_id>e984e10f-9064-5160-8cc2-12f37435f0ed</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="5d106977-0760-5353-8b9a-6179a85e0afe">
+        <text>
+          <locale_1033>Link Bracelet (no clasp)</locale_1033>
+        </text>
+        <left_macro_id>814dfe21-b3dc-5f50-8100-6c1234090510</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="1af9d8d9-2b1b-5250-8f07-fc00663fe103">
+        <text>
+          <locale_1033>Closed Bangle</locale_1033>
+        </text>
+        <left_macro_id>0808b8e8-ce5b-5a7a-afaa-c6ed29ec1d35</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="93d08242-f0e4-52a7-adb0-3c2c522eca87">
+        <text>
+          <locale_1033>Solid Kada</locale_1033>
+        </text>
+        <left_macro_id>2c42a917-d834-5b55-9d06-6fd5224155e6</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="5f09470d-b0bc-54d9-8c36-9d2b9179ab3e">
+        <text>
+          <locale_1033>Choose Jewellery Variant</locale_1033>
+        </text>
+        <left_macro_id>c675d3ff-769f-59e6-97b5-5ee822e284b3</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="376c260b-fa0b-5078-a78f-9ec2678b87f5">
+        <text>
+          <locale_1033>Planar Emboss</locale_1033>
+        </text>
+        <left_macro_id>8280f312-30a1-5e00-b308-662d4090973e</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="370a35f2-3847-5916-a1d7-3d4cc8a87e97">
+        <text>
+          <locale_1033>Nameplate</locale_1033>
+        </text>
+        <left_macro_id>06c3e13c-294d-5fee-9157-e5562aa61bd4</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="e5767388-c664-5b58-af77-b8ad390c8411">
+        <text>
+          <locale_1033>Solid Lettering</locale_1033>
+        </text>
+        <left_macro_id>ed3ccdb0-bacb-5a0c-9c45-e2f9a7c237e9</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="b5a6e7e5-a4f7-5086-903b-050255db966c">
+        <text>
+          <locale_1033>Planar Engraving</locale_1033>
+        </text>
+        <left_macro_id>8da31949-0836-52ff-9249-e645c7fe3ee3</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="7e2ef2d2-d00b-5123-9f0f-8019f852ee20">
+        <text>
+          <locale_1033>Pattern Selected Solid</locale_1033>
+        </text>
+        <left_macro_id>97f52346-0f50-5a1b-9cfe-06a0842c3d14</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="748f2c72-2a4a-5f67-8bab-71ff9142f3fc">
+        <text>
+          <locale_1033>Connector / Finding</locale_1033>
+        </text>
+        <left_macro_id>09a49455-5721-5886-b50b-0c73fd45a56e</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="aecfbebc-13b8-5e44-a376-716de2519e19">
+        <text>
+          <locale_1033>Actual Material Assignment</locale_1033>
+        </text>
+        <left_macro_id>9217217b-48d6-5909-af9b-99f8a9f73f1b</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="9e0dd30a-6e2f-543d-a990-4b4a20e01593">
+        <text>
+          <locale_1033>Single Hoop</locale_1033>
+        </text>
+        <left_macro_id>c83a11c2-6a98-5b63-9541-a05b746def6a</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="a33bdc3c-94bb-50da-8068-6f062150c92e">
+        <text>
+          <locale_1033>Single Dangle</locale_1033>
+        </text>
+        <left_macro_id>45baf495-35d5-5157-af3e-7d92d5a4ef11</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="6f7865da-b811-58ec-85fa-0bad48367977">
+        <text>
+          <locale_1033>Full Bezel for Selected Stone</locale_1033>
+        </text>
+        <left_macro_id>e6d794e0-7cfc-5706-b05e-4f5218c873d9</left_macro_id>
+      </tool_bar_item>
+    </tool_bar>
+  </tool_bars>
+  <macros>
+    <macro_item guid="63c6a7d6-d3a5-51fc-8a3e-4dc026d90a46" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Smart Component Library — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Smart Component Library — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Smart Component Library — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJSMARTLIBRARY</script>
+    </macro_item>
+    <macro_item guid="159bb1de-4585-59ed-9b7d-b20f356095e3" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Open Integrated Panels — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Open Integrated Panels — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Open Integrated Panels — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJWORKSPACE</script>
+    </macro_item>
+    <macro_item guid="c554116b-fd7d-5bfb-8f95-a6deb2c286a5" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>AI Workshop — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>AI Workshop — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>AI Workshop — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJAIWORKSHOP</script>
+    </macro_item>
+    <macro_item guid="17a0f988-9331-5ac5-917f-4b2919418dd0" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Jewellery Properties — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Jewellery Properties — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Jewellery Properties — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJPROPERTIES</script>
+    </macro_item>
+    <macro_item guid="06d78b23-3c5f-5be6-904f-525b802cfa81" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Flat Shank — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Flat Shank — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Flat Shank — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJFLATSHANK</script>
+    </macro_item>
+    <macro_item guid="fa9b7e02-ce92-5fd3-93de-fdb3cbb72b85" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Rounded Shank — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Rounded Shank — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Rounded Shank — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJROUNDEDSHANK</script>
+    </macro_item>
+    <macro_item guid="ecf8cae4-e276-5257-99cf-023b350d53cc" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Tapered-Profile Band — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Tapered-Profile Band — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Tapered-Profile Band — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJTAPEREDPROFILE</script>
+    </macro_item>
+    <macro_item guid="7ae7099b-5942-5c32-8398-6372d08287b2" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Edit Ring Dimensions — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Edit Ring Dimensions — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Edit Ring Dimensions — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJEDITRING</script>
+    </macro_item>
+    <macro_item guid="2a2682cc-bb15-5ec2-af84-b06fd313a634" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Create Gemstone — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Create Gemstone — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Create Gemstone — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJGEMSTONE</script>
+    </macro_item>
+    <macro_item guid="950ac6f7-ac09-56ba-a43c-c68feca7396f" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Edit Gemstone Dimensions — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Edit Gemstone Dimensions — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Edit Gemstone Dimensions — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJEDITGEMSTONE</script>
+    </macro_item>
+    <macro_item guid="066756a7-e853-5d90-964d-697da0e0c8d8" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Place / Orient Gemstone — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Place / Orient Gemstone — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Place / Orient Gemstone — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJPLACEGEMSTONE</script>
+    </macro_item>
+    <macro_item guid="c77043b6-0a1c-573a-8667-9e87806396cb" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Prong Setting for Selected Stone — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Prong Setting for Selected Stone — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Prong Setting for Selected Stone — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJPRONGSETTING</script>
+    </macro_item>
+    <macro_item guid="3542aa5b-aace-540a-9864-08dc781815cd" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Single Stud — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Single Stud — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Single Stud — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJSTUD</script>
+    </macro_item>
+    <macro_item guid="e72bcfd3-5d82-5db5-8991-3c1010bc8681" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Single Drop Earring — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Single Drop Earring — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Single Drop Earring — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJDROPEARRING</script>
+    </macro_item>
+    <macro_item guid="a5e6073c-e075-59d9-ae60-362dbdea02e1" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Geometric Pendant — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Geometric Pendant — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Geometric Pendant — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJGEOMETRICPENDANT</script>
+    </macro_item>
+    <macro_item guid="072fe9b7-05e1-51e3-9e39-25475068a8b4" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Cable Necklace (no clasp) — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Cable Necklace (no clasp) — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Cable Necklace (no clasp) — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJCABLENECKLACE</script>
+    </macro_item>
+    <macro_item guid="8d1c7936-9d60-509d-a03e-436c63923f1b" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Connected Ring — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Connected Ring — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Connected Ring — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJCONNECTEDRING</script>
+    </macro_item>
+    <macro_item guid="e984e10f-9064-5160-8cc2-12f37435f0ed" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Scoped Assembly Edit — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Scoped Assembly Edit — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Scoped Assembly Edit — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJEDITASSEMBLY</script>
+    </macro_item>
+    <macro_item guid="814dfe21-b3dc-5f50-8100-6c1234090510" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Link Bracelet (no clasp) — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Link Bracelet (no clasp) — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Link Bracelet (no clasp) — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJLINKBRACELET</script>
+    </macro_item>
+    <macro_item guid="0808b8e8-ce5b-5a7a-afaa-c6ed29ec1d35" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Closed Bangle — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Closed Bangle — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Closed Bangle — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJBANGLE</script>
+    </macro_item>
+    <macro_item guid="2c42a917-d834-5b55-9d06-6fd5224155e6" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Solid Kada — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Solid Kada — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Solid Kada — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJSOLIDKADA</script>
+    </macro_item>
+    <macro_item guid="c675d3ff-769f-59e6-97b5-5ee822e284b3" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Choose Jewellery Variant — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Choose Jewellery Variant — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Choose Jewellery Variant — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJJEWELLERYVARIANT</script>
+    </macro_item>
+    <macro_item guid="8280f312-30a1-5e00-b308-662d4090973e" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Planar Emboss — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Planar Emboss — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Planar Emboss — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJEMBOSS</script>
+    </macro_item>
+    <macro_item guid="06c3e13c-294d-5fee-9157-e5562aa61bd4" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Nameplate — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Nameplate — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Nameplate — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJNAMEPLATE</script>
+    </macro_item>
+    <macro_item guid="ed3ccdb0-bacb-5a0c-9c45-e2f9a7c237e9" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Solid Lettering — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Solid Lettering — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Solid Lettering — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJSOLIDTEXT</script>
+    </macro_item>
+    <macro_item guid="8da31949-0836-52ff-9249-e645c7fe3ee3" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Planar Engraving — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Planar Engraving — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Planar Engraving — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJENGRAVE</script>
+    </macro_item>
+    <macro_item guid="97f52346-0f50-5a1b-9cfe-06a0842c3d14" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Pattern Selected Solid — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Pattern Selected Solid — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Pattern Selected Solid — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJPATTERN</script>
+    </macro_item>
+    <macro_item guid="09a49455-5721-5886-b50b-0c73fd45a56e" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Connector / Finding — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Connector / Finding — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Connector / Finding — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJCONNECTOR</script>
+    </macro_item>
+    <macro_item guid="9217217b-48d6-5909-af9b-99f8a9f73f1b" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Actual Material Assignment — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Actual Material Assignment — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Actual Material Assignment — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJASSIGNMATERIAL</script>
+    </macro_item>
+    <macro_item guid="c83a11c2-6a98-5b63-9541-a05b746def6a" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Single Hoop — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Single Hoop — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Single Hoop — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJHOOP</script>
+    </macro_item>
+    <macro_item guid="45baf495-35d5-5157-af3e-7d92d5a4ef11" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Single Dangle — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Single Dangle — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Single Dangle — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJDANGLE</script>
+    </macro_item>
+    <macro_item guid="e6d794e0-7cfc-5706-b05e-4f5218c873d9" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Full Bezel for Selected Stone — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Full Bezel for Selected Stone — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Full Bezel for Selected Stone — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJBEZELSETTING</script>
+    </macro_item>
+  </macros>
+  <icons>
+    <icon guid="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <light>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+          <circle cx="16" cy="19" r="9" fill="none" stroke="#72521c" stroke-width="3" />
+          <path d="M11 8 L16 2 L21 8 L16 12 Z" fill="none" stroke="#72521c" stroke-width="2" />
+        </svg>
+      </light>
+      <dark>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+          <circle cx="16" cy="19" r="9" fill="none" stroke="#ebc780" stroke-width="3" />
+          <path d="M11 8 L16 2 L21 8 L16 12 Z" fill="none" stroke="#ebc780" stroke-width="2" />
+        </svg>
+      </dark>
+    </icon>
+  </icons>
+  <bitmaps />
+  <scripts />
+</RhinoUI>

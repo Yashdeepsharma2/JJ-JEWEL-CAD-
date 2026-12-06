@@ -703,7 +703,11 @@ public sealed class ComponentGeometryResolver
 
     public ComponentResolution Resolve(string componentId, int version)
     {
+        if (string.IsNullOrWhiteSpace(componentId) || version < 1)
+            return new ComponentResolution(null, false, false, "A canonical component ID and positive exact version are required.");
         var component = _resolve(componentId, version);
+        if (component is not null && (component.Metadata.ComponentId != componentId || component.Metadata.Version != version))
+            return new ComponentResolution(null, false, false, "Resolver returned a different identity/version; substitution refused.");
         return component is null
             ? new ComponentResolution(null, false, false, $"Component '{componentId}' version {version} is not available.")
             : new ComponentResolution(component, true, false, null);
@@ -716,7 +720,9 @@ public sealed class ComponentGeometryResolver
         if (choices.Length == 0)
             throw new DomainValidationException(
                 $"Parameter '{definition.Name}' is a choice with no allowed values.", definition.Name);
-        var index = (int)Math.Round(raw);
+        if (double.IsNaN(raw) || double.IsInfinity(raw) || raw != Math.Truncate(raw) || raw < 0 || raw > int.MaxValue)
+            throw new DomainValidationException("Choice wire values must be finite nonnegative integer indices; no rounding.", definition.Name);
+        var index = (int)raw;
         if (index < 0 || index >= choices.Length)
             throw new DomainValidationException(
                 $"Parameter '{definition.Name}' received choice index {index}, but only {choices.Length} " +
@@ -727,6 +733,17 @@ public sealed class ComponentGeometryResolver
     public SettingMesh BuildAt(JewelleryComponentDefinition component,
         IReadOnlyDictionary<string, double> parameters)
     {
+        if (component is null || parameters is null) throw new DomainValidationException("Component and numeric parameters required.");
+        foreach (var value in parameters)
+        {
+            var field = component.Parameters.FirstOrDefault(p => p.Name == value.Key)
+                ?? throw new DomainValidationException("Unknown component wire parameter.", value.Key);
+            if (double.IsNaN(value.Value) || double.IsInfinity(value.Value))
+                throw new DomainValidationException("Finite component wire parameter required.", value.Key);
+            if (field.Kind == ParametricParameterKind.Boolean && value.Value != 0 && value.Value != 1)
+                throw new DomainValidationException("Boolean wire parameter must be exactly 0 or 1.", value.Key);
+            if (field.Kind == ParametricParameterKind.Choice) _ = ChoiceAt(field, value.Value);
+        }
         if (_buildAt is not null) return _buildAt(component, parameters);
 
         // A wire payload carries doubles; the component's schema carries typed values. Converting through the schema

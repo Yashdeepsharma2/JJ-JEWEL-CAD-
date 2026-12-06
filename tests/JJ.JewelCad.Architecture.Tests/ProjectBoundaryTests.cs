@@ -32,6 +32,16 @@ public sealed class ProjectBoundaryTests
     }
 
     [Fact]
+    public void NativeAiBridgeDoesNotPullNet10CompanionOrNonCoreServicesIntoRhino()
+    {
+        const string bridge = "src/AI/JJ.JewelCad.AI.RhinoBridge/JJ.JewelCad.AI.RhinoBridge.csproj";
+        Assert.Equal("net8.0", TargetFramework(bridge));
+        Assert.All(ProjectReferences(bridge), reference => Assert.Contains("/Core/", reference.Replace('\\', '/'), StringComparison.Ordinal));
+        Assert.DoesNotContain(ProjectReferences("src/Rhino/JJ.JewelCad.RhinoPlugin/JJ.JewelCad.RhinoPlugin.csproj"),
+            reference => reference.EndsWith("/JJ.JewelCad.AI.csproj", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void DesktopConfiguration_DoesNotContainServerCredentialMaterial()
     {
         var desktopRoot = Path.Combine(RepositoryRoot, "src", "Desktop");

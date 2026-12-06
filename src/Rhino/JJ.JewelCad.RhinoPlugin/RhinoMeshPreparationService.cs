@@ -254,7 +254,7 @@ internal sealed class RhinoMeshPreparationService
 
             try
             {
-                if (!mesh.IsValid())
+                if (!mesh.IsValid)
                 {
                     issues.Add(new MeshIssue(MeshIssueKind.DegenerateFaces, MeshIssueSeverity.Blocking, name, 0,
                         "Rhino reports the mesh as invalid, which usually means zero-area faces or duplicate vertices.",

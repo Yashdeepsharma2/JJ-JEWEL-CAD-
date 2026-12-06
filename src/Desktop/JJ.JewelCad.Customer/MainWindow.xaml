@@ -2716,8 +2716,10 @@
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="760"
                                 Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
-                            <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
-                            <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
+                            <StackPanel>
+                                <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
+                                <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                     </ScrollViewer>

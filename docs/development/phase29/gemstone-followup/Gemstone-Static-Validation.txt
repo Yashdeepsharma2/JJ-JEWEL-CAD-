@@ -1,0 +1,2 @@
+PASS: native gemstone source routes, shape-name mapping, existing domain/host validation, derived height, approval order and stale guard.
+NOT VERIFIED: C# compiler, shape/cut topology, modal UI, real Rhino geometry, cancellation/undo, provider integration.

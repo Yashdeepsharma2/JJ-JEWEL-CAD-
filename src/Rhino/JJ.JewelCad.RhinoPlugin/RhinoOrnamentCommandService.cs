@@ -59,7 +59,12 @@ internal sealed class RhinoOrnamentCommandService
     {
         if (envelope is null) throw new ArgumentNullException(nameof(envelope));
         if (document is null) throw new ArgumentNullException(nameof(document));
-        _ = cancellationToken;
+        cancellationToken.ThrowIfCancellationRequested();
+        var owned = new List<(Mesh Mesh, Brep Brep)>();
+        void Own(IReadOnlyList<(OrnamentPart Part, Mesh Mesh, Brep Brep)> values)
+        { foreach (var item in values) owned.Add((item.Mesh, item.Brep)); }
+        try
+        {
         var request = envelope.Payload.Ornament;
         if (request is null)
             return Failure(string.Empty, 0, "ipc.payload.shape", "No ornament payload was supplied.");
@@ -74,7 +79,17 @@ internal sealed class RhinoOrnamentCommandService
                 "document.revision.stale",
                 "The request was built against a different document revision; refresh the design and retry.");
 
+        if (request.DocumentId != document.RuntimeSerialNumber.ToString(CultureInfo.InvariantCulture))
+            return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision), "approval.document.mismatch", "Ornament targets a different document.");
         var existing = FindOrnamentObjects(document, request.OrnamentId!);
+        if (request.Operation == RhinoOrnamentOperationKind.CreateOrnament && existing.Length != 0)
+            return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision), "ornament.already_exists", "Create cannot overwrite an existing ornament.");
+        if (request.Operation == RhinoOrnamentOperationKind.RegenerateOrnament && existing.Length == 0)
+            return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision), "ornament.missing", "Regeneration requires existing managed geometry.");
+        if (existing.Any(o => o.Attributes.GetUserString(ManagedKey) != "1" ||
+            o.Attributes.GetUserString(DesignIdKey) != request.DesignId || o.Attributes.GetUserString(ComponentIdKey) != request.ComponentId ||
+            o.IsLocked || o.IsHidden || o.IsReference))
+            return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision), "ornament.identity.mismatch", "Existing ornament identity/editability does not match the request.");
         var operation = request.Operation;
 
         if (operation == RhinoOrnamentOperationKind.InspectOrnament)
@@ -129,18 +144,21 @@ internal sealed class RhinoOrnamentCommandService
             if (!RhinoOrnamentGeometryEngine.TryBuildInstancedParts(component, necklaceGenerator, out parts, out var instanced) ||
                 instanced is null)
             {
+                Own(parts);
                 var failedResult = instanced?.Result
                     ?? OrnamentGenerationResult.Failure(component.ComponentId, "ornament.geometry.invalid",
                         "The chain geometry could not be built.");
                 return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision),
                     FirstErrorCode(failedResult), FirstErrorMessage(failedResult), failedResult.Issues);
             }
+            Own(parts);
             instanceCount = instanced.Placements.Count;
             geometry = instanced.Result;
             // Materialise each placement as its own part so Rhino receives real, individually editable solids.
             var expanded = new List<(OrnamentPart, Mesh, Brep)>(instanceCount * parts.Count);
             for (var index = 0; index < instanceCount; index++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var placement = instanced.Placements[index];
                 foreach (var (part, _, brep) in parts)
                 {
@@ -151,30 +169,40 @@ internal sealed class RhinoOrnamentCommandService
                             new Vector3d(Math.Cos(placement.RotationRadians), Math.Sin(placement.RotationRadians), 0d),
                             new Vector3d(-Math.Sin(placement.RotationRadians), Math.Cos(placement.RotationRadians), 0d)));
                     var copy = brep.DuplicateBrep();
+                    var instanceMesh = new Mesh(); owned.Add((instanceMesh, copy));
                     if (!copy.Transform(transform))
                     {
                         return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision),
                             "ornament.geometry.transform_failed",
                             $"Chain instance {index + 1} could not be placed in the document.");
                     }
-                    expanded.Add((part with { Label = $"{part.Label} {index + 1}" }, new Mesh(), copy));
+                    expanded.Add((part with { Label = $"{part.Label} {index + 1}" }, instanceMesh, copy));
                 }
             }
             parts = expanded;
         }
-        else if (!RhinoOrnamentGeometryEngine.TryBuildBrepParts(component, _components.Engine, out parts, out geometry) ||
-                 geometry is null)
+        else
         {
-            var failed = geometry ?? OrnamentGenerationResult.Failure(component.ComponentId,
-                "ornament.geometry.invalid", "The ornament geometry could not be built.");
-            return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision),
-                FirstErrorCode(failed), FirstErrorMessage(failed), failed.Issues);
+            var generated = RhinoOrnamentGeometryEngine.TryBuildBrepParts(component, _components.Engine, out parts, out geometry);
+            Own(parts);
+            if (!generated || geometry is null)
+            {
+                var failed = geometry ?? OrnamentGenerationResult.Failure(component.ComponentId,
+                    "ornament.geometry.invalid", "The ornament geometry could not be built.");
+                return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision),
+                    FirstErrorCode(failed), FirstErrorMessage(failed), failed.Issues);
+            }
         }
+        cancellationToken.ThrowIfCancellationRequested();
+        if (parts.Count > RhinoOrnamentResult.MaximumParts)
+            return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision), "ornament.parts.budget", "Part count exceeds the supported result budget; no geometry added.");
 
         if (parts.Count == 0)
             return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision),
                 "ornament.geometry.empty", "The configuration produced no metal parts.");
 
+        if (!Workspace.NativeHostPreviewApproval.Review(document, parts.Select(p => p.Brep), "Ornament", parameterJson, cancellationToken, envelope.Deadline))
+            return Failure(request.OrnamentId!, ReadDocumentRevision(currentRevision), "preview.cancelled_or_stale", "Geometry approval cancelled or document changed; nothing committed.");
         var priorRevision = currentRevision;
         var priorSequence = _revisions.GetCurrentSequence();
         var undoRecord = document.BeginUndoRecord(operation == RhinoOrnamentOperationKind.CreateOrnament
@@ -193,6 +221,7 @@ internal sealed class RhinoOrnamentCommandService
             var fingerprintOfParameters = Fingerprint(parameterJson);
             for (var index = 0; index < parts.Count; index++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 var attributes = CreateAttributes(request, parameterJson, fingerprintOfParameters,
                     parts[index].Part, index, parts.Count, instanceCount);
                 var id = document.Objects.AddBrep(parts[index].Brep, attributes);
@@ -209,15 +238,16 @@ internal sealed class RhinoOrnamentCommandService
                 createdIds.Add(id);
             }
 
-            if (existing.Length > 0 && !DeleteAll(document, existing))
+            cancellationToken.ThrowIfCancellationRequested();
+            if (existing.Length > 0 && !Workspace.NativeComponentReplacement.TrySwap(document, existing, createdIds, out var swapUncertain))
             {
                 RollBackStaged(document, createdIds, out var rollbackFailed);
-                cleanupFailed = rollbackFailed;
+                cleanupFailed = rollbackFailed || swapUncertain;
                 return Failure(request.OrnamentId!, ReadDocumentRevision(_revisions.GetRevision(document)),
                     cleanupFailed ? "ornament.regeneration.partial_failure" : "ornament.regeneration.replace_failed",
                     cleanupFailed
                         ? "Rhino could not remove the previous ornament or the staged replacement. Inspect the document before any retry."
-                        : "Rhino could not remove the previous ornament. The staged replacement was removed and the last valid geometry remains.");
+                        : "Stable-ID regeneration refused (including changed part count). Staged output removed and original geometry restored.");
             }
 
             completed = true;
@@ -291,6 +321,8 @@ internal sealed class RhinoOrnamentCommandService
             true, request.OrnamentId!, ReadDocumentRevision(resultRevision), null,
             summaries.AsReadOnly(), errors.AsReadOnly(), warnings.AsReadOnly(), diagnostics.AsReadOnly(),
             instanceCount, geometry.MetalVolumeCubicMillimeters, RhinoOrnamentGeometryEngine.EngineVersion);
+        }
+        finally { foreach (var item in owned) { item.Mesh.Dispose(); item.Brep.Dispose(); } }
     }
 
     private RhinoOrnamentResult Inspect(RhinoOrnamentRequest request, string currentRevision, RhinoObject[] existing)

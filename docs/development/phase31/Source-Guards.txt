@@ -1,0 +1,2 @@
+PASS: Phase31 source guards for bounded intent/discovery/plan graph/attachment checks and local audit UI.
+NOT VERIFIED: C# compilation/tests, provider interpretation, real fit/connection, general assembly execution, review/regeneration or Rhino integration.

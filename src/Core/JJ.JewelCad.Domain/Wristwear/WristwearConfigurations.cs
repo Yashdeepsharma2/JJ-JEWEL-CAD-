@@ -67,6 +67,7 @@ public sealed record BangleConfiguration(
         style, BandDimensions.Default(WristwearCategory.Bangle),
         style switch
         {
+            BangleStyle.DShape => BandProfile.DShape,
             BangleStyle.Flat => BandProfile.Flat,
             BangleStyle.SquareProfile => BandProfile.Square,
             BangleStyle.RectangularProfile => BandProfile.Rectangular,

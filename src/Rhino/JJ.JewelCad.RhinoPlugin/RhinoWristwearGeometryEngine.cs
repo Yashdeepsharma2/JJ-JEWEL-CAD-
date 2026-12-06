@@ -127,8 +127,9 @@ internal static class RhinoWristwearGeometryEngine
         {
             var mesh = ToRhinoMesh(part.Mesh);
             var brep = Brep.CreateFromMesh(mesh, false);
-            if (brep is null || !brep.IsValid)
+            if (brep is null || !brep.IsValid || !brep.IsSolid)
             {
+                brep?.Dispose(); mesh.Dispose();
                 result = WristwearGenerationResult.Failure(component.ComponentId, "wristwear.brep.invalid",
                     $"Part '{part.Label}' could not be converted to a valid Rhino Brep.");
                 return false;
@@ -154,7 +155,7 @@ internal static class RhinoWristwearGeometryEngine
         result = generator.GenerateInstanced(component);
         var built = new List<(WristwearPart, Mesh, Brep, Transform, int)>();
         parts = built;
-        if (!result.Succeeded) return false;
+        if (!result.Succeeded || result.Placements.Count == 0) return false;
         if (result.Placements.Count > MaximumInstances)
         {
             result = null;
@@ -166,7 +167,12 @@ internal static class RhinoWristwearGeometryEngine
         {
             var mesh = ToRhinoMesh(part.Mesh);
             var brep = Brep.CreateFromMesh(mesh, false);
-            if (brep is null || !brep.IsValid) return false;
+            if (brep is null || !brep.IsValid || !brep.IsSolid)
+            {
+                brep?.Dispose(); mesh.Dispose();
+                foreach (var template in templates) { template.Mesh.Dispose(); template.Brep.Dispose(); }
+                return false;
+            }
             templates.Add((part, mesh, brep));
         }
 

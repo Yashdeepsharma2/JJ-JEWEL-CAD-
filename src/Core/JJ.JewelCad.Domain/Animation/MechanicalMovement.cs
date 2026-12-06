@@ -88,7 +88,7 @@ public static class MechanicalMovementSequencer
                 nameof(assembly));
 
         var openFrame = Math.Max(1, (int)Math.Round(time.LastFrame * OpenFraction, MidpointRounding.AwayFromZero));
-        var holdFrame = Math.Max(openFrame + 1, (int)Math.Round(time.LastFrame * (OpenFraction + HoldOpenFraction), MidpointRounding.AwayFromZero)));
+        var holdFrame = Math.Max(openFrame + 1, (int)Math.Round(time.LastFrame * (OpenFraction + HoldOpenFraction), MidpointRounding.AwayFromZero));
         holdFrame = Math.Min(holdFrame, time.LastFrame - 1);
 
         var tracks = new List<AnimationTrack>();

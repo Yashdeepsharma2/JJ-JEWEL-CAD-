@@ -121,9 +121,9 @@ internal static class RhinoTextGeometryEngine
     {
         if (mesh is null) throw new ArgumentNullException(nameof(mesh));
 
-        var rhinoMesh = ToRhinoMesh(mesh);
-        var tolerance = document is null ? 1e-4d : Math.Max(document.ModelAbsoluteTolerance, 1e-4d);
-        rhinoMesh.Weld(tolerance);
+        using var rhinoMesh = ToRhinoMesh(mesh);
+        // Weld expects an angle in radians, NOT a positional document tolerance.
+        rhinoMesh.Weld(Math.PI);
         rhinoMesh.Normals.ComputeNormals();
         rhinoMesh.Compact();
         return Brep.CreateFromMesh(rhinoMesh, false);
@@ -224,6 +224,18 @@ internal static class RhinoTextGeometryEngine
             // Recessed lettering is built as a cutter and returned as such. The caller subtracts it from the host; the
             // domain never pretends to already know the host.
             var cutter = TextSolidBuilder.BuildRecessed(layout, font, request.DepthMillimeters, tolerance);
+            if (request.Placement == RhinoTextPlacement.Cylindrical)
+            {
+                if (request.DepthMillimeters >= request.RadiusMillimeters) throw new DomainValidationException("Cutter depth must be less than cylinder radius.");
+                var issues = cutter.Issues.Concat(TextPlacementEngine.AssessCurvature(layout, request.RadiusMillimeters,
+                    layout.WidthMillimeters / request.RadiusMillimeters * 180 / Math.PI, request.DepthMillimeters)).ToArray();
+                var centre = (layout.MinimumX + layout.MaximumX) * 0.5;
+                var wrapped = cutter.Letters.Select(letter => TextPlacementEngine.WrapOntoCylinder(letter, request.RadiusMillimeters,
+                    request.ArcCentreAngleDegrees, request.OriginZ, centre)).Select(letter => new LetterSolid(letter.Text, letter.CodePoint,
+                        letter.Mesh.Translate(request.OriginX, request.OriginY, 0))).ToArray();
+                return new TextPlacementResult(wrapped, issues, layout.WidthMillimeters);
+            }
+            if (request.Placement != RhinoTextPlacement.Planar) throw new DomainValidationException("Recessed relief currently supports planar or cylindrical placement only.");
             return new TextPlacementResult(
                 cutter.Letters.Where(letter => letter is not null).ToArray(),
                 cutter.Issues,
@@ -241,10 +253,11 @@ internal static class RhinoTextGeometryEngine
         switch (request.Placement)
         {
             case RhinoTextPlacement.Planar:
-                return TextPlacement.Planar(request.OriginX, request.OriginY, request.OriginZ, request.RotationDegrees);
+                return TextPlacement.Planar(request.OriginX, request.OriginY, request.OriginZ, 0d);
             case RhinoTextPlacement.Cylindrical:
-                return TextPlacement.OnCylinder(
-                    request.RadiusMillimeters, request.ArcCentreAngleDegrees, request.OriginZ, request.SweepDegrees);
+                return new TextPlacement(TextPlacementMode.Cylindrical, originX: request.OriginX, originY: request.OriginY,
+                    originZ: request.OriginZ, radiusMillimeters: request.RadiusMillimeters,
+                    arcCentreAngleDegrees: request.ArcCentreAngleDegrees, sweepDegrees: request.SweepDegrees);
             case RhinoTextPlacement.Arc:
                 // OnArc's fourth parameter is an outward offset from the arc, not a z; the z is the fifth. Getting these
                 // two the wrong way round would silently place text on the arc's plane at the offset height.

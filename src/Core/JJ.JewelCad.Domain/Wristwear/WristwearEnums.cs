@@ -26,7 +26,8 @@ public enum BangleStyle
     Twisted = 6,
     OpenEnded = 7,
     Closed = 8,
-    CustomProfile = 9
+    CustomProfile = 9,
+    DShape = 10
 }
 
 /// <summary>The cross-section of a band. Width runs along the wrist axis, thickness radially.</summary>

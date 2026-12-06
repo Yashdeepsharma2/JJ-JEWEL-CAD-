@@ -154,7 +154,6 @@ public static class ComponentMeshBuilder
 
         return (vertices, triangles);
     }
-    }
 
     /// <summary>
     /// A rectangular bar with an optional central groove, used for shanks, gallery rails, plates, connecting bars and

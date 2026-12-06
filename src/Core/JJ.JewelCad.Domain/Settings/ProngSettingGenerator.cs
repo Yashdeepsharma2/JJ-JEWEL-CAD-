@@ -7,7 +7,7 @@ namespace JJ.JewelCad.Domain;
 /// </summary>
 public sealed class ProngSettingGenerator : ISettingGenerator
 {
-    public const string Version = "1.0.0";
+    public const string Version = "1.1.0";
     private const int ProngSegments = 20;
 
     public SettingCategory Category => SettingCategory.Prong;
@@ -29,7 +29,7 @@ public sealed class ProngSettingGenerator : ISettingGenerator
         var diagnostics = new List<GeometryValidationIssue>();
         var parts = new List<SettingPart>();
 
-        var angles = ResolveProngAngles(configuration);
+        var angles = ProngLayoutResolver.Resolve(configuration);
         var analysis = StoneSeatEngine.Analyse(definition.Stone, definition.Seat, angles, angles.Count, configuration.Prong.DiameterMillimeters);
         issues.AddRange(analysis.Issues);
         diagnostics.AddRange(analysis.Diagnostics);
@@ -123,30 +123,6 @@ public sealed class ProngSettingGenerator : ISettingGenerator
         // The prong must clear the girdle and reach far enough up the crown to hold the stone.
         var crownReach = Math.Min(envelope.CrownHeightMillimeters * 0.55d, target);
         return Math.Max(target, definition.Seat.SeatDepthMillimeters + Math.Max(0.4d, crownReach));
-    }
-
-    private static IReadOnlyList<double> ResolveProngAngles(ProngSettingConfiguration configuration)
-    {
-        var angles = new List<double>(configuration.ProngCount);
-        var start = Math.PI / 2d;
-        for (var index = 0; index < configuration.ProngCount; index++)
-        {
-            switch (configuration.Style)
-            {
-                case ProngStyle.V:
-                    // Two V-prongs face across the stone at ±90°, four at the diagonals.
-                    start = configuration.ProngCount == 2 ? Math.PI / 2d : Math.PI / 4d + Math.PI / 2d;
-                    angles.Add(start + Math.PI * 2d * index / configuration.ProngCount);
-                    break;
-                case ProngStyle.Claw:
-                    angles.Add(start + Math.PI * 2d * index / configuration.ProngCount + Math.PI / configuration.ProngCount);
-                    break;
-                default:
-                    angles.Add(start + Math.PI * 2d * index / configuration.ProngCount);
-                    break;
-            }
-        }
-        return angles.AsReadOnly();
     }
 
     private static void CheckProngSpacing(
