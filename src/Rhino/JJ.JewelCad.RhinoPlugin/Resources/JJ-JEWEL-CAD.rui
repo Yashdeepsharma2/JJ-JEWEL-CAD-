@@ -6,6 +6,94 @@
       <text>
         <locale_1033>JJ-JEWEL-CAD</locale_1033>
       </text>
+      <menu guid="6b10449b-52ef-50eb-bd46-cb5e86afd803">
+        <text>
+          <locale_1033>Manufacturing</locale_1033>
+        </text>
+        <menu_item guid="f14ba7f0-ad93-5c15-9c4f-0f89476d2cd1">
+          <text>
+            <locale_1033>Manufacturing Preparation / STL</locale_1033>
+          </text>
+          <macro_id>13162066-dda6-5a75-b450-ed03daf35c7a</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="6cf46819-313c-577b-b53e-1af59554e2bf">
+        <text>
+          <locale_1033>File and CAD Exchange</locale_1033>
+        </text>
+        <menu_item guid="71b7bfd4-3371-5630-8a68-668f9dfe8d4d">
+          <text>
+            <locale_1033>CAD File Workspace</locale_1033>
+          </text>
+          <macro_id>b409e6a4-ad74-5d65-9447-d00f998b2b36</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="85199b24-d834-5ccf-ba10-329071eef14e">
+        <text>
+          <locale_1033>Surface and Organic Modelling</locale_1033>
+        </text>
+        <menu_item guid="a2fb0f0b-d06d-5a1d-bfc9-33d0a1b2919d">
+          <text>
+            <locale_1033>Curve / NURBS / SubD Workshop</locale_1033>
+          </text>
+          <macro_id>3f9e1bf9-b00a-58d1-b535-844342f15bb2</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="00ee9681-d4d3-530c-9d18-eb4fa7ca8a20">
+        <text>
+          <locale_1033>Pattern and Array</locale_1033>
+        </text>
+        <menu_item guid="99c31691-dd89-5941-ba97-f295ed1ca9ee">
+          <text>
+            <locale_1033>Pattern and Array Designer</locale_1033>
+          </text>
+          <macro_id>9b640366-37ff-521a-ae44-8262045c7537</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="f27f1018-c8f8-571d-9633-aa5010d0c6e3">
+        <text>
+          <locale_1033>Surface Decoration</locale_1033>
+        </text>
+        <menu_item guid="c1995700-10d1-540d-869a-7df5d94aa333">
+          <text>
+            <locale_1033>Surface Decoration and Engraving</locale_1033>
+          </text>
+          <macro_id>16a3b283-90ea-551a-93ef-e42e19e72ed4</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="e861be84-fc42-5359-8fa7-112d26bc993a">
+        <text>
+          <locale_1033>Stone Setting</locale_1033>
+        </text>
+        <menu_item guid="604eb49a-e502-57cf-961b-cd214c69b736">
+          <text>
+            <locale_1033>Intelligent Stone Setting</locale_1033>
+          </text>
+          <macro_id>3bd0724a-5608-5e64-a32c-4107333253e2</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="8ff7aed1-b5e1-5a3f-be4c-7e95b78f9c77">
+        <text>
+          <locale_1033>Animation</locale_1033>
+        </text>
+        <menu_item guid="e77a53bd-311e-56da-9422-a81fd496db97">
+          <text>
+            <locale_1033>Jewellery Animation Studio</locale_1033>
+          </text>
+          <macro_id>8c20c882-a3cf-5a1c-a5b3-48ceb69db76e</macro_id>
+        </menu_item>
+      </menu>
+      <menu guid="e06edc35-6dd6-572d-b788-a9d45a5bbeb6">
+        <text>
+          <locale_1033>Rendering</locale_1033>
+        </text>
+        <menu_item guid="df0a65c0-3e09-5cd6-af14-65c88cde1bfb">
+          <text>
+            <locale_1033>Rendering and Visualization Workspace</locale_1033>
+          </text>
+          <macro_id>426bf361-f3fe-5b08-ae32-49e3dc618eed</macro_id>
+        </menu_item>
+      </menu>
       <menu guid="d452528d-c9aa-5aae-9ab4-4e0d67aa098b">
         <text>
           <locale_1033>Workspace</locale_1033>
@@ -273,6 +361,54 @@
       <text>
         <locale_1033>JJ Jewellery Tools</locale_1033>
       </text>
+      <tool_bar_item guid="452c63b8-2923-5b6e-b066-36f945f3e58e">
+        <text>
+          <locale_1033>Manufacturing Preparation / STL</locale_1033>
+        </text>
+        <left_macro_id>13162066-dda6-5a75-b450-ed03daf35c7a</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="93403ccb-1a70-53e3-818d-c3b70890a9d2">
+        <text>
+          <locale_1033>CAD File Workspace</locale_1033>
+        </text>
+        <left_macro_id>b409e6a4-ad74-5d65-9447-d00f998b2b36</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="08d852ef-79a4-50e5-94b3-6efd6970a481">
+        <text>
+          <locale_1033>Curve / NURBS / SubD Workshop</locale_1033>
+        </text>
+        <left_macro_id>3f9e1bf9-b00a-58d1-b535-844342f15bb2</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="aeb5c460-4ede-5906-a9a1-600cf45d29c4">
+        <text>
+          <locale_1033>Pattern and Array Designer</locale_1033>
+        </text>
+        <left_macro_id>9b640366-37ff-521a-ae44-8262045c7537</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="3e8c6fed-5460-521c-b923-bf6d347f9b7b">
+        <text>
+          <locale_1033>Surface Decoration and Engraving</locale_1033>
+        </text>
+        <left_macro_id>16a3b283-90ea-551a-93ef-e42e19e72ed4</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="8ed48564-3c18-5caf-acf6-15e487956de0">
+        <text>
+          <locale_1033>Intelligent Stone Setting</locale_1033>
+        </text>
+        <left_macro_id>3bd0724a-5608-5e64-a32c-4107333253e2</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="85daccb3-b8f1-5f2c-a377-604da99d35e1">
+        <text>
+          <locale_1033>Jewellery Animation Studio</locale_1033>
+        </text>
+        <left_macro_id>8c20c882-a3cf-5a1c-a5b3-48ceb69db76e</left_macro_id>
+      </tool_bar_item>
+      <tool_bar_item guid="4a8490cc-b45c-5a12-86aa-f50316ff81e2">
+        <text>
+          <locale_1033>Rendering and Visualization Workspace</locale_1033>
+        </text>
+        <left_macro_id>426bf361-f3fe-5b08-ae32-49e3dc618eed</left_macro_id>
+      </tool_bar_item>
       <tool_bar_item guid="27de4939-8551-599a-b0fd-cba48e60cd34">
         <text>
           <locale_1033>Smart Component Library</locale_1033>
@@ -468,6 +604,102 @@
     </tool_bar>
   </tool_bars>
   <macros>
+    <macro_item guid="13162066-dda6-5a75-b450-ed03daf35c7a" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Manufacturing Preparation / STL — native workflow — runtime unverified</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Manufacturing Preparation / STL — native workflow — runtime unverified</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Manufacturing Preparation / STL — native workflow — runtime unverified</locale_1033>
+      </tooltip>
+      <script>! _JJMANUFACTURING</script>
+    </macro_item>
+    <macro_item guid="b409e6a4-ad74-5d65-9447-d00f998b2b36" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>CAD File Workspace — native workflow — runtime unverified</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>CAD File Workspace — native workflow — runtime unverified</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>CAD File Workspace — native workflow — runtime unverified</locale_1033>
+      </tooltip>
+      <script>! _JJCADFILES</script>
+    </macro_item>
+    <macro_item guid="3f9e1bf9-b00a-58d1-b535-844342f15bb2" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Curve / NURBS / SubD Workshop — native workflow — runtime unverified</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Curve / NURBS / SubD Workshop — native workflow — runtime unverified</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Curve / NURBS / SubD Workshop — native workflow — runtime unverified</locale_1033>
+      </tooltip>
+      <script>! _JJSURFACEWORKSHOP</script>
+    </macro_item>
+    <macro_item guid="9b640366-37ff-521a-ae44-8262045c7537" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Pattern and Array Designer — native workflow — runtime unverified</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Pattern and Array Designer — native workflow — runtime unverified</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Pattern and Array Designer — native workflow — runtime unverified</locale_1033>
+      </tooltip>
+      <script>! _JJPATTERNDESIGNER</script>
+    </macro_item>
+    <macro_item guid="16a3b283-90ea-551a-93ef-e42e19e72ed4" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Surface Decoration and Engraving — native workflow — runtime unverified</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Surface Decoration and Engraving — native workflow — runtime unverified</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Surface Decoration and Engraving — native workflow — runtime unverified</locale_1033>
+      </tooltip>
+      <script>! _JJDECORATION</script>
+    </macro_item>
+    <macro_item guid="3bd0724a-5608-5e64-a32c-4107333253e2" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Intelligent Stone Setting — native workflow — runtime unverified</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Intelligent Stone Setting — native workflow — runtime unverified</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Intelligent Stone Setting — native workflow — runtime unverified</locale_1033>
+      </tooltip>
+      <script>! _JJINTELLIGENTSETTING</script>
+    </macro_item>
+    <macro_item guid="8c20c882-a3cf-5a1c-a5b3-48ceb69db76e" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Jewellery Animation Studio — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Jewellery Animation Studio — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Jewellery Animation Studio — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJANIMATION</script>
+    </macro_item>
+    <macro_item guid="426bf361-f3fe-5b08-ae32-49e3dc618eed" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
+      <button_text>
+        <locale_1033>Rendering and Visualization Workspace — validated native workflow</locale_1033>
+      </button_text>
+      <menu_text>
+        <locale_1033>Rendering and Visualization Workspace — validated native workflow</locale_1033>
+      </menu_text>
+      <tooltip>
+        <locale_1033>Rendering and Visualization Workspace — validated native workflow</locale_1033>
+      </tooltip>
+      <script>! _JJRENDERING</script>
+    </macro_item>
     <macro_item guid="63c6a7d6-d3a5-51fc-8a3e-4dc026d90a46" bitmap_id="8922d845-d1f7-50c1-b4ea-9158a34933c8">
       <button_text>
         <locale_1033>Smart Component Library — validated native workflow</locale_1033>

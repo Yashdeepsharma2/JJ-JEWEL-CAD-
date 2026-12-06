@@ -101,7 +101,9 @@ public sealed record SettingStoneReference
     public string? DiffersFrom(SettingStoneReference other)
     {
         if (other is null) return "the referenced gemstone is unavailable";
-        if (!string.Equals(StoneSignature, other.StoneSignature, StringComparison.Ordinal))
+        if (!string.Equals(StoneSignature, other.StoneSignature, StringComparison.Ordinal) ||
+            GirdleHeightMillimeters != other.GirdleHeightMillimeters ||
+            PavilionDepthMillimeters != other.PavilionDepthMillimeters)
             return "the gemstone geometry changed after the setting was generated";
         return null;
     }
@@ -134,10 +136,12 @@ public sealed record SettingStoneReference
             definition.CustomOutline);
 
         var totalDepth = definition.DerivedHeightMillimeters;
-        // Crown height comes from the cut's own proportions; a cabochon has no pavilion cone, so the whole dome is crown.
-        var girdleHeight = definition.Cut == GemstoneCut.Cabochon
-            ? totalDepth
-            : definition.CutParameters.CrownHeightPercentage / 100d * definition.Dimensions.AverageGirdleDiameterMillimeters;
+        // GemstoneMeshBuilder centres the girdle band at z=0, with its bottom at
+        // -girdleThickness/2 and the culet another pavilionDepth below it.
+        // Do not substitute crown height or total-minus-crown for this distance.
+        var diameter = definition.Dimensions.AverageGirdleDiameterMillimeters;
+        var pavilionBelowMidGirdle = diameter *
+            (definition.CutParameters.PavilionDepthPercentage + definition.CutParameters.GirdleThicknessPercentage / 2d) / 100d;
 
         return new SettingStoneReference(
             definition.Id,
@@ -147,8 +151,8 @@ public sealed record SettingStoneReference
             definition.Dimensions.LengthMillimeters,
             definition.Dimensions.WidthMillimeters,
             totalDepth,
-            Math.Max(0d, Math.Min(girdleHeight, totalDepth)),
-            Math.Max(0d, totalDepth - girdleHeight),
+            pavilionBelowMidGirdle,
+            pavilionBelowMidGirdle,
             outline,
             string.Empty);
     }

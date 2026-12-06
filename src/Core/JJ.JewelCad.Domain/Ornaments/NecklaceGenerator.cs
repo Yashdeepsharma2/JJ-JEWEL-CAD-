@@ -90,9 +90,12 @@ public sealed class NecklaceGenerator : IOrnamentGenerator
                 new OrnamentGenerationResult(component.ComponentId, false, Array.Empty<OrnamentPart>(), issues, Version));
         }
 
-        // Clasp and end fittings are singular parts, not repeats.
+        // The current source-part placement table repeats EVERY source part at EVERY link.
+        // Until singular endpoint placement is implemented, refuse rather than duplicate a clasp per link.
         if (configuration.AddClasp)
-            BuildClaspAndEnds(component, configuration, sourceParts, issues);
+            return InstancedOrnamentGenerationResult.Failure(component.ComponentId,
+                OrnamentGenerationResult.Failure(component.ComponentId, "ornament.necklace.clasp_placement_unimplemented",
+                    "Singular clasp/end placement is not implemented. Disable AddClasp explicitly and design the clasp separately; no repeated clasps generated."));
 
         var instances = new List<OrnamentInstance>(placements.Count);
         foreach (var placement in placements)

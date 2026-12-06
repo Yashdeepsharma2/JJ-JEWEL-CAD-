@@ -123,7 +123,9 @@ internal sealed class RhinoSettingCommandService
             return Failure(request, "setting.definition.invalid", exception.Message, currentRevision);
         }
 
-        if (!RhinoSettingGeometryEngine.TryBuildBrepParts(definition, _engine, document.ModelAbsoluteTolerance, out var parts, out var geometry))
+        var built = RhinoSettingGeometryEngine.TryBuildBrepParts(definition, _engine, document.ModelAbsoluteTolerance, out var parts, out var geometry);
+        using var ownedParts = new OwnedSettingParts(parts);
+        if (!built)
             return Failure(request, "setting.geometry.invalid",
                 "Rhino did not produce a valid closed setting solid; existing geometry was not replaced.", currentRevision,
                 errors: geometry?.Issues ?? Array.Empty<GeometryValidationIssue>());
@@ -172,7 +174,7 @@ internal sealed class RhinoSettingCommandService
             cancellationToken.ThrowIfCancellationRequested();
             for (var index = 0; index < parts.Count; index++)
             {
-                var attributes = CreateAttributes(request, parameterJson, fingerprintOfParameters, parts[index].Part, index, parts.Count);
+                using var attributes = CreateAttributes(request, parameterJson, fingerprintOfParameters, parts[index].Part, index, parts.Count);
                 var id = document.Objects.AddBrep(parts[index].Brep, attributes);
                 if (id == Guid.Empty)
                 {
@@ -189,6 +191,10 @@ internal sealed class RhinoSettingCommandService
                 }
                 createdIds.Add(id);
                 changed = true;
+                var inserted = document.Objects.FindId(id);
+                if (inserted is null || !IsValidEditableSolid(inserted) ||
+                    !GeometryBase.GeometryEquals(inserted.Geometry, parts[index].Brep))
+                    throw new InvalidOperationException("Setting insertion geometry postcondition failed.");
             }
 
             if (existing.Length > 0 && !DeleteAll(document, existing))
@@ -517,4 +523,12 @@ internal sealed class RhinoSettingCommandService
         while (_approvalOrder.Count > MaximumRememberedApprovals)
             _completedApprovals.Remove(_approvalOrder.Dequeue());
     }
+    /// <summary>Rhino insertion copies geometry; release detached build resources on every exit, including cancelled reviews.</summary>
+    private sealed class OwnedSettingParts : IDisposable
+    {
+        private readonly IReadOnlyList<(SettingPart Part, Mesh Mesh, Brep Brep)> _parts;
+        internal OwnedSettingParts(IReadOnlyList<(SettingPart Part, Mesh Mesh, Brep Brep)> parts) { _parts = parts; }
+        public void Dispose() { foreach (var part in _parts) { part.Mesh.Dispose(); part.Brep.Dispose(); } }
+    }
+
 }

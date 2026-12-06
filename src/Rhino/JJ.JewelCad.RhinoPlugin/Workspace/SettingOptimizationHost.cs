@@ -32,6 +32,16 @@ internal static class SettingOptimizationHost
         if(wire.Validate() is string error)throw new DomainValidationException(error);
         var parsed=RhinoSettingGeometryEngine.ToDefinition(wire,setting);
         var definition=SettingDefinition.Restore(setting,parsed.Name,parsed.Stone,parsed.Configuration,parsed.Seat,parsed.Dimensions,parsed.ParentComponentId,parsed.ComponentRole,parsed.IsTemplate,parsed.TemplateId,1,0);
+        // A persisted setting recipe alone is not sufficient evidence of a current stone.
+        // In particular, reject legacy seating-coordinate snapshots instead of silently regenerating them.
+        var stones=doc.Objects.GetObjectList(new ObjectEnumeratorSettings{ActiveObjects=true,NormalObjects=true,LockedObjects=true,HiddenObjects=true,ReferenceObjects=true})
+            .Where(o=>Tag(o,"ComponentId")==definition.Stone.GemstoneId&&Tag(o,"Category")=="AdvancedGemstone").Take(2).ToArray();
+        if(stones.Length!=1||JJJewelCadPlugin.Instance is not {} plugin||
+            !plugin.TryReadNativeStone(doc,stones[0],out var liveStone,out _)||liveStone is null||
+            !ManagedGemstonePose.TryRead(stones[0].Attributes,out var pose)||pose.XMm!=0||pose.YMm!=0||pose.ZMm!=0||pose.RotationZDegrees!=0)
+            throw new DomainValidationException("Unique unchanged origin-based source gemstone required for persisted setting edits.");
+        if(definition.Stone.DiffersFrom(SettingStoneReference.FromGemstone(liveStone)) is string stale)
+            throw new DomainValidationException("Setting stone/seating snapshot is stale: "+stale+". Explicit recreation/migration review required; old geometry not overwritten.");
         using var baseline=Prepare(doc,definition);
         if(baseline.Parts.Count!=objects.Length)throw new DomainValidationException("Setting part count differs from saved parametric baseline.");
         var indexes=new HashSet<int>();

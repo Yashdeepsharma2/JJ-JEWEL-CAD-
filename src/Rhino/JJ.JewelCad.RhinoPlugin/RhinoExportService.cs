@@ -76,21 +76,9 @@ internal sealed class RhinoExportService
             }
         }
 
-        // A file that is already there is replaced rather than appended to, so a clean removal is the honest starting point. If it cannot be
-        // removed, the export stops: writing over a file the user cannot delete would leave two states mixed together.
+        // Never delete a user's existing CAD file before attempting an export.
         if (System.IO.File.Exists(request.FilePath))
-        {
-            try
-            {
-                System.IO.File.Delete(request.FilePath);
-            }
-            catch (Exception exception)
-            {
-                return ExportOutcome.Refused(request.Id,
-                    $"'{request.FilePath}' already exists and could not be replaced: {exception.Message}",
-                    request.Format.Limitation);
-            }
-        }
+            return ExportOutcome.Refused(request.Id, "Output already exists. Choose a new file; implicit replacement is forbidden.", request.Format.Limitation);
 
         bool wrote;
 

@@ -92,14 +92,15 @@ internal static class RhinoSettingGeometryEngine
         {
             var mesh = ToRhinoMesh(part.Mesh);
             var brep = Brep.CreateFromMesh(mesh, false);
-            if (brep is null || !brep.IsValid)
+            if (brep is null || !brep.IsValid || !brep.IsSolid)
             {
+                brep?.Dispose(); mesh.Dispose();
                 result = new SettingGenerationResult(
                     generated.SettingId, generated.Revision, Array.Empty<SettingPart>(),
                     new[]
                     {
                         new GeometryValidationIssue("setting.brep.invalid",
-                            $"Part '{part.Label}' could not be converted to a valid Rhino Brep.", GeometryValidationSeverity.Error)
+                            $"Part '{part.Label}' could not be converted to a valid closed Rhino Brep.", GeometryValidationSeverity.Error)
                     },
                     generated.Diagnostics, generated.StoneClearanceMillimeters, 0d, generated.IsTensionModel, generated.EngineVersion);
                 return false;
@@ -167,7 +168,8 @@ internal static class RhinoSettingGeometryEngine
         wire.StoneSpacingMillimeters,
         wire.CurvatureDegrees,
         wire.ClosedEnds,
-        wire.DecorativeRim);
+        wire.DecorativeRim,
+        wire.StoneCount);
 
     private static PaveSettingConfiguration ToPave(RhinoPaveSettingParameters wire) => new(
         (PaveStyle)wire.Style,

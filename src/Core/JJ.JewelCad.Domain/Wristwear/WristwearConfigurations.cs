@@ -28,6 +28,12 @@ public sealed record BangleConfiguration(
     public IReadOnlyList<GeometryValidationIssue> Validate()
     {
         var issues = new List<GeometryValidationIssue>();
+        if (Dimensions is null)
+        {
+            issues.Add(OrnamentIssues.Error("wristwear.bangle.dimensions", "Band dimensions required."));
+            return issues.AsReadOnly();
+        }
+
         if (!Enum.IsDefined(typeof(BangleStyle), Style))
             issues.Add(OrnamentIssues.Error("wristwear.bangle.style", "The bangle style is unsupported."));
         if (!Enum.IsDefined(typeof(BandProfile), Profile))
@@ -111,6 +117,12 @@ public sealed record KadaConfiguration(
     public IReadOnlyList<GeometryValidationIssue> Validate()
     {
         var issues = new List<GeometryValidationIssue>();
+        if (Dimensions is null || !Guard.IsFiniteValue(WallThicknessMillimeters) || !Guard.IsFiniteValue(StoneDiameterMillimeters))
+        {
+            issues.Add(OrnamentIssues.Error("wristwear.kada.nonfinite", "Dimensions are required and wall/stone sizes must be finite."));
+            return issues.AsReadOnly();
+        }
+
         if (!Enum.IsDefined(typeof(KadaStyle), Style))
             issues.Add(OrnamentIssues.Error("wristwear.kada.style", "The kada style is unsupported."));
         if (!Enum.IsDefined(typeof(BandProfile), Profile))
@@ -120,7 +132,7 @@ public sealed record KadaConfiguration(
             if (WallThicknessMillimeters < MinimumWallThickness)
                 issues.Add(OrnamentIssues.Error("wristwear.kada.wall_thin",
                     $"A hollow kada needs a wall of at least {MinimumWallThickness:0.0} mm; " +
-                    $"{WallThicknessMillimeters:0.00} mm would not survive casting."));
+                    $"{WallThicknessMillimeters:0.00} mm is below the configured geometry policy; no casting certification."));
             if (Dimensions.ThicknessMillimeters - WallThicknessMillimeters * 2d <= 0.1d)
                 issues.Add(OrnamentIssues.Error("wristwear.kada.cavity_through",
                     "The wall closes the cavity; there is no hollow left to cut."));
@@ -147,7 +159,7 @@ public sealed record KadaConfiguration(
                 "A custom-profile kada requires at least three outline points."));
         if (!Closed && Dimensions.WidthMillimeters > 30d)
             issues.Add(OrnamentIssues.Warning("wristwear.kada.open_wide",
-                "An open kada wider than 30 mm cannot flex enough to be put on."));
+                "Open kada width exceeds the 30 mm review threshold; wrist fit and flexibility are not evaluated."));
         return issues.AsReadOnly();
     }
 
@@ -220,6 +232,17 @@ public sealed record BraceletConfiguration(
     public IReadOnlyList<GeometryValidationIssue> Validate()
     {
         var issues = new List<GeometryValidationIssue>();
+        if (Sizing is null || new[] {LinkLengthMillimeters, LinkWidthMillimeters, LinkThicknessMillimeters, LinkPitchMillimeters, BeadDiameterMillimeters, StoneDiameterMillimeters}.Any(v=>!Guard.IsFiniteValue(v)))
+        {
+            issues.Add(OrnamentIssues.Error("wristwear.bracelet.nonfinite", "Sizing is required and all link, bead and stone dimensions must be finite."));
+            return issues.AsReadOnly();
+        }
+        if (LinkLengthMillimeters <= 0d || LinkWidthMillimeters <= 0d || LinkThicknessMillimeters <= 0d || LinkPitchMillimeters <= 0d)
+        {
+            issues.Add(OrnamentIssues.Error("wristwear.bracelet.dimensions", "Link length and pitch must be positive."));
+            return issues.AsReadOnly();
+        }
+
         if (!Enum.IsDefined(typeof(BraceletStyle), Style))
             issues.Add(OrnamentIssues.Error("wristwear.bracelet.style", "The bracelet style is unsupported."));
         if (LinkPitchMillimeters < LinkLengthMillimeters * 0.4d)
@@ -247,7 +270,7 @@ public sealed record BraceletConfiguration(
             issues.Add(OrnamentIssues.Error("wristwear.bracelet.too_short",
                 $"A {Sizing.LengthMillimeters:0.0} mm bracelet at a {EffectivePitch:0.00} mm pitch resolves to " +
                 $"{units} unit(s); at least three are needed to form a band."));
-        if (IsRepeated && Sizing.LengthMillimeters / EffectivePitch > MaximumUnits)
+        if (IsRepeated && Math.Floor(Sizing.LengthMillimeters / EffectivePitch) * RowsResolved > MaximumUnits)
             issues.Add(OrnamentIssues.Error("wristwear.bracelet.unit_cap",
                 $"The requested length needs more than {MaximumUnits} units."));
         if (Style is BraceletStyle.Tennis or BraceletStyle.Gemstone && StoneCount == 0)

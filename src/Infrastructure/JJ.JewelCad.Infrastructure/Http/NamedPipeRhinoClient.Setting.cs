@@ -33,6 +33,7 @@ public sealed partial class NamedPipeRhinoClient : ISettingModellingService
             return SettingModellingResult.Failure(request.SettingId, request.Definition.Revision, "setting.request.invalid",
                 "The setting request failed local validation and was not sent to Rhino.");
 
+        // Required channel semantics are negotiated on the SAME connection before the mutation frame.
         IpcResponse<RhinoToolResponse> response;
         try
         {

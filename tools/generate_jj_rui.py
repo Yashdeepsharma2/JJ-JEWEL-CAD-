@@ -8,6 +8,8 @@ ns = uuid.UUID('ce2699f1-e648-4e63-a627-18fbe990174a')
 def uid(key): return str(uuid.uuid5(ns, key))
 def text(parent, tag, value): E.SubElement(E.SubElement(parent, tag), 'locale_1033').text = value
 entries = [
+ ('Animation', 'Jewellery Animation Studio', 'JJANIMATION'),
+ ('Rendering', 'Rendering and Visualization Workspace', 'JJRENDERING'),
  ('Workspace', 'Smart Component Library', 'JJSMARTLIBRARY'),
  ('Workspace', 'Open Integrated Panels', 'JJWORKSPACE'),
  ('Workspace', 'AI Workshop', 'JJAIWORKSHOP'),

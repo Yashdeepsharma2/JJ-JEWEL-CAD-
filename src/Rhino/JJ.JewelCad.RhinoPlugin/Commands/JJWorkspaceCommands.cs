@@ -44,3 +44,71 @@ public sealed class JJSmartLibraryCommand : Command
         return Result.Success;
     }
 }
+
+public sealed class JJRenderingWorkspaceCommand : Command
+{
+    public override string EnglishName => "JJRENDERING";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    {
+        Panels.OpenPanel(typeof(JewelleryRenderingPanel).GUID);
+        RhinoApp.WriteLine("Dock JJ Rendering & Visualization on the right. Same active Rhino document and selection retained. Viewport capture is not a final render-engine job.");
+        return Result.Success;
+    }
+}
+
+public sealed class JJAnimationStudioCommand : Command
+{
+    public override string EnglishName => "JJANIMATION";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    {
+        Panels.OpenPanel(typeof(JewelleryAnimationPanel).GUID);
+        RhinoApp.WriteLine("Dock Animation Studio right/bottom with Rhino docking. Preview/image sequence is camera-only viewport output, not final-render animation or video.");
+        return Result.Success;
+    }
+}
+
+public sealed class JJManufacturingPreparationCommand : Command
+{
+    public override string EnglishName => "JJMANUFACTURING";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    {
+        Panels.OpenPanel(typeof(JewelleryManufacturingPanel).GUID);
+        RhinoApp.WriteLine("Dock manufacturing controls on the right. Validation/export never certifies printability or casting.");
+        return Result.Success;
+    }
+}
+
+public sealed class JJCadFileWorkspaceCommand : Command
+{
+    public override string EnglishName => "JJCADFILES";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    { Panels.OpenPanel(typeof(CadFileWorkspacePanel).GUID); return Result.Success; }
+}
+
+public sealed class JJSurfaceWorkshopCommand : Command
+{
+    public override string EnglishName => "JJSURFACEWORKSHOP";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    { Panels.OpenPanel(typeof(SurfaceWorkshopPanel).GUID); return Result.Success; }
+}
+
+public sealed class JJPatternDesignerCommand : Command
+{
+    public override string EnglishName => "JJPATTERNDESIGNER";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    { Panels.OpenPanel(typeof(PatternDesignerPanel).GUID); return Result.Success; }
+}
+
+public sealed class JJDecorationDesignerCommand : Command
+{
+    public override string EnglishName => "JJDECORATION";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    { Panels.OpenPanel(typeof(DecorationDesignerPanel).GUID); return Result.Success; }
+}
+
+public sealed class JJIntelligentSettingCommand : Command
+{
+    public override string EnglishName => "JJINTELLIGENTSETTING";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+    { Panels.OpenPanel(typeof(IntelligentSettingPanel).GUID); return Result.Success; }
+}

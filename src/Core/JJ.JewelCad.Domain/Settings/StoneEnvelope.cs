@@ -22,9 +22,9 @@ public sealed class StoneEnvelope
         var (centreX, centreY) = OutlineGeometry.Centroid(stone.Outline);
         _centreX = centreX;
         _centreY = centreY;
-        _pavilionDepth = stone.PavilionDepthMillimeters > 1e-6d
-            ? stone.PavilionDepthMillimeters
-            : Math.Max(0.05d, stone.HeightMillimeters * 0.5d);
+        // A flat-backed recipe may legitimately have no pavilion. Never invent
+        // half the stone height as a pavilion depth.
+        _pavilionDepth = stone.PavilionDepthMillimeters;
         _crownHeight = Math.Max(0d, stone.HeightMillimeters - _pavilionDepth);
         // A 0.5 mm culet, or 8% of the girdle diameter, whichever is smaller.
         var culetDiameter = Math.Min(0.5d, stone.AverageDiameterMillimeters * 0.08d);

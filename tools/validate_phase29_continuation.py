@@ -33,6 +33,6 @@ rui = E.parse(r/host/'Resources/JJ-JEWEL-CAD.rui').getroot()
 scripts = {e.text for e in rui.findall('.//script')}
 loader = read(host+'Commands/JJLoadToolsCommand.cs')
 allowed = set(re.findall(r'"(! _JJ[A-Z]+)"', loader))
-assert scripts == allowed and len(scripts) == 32
-print('PASS: 28 catalog/dispatcher handlers; 32 fixed allowlisted RUI routes; reviewed mm-only wristwear adapters; explicit side-prong layout mapping/persistence; scoped dependency plan source guards.')
+assert scripts == allowed and len(scripts) == 40
+print('PASS: 28 catalog/dispatcher handlers; 40 fixed allowlisted RUI routes; reviewed mm-only wristwear adapters; explicit side-prong layout mapping/persistence; scoped dependency plan source guards.')
 print('NOT VERIFIED: C# compilation/tests, real geometry, UI/undo/rollback, connected ring, scoped AI execution or manufacturing readiness.')

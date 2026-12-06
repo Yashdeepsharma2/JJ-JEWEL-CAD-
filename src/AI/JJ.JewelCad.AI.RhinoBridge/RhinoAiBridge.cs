@@ -130,6 +130,30 @@ public sealed class RhinoAiBridge : IDisposable
         }
         finally{_requests.Release();}
     }
+    public async Task<JJ.JewelCad.Domain.Rendering.VisualizationConfiguration> ProposeVisualizationAsync(string providerId,string modelId,string expectedEndpoint,string prompt,bool consent,CancellationToken cancellationToken)
+    {
+        using var linked=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,_lifetime.Token);
+        if(!await _requests.WaitAsync(0,linked.Token).ConfigureAwait(false))throw new InvalidOperationException("Another native AI request is pending.");
+        try
+        {
+            var config=LoadConfiguration();if(!config.Providers.Any(p=>p.Enabled&&p.Id==providerId&&p.Model==modelId&&p.Endpoint==expectedEndpoint))throw new InvalidOperationException("Provider changed; reselect and reconsent.");
+            var service=new JewelleryProposalService(Options.Create(config),_secrets,_services.GetRequiredService<HttpJsonClientFactory>());
+            return await service.ProposeVisualizationAsync(providerId,modelId,prompt,consent,linked.Token).ConfigureAwait(false);
+        }
+        finally{_requests.Release();}
+    }
+    public async Task<JJ.JewelCad.AI.AnimationStudioSuggestion> ProposeAnimationAsync(string providerId,string modelId,string expectedEndpoint,string prompt,bool consent,CancellationToken cancellationToken)
+    {
+        using var linked=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,_lifetime.Token);
+        if(!await _requests.WaitAsync(0,linked.Token).ConfigureAwait(false))throw new InvalidOperationException("Another native AI request is pending.");
+        try
+        {
+            var config=LoadConfiguration();if(!config.Providers.Any(p=>p.Enabled&&p.Id==providerId&&p.Model==modelId&&p.Endpoint==expectedEndpoint))throw new InvalidOperationException("Provider changed; reselect and reconsent.");
+            var service=new JewelleryProposalService(Options.Create(config),_secrets,_services.GetRequiredService<HttpJsonClientFactory>());
+            return await service.ProposeAnimationAsync(providerId,modelId,prompt,consent,linked.Token).ConfigureAwait(false);
+        }
+        finally{_requests.Release();}
+    }
     public async Task ConfigureVisionAsync(string id,string model,string endpoint,string documentationUrl,bool enabled,CancellationToken token)
     {
         if(enabled&&(!Uri.TryCreate(documentationUrl,UriKind.Absolute,out var evidence)||evidence.Scheme!="https"||evidence.UserInfo.Length!=0||documentationUrl.Length>2000))throw new ArgumentException("HTTPS documentation URL required. Operator must verify this exact provider/model supports OpenAI-compatible inline image_url content.");

@@ -44,6 +44,8 @@ internal sealed class RhinoRenderSceneService
 
     /// <summary>The lights this service created, so they can be removed without touching lights the user placed.</summary>
     private readonly List<Guid> _createdLightIds = new();
+    private uint? _sceneDocument;
+    private bool? _previousSkylight;
 
     /// <summary>The ground-plane state before the service changed it, restored on reset.</summary>
     private (bool Enabled, double Altitude)? _previousGroundPlane;
@@ -308,6 +310,9 @@ internal sealed class RhinoRenderSceneService
         if (document is null) throw new ArgumentNullException(nameof(document));
         if (scene is null) throw new ArgumentNullException(nameof(scene));
 
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_sceneDocument.HasValue && _sceneDocument.Value != document.RuntimeSerialNumber)
+            return (Array.Empty<string>(), Array.Empty<string>(), "This service owns scene state in another document. Reset it there before applying a different document; no cross-document light/ground-plane state reuse.");
         var problems = scene.ReadinessProblems();
         if (problems.Count > 0)
             return (Array.Empty<string>(), Array.Empty<string>(), string.Join(" ", problems));
@@ -316,6 +321,8 @@ internal sealed class RhinoRenderSceneService
         var created = new List<string>();
 
         var undoSerial = document.BeginUndoRecord("JJ Jewel CAD scene: " + scene.Name);
+        if(undoSerial==0)return (Array.Empty<string>(),Array.Empty<string>(),"Cannot open scene undo record; no changes requested.");
+        _sceneDocument=document.RuntimeSerialNumber;
         try
         {
             // Existing lights this service created are removed first, so applying a second scene replaces the rig rather than adding a
@@ -352,6 +359,7 @@ internal sealed class RhinoRenderSceneService
 
             // The sun and skylight are document settings, not scene objects. They are set from the environment record so a scene's
             // ambient intent reaches the document rather than only the scene.
+            _previousSkylight ??= document.RenderSettings.Skylight.Enabled;
             ApplyEnvironment(document, scene.Environment, warnings);
         }
         catch (Exception exception)
@@ -458,9 +466,11 @@ internal sealed class RhinoRenderSceneService
     {
         if (document is null) throw new ArgumentNullException(nameof(document));
 
+        if(_sceneDocument.HasValue&&_sceneDocument.Value!=document.RuntimeSerialNumber)return (0,"Scene state belongs to another document; reset it in its original document.");
         try
         {
             var undoSerial = document.BeginUndoRecord("JJ Jewel CAD: reset rendering environment");
+            if(undoSerial==0)return (0,"Cannot open scene reset undo record; no changes requested.");
             try
             {
                 var removed = RemoveCreatedLights(document);
@@ -473,8 +483,10 @@ internal sealed class RhinoRenderSceneService
                     _previousGroundPlane = null;
                 }
 
+                if(_previousSkylight is bool previousSky){document.RenderSettings.Skylight.Enabled=previousSky;_previousSkylight=null;}
+                if(_createdLightIds.Count==0)_sceneDocument=null;
                 document.Views.Redraw();
-                return (removed, null);
+                return (removed, _createdLightIds.Count==0?null:"Some owned lights could not be deleted; retained for explicit retry.");
             }
             finally
             {
@@ -498,15 +510,15 @@ internal sealed class RhinoRenderSceneService
         {
             // LightTable exposes Find(Guid, bool) returning an index and FindIndex(int) returning the object; there is no FindId.
             var index = document.Lights.Find(id, ignoreDeleted: true);
-            if (index < 0) continue;
+            if (index < 0) { _createdLightIds.Remove(id); continue; }
 
             var light = document.Lights.FindIndex(index);
             if (light is null) continue;
 
-            if (document.Lights.Delete(light.Index, quiet: true)) removed++;
+            if (document.Lights.Delete(light.Index, quiet: true)) { removed++; _createdLightIds.Remove(id); }
         }
 
-        _createdLightIds.Clear();
+        // Retain failed deletions rather than forgetting document lights we still own.
         return removed;
     }
 

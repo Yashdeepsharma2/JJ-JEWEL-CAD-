@@ -271,15 +271,18 @@ internal static class RhinoAdvancedGeometryEngine
         if (source is null) throw new ArgumentNullException(nameof(source));
         var points = source.ControlPoints.Select(point => new Point3d(point.X, point.Y, point.Z)).ToArray();
         var curve = NurbsCurve.Create(false, source.Degree, points);
-        if (curve is null || !curve.IsValid)
-            throw new DomainValidationException(
-                "The curve could not be represented as a Rhino NURBS curve.", nameof(source));
+        if (curve is null) throw new DomainValidationException("Rhino NURBS allocation failed.");
+        // Rhino omits the first/last entries of the mathematical full knot vector.
+        // Preserve nonuniform/custom knots; recreating only control points changes the curve.
+        var knots = source.Knots;
+        if (curve.Knots.Count != knots.Count - 2) { curve.Dispose(); throw new DomainValidationException("NURBS knot cardinality mismatch."); }
+        for (var i = 0; i < curve.Knots.Count; i++) curve.Knots[i] = knots[i + 1];
+        if (!curve.IsValid) { curve.Dispose(); throw new DomainValidationException("NURBS curve invalid after exact knot transfer."); }
         return curve;
     }
 
     /// <summary>
-    /// Converts a domain surface to a Rhino NURBS surface. The domain net is clamped and uniform, so the host builds
-    /// its own clamped knot vectors and the control points are copied across unchanged.
+    /// Converts a domain surface to a Rhino NURBS surface, preserving its explicit knot vectors and control net.
     /// </summary>
     public static NurbsSurface ToNurbsSurface(NurbsSurface4 source)
     {
@@ -295,9 +298,13 @@ internal static class RhinoAdvancedGeometryEngine
             var point = source.ControlPoint(i, j);
             surface.Points.SetPoint(i, j, point.X, point.Y, point.Z);
         }
+        var knotsU = source.KnotsU; var knotsV = source.KnotsV;
+        if (surface.KnotsU.Count != knotsU.Count - 2 || surface.KnotsV.Count != knotsV.Count - 2)
+        { surface.Dispose(); throw new DomainValidationException("Surface knot cardinality mismatch."); }
+        for (var i = 0; i < surface.KnotsU.Count; i++) surface.KnotsU[i] = knotsU[i + 1];
+        for (var i = 0; i < surface.KnotsV.Count; i++) surface.KnotsV[i] = knotsV[i + 1];
         if (!surface.IsValid)
-            throw new DomainValidationException("The NURBS surface is not valid after conversion.",
-                nameof(source));
+        { surface.Dispose(); throw new DomainValidationException("The NURBS surface is not valid after exact knot conversion.", nameof(source)); }
         return surface;
     }
 

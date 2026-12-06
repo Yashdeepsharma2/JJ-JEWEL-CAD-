@@ -180,7 +180,7 @@ internal static class RhinoManufacturingInspector
             // A wall can only be measured on a closed body. On an open one the ray leaves through the gap.
             if (isSolid)
             {
-                var meshFromBrep = MeshFrom(brep);
+                using var meshFromBrep = MeshFrom(brep);
                 if (meshFromBrep is not null)
                 {
                     var analysis = AnalyseMesh(meshFromBrep, thicknessThresholdMillimeters, subject, findings, item);
@@ -470,7 +470,7 @@ internal static class RhinoManufacturingInspector
     {
         try
         {
-            var parameters = new MeshingParameters(0.01d, 0.5d, 0.01d);
+            using var parameters = new MeshingParameters(0.01d, 0.5d, 0.01d);
             parameters.MinimumTolerance = 1e-3d;
 
             var meshes = Mesh.CreateFromBrep(brep, parameters);
@@ -480,11 +480,12 @@ internal static class RhinoManufacturingInspector
             foreach (var mesh in meshes)
             {
                 if (mesh is null) continue;
-                combined.Append(mesh);
+                try { combined.Append(mesh); } finally { mesh.Dispose(); }
             }
             combined.Weld(1e-6d);
             combined.Compact();
-            return combined.Faces.Count == 0 ? null : combined;
+            if(combined.Faces.Count==0){combined.Dispose();return null;}
+            return combined;
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {
@@ -494,13 +495,13 @@ internal static class RhinoManufacturingInspector
 
     private static double VolumeOf(Brep brep)
     {
-        var properties = VolumeMassProperties.Compute(brep);
+        using var properties = VolumeMassProperties.Compute(brep);
         return properties is null ? 0d : Math.Abs(properties.Volume);
     }
 
     private static double VolumeOf(Mesh mesh)
     {
-        var properties = VolumeMassProperties.Compute(mesh);
+        using var properties = VolumeMassProperties.Compute(mesh);
         return properties is null ? 0d : Math.Abs(properties.Volume);
     }
 }

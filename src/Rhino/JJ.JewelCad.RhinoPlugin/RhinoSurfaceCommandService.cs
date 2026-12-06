@@ -26,9 +26,8 @@ namespace JJ.JewelCad.RhinoPlugin;
 /// destructive, so the operator is only replaced after a successful result, and the originals are removed under the
 /// same undo record.
 ///
-/// A <b>continuity claim</b> is measured, never inferred. The service samples the two components' real edges and
-/// reports the level the numbers support. A requested G2 that measures as G1 is reported as G1 with the measured
-/// curvature difference, and the result says the request was not met.
+/// A <b>continuity claim</b> requires seam-wide surface tests. Local edge probes are reported only
+/// as diagnostics; this service refuses to infer G0/G1/G2 surface continuity from them.
 ///
 /// A <b>failed regeneration leaves the previous geometry</b> and says which state the document is in, rather than
 /// implying the model changed.
@@ -726,10 +725,8 @@ internal sealed class RhinoSurfaceCommandService
     }
 
     /// <summary>
-    /// Measures continuity between two components from their real edges and reports what the numbers support.
-    ///
-    /// The measurement samples the closest pair of edge points and the tangents there. It never infers a level from
-    /// a visual match, and a requested level the numbers do not support is reported as unmet rather than rounded up.
+    /// Samples closest edge-point probes for diagnostics only. These are insufficient for surface continuity;
+    /// the requested continuity assessment is explicitly refused rather than returning a misleading G-level.
     /// </summary>
     private RhinoSurfaceResult AnalyseContinuity(RhinoSurfaceRequest request, RhinoDoc document,
         string currentRevision, CancellationToken cancellationToken)
@@ -803,52 +800,15 @@ internal sealed class RhinoSurfaceCommandService
             curvature = larger <= 1e-12 ? 0d : Math.Abs(k1 - k2) / larger * 100d;
         }
 
-        var achieved = ContinuityLevel.Disconnected;
-        if (gap <= request.ContinuityGapToleranceMillimeters)
-        {
-            achieved = ContinuityLevel.Position;
-            if (angle <= request.ContinuityTangentToleranceDegrees)
-            {
-                achieved = ContinuityLevel.Tangent;
-                if (curvature <= request.ContinuityCurvatureTolerancePercent)
-                    achieved = ContinuityLevel.Curvature;
-            }
-        }
-
-        var explanation = new StringBuilder();
-        explanation.Append("Measured from the closest pair of edge points: gap ")
-            .Append(gap.ToString("0.#####", CultureInfo.InvariantCulture)).Append(" mm, tangent ")
-            .Append(angle.ToString("0.###", CultureInfo.InvariantCulture)).Append(" degrees, curvature ")
-            .Append(double.IsPositiveInfinity(curvature)
-                ? "not comparable"
-                : curvature.ToString("0.###", CultureInfo.InvariantCulture) + " percent difference");
-        if (achieved < request.ContinuityRequested)
-            explanation.Append(". The requested ")
-                .Append(request.ContinuityRequested.ToString())
-                .Append(" was not met; the measured level is ")
-                .Append(achieved.ToString())
-                .Append(". The components were not modified.");
-
-        var report = new RhinoContinuityReport(
-            ToRhinoLevel(request.ContinuityRequested),
-            ToRhinoLevel(achieved),
-            gap,
-            angle,
-            double.IsPositiveInfinity(curvature) ? double.NaN : curvature,
-            explanation.ToString());
-
-        var warnings = report.MeetsRequest
-            ? Array.Empty<string>()
-            : new[]
-            {
-                $"surface.continuity.unmet: The measured {achieved} does not satisfy the requested " +
-                $"{request.ContinuityRequested}. This is a measurement, not an estimate."
-            };
-
-        return new RhinoSurfaceResult(request.DesignId, request.ComponentId, true,
-            Array.Empty<RhinoSurfacePart>(), warnings,
-            documentRevision: ReadDocumentRevision(currentRevision), continuity: report,
-            carriesGeometryLimitationDisclosure: true);
+        // A closest edge-point pair and edge-curve curvature magnitudes do NOT establish
+        // G0/G1/G2 continuity across a surface seam. Do not promote these probes to a verdict.
+        return Failure(request.DesignId, request.ComponentId, "surface.continuity.unmet",
+            "Surface continuity NOT EVALUATED. Local closest-edge probe only: gap=" +
+            gap.ToString("G9", CultureInfo.InvariantCulture) + " mm; tangent angle=" +
+            angle.ToString("G9", CultureInfo.InvariantCulture) + " degrees; edge curvature magnitude difference=" +
+            curvature.ToString("G9", CultureInfo.InvariantCulture) +
+            " percent. These probes do not establish seam-wide position, tangent-plane or curvature continuity. No geometry modified.",
+            ReadDocumentRevision(currentRevision));
     }
 
     private static RhinoContinuityLevel ToRhinoLevel(ContinuityLevel level) => level switch

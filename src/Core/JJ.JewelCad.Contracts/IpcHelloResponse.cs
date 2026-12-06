@@ -11,8 +11,10 @@ public sealed class IpcHelloResponse
         int majorVersion,
         int minorVersion,
         string? serverNonce,
-        ServiceError? error = null)
+        ServiceError? error = null,
+        IReadOnlyList<string>? capabilities = null)
     {
+        Capabilities = capabilities is null ? null : Array.AsReadOnly(capabilities.ToArray());
         RequestId = requestId;
         CorrelationId = correlationId;
         Succeeded = succeeded;
@@ -23,6 +25,7 @@ public sealed class IpcHelloResponse
         Error = error;
     }
 
+    public IReadOnlyList<string>? Capabilities { get; }
     public string RequestId { get; }
     public string CorrelationId { get; }
     public bool Succeeded { get; }
@@ -34,6 +37,7 @@ public sealed class IpcHelloResponse
 
     public string? Validate()
     {
+        if (!IpcFeatureCapabilities.Valid(Capabilities) || (!Succeeded && Capabilities is not null)) return "Invalid hello capabilities.";
         if (string.IsNullOrWhiteSpace(RequestId) || RequestId.Length > 160 || RequestId.Any(char.IsControl) ||
             string.IsNullOrWhiteSpace(CorrelationId) || CorrelationId.Length > 160 || CorrelationId.Any(char.IsControl))
             return "The IPC hello response has invalid correlation fields.";

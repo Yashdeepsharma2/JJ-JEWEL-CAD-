@@ -141,15 +141,9 @@ public sealed class ChannelSettingGenerator : ISettingGenerator
 
     private static int ResolveStoneCount(SettingDefinition definition, ChannelSettingConfiguration configuration, List<GeometryValidationIssue> diagnostics)
     {
-        // The stone width plus spacing determines how many stones fit; the caller may also pin a count through the
-        // definition's stored dimensions (height is reused as the requested count marker only when it is integral).
-        var circumference = definition.Stone.Outline.Count > 0 ? definition.Stone.AverageDiameterMillimeters : 0d;
-        var available = 12d;
-        var count = (int)Math.Floor(available / Math.Max(0.5d, circumference / 2d + configuration.StoneSpacingMillimeters));
-        if (count < 1) count = 1;
-        if (count > ChannelStoneRun.MaximumStones) count = ChannelStoneRun.MaximumStones;
+        var count = configuration.StoneCount;
         diagnostics.Add(new GeometryValidationIssue("setting.channel.count",
-            $"{count} stone(s) fit the run at {configuration.StoneSpacingMillimeters:0.00} mm spacing.", GeometryValidationSeverity.Information));
+            $"Explicit requested channel count: {count}. Positions are layout proposals, not actual associated stone objects.", GeometryValidationSeverity.Information));
         return count;
     }
 

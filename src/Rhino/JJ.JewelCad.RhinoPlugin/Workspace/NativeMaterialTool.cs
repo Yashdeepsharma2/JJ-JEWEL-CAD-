@@ -7,14 +7,14 @@ using Rhino.UI;
 namespace JJ.JewelCad.RhinoPlugin.Workspace;
 internal static class NativeMaterialTool
 {
-    internal static Result Run(RhinoDoc document, JJ.JewelCad.Application.Cad.NativeMaterialProposal? proposed = null)
+    internal static Result Run(RhinoDoc document, JJ.JewelCad.Application.Cad.NativeMaterialProposal? proposed = null, MaterialAppearance? edited = null)
     {
         var plugin = JJJewelCadPlugin.Instance;
         var revision = plugin?.WorkspaceRevision(document);
         var targets = document.Objects.GetSelectedObjects(false, false).ToArray();
         if (revision is null || targets.Length is < 1 or > 200 || targets.Any(o => o.IsLocked || o.IsHidden || o.IsReference))
         { RhinoApp.WriteLine("Select 1–200 editable objects. Every target must pass preflight."); return Result.Failure; }
-        var appearances = MaterialAppearanceCatalogue.CreateDefault().Latest.ToArray();
+        var appearances = edited is null ? MaterialAppearanceCatalogue.CreateDefault().Latest.ToArray() : new[] { edited };
         using var dialog = new Dialog<bool> { Title = "JJ — assign actual Rhino material" };
         var picker = new DropDown(); foreach (var appearance in appearances) picker.Items.Add(appearance.Category + " / " + appearance.Name); picker.SelectedIndex = -1;
         if (proposed is not null)
@@ -30,12 +30,15 @@ internal static class NativeMaterialTool
         if (plugin!.WorkspaceRevision(document) != revision || RhinoDoc.ActiveDoc?.RuntimeSerialNumber != document.RuntimeSerialNumber ||
             targets.Any(o => document.Objects.FindId(o.Id) is not { IsLocked: false, IsHidden: false, IsReference: false })) return Result.Failure;
         var chosen = appearances[picker.SelectedIndex]; var shader = chosen.Shader;
+        RhinoApp.WriteLine("Legacy shader approximation: metallic, transmission model, textures, dispersion, birefringence, fluorescence and measured BRDF are not mapped by this adapter. Roughness is approximated by legacy shine; the viewport overlay is not final rendering.");
         using var material = new Material { Name = "JJ " + chosen.Name + " " + Guid.NewGuid().ToString("N"),
             DiffuseColor = System.Drawing.Color.FromArgb(shader.Diffuse.Red, shader.Diffuse.Green, shader.Diffuse.Blue),
             Reflectivity = shader.Reflectivity, Transparency = shader.Transparency, IndexOfRefraction = shader.IndexOfRefraction,
             FresnelReflections = shader.FresnelReflections, Shine = (1 - shader.Roughness) * 255 };
         material.SetUserString("JJ.JewelCad.AppearanceId", chosen.Id); material.SetUserString("JJ.JewelCad.AppearanceVersion", chosen.Version.ToString(System.Globalization.CultureInfo.InvariantCulture));
         material.SetUserString("JJ.JewelCad.AppearanceOnly", "true");
+        material.SetUserString("JJ.JewelCad.Shader.v1", System.Text.Json.JsonSerializer.Serialize(shader));
+        material.SetUserString("JJ.JewelCad.LegacyApproximation", "true");
         using var previewBodies = new NativePreparedGeometry();
         foreach (var target in targets)
         {

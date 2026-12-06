@@ -77,7 +77,7 @@ internal sealed class RhinoMeshPreparationService
                             warnings.Add($"'{name}' meshed into {built.Length} pieces and they were joined into one. Check it is still watertight.");
 
                         var combined = new Mesh();
-                        foreach (var piece in built) combined.Append(piece);
+                        foreach (var piece in built) { try { combined.Append(piece); } finally { piece.Dispose(); } }
                         combined.Compact();
 
                         meshes.Add((name, combined));
@@ -101,7 +101,7 @@ internal sealed class RhinoMeshPreparationService
                         }
 
                         var combined = new Mesh();
-                        foreach (var piece in built) combined.Append(piece);
+                        foreach (var piece in built) { try { combined.Append(piece); } finally { piece.Dispose(); } }
                         combined.Compact();
                         meshes.Add((name, combined));
                         break;

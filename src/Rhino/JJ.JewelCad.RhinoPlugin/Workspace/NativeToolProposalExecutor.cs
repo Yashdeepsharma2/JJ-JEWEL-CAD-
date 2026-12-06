@@ -21,6 +21,19 @@ internal static class NativeToolProposalExecutor
             plugin?.WorkspaceRevision(document) == expectedRevision &&
             capturedTargets.OrderBy(id => id).SequenceEqual(document.Objects.GetSelectedObjects(false, false).Select(o => o.Id).OrderBy(id => id));
         if (!ContextValid() || document.ModelUnitSystem != UnitSystem.Millimeters || proposal.Unknowns.Length != 0) return Result.Failure;
+        // Capabilities are registered by this trusted adapter, never supplied by a provider.
+        // HostAvailable means local review adapter present in this context, NOT runtime-verified geometry.
+        var registered = new[] { NativeProposalTool.Ornament, NativeProposalTool.Bracelet, NativeProposalTool.Bangle,
+            NativeProposalTool.Kada, NativeProposalTool.SolidText, NativeProposalTool.EngraveText, NativeProposalTool.EmbossText,
+            NativeProposalTool.Nameplate, NativeProposalTool.Pattern, NativeProposalTool.Connector, NativeProposalTool.Material,
+            NativeProposalTool.LibraryComponent, NativeProposalTool.OriginalMotif };
+        var planner = new JewelleryOperationPlanner(registered.Select(tool => new JewelleryEngineCapability(tool,
+            ContextValid(), "Existing typed tool parameters; native target/dimension validation follows.",
+            "Local detached review or material review; no execution authority from routing.")));
+        var route = planner.Review(new[] { new JewelleryPlannedOperation(Guid.NewGuid(), proposal.Tool,
+            NativeToolProposal.Serialize(proposal), Array.Empty<Guid>()) }, true, CancellationToken.None);
+        if (!route.CanEnterLocalReview) { RhinoApp.WriteLine(string.Join("; ", route.Errors)); return Result.Failure; }
+
         using var review = new Dialog<bool> { Title = "JJ — typed AI tool proposal" };
         var layout = NativePatternConnectorTools.Layout();
         layout.AddRow(new Label { Text = "Provider proposal is DATA, not approval. Review every dimension/assumption. Targets are the locally captured selection only; no target IDs came from the provider.\nFinal native parameter/geometry/material review follows. Any edits there become a fresh human-reviewed recipe. No manufacturing certification." });

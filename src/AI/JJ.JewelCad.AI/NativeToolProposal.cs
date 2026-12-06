@@ -32,11 +32,15 @@ public sealed record NativeToolProposal(int SchemaVersion, NativeProposalTool To
             NativeProposalTool.OriginalMotif => ValidateMotif(proposal.Read<RadialMotifParameters>()),
             NativeProposalTool.LibraryComponent => ValidateLibrary(proposal.Read<SmartLibraryComponentProposal>()),
             NativeProposalTool.Nameplate => proposal.Read<NativeNameplateProposal>(),
-            NativeProposalTool.Pattern => proposal.Read<NativePatternParameters>(),
+            NativeProposalTool.Pattern => ValidatePattern(proposal.Read<NativePatternParameters>()),
             NativeProposalTool.Connector => proposal.Read<ConnectorConfiguration>(),
             NativeProposalTool.Material => proposal.Read<NativeMaterialProposal>(),
             _ => throw new JsonException("Unavailable tool.") };
         return proposal;
+    }
+    private static NativePatternParameters ValidatePattern(NativePatternParameters parameters)
+    {
+        parameters.Validate(); return parameters;
     }
     private static NativeParameterEditProposal ValidateEdit(NativeParameterEditProposal p)
     {

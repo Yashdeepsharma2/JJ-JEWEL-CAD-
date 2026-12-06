@@ -8,13 +8,15 @@ public static class IpcProtocolNegotiator
         int serverMajorVersion,
         int serverMinorVersion,
         string sessionId,
-        string serverNonce)
+        string serverNonce,
+        IReadOnlyList<string>? supportedCapabilities = null)
     {
         if (request is null) throw new ArgumentNullException(nameof(request));
         if (serverMajorVersion < 1 || serverMinorVersion < 0) throw new ArgumentOutOfRangeException(nameof(serverMajorVersion));
         if (string.IsNullOrWhiteSpace(sessionId) || string.IsNullOrWhiteSpace(serverNonce))
             throw new ArgumentException("A connection session and nonce are required.");
 
+        if (!IpcFeatureCapabilities.Valid(supportedCapabilities)) throw new ArgumentException("Invalid server capability list.");
         var requestError = request.Validate();
         if (requestError is not null)
             return Failure(request, "ipc.hello.invalid", requestError);
@@ -34,7 +36,9 @@ public static class IpcProtocolNegotiator
             sessionId,
             serverMajorVersion,
             selectedMinor,
-            serverNonce);
+            serverNonce,
+            capabilities: request.RequestedCapabilities is null ? null :
+                request.RequestedCapabilities.Where(f => supportedCapabilities?.Contains(f, StringComparer.Ordinal) == true).ToArray());
     }
 
     private static IpcHelloResponse Failure(IpcHelloRequest request, string code, string message) =>
