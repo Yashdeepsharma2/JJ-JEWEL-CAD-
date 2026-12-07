@@ -154,7 +154,7 @@
                             <Button Content="Render now" Command="{Binding RenderNowCommand}" Padding="16,6" Margin="0,0,8,0" FontWeight="SemiBold" />
                             <Button Content="Add to queue" Command="{Binding QueueRenderCommand}" Padding="12,6" />
                         </StackPanel>
-                        <ProgressBar Value="{Binding RenderProgress}" Maximum="100" Height="4" Margin="0,10,0,0" />
+                        <ProgressBar Value="{Binding RenderProgress, Mode=OneWay}" Maximum="100" Height="4" Margin="0,10,0,0" />
                         <TextBlock Text="{Binding LastImagePath}" Foreground="#8C949E" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
                         <Button Content="Show the last image in its folder" Command="{Binding ExportLastImageCommand}" HorizontalAlignment="Left" Padding="10,3" Margin="0,8,0,0" />
                     </StackPanel>
