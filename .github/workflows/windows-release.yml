@@ -161,6 +161,6 @@ jobs:
           for asset in JJ-JEWEL-CAD-Setup.exe JJ-JEWEL-OWNER-Setup.exe SHA256SUMS.txt; do
             test -s "artifacts/$asset" || { echo "Missing release asset: $asset"; exit 1; }
           done
-          (cd artifacts && sha256sum --check SHA256SUMS.txt)
+          (cd artifacts && tr -d '\r' < SHA256SUMS.txt | sha256sum --check)
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
           gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/first-run configuration window/same-version reinstall/uninstall checks passed; main workspace launch is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, main-workspace or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
