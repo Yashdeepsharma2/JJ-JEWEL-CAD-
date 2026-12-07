@@ -140,7 +140,7 @@ public sealed class MaterialWorkspaceViewModel : ObservableObject
     public MaterialPresetViewModel? Selected
     {
         get => _selected;
-        private set
+        set
         {
             if (!SetProperty(ref _selected, value)) return;
             RaisePropertyChanged(nameof(SelectedDisclaimer));
