@@ -12,7 +12,7 @@ namespace JJ.JewelCad.Customer;
 public partial class App : System.Windows.Application
 {
     private IHost? _host;
-    private bool _openingWorkspace;
+    private LicenseAccessWindow? _planWindow;
     private System.Windows.Threading.DispatcherTimer? _licenseTimer;
     private string _themePreference = "System";
 
@@ -72,11 +72,28 @@ public partial class App : System.Windows.Application
             builder.Services.AddSingleton<MainWindow>();
             _host = builder.Build();
             await _host.StartAsync();
-            var gate = ActivatorUtilities.CreateInstance<LicenseAccessWindow>(_host.Services);
-            gate.AccessVerified += async (_, _) => await OpenVerifiedWorkspaceAsync(gate);
-            MainWindow = gate;
+            var window = _host.Services.GetRequiredService<MainWindow>();
+            await window.RestoreWindowPlacementAsync(CancellationToken.None);
+            MainWindow = window;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
-            gate.Show();
+            window.Show();
+            _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            var checking = false;
+            var nextRefresh = DateTimeOffset.MinValue;
+            _licenseTimer.Tick += async (_, _) =>
+            {
+                var machine = _host.Services.GetRequiredService<JJ.JewelCad.Licensing.MachineLicenseClient>();
+                var viewModel = _host.Services.GetRequiredService<CustomerMainViewModel>();
+                viewModel.UpdateLicenseState();
+                if (checking || DateTimeOffset.UtcNow < nextRefresh ||
+                    e.Args.Contains("--startup-smoke", StringComparer.Ordinal)) return;
+                checking = true;
+                nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
+                try { await machine.RequestAsync("license-status", null, CancellationToken.None); }
+                catch { /* Workspace remains open; licensed commands remain unavailable. */ }
+                finally { checking = false; viewModel.UpdateLicenseState(); }
+            };
+            _licenseTimer.Start();
         }
         catch (Exception exception)
         {
@@ -85,64 +102,16 @@ public partial class App : System.Windows.Application
         }
     }
 
-    private async Task OpenVerifiedWorkspaceAsync(LicenseAccessWindow gate)
+    public void ShowMachinePlan()
     {
-        if (_openingWorkspace || _host is null) return;
-        _openingWorkspace = true;
-        try
-        {
-            var window = _host.Services.GetRequiredService<MainWindow>();
-            await window.RestoreWindowPlacementAsync(CancellationToken.None);
-            MainWindow = window;
-            window.IsEnabled = true;
-            window.Show();
-            gate.Hide();
-            // Fail closed on expiry, revocation, sign-out or loss of online verification.
-            _licenseTimer?.Stop();
-            _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-            var checking = false;
-            var locked = false;
-            var validUntil = gate.VerifiedUntil;
-            var nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
-            void LockWorkspace()
-            {
-                if (locked) return;
-                locked = true;
-                window.IsEnabled = false;
-                _host?.Services.GetRequiredService<CustomerMainViewModel>().CancelPendingOperations();
-                window.Hide();
-                _licenseTimer?.Stop();
-                MainWindow = gate;
-                gate.Show();
-                _openingWorkspace = false;
-            }
-            _licenseTimer.Tick += async (_, _) =>
-            {
-                if (locked) return;
-                if (DateTimeOffset.UtcNow >= validUntil) { LockWorkspace(); return; }
-                if (checking || _host is null || DateTimeOffset.UtcNow < nextRefresh) return;
-                nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
-                checking = true;
-                var valid = false;
-                try
-                {
-                    var machine = _host.Services.GetRequiredService<JJ.JewelCad.Licensing.MachineLicenseClient>();
-                    var plan = await machine.RequestAsync("license-status", null, CancellationToken.None);
-                    valid = plan is not null && machine.HasVerifiedPlan;
-                    if (valid && !locked && plan is not null)
-                        validUntil = plan.VerificationExpiresAt is { } lease && lease < plan.ExpiresAt ? lease : plan.ExpiresAt;
-                }
-                catch { valid = false; }
-                finally { checking = false; }
-                if (!valid) LockWorkspace();
-            };
-            _licenseTimer.Start();
-        }
-        catch (Exception exception)
-        {
-            _openingWorkspace = false;
-            MessageBox.Show(JJ.JewelCad.Presentation.StartupConfiguration.DescribeFailure("JJ-JEWEL-CAD", exception), "Workspace error");
-        }
+        if (_host is null) return;
+        if (_planWindow is not null) { _planWindow.Activate(); return; }
+        _planWindow = ActivatorUtilities.CreateInstance<LicenseAccessWindow>(_host.Services);
+        _planWindow.Owner = MainWindow;
+        _planWindow.AccessVerified += (_, _) =>
+            _host.Services.GetRequiredService<CustomerMainViewModel>().UpdateLicenseState();
+        _planWindow.Closed += (_, _) => _planWindow = null;
+        _planWindow.Show();
     }
 
     protected override async void OnExit(ExitEventArgs e)

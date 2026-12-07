@@ -165,11 +165,12 @@ as IST. Database `timestamptz` values remain unambiguous instants, rather than t
 The server, not the PC clock, grants plan durations. Trials are rolling 24-hour periods, not an implicit
 end-of-calendar-day cutoff.
 
-A signed machine-bound P-256/SHA-256 entitlement is required before constructing the CAD workspace.
+The Customer opens the workspace immediately. Activate / Plan opens an optional machine-plan window.
+Licensed async desktop commands require a signed machine-bound P-256/SHA-256 entitlement.
 Signatures use IEEE-P1363 format. Verification leases last at most 60 seconds; desktop refresh is attempted
 every 15 seconds, with a local expiry check each second even while refresh is pending. Cached access is
-not extended by a failed refresh. Failed verification/expiry disables and hides the workspace and requests
-cancellation of pending desktop operations. This is a desktop gate, **not proven per-command Rhino
+not extended by a failed refresh. Failed verification/expiry keeps the workspace visible, disables licensed commands and requests
+cancellation of pending desktop operations. This is a desktop command gate, **not proven per-command Rhino
 license enforcement**, a tamper-proof local clock, or rollback of operations already dispatched over IPC.
 AI plan approval binds to the verified machine actor and existing document revision/consent checks, not
 a fabricated signed-in human identity. Legacy cloud/storage APIs that still require Supabase user JWTs
@@ -178,7 +179,7 @@ remain separately authorized/fail closed; the device credential is never substit
 ### Owner EXE only
 
 The requested initial password is provisioned as a server-side bcrypt hash, not committed/embedded in
-an EXE. First login must change it before management is available. New passwords require 12–72 characters,
+an EXE. Successful login opens management directly. Password changes are optional through Settings. New passwords require 12–72 characters,
 at most 72 UTF-8 bytes. Five failed logins lock password login for 15 minutes. The random Owner session
 is held only in memory and expires after 15 minutes; password change revokes all sessions. Customer never
 exposes Owner controls, even if the same person operates both applications.
@@ -201,7 +202,7 @@ Two explicit, reasoned recovery operations are available:
 Owner must verify the intended physical PC before opening recovery: software fingerprints are not TPM
 attestation. This console administers **licensing only**, not arbitrary Supabase SQL, infrastructure or
 remote desktop commands. An authorized Supabase administrator can reset the Owner bcrypt hash,
-set `must_change=true`, and increment `generation` to revoke sessions. Never paste secrets into chat/source.
+leave `must_change=false`, and increment `generation` to revoke sessions. Never paste secrets into chat/source.
 
 ### Backend and validation
 
@@ -234,3 +235,5 @@ The `--startup-smoke` check suppresses CI-machine enrollment and never grants a 
 gate. Full desktop activation through the edge signature into the CAD workspace, actual repaired hardware,
 real Owner UI recovery, concurrency, revocation during CAD work and Rhino operations still need end-to-end
 verification. Branch changes are not updated release downloads until main publication succeeds.
+
+Startup UX update: installed Rhino 8 is launched (unless already running) from its standard Program Files path, and the bridge connection is retried. Rhino remains a separate real window; an embedded viewport is not implemented. Startup smoke does not launch Rhino or enroll a machine.

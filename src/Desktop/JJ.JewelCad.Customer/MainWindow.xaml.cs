@@ -55,6 +55,8 @@ public partial class MainWindow : Window
         _loaded = true;
         await RestoreWindowPlacementAsync(CancellationToken.None);
         await _viewModel.InitializeAsync(CancellationToken.None);
+        if (!Environment.GetCommandLineArgs().Contains("--startup-smoke", StringComparer.Ordinal))
+            await LaunchRhinoAsync();
         UpdatePanelColumns();
     }
 
@@ -67,6 +69,39 @@ public partial class MainWindow : Window
             or nameof(CustomerMainViewModel.AiPanelWidth))
             UpdatePanelColumns();
     }
+
+    private async Task LaunchRhinoAsync()
+    {
+        if (_viewModel.IsRhinoConnected) return;
+        var executable = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Rhino 8", "System", "Rhino.exe");
+        if (!System.IO.File.Exists(executable)) return; // Do not download or substitute a simulated host.
+        try
+        {
+            var alreadyRunning = Process.GetProcessesByName("Rhino");
+            try
+            {
+                if (alreadyRunning.Length == 0)
+                    Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true });
+            }
+            finally { foreach (var process in alreadyRunning) process.Dispose(); }
+            // Rhino startup/plugin loading is asynchronous. Keep the workspace responsive.
+            for (var attempt = 0; attempt < 12 && IsVisible; attempt++)
+            {
+                if (_viewModel.ConnectRhinoCommand.CanExecute(null))
+                    _viewModel.ConnectRhinoCommand.Execute(null);
+                await Task.Delay(2500);
+                if (_viewModel.IsRhinoConnected) break;
+            }
+        }
+        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            MessageBox.Show(this, "Rhino 8 could not be started. Open Rhino 8 with the JJ-JEWEL-CAD plugin, then use Connect Rhino. " + exception.Message,
+                "Rhino connection", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private void Plan_Click(object sender, RoutedEventArgs e) => ((App)System.Windows.Application.Current).ShowMachinePlan();
 
     private void ApplyTheme()
     {

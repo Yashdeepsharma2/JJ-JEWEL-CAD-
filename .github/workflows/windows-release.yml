@@ -72,7 +72,7 @@ jobs:
             return $child
           }
           foreach ($app in @(
-            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Machine plan*identity-ready*' },
+            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Customer Workspace*' },
             @{ Key='Owner'; Exe='JJ-JEWEL-OWNER'; Title='JJ-JEWEL-OWNER' }
           )) {
             $setup = (Resolve-Path "artifacts/$($app.Exe)-Setup.exe").Path
@@ -126,7 +126,7 @@ jobs:
             $process = Invoke-InstallerProcess -File "$dir/unins000.exe" -Arguments @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Stage "$($app.Key) uninstall"
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
-            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, automatic machine-plan shell, hardware collection and Owner password window startup, same-version reinstall and uninstall passed. Full desktop activation, Owner edits and Rhino not tested end-to-end."
+            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, Customer workspace and Owner password window startup, same-version reinstall and uninstall passed. Full desktop activation, Owner edits and Rhino not tested end-to-end."
           }
       - name: Verify deployed licensing requires machine proof and Owner authorization
         shell: pwsh

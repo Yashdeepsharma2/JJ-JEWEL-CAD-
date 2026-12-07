@@ -4,7 +4,7 @@ using JJ.JewelCad.Licensing;
 
 namespace JJ.JewelCad.Customer;
 
-/// <summary>Accountless automatic-PC plan shell. No CAD workspace is constructed before verified access.</summary>
+/// <summary>Optional accountless plan window opened from the workspace.</summary>
 public sealed class LicenseAccessWindow : Window
 {
     private readonly MachineLicenseClient _machine;
@@ -19,7 +19,10 @@ public sealed class LicenseAccessWindow : Window
     {
         _machine = machine;
         Title = "JJ-JEWEL-CAD — Machine plan";
-        Width = 580;
+        Width = 620;
+        SetResourceReference(BackgroundProperty, "SurfaceBrush");
+        SetResourceReference(ForegroundProperty, "TextBrush");
+        FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         var panel = new StackPanel { Margin = new Thickness(24) };
@@ -28,7 +31,7 @@ public sealed class LicenseAccessWindow : Window
         panel.Children.Add(_device);
         panel.Children.Add(_status);
         panel.Children.Add(_actions);
-        AddAction("Refresh machine plan / open licensed workspace", CheckAsync);
+        AddAction("Refresh machine plan", CheckAsync);
         AddAction("Start first-time 1-day trial on this PC", async () =>
         {
             await _machine.RequestAsync("license-trial", null, CancellationToken.None);
