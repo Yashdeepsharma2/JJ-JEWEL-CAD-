@@ -104,12 +104,12 @@ public sealed class OrnamentTemplateLibrary
         {
             if (template is null)
             {
-                issues.Add(Warn("ornament.template.null", "A null template entry was skipped."));
+                issues.Add(OrnamentIssues.Warning("ornament.template.null", "A null template entry was skipped."));
                 continue;
             }
             if (template.SchemaVersion > OrnamentTemplate.CurrentSchemaVersion)
             {
-                issues.Add(Warn("ornament.template.newer",
+                issues.Add(OrnamentIssues.Warning("ornament.template.newer",
                     $"The template '{template.Name}' was saved by a newer version and was skipped."));
                 continue;
             }
@@ -120,18 +120,18 @@ public sealed class OrnamentTemplateLibrary
             }
             catch (DomainValidationException exception)
             {
-                issues.Add(Warn("ornament.template.migration_failed", exception.Message));
+                issues.Add(OrnamentIssues.Warning("ornament.template.migration_failed", exception.Message));
                 continue;
             }
             var error = migrated.Validate();
             if (error is not null)
             {
-                issues.Add(Warn("ornament.template.invalid", error));
+                issues.Add(OrnamentIssues.Warning("ornament.template.invalid", error));
                 continue;
             }
             if (IsDuplicate(migrated))
             {
-                issues.Add(Warn("ornament.template.duplicate",
+                issues.Add(OrnamentIssues.Warning("ornament.template.duplicate",
                     $"The template '{migrated.Name}' already exists and was not imported twice."));
                 continue;
             }

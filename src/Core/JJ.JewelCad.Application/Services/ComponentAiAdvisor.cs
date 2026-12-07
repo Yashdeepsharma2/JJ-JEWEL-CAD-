@@ -110,8 +110,10 @@ public sealed class ComponentAiAdvisor
         // a phrase search cannot see a hyphenated id, so "jump ring" misses "jump-ring" entirely; and a substring match
         // lets "ring" match "earring", so a request for a jump ring came back led by an earring post.
         var matchedIntents = new List<(string Intent, string[] Phrase)>();
-        foreach (var (intent, keywords) in IntentKeywords)
+        foreach (var pair in IntentKeywords)
         {
+            var intent = pair.Key;
+            var keywords = pair.Value;
             foreach (var keyword in keywords)
             {
                 var phrase = Tokenise(keyword);
@@ -135,8 +137,7 @@ public sealed class ComponentAiAdvisor
                 if (running is null) running = hitsForWord.ToList();
                 else
                 {
-                    var allowed = hitsForWord.Select(hit => hit.ComponentId)
-                        .ToHashSet(StringComparer.Ordinal);
+                    var allowed = new HashSet<string>(hitsForWord.Select(hit => hit.ComponentId), StringComparer.Ordinal);
                     running = running.Where(hit => allowed.Contains(hit.ComponentId)).ToList();
                 }
                 if (running.Count == 0) break;
@@ -213,8 +214,8 @@ public sealed class ComponentAiAdvisor
 
         static string Singular(string word)
         {
-            if (word.Length > 3 && word.EndsWith("es", StringComparison.Ordinal)) return word[..^2];
-            if (word.Length > 2 && word.EndsWith("s", StringComparison.Ordinal)) return word[..^1];
+            if (word.Length > 3 && word.EndsWith("es", StringComparison.Ordinal)) return word.Substring(0, word.Length - 2);
+            if (word.Length > 2 && word.EndsWith("s", StringComparison.Ordinal)) return word.Substring(0, word.Length - 1);
             return word;
         }
     }
@@ -308,7 +309,7 @@ public sealed class ComponentAiAdvisor
 
         var current = currentValues ?? component.DefaultValues
                       ?? new Dictionary<string, ParametricParameterValue>(StringComparer.Ordinal);
-        var proposed = new Dictionary<string, ParametricParameterValue>(current, StringComparer.Ordinal);
+        var proposed = current.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         var changed = new List<string>();
 
         if (!component.IsParametric)

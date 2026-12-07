@@ -163,7 +163,7 @@ public sealed record TextModellingResult(
 {
     public static TextModellingResult Failure(string componentId, int revision, string code, string message,
         bool previousModelPreserved = true) =>
-        new(false, componentId, revision, Array.Empty<TextHostObject>(), null,
+        new(false, componentId, revision, Array.Empty<TextHostObject>(),
             new[] { new GeometryValidationIssue(code, message, GeometryValidationSeverity.Error) }, code,
             null, previousModelPreserved, null);
 
