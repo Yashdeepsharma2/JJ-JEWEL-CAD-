@@ -126,3 +126,10 @@ links update only when publication succeeds; merging alone does not prove a rele
 The GitHub Actions job needs repository `contents: write` permission (declared in the workflow).
 If repository policy blocks it, the run will fail visibly rather than claim delivery. Builds remain unsigned
 and experimental; first-run window checks do not verify the configured main workspace or Rhino operations.
+
+Current branch validation: Windows CI run
+[47790179177](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47790179177)
+compiled both applications and setup EXEs, but the Customer workspace launch check failed with an
+`OptionsValidationException`. The shipped licensing verification public key is still absent and the Production
+validator requires it. This branch does not disable that validation or invent a signing/verification key.
+Therefore no updated release has been published and full workspace startup is **not** claimed.
