@@ -102,10 +102,10 @@ public sealed record ExportRequest
             ?? throw new DomainValidationException(
                 $"'{formatId}' is not a format this build knows about.", nameof(formatId));
 
-        if (string.IsNullOrWhiteSpace(folder))
+        if ((folder is null || string.IsNullOrWhiteSpace(folder)))
             throw new DomainValidationException("An export needs a folder to write into.", nameof(folder));
 
-        if (string.IsNullOrWhiteSpace(fileNameWithoutExtension))
+        if ((fileNameWithoutExtension is null || string.IsNullOrWhiteSpace(fileNameWithoutExtension)))
             throw new DomainValidationException("An export needs a file name.", nameof(fileNameWithoutExtension));
 
         var path = System.IO.Path.Combine(folder, fileNameWithoutExtension.Trim() + "." + format.PrimaryExtension);
@@ -121,10 +121,10 @@ public sealed record ExportRequest
         string filePath,
         IEnumerable<string>? objectIds = null)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("An export request needs an id.", nameof(id));
 
-        if (string.IsNullOrWhiteSpace(documentId))
+        if ((documentId is null || string.IsNullOrWhiteSpace(documentId)))
             throw new DomainValidationException(
                 "An export needs a document id. Without one the host cannot know what to write.",
                 nameof(documentId));
@@ -140,7 +140,7 @@ public sealed record ExportRequest
         FilePath = ValidateFilePath(filePath);
 
         var ids = (objectIds ?? Array.Empty<string>())
-            .Where(objectId => !string.IsNullOrWhiteSpace(objectId))
+            .Where(objectId => !(objectId is null || string.IsNullOrWhiteSpace(objectId)))
             .Select(objectId => objectId.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -182,7 +182,7 @@ public sealed record ExportRequest
     /// </summary>
     public static string ValidateFilePath(string? filePath)
     {
-        if (string.IsNullOrWhiteSpace(filePath))
+        if ((filePath is null || string.IsNullOrWhiteSpace(filePath)))
             throw new DomainValidationException("An export needs a file path.", nameof(filePath));
 
         var cleaned = filePath.Trim();
@@ -196,11 +196,11 @@ public sealed record ExportRequest
                 nameof(filePath));
 
         var directory = System.IO.Path.GetDirectoryName(cleaned);
-        if (string.IsNullOrWhiteSpace(directory))
+        if ((directory is null || string.IsNullOrWhiteSpace(directory)))
             throw new DomainValidationException($"'{cleaned}' names no folder to write into.", nameof(filePath));
 
         var name = System.IO.Path.GetFileName(cleaned);
-        if (string.IsNullOrWhiteSpace(name))
+        if ((name is null || string.IsNullOrWhiteSpace(name)))
             throw new DomainValidationException($"'{cleaned}' ends in a separator, so it names no file.", nameof(filePath));
 
         if (name.IndexOfAny(InvalidFileNameCharacters) >= 0)
@@ -252,10 +252,10 @@ public sealed record ExportedFile
     /// </summary>
     public static ExportedFile Record(string formatId, string filePath, long byteCount, DateTimeOffset writtenAt, int objectCount = 0)
     {
-        if (string.IsNullOrWhiteSpace(formatId))
+        if ((formatId is null || string.IsNullOrWhiteSpace(formatId)))
             throw new DomainValidationException("An exported file needs a format id.", nameof(formatId));
 
-        if (string.IsNullOrWhiteSpace(filePath))
+        if ((filePath is null || string.IsNullOrWhiteSpace(filePath)))
             throw new DomainValidationException("An exported file needs a path.", nameof(filePath));
 
         if (byteCount <= 0)
@@ -308,7 +308,7 @@ public sealed record ExportOutcome
         File = file;
         Warnings = Array.AsReadOnly((warnings ?? Array.Empty<string>()).ToArray());
         Failures = Array.AsReadOnly((failures ?? Array.Empty<string>()).ToArray());
-        FormatLimitation = string.IsNullOrWhiteSpace(formatLimitation) ? null : formatLimitation.Trim();
+        FormatLimitation = (formatLimitation is null || string.IsNullOrWhiteSpace(formatLimitation)) ? null : formatLimitation.Trim();
     }
 
     /// <summary>Whether the export produced a verified file.</summary>

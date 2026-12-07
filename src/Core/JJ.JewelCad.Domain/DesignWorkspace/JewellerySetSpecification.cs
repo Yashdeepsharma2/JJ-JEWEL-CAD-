@@ -43,5 +43,5 @@ public sealed class JewellerySetSpecification
         do{changed=false;foreach(var m in Members)if(m.ParentObjectId.HasValue&&result.Contains(m.ParentObjectId.Value))changed|=result.Add(m.ObjectId);}while(changed);
         return Array.AsReadOnly(Members.Where(m=>result.Contains(m.ObjectId)).Select(m=>m.ObjectId).ToArray());
     }
-    private static bool Bounded(string? value,int max)=>!string.IsNullOrWhiteSpace(value)&&value.Length<=max&&!value.Any(char.IsControl);
+    private static bool Bounded(string? value,int max)=>!(value is null || string.IsNullOrWhiteSpace(value))&&value.Length<=max&&!value.Any(char.IsControl);
 }

@@ -59,7 +59,7 @@ public sealed record FormatMatrixRow
         DisplayName = format.DisplayName;
         Family = format.Family;
         Readiness = readiness;
-        Detail = string.IsNullOrWhiteSpace(detail) ? null : detail.Trim();
+        Detail = (detail is null || string.IsNullOrWhiteSpace(detail)) ? null : detail.Trim();
         LastTestedAt = lastTestedAt;
         LastByteCount = lastByteCount;
     }
@@ -123,7 +123,7 @@ public sealed record ExportFormatMatrix
     public IReadOnlyList<FormatMatrixRow> Verified => Rows.Where(row => row.Readiness == FormatReadiness.Verified).ToArray();
 
     public FormatMatrixRow? ById(string? formatId) =>
-        string.IsNullOrWhiteSpace(formatId)
+        (formatId is null || string.IsNullOrWhiteSpace(formatId))
             ? null
             : Rows.FirstOrDefault(row => string.Equals(row.FormatId, formatId, StringComparison.Ordinal));
 

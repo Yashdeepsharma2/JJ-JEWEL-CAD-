@@ -12,7 +12,7 @@ public sealed record ManufacturingProfileVersion
     public ManufacturingProfileVersion(ManufacturingProfile profile, string? note = null)
     {
         Profile = profile ?? throw new DomainValidationException("A profile version needs a profile.", nameof(profile));
-        Note = string.IsNullOrWhiteSpace(note) ? string.Empty : note.Trim();
+        Note = (note is null || string.IsNullOrWhiteSpace(note)) ? string.Empty : note.Trim();
     }
 }
 

@@ -56,7 +56,7 @@ public sealed class TemplateMetadata
         Version = version;
         Description = Guard.Required(description, nameof(description), MaximumDescriptionLength);
         Author = Guard.Required(author, nameof(author), 160);
-        PreviewReference = string.IsNullOrWhiteSpace(previewReference)
+        PreviewReference = (previewReference is null || string.IsNullOrWhiteSpace(previewReference))
             ? null
             : Guard.Required(previewReference, nameof(previewReference), 256);
         CreatedAt = (createdAt ?? DateTimeOffset.UtcNow).ToUniversalTime();
@@ -137,7 +137,7 @@ public sealed class TemplateMetadata
         var normalised = new List<string>();
         foreach (var tag in tags)
         {
-            if (string.IsNullOrWhiteSpace(tag)) continue;
+            if ((tag is null || string.IsNullOrWhiteSpace(tag))) continue;
             var trimmed = tag.Trim().ToLowerInvariant();
             if (trimmed.Length > MaximumTagLength)
                 throw new DomainValidationException(
@@ -164,7 +164,7 @@ public sealed class TemplateMetadata
                     "A template id may contain only lowercase letters, digits, dots, dashes and underscores.",
                     nameof(templateId));
         }
-        if (id.StartsWith('.') || id.StartsWith('-'))
+        if (id.StartsWith(".", StringComparison.Ordinal) || id.StartsWith("-", StringComparison.Ordinal))
             throw new DomainValidationException(
                 "A template id cannot begin with a dot or a dash.", nameof(templateId));
         return id;

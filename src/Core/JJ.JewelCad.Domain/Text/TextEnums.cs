@@ -49,7 +49,10 @@ public enum TextPlacementMode
     Cylindrical = 1,
 
     /// <summary>Mapped onto a general surface through a provided parameterisation.</summary>
-    Mapped = 2
+    Mapped = 2,
+
+    /// <summary>Planar lettering distributed along a circular arc.</summary>
+    Arc = 3
 }
 
 /// <summary>How a letterform becomes metal.</summary>

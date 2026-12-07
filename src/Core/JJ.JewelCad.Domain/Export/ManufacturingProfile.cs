@@ -161,10 +161,10 @@ public sealed record ManufacturingProfile
         string? notes = null,
         int version = 1)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("A manufacturing profile needs an id.", nameof(id));
 
-        if (string.IsNullOrWhiteSpace(name))
+        if ((name is null || string.IsNullOrWhiteSpace(name)))
             throw new DomainValidationException("A manufacturing profile needs a name.", nameof(name));
 
         if (name.Trim().Length > MaximumNameLength)
@@ -181,7 +181,7 @@ public sealed record ManufacturingProfile
             throw new DomainValidationException($"A profile version is within [1, {MaximumVersion}].", nameof(version));
 
         // The promise the brief asks for, enforced: a profile that claims documented numbers must name the document.
-        if (provenance == ProfileProvenance.ManufacturerDocumented && string.IsNullOrWhiteSpace(sourceNote))
+        if (provenance == ProfileProvenance.ManufacturerDocumented && (sourceNote is null || string.IsNullOrWhiteSpace(sourceNote)))
             throw new DomainValidationException(
                 "A profile whose numbers come from a manufacturer must name the document they came from. Without it the numbers are " +
                 "indistinguishable from invented ones.",
@@ -261,13 +261,13 @@ public sealed record ManufacturingProfile
         MinimumWallThicknessMm, MinimumFeatureSizeMm, MinimumClearanceMm,
         MeshSettings, PreferredFormatId, OrientationGuidance, Notes, version);
 
-    private static string Clean(string? value) => string.IsNullOrWhiteSpace(value) ? string.Empty : value.Trim();
+    private static string Clean(string? value) => (value is null || string.IsNullOrWhiteSpace(value)) ? string.Empty : value.Trim();
 
     private static void RequirePositive(double? value, string name, string what)
     {
         if (!value.HasValue) return;
 
         if (double.IsNaN(value.Value) || double.IsInfinity(value.Value) || value.Value <= 0d)
-            throw new DomainValidationException($"{char.ToUpperInvariant(what[0])}{what[1..]} must be greater than zero.", name);
+            throw new DomainValidationException($"{char.ToUpperInvariant(what[0])}{what.Substring(1)} must be greater than zero.", name);
     }
 }

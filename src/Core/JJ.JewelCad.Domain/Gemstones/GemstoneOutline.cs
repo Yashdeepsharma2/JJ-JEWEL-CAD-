@@ -64,7 +64,7 @@ public static class GemstoneOutline
             GemstoneShape.Hexagonal => RoundedRegularPolygon(lengthMillimeters, widthMillimeters, 6, cornerRadiusFraction: 0.10d, flatTop: false),
             GemstoneShape.Octagonal => RoundedRegularPolygon(lengthMillimeters, widthMillimeters, 8, cornerRadiusFraction: 0.08d, flatTop: true),
             GemstoneShape.Custom => ValidateCustom(customOutline ?? throw new DomainValidationException(
-                "A custom outline is required for the Custom shape.", nameof(customOutline))),
+                "A custom outline is required for the Custom shape.", nameof(customOutline))).ToList(),
             _ => throw new DomainValidationException("The gemstone shape is unsupported.", nameof(shape))
         };
 
@@ -229,7 +229,7 @@ public static class GemstoneOutline
         var leftSide = rightSide.Select(p => new OutlinePoint(-p.X, p.Y)).Reverse().ToList();
         var result = new List<OutlinePoint>(points.Count * 2);
         result.AddRange(rightSide);
-        result.AddRange(leftSide.Skip(1).SkipLast(1));
+        result.AddRange(leftSide.Skip(1).Take(Math.Max(0, leftSide.Count - 2)));
         return EnsureCounterClockwise(result);
     }
 

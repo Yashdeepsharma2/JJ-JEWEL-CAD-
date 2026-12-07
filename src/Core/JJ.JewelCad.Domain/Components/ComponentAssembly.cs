@@ -58,7 +58,7 @@ public sealed class AssemblyNode
             ? null
             : new System.Collections.ObjectModel.ReadOnlyDictionary<string, ParametricParameterValue>(
                 parameterValues.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal));
-        ParentNodeId = string.IsNullOrWhiteSpace(parentNodeId) ? null : parentNodeId.Trim().ToLowerInvariant();
+        ParentNodeId = (parentNodeId is null || string.IsNullOrWhiteSpace(parentNodeId)) ? null : parentNodeId.Trim().ToLowerInvariant();
         if (ParentNodeId is not null && string.Equals(ParentNodeId, NodeId, StringComparison.Ordinal))
             throw new DomainValidationException("A node cannot be its own parent.", nameof(parentNodeId));
     }
@@ -96,9 +96,9 @@ public sealed record AssemblyConnection(string ThisAnchor, string OtherNodeId, s
 {
     public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(ThisAnchor)) return "A connection needs a local anchor.";
-        if (string.IsNullOrWhiteSpace(OtherNodeId)) return "A connection needs a target node.";
-        if (string.IsNullOrWhiteSpace(OtherAnchor)) return "A connection needs a target anchor.";
+        if ((ThisAnchor is null || string.IsNullOrWhiteSpace(ThisAnchor))) return "A connection needs a local anchor.";
+        if ((OtherNodeId is null || string.IsNullOrWhiteSpace(OtherNodeId))) return "A connection needs a target node.";
+        if ((OtherAnchor is null || string.IsNullOrWhiteSpace(OtherAnchor))) return "A connection needs a target anchor.";
         return null;
     }
 }
@@ -150,7 +150,7 @@ public sealed class ComponentAssembly
             throw new DomainValidationException(
                 "An assembly id must be a lowercase slug.", nameof(assemblyId));
         Name = Guard.Required(name, nameof(name), 160);
-        Description = string.IsNullOrWhiteSpace(description) ? null : Guard.Required(description, nameof(description), 2000);
+        Description = (description is null || string.IsNullOrWhiteSpace(description)) ? null : Guard.Required(description, nameof(description), 2000);
 
         var list = nodes?.ToArray() ?? throw new ArgumentNullException(nameof(nodes));
         if (list.Length is < 1 or > MaximumNodes)
@@ -165,7 +165,7 @@ public sealed class ComponentAssembly
             _nodes.Add(node.NodeId, node);
         }
 
-        RootNodeId = (rootNodeId is null || string.IsNullOrWhiteSpace(rootNodeId))
+        RootNodeId = (rootNodeId is null || (rootNodeId is null || string.IsNullOrWhiteSpace(rootNodeId)))
             ? list[0].NodeId
             : rootNodeId.Trim().ToLowerInvariant();
         if (!_nodes.ContainsKey(RootNodeId))

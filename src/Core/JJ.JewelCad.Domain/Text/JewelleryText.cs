@@ -250,7 +250,7 @@ public sealed class JewelleryText
     /// </summary>
     public static bool IsWellFormedLanguageTag(string tag)
     {
-        if (string.IsNullOrWhiteSpace(tag) || tag.Length > 35) return false;
+        if ((tag is null || string.IsNullOrWhiteSpace(tag)) || tag.Length > 35) return false;
         var parts = tag.Split('-');
         if (parts.Length == 0 || parts[0].Length is < 2 or > 8) return false;
         if (!parts[0].All(char.IsLetter)) return false;
@@ -437,7 +437,7 @@ public sealed class JewelleryText
     {
         get
         {
-            var preview = Applied.Length <= 24 ? Applied : Applied[..21] + "...";
+            var preview = Applied.Length <= 24 ? Applied : Applied.Substring(0, 21) + "...";
             return $"\"{preview}\" in {Font.FamilyName} {Font.StyleName} at {SizeMillimeters:0.##} mm";
         }
     }

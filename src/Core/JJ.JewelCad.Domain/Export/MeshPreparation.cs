@@ -188,6 +188,6 @@ public sealed record MeshPreparationSettings
     {
         if (double.IsNaN(value) || double.IsInfinity(value) || value < minimum || value > maximum)
             throw new DomainValidationException(
-                $"{char.ToUpperInvariant(what[0])}{what[1..]} must be within [{minimum:0.####}, {maximum:0.###}].", name);
+                $"{char.ToUpperInvariant(what[0])}{what.Substring(1)} must be within [{minimum:0.####}, {maximum:0.###}].", name);
     }
 }

@@ -181,7 +181,7 @@ public sealed record ValidationTarget(
 
     /// <summary>Whether the target names something a UI can select or highlight.</summary>
     public bool IsAddressable =>
-        !string.IsNullOrWhiteSpace(RhinoObjectId) || !string.IsNullOrWhiteSpace(ComponentId) || HasLocation;
+        !(RhinoObjectId is null || string.IsNullOrWhiteSpace(RhinoObjectId)) || !(ComponentId is null || string.IsNullOrWhiteSpace(ComponentId)) || HasLocation;
 }
 
 /// <summary>
@@ -260,7 +260,7 @@ public sealed record ValidationFinding
 
     internal static string Require(string? value, string parameter, int maximum)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if ((value is null || string.IsNullOrWhiteSpace(value)))
             throw new DomainValidationException("A required value was not supplied.", parameter);
         var trimmed = value.Trim();
         if (trimmed.Length > maximum)
@@ -272,7 +272,7 @@ public sealed record ValidationFinding
 
     internal static string? Optional(string? value, int maximum, string parameter)
     {
-        if (string.IsNullOrWhiteSpace(value)) return null;
+        if ((value is null || string.IsNullOrWhiteSpace(value))) return null;
         var trimmed = value.Trim();
         if (trimmed.Length > maximum)
             throw new DomainValidationException($"A value cannot exceed {maximum} characters.", parameter);

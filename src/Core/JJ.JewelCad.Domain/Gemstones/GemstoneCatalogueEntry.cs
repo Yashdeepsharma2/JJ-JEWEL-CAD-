@@ -49,12 +49,12 @@ public sealed record GemstoneCatalogueEntry(
             throw new DomainValidationException("A transparency description may not exceed 80 characters.", nameof(transparency));
         if (refractiveIndex is { } ri && (!Guard.IsFiniteValue(ri) || ri <= 1d || ri > 4d))
             throw new DomainValidationException("Refractive index must be finite and within (1, 4].", nameof(refractiveIndex));
-        if (refractiveIndex is not null && string.IsNullOrWhiteSpace(refractiveIndexSource))
+        if (refractiveIndex is not null && (refractiveIndexSource is null || string.IsNullOrWhiteSpace(refractiveIndexSource)))
             throw new DomainValidationException("A refractive index requires its source to be recorded.", nameof(refractiveIndexSource));
 
         var density = densityGramsPerCubicCentimeter;
         var source = densitySource;
-        if (density is null || string.IsNullOrWhiteSpace(source))
+        if (density is null || (source is null || string.IsNullOrWhiteSpace(source)))
         {
             var reference = GemstoneReferenceData.For(definition.Category);
             density ??= reference.DensityGramsPerCubicCentimeter;
@@ -72,14 +72,14 @@ public sealed record GemstoneCatalogueEntry(
             CurrentVersion,
             definition,
             knownCaratWeight,
-            string.IsNullOrWhiteSpace(colour) ? null : colour.Trim(),
-            string.IsNullOrWhiteSpace(transparency) ? null : transparency.Trim(),
+            (colour is null || string.IsNullOrWhiteSpace(colour)) ? null : colour.Trim(),
+            (transparency is null || string.IsNullOrWhiteSpace(transparency)) ? null : transparency.Trim(),
             refractiveIndex,
-            string.IsNullOrWhiteSpace(refractiveIndexSource) ? null : refractiveIndexSource.Trim(),
+            (refractiveIndexSource is null || string.IsNullOrWhiteSpace(refractiveIndexSource)) ? null : refractiveIndexSource.Trim(),
             density.Value,
             source!.Trim(),
             isVerifiedReferenceData,
-            string.IsNullOrWhiteSpace(catalogueNotes) ? null : catalogueNotes.Trim(),
+            (catalogueNotes is null || string.IsNullOrWhiteSpace(catalogueNotes)) ? null : catalogueNotes.Trim(),
             now,
             now);
     }

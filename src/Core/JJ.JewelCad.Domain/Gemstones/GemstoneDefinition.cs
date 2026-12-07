@@ -63,7 +63,7 @@ public sealed record GemstoneDefinition(
         IReadOnlyList<OutlinePoint>? customOutline = null,
         string? notes = null)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if ((name is null || string.IsNullOrWhiteSpace(name)))
             throw new DomainValidationException("A gemstone requires a name.", nameof(name));
         if (name.Length > 120)
             throw new DomainValidationException("A gemstone name may not exceed 120 characters.", nameof(name));
@@ -94,9 +94,9 @@ public sealed record GemstoneDefinition(
             cut,
             dimensions,
             cutParameters ?? GemstoneCutProfiles.For(cut).CreateDefaults(),
-            string.IsNullOrWhiteSpace(materialPresetId) ? null : materialPresetId.Trim(),
+            (materialPresetId is null || string.IsNullOrWhiteSpace(materialPresetId)) ? null : materialPresetId.Trim(),
             outline,
-            string.IsNullOrWhiteSpace(notes) ? null : notes.Trim());
+            (notes is null || string.IsNullOrWhiteSpace(notes)) ? null : notes.Trim());
     }
 
     /// <summary>Full structural + envelope validation. Returns issues; geometry-dependent checks happen in the Rhino engine.</summary>

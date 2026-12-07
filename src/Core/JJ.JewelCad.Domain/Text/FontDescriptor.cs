@@ -24,10 +24,10 @@ public sealed class FontDescriptor
         bool isAvailable = true,
         string? licenceNote = null)
     {
-        if (string.IsNullOrWhiteSpace(familyName) || familyName.Length > MaximumNameLength)
+        if ((familyName is null || string.IsNullOrWhiteSpace(familyName)) || familyName.Length > MaximumNameLength)
             throw new DomainValidationException(
                 $"A font family name is required and cannot exceed {MaximumNameLength} characters.", nameof(familyName));
-        if (string.IsNullOrWhiteSpace(styleName) || styleName.Length > MaximumNameLength)
+        if ((styleName is null || string.IsNullOrWhiteSpace(styleName)) || styleName.Length > MaximumNameLength)
             throw new DomainValidationException(
                 $"A font style name is required and cannot exceed {MaximumNameLength} characters.", nameof(styleName));
         if (!Enum.IsDefined(typeof(FontFamilyCategory), category))
@@ -48,9 +48,9 @@ public sealed class FontDescriptor
         IsBold = isBold;
         IsItalic = isItalic;
         Weight = weight;
-        FilePath = string.IsNullOrWhiteSpace(filePath) ? null : filePath.Trim();
+        FilePath = (filePath is null || string.IsNullOrWhiteSpace(filePath)) ? null : filePath.Trim();
         IsAvailable = isAvailable;
-        LicenceNote = string.IsNullOrWhiteSpace(licenceNote) ? null : licenceNote.Trim();
+        LicenceNote = (licenceNote is null || string.IsNullOrWhiteSpace(licenceNote)) ? null : licenceNote.Trim();
     }
 
     public string FamilyName { get; }
@@ -194,7 +194,7 @@ public sealed class FontCatalogue : IFontCatalogue
     /// <summary>Resolves a family and optional style, substituting with a stated reason rather than failing.</summary>
     public FontResolution Resolve(string familyName, string? styleName = null)
     {
-        if (string.IsNullOrWhiteSpace(familyName)) return Substitute(null, "No font family was requested.");
+        if ((familyName is null || string.IsNullOrWhiteSpace(familyName))) return Substitute(null, "No font family was requested.");
 
         var family = familyName.Trim();
         if (styleName is not null)
@@ -226,7 +226,7 @@ public sealed class FontCatalogue : IFontCatalogue
     /// <summary>Searches by family, style and category; available fonts sort first.</summary>
     public IReadOnlyList<FontDescriptor> Search(string? query, FontFamilyCategory? category = null)
     {
-        var text = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
+        var text = (query is null || string.IsNullOrWhiteSpace(query)) ? null : query.Trim();
         IEnumerable<FontDescriptor> results = _all;
 
         if (category is { } wanted) results = results.Where(font => font.Category == wanted);
@@ -235,9 +235,9 @@ public sealed class FontCatalogue : IFontCatalogue
         {
             var folded = FoldForSearch(text);
             results = results.Where(font =>
-                FoldForSearch(font.FamilyName).Contains(folded, StringComparison.Ordinal) ||
-                FoldForSearch(font.StyleName).Contains(folded, StringComparison.Ordinal) ||
-                FoldForSearch(font.Category.ToString()).Contains(folded, StringComparison.Ordinal));
+                FoldForSearch(font.FamilyName).Contains(folded) ||
+                FoldForSearch(font.StyleName).Contains(folded) ||
+                FoldForSearch(font.Category.ToString()).Contains(folded));
         }
 
         return Array.AsReadOnly(results
@@ -262,7 +262,7 @@ public sealed class FontCatalogue : IFontCatalogue
     }
 
     private static string FoldForSearch(string text) =>
-        text.Replace(" ", string.Empty, StringComparison.Ordinal).ToLowerInvariant();
+        text.Replace(" ", string.Empty).ToLowerInvariant();
 }
 
 /// <summary>
@@ -304,7 +304,7 @@ public static class LetteringPresets
 
     /// <summary>Looks a preset up by identifier, case-insensitively.</summary>
     public static LetteringPreset? Find(string id) =>
-        string.IsNullOrWhiteSpace(id)
+        (id is null || string.IsNullOrWhiteSpace(id))
             ? null
             : All.FirstOrDefault(preset => string.Equals(preset.Id, id, StringComparison.OrdinalIgnoreCase));
 }

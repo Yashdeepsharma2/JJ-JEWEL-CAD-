@@ -160,7 +160,7 @@ public sealed class JewelleryComponentCatalog
     /// <summary>The newest version of a component, or null when the id is unknown.</summary>
     public JewelleryComponentDefinition? Find(string componentId)
     {
-        if (string.IsNullOrWhiteSpace(componentId)) return null;
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId))) return null;
         lock (_gate)
         {
             return _byId.TryGetValue(componentId.Trim().ToLowerInvariant(), out var versions) && versions.Count > 0
@@ -172,7 +172,7 @@ public sealed class JewelleryComponentCatalog
     /// <summary>A specific version, or null. Used when reopening a saved design, which records the version it used.</summary>
     public JewelleryComponentDefinition? Find(string componentId, int version)
     {
-        if (string.IsNullOrWhiteSpace(componentId)) return null;
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId))) return null;
         lock (_gate)
         {
             return _byId.TryGetValue(componentId.Trim().ToLowerInvariant(), out var versions) &&
@@ -185,7 +185,7 @@ public sealed class JewelleryComponentCatalog
     /// <summary>Every stored version of a component, oldest first. Empty when the id is unknown.</summary>
     public IReadOnlyList<JewelleryComponentDefinition> Versions(string componentId)
     {
-        if (string.IsNullOrWhiteSpace(componentId)) return Array.Empty<JewelleryComponentDefinition>();
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId))) return Array.Empty<JewelleryComponentDefinition>();
         lock (_gate)
         {
             return _byId.TryGetValue(componentId.Trim().ToLowerInvariant(), out var versions)
@@ -228,7 +228,7 @@ public sealed class JewelleryComponentCatalog
     /// <summary>Removes a component version. Refused while another component depends on it, unless forced.</summary>
     public bool Remove(string componentId, int? version = null, bool force = false)
     {
-        if (string.IsNullOrWhiteSpace(componentId)) return false;
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId))) return false;
         var id = componentId.Trim().ToLowerInvariant();
         lock (_gate)
         {
@@ -282,7 +282,7 @@ public sealed class JewelleryComponentCatalog
     /// <summary>Makes a slug from arbitrary text: lowercase, runs of anything else collapsed to a single dash.</summary>
     public static string MakeSlug(string text)
     {
-        if (string.IsNullOrWhiteSpace(text)) return "component";
+        if ((text is null || string.IsNullOrWhiteSpace(text))) return "component";
         var builder = new System.Text.StringBuilder(text.Length);
         var lastWasDash = false;
         foreach (var character in text.Trim())
@@ -332,10 +332,10 @@ public sealed class JewelleryComponentCatalog
     public IReadOnlyList<ComponentSearchHit> Search(ComponentSearchQuery? query = null)
     {
         query ??= ComponentSearchQuery.All;
-        var text = string.IsNullOrWhiteSpace(query.Text) ? null : Fold(query.Text.Trim());
+        var text = (query.Text is null || string.IsNullOrWhiteSpace(query.Text)) ? null : Fold(query.Text.Trim());
         var tags = query.Tags is null
             ? Array.Empty<string>()
-            : query.Tags.Where(tag => !string.IsNullOrWhiteSpace(tag))
+            : query.Tags.Where(tag => !(tag is null || string.IsNullOrWhiteSpace(tag)))
                 .Select(tag => tag.Trim().ToLowerInvariant()).ToArray();
 
         List<ComponentSearchHit> hits;
