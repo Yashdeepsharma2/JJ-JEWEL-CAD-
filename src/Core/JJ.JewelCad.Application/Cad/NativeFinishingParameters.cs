@@ -21,7 +21,7 @@ public sealed class NativeMutationApproval
 {
     public NativeMutationApproval(string documentId, string revision, string token, DateTimeOffset deadline)
     {
-        if (string.IsNullOrWhiteSpace(documentId) || documentId.Length > 100 || string.IsNullOrWhiteSpace(revision) || revision.Length > 256 ||
+        if ((documentId is null || string.IsNullOrWhiteSpace(documentId)) || documentId.Length > 100 || string.IsNullOrWhiteSpace(revision) || revision.Length > 256 ||
             token is null || token.Length != 64 || !token.All(Uri.IsHexDigit) || deadline <= DateTimeOffset.UtcNow || deadline > DateTimeOffset.UtcNow.AddMinutes(5))
             throw new DomainValidationException("Mutation requires document/revision, one-time 64-hex approval and a deadline within five minutes.");
         DocumentId = documentId; Revision = revision; Token = token; Deadline = deadline;

@@ -12,9 +12,9 @@ public static class DimensionalConstraintReview
 {
     public static DimensionReview Evaluate(IReadOnlyDictionary<string,ParametricParameterValue> parameters,IReadOnlyList<DimensionRule> rules,ModellingPrecision precision,CancellationToken cancellationToken=default)
     {
-        if(parameters is null||parameters.Count>256||parameters.Any(p=>string.IsNullOrWhiteSpace(p.Key)||p.Value is null)||rules is null||rules.Count>256||precision is null)
+        if(parameters is null||parameters.Count>256||parameters.Any(p=>(p.Key is null || string.IsNullOrWhiteSpace(p.Key))||p.Value is null)||rules is null||rules.Count>256||precision is null)
             throw new DomainValidationException("Bounded parameters/rules and explicit model precision required.");
-        if(rules.Any(r=>r is null||string.IsNullOrWhiteSpace(r.Id)||r.Id.Length>100||string.IsNullOrWhiteSpace(r.Parameter)||r.Parameter.Length>100||!Enum.IsDefined(typeof(DimensionRuleKind),r.Kind)||!r.Value.IsFinite||!Guard.IsFiniteValue(r.Ratio)||r.Ratio<=0)||rules.Select(r=>r.Id).Distinct().Count()!=rules.Count)
+        if(rules.Any(r=>r is null||(r.Id is null || string.IsNullOrWhiteSpace(r.Id))||r.Id.Length>100||(r.Parameter is null || string.IsNullOrWhiteSpace(r.Parameter))||r.Parameter.Length>100||!Enum.IsDefined(typeof(DimensionRuleKind),r.Kind)||!r.Value.IsFinite||!Guard.IsFiniteValue(r.Ratio)||r.Ratio<=0)||rules.Select(r=>r.Id).Distinct().Count()!=rules.Count)
             throw new DomainValidationException("Unique bounded rule IDs, valid dimensional rules and finite positive ratios required.");
         var findings=new List<DimensionRuleFinding>();var constrained=new HashSet<string>(StringComparer.Ordinal);
         foreach(var r in rules)

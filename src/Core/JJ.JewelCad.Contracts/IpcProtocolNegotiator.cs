@@ -13,7 +13,7 @@ public static class IpcProtocolNegotiator
     {
         if (request is null) throw new ArgumentNullException(nameof(request));
         if (serverMajorVersion < 1 || serverMinorVersion < 0) throw new ArgumentOutOfRangeException(nameof(serverMajorVersion));
-        if (string.IsNullOrWhiteSpace(sessionId) || string.IsNullOrWhiteSpace(serverNonce))
+        if ((sessionId is null || string.IsNullOrWhiteSpace(sessionId)) || string.IsNullOrWhiteSpace(serverNonce))
             throw new ArgumentException("A connection session and nonce are required.");
 
         if (!IpcFeatureCapabilities.Valid(supportedCapabilities)) throw new ArgumentException("Invalid server capability list.");

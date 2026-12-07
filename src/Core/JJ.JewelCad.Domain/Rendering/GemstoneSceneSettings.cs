@@ -60,12 +60,12 @@ public sealed record GemstoneSceneSettings
         bool receivesHighlight = true,
         string? note = null)
     {
-        if (string.IsNullOrWhiteSpace(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)))
             throw new DomainValidationException("Gemstone settings need a component id.", nameof(componentId));
 
         ComponentId = componentId.Trim();
 
-        if (string.IsNullOrWhiteSpace(appearanceId))
+        if ((appearanceId is null || string.IsNullOrWhiteSpace(appearanceId)))
             throw new DomainValidationException("Gemstone settings need an appearance id.", nameof(appearanceId));
 
         AppearanceId = appearanceId.Trim();
@@ -89,7 +89,7 @@ public sealed record GemstoneSceneSettings
         SparkleDistanceMultiplier = sparkleDistanceMultiplier;
         ShadowIntensity = shadowIntensity;
         ReceivesHighlight = receivesHighlight;
-        Note = string.IsNullOrWhiteSpace(note) ? string.Empty : note.Trim();
+        Note = (note is null || string.IsNullOrWhiteSpace(note)) ? string.Empty : note.Trim();
     }
 
     /// <summary>

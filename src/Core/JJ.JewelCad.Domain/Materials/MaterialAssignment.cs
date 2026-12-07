@@ -275,7 +275,7 @@ public sealed class MaterialAssignmentSet
             // component- or assembly-level one is reported as inherited when it reaches a farther-down object.
             var effective = assignment.Scope == MaterialAssignmentScope.Object
                 ? assignment
-                : assignment with { Source = candidate.InheritedAs };
+                : MaterialAssignment.Create(assignment.TargetId, assignment.Scope, assignment.AppearanceId, assignment.AppearanceVersion, candidate.InheritedAs, assignment.Note);
 
             return (ResolvedMaterial.From(appearance, effective), null);
         }
@@ -345,7 +345,7 @@ public sealed class MaterialAssignmentSet
             if (string.Equals(assignment.AppearanceId, appearanceId, StringComparison.OrdinalIgnoreCase)
                 && assignment.AppearanceVersion == fromVersion)
             {
-                next[pair.Key] = assignment with { AppearanceVersion = toVersion };
+                next[pair.Key] = MaterialAssignment.Create(assignment.TargetId, assignment.Scope, assignment.AppearanceId, toVersion, assignment.Source, assignment.Note);
                 migrated++;
             }
             else

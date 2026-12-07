@@ -33,7 +33,7 @@ public sealed class TemplateRenderResult
         IReadOnlyList<GeometryValidationIssue> issues,
         string engineVersion)
     {
-        if (string.IsNullOrWhiteSpace(templateId))
+        if ((templateId is null || string.IsNullOrWhiteSpace(templateId)))
             throw new DomainValidationException("A render result requires a template id.", nameof(templateId));
         TemplateId = templateId;
         TemplateVersion = templateVersion;
@@ -41,7 +41,7 @@ public sealed class TemplateRenderResult
         Succeeded = succeeded;
         _parts = parts?.ToArray() ?? Array.Empty<TemplatePart>();
         _issues = issues?.ToArray() ?? Array.Empty<GeometryValidationIssue>();
-        EngineVersion = string.IsNullOrWhiteSpace(engineVersion) ? "template/1.0.0" : engineVersion;
+        EngineVersion = (engineVersion is null || string.IsNullOrWhiteSpace(engineVersion)) ? "template/1.0.0" : engineVersion;
 
         if (_parts.Length > MaximumParts)
             throw new DomainValidationException(

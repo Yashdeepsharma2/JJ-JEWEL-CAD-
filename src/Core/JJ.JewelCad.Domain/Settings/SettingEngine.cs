@@ -83,14 +83,14 @@ public sealed class SettingEngine : ISettingEngine
 
     public SettingGenerationResult? LastValidResult(string settingId)
     {
-        if (string.IsNullOrWhiteSpace(settingId)) return null;
+        if ((settingId is null || string.IsNullOrWhiteSpace(settingId))) return null;
         return _lastValid.TryGetValue(settingId, out var result) ? result : null;
     }
 
     /// <summary>The exact definition that produced the last valid geometry (the recovery point after a failed edit).</summary>
     public SettingDefinition? LastValidDefinition(string settingId)
     {
-        if (string.IsNullOrWhiteSpace(settingId)) return null;
+        if ((settingId is null || string.IsNullOrWhiteSpace(settingId))) return null;
         foreach (var definition in _lastValidDefinitions)
             if (string.Equals(definition.Id, settingId, StringComparison.Ordinal)) return definition;
         return null;
@@ -109,7 +109,7 @@ public sealed class SettingEngine : ISettingEngine
     /// <summary>Drops stored geometry (used when a setting is deleted from the design).</summary>
     public void Forget(string settingId)
     {
-        if (string.IsNullOrWhiteSpace(settingId)) return;
+        if ((settingId is null || string.IsNullOrWhiteSpace(settingId))) return;
         _lastValid.Remove(settingId);
         _lastValidDefinitions.RemoveAll(candidate => string.Equals(candidate.Id, settingId, StringComparison.Ordinal));
     }

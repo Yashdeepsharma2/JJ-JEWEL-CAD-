@@ -6,8 +6,8 @@ public sealed class CadObjectSummary
     {
         ObjectId = Guard.Required(objectId, nameof(objectId), 80);
         ObjectType = Guard.Required(objectType, nameof(objectType), 80);
-        Name = string.IsNullOrWhiteSpace(name) ? null : Guard.Required(name, nameof(name), 240);
-        LayerName = string.IsNullOrWhiteSpace(layerName) ? null : Guard.Required(layerName, nameof(layerName), 240);
+        Name = (name is null || string.IsNullOrWhiteSpace(name)) ? null : Guard.Required(name, nameof(name), 240);
+        LayerName = (layerName is null || string.IsNullOrWhiteSpace(layerName)) ? null : Guard.Required(layerName, nameof(layerName), 240);
         IsSelected = isSelected;
         Bounds = bounds;
     }

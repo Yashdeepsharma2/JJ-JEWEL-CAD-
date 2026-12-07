@@ -6,7 +6,7 @@ public sealed class CustomerProfile
     {
         UserId = Guard.Required(userId, nameof(userId), 200);
         DisplayName = Guard.Required(displayName, nameof(displayName), 120);
-        Locale = string.IsNullOrWhiteSpace(locale) ? "en" : Guard.Required(locale, nameof(locale), 20);
+        Locale = (locale is null || string.IsNullOrWhiteSpace(locale)) ? "en" : Guard.Required(locale, nameof(locale), 20);
         CreatedAt = createdAt.ToUniversalTime();
     }
 

@@ -110,7 +110,7 @@ public static class PresentationComposer
             catalogue.LatestVersionOf(primaryAppearanceId) is { } primary)
         {
             resolvedRigId = MaterialAssistant.RecommendRigFor(primary);
-            planNotes.Add($"The '{primary.Name}' is shown on the '{PresentationPresets.RigFor(resolvedRigId).Name}' rig, " +
+            planNotes.Add($"The '{primary.Name}' is shown on the '{PresentationPresets.RigFor(resolvedRigId ?? PresentationPresets.NeutralStudioId).Name}' rig, " +
                           "chosen so the piece separates from its background.");
         }
 

@@ -102,7 +102,7 @@ public sealed class WristwearSizingReport
 
     public WristwearSizingReport(string componentId, IReadOnlyList<WristwearSizingFinding> findings)
     {
-        if (string.IsNullOrWhiteSpace(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)))
             throw new DomainValidationException("A sizing report requires a component id.", nameof(componentId));
         ComponentId = componentId;
         _findings = (findings ?? Array.Empty<WristwearSizingFinding>()).ToArray();

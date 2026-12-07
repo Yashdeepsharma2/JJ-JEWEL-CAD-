@@ -14,7 +14,7 @@ public static class RadialMotifEdit
     private static Match Match(string text,string pattern)=>Regex.Match(text,pattern,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(100));
     public static RadialMotifChange Parse(string text)
     {
-        if(string.IsNullOrWhiteSpace(text)||text.Length>500)throw new DomainValidationException("Supply one explicit motif edit, up to500 characters.");
+        if((text is null || string.IsNullOrWhiteSpace(text))||text.Length>500)throw new DomainValidationException("Supply one explicit motif edit, up to500 characters.");
         text=text.Trim();
         var match=Match(text,"^set "+Field+" to "+Number+" mm[.!]?$" );
         if(match.Success)return Change(match.Groups[1].Value,MotifEditMode.Set,match.Groups[2].Value);

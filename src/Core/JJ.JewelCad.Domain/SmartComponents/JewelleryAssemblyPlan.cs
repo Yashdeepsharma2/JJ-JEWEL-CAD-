@@ -20,13 +20,13 @@ public static class JewelleryAssemblyPlanValidator
             "General smart-library assembly execution is unavailable; validated plans are proposals only." };
         AssemblyPlanValidation Invalid(string message) => new(new[]{message}, warnings, Array.Empty<Guid>());
         if (plan is null || plan.SchemaVersion != 1 || plan.PlanId == Guid.Empty ||
-            string.IsNullOrWhiteSpace(plan.ExpectedRevision) || plan.ExpectedRevision.Length > 256 || plan.ExpectedRevision.Any(char.IsControl))
+            (plan.ExpectedRevision is null || string.IsNullOrWhiteSpace(plan.ExpectedRevision)) || plan.ExpectedRevision.Length > 256 || plan.ExpectedRevision.Any(char.IsControl))
             return Invalid("Invalid plan schema, identity or host revision.");
         if (plan.Components is null || plan.Components.Length is < 1 or > 64 || plan.Relationships is null || plan.Relationships.Length > 128 ||
             plan.Unknowns is null || plan.Assumptions is null || plan.RequiredDecisions is null)
             return Invalid("Missing or oversized plan collections.");
         foreach (var notes in new[] { plan.Unknowns, plan.Assumptions, plan.RequiredDecisions })
-            if (notes.Length > 32 || notes.Any(n => string.IsNullOrWhiteSpace(n) || n.Length > 1000)) return Invalid("Invalid plan notes.");
+            if (notes.Length > 32 || notes.Any(n => (n is null || string.IsNullOrWhiteSpace(n)) || n.Length > 1000)) return Invalid("Invalid plan notes.");
         if (plan.Unknowns.Length > 0) errors.Add("Unresolved dimensions/information block execution.");
         if (plan.RequiredDecisions.Length > 0) errors.Add("Required user decisions remain unresolved.");
         var index = new Dictionary<Guid, SmartComponentConfiguration>();
@@ -51,7 +51,7 @@ public static class JewelleryAssemblyPlanValidator
         foreach(var r in plan.Relationships)
         {
             if(r is null || !index.ContainsKey(r.Parent) || !index.ContainsKey(r.Child) || r.Parent==r.Child ||
-                string.IsNullOrWhiteSpace(r.ParentAnchor) || string.IsNullOrWhiteSpace(r.ChildAnchor))
+                (r.ParentAnchor is null || string.IsNullOrWhiteSpace(r.ParentAnchor)) || string.IsNullOrWhiteSpace(r.ChildAnchor))
             {errors.Add("Invalid relationship endpoints/anchors.");continue;}
             var key = r.Parent+"/"+r.ParentAnchor+"/"+r.Child+"/"+r.ChildAnchor;
             var reverse = r.Child+"/"+r.ChildAnchor+"/"+r.Parent+"/"+r.ParentAnchor;

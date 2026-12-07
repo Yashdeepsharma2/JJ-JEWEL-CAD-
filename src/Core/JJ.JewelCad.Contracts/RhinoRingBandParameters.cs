@@ -156,5 +156,5 @@ public sealed class RhinoRingBandParameters
     private static bool IsFinitePositive(double value) => IsFinite(value) && value > 0d;
     private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     private static bool IsBounded(string? value, int maximumLength) =>
-        !string.IsNullOrWhiteSpace(value) && value.Length <= maximumLength && !value.Any(char.IsControl);
+        !(value is null || string.IsNullOrWhiteSpace(value)) && value.Length <= maximumLength && !value.Any(char.IsControl);
 }

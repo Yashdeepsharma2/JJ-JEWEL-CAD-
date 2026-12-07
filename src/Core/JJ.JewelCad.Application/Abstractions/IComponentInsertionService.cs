@@ -88,13 +88,13 @@ public sealed record ComponentInsertionRequest(
             return "The component operation is unsupported.";
         if (!Enum.IsDefined(typeof(ComponentInsertionPlacement), Placement))
             return "The component placement is unsupported.";
-        if (string.IsNullOrWhiteSpace(DesignId)) return "A design id is required.";
-        if (!string.IsNullOrWhiteSpace(ComponentId) && ComponentVersion < 1)
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId))) return "A design id is required.";
+        if (!(ComponentId is null || string.IsNullOrWhiteSpace(ComponentId)) && ComponentVersion < 1)
             return "A component version of at least 1 is required.";
 
         if (Operation == ComponentInsertionOperation.InsertAssembly)
         {
-            if (string.IsNullOrWhiteSpace(ComponentId))
+            if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId)))
                 return "An assembly needs an assembly id.";
             if (AssemblyNodes is null || AssemblyNodes.Count == 0)
                 return "An assembly needs at least one node.";
@@ -102,10 +102,10 @@ public sealed record ComponentInsertionRequest(
             var nodeIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var node in AssemblyNodes)
             {
-                if (string.IsNullOrWhiteSpace(node.NodeId)) return "Every assembly node needs an id.";
+                if ((node.NodeId is null || string.IsNullOrWhiteSpace(node.NodeId))) return "Every assembly node needs an id.";
                 if (!nodeIds.Add(node.NodeId))
                     return $"Assembly node id '{node.NodeId}' appears more than once.";
-                if (string.IsNullOrWhiteSpace(node.ComponentId))
+                if ((node.ComponentId is null || string.IsNullOrWhiteSpace(node.ComponentId)))
                     return $"Assembly node '{node.NodeId}' has no component id.";
                 if (node.Scale is <= 0d or > 100d)
                     return $"Assembly node '{node.NodeId}' has an unsupported scale.";
@@ -123,25 +123,25 @@ public sealed record ComponentInsertionRequest(
             return "Only an assembly insert may carry assembly nodes.";
         }
 
-        if (string.IsNullOrWhiteSpace(ComponentId)) return "A component id is required.";
+        if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId))) return "A component id is required.";
         if (ComponentVersion < 1) return "A component version of at least 1 is required.";
-        if (string.IsNullOrWhiteSpace(DocumentId)) return "A document id is required.";
-        if (string.IsNullOrWhiteSpace(DocumentRevision)) return "A document revision is required.";
+        if ((DocumentId is null || string.IsNullOrWhiteSpace(DocumentId))) return "A document id is required.";
+        if ((DocumentRevision is null || string.IsNullOrWhiteSpace(DocumentRevision))) return "A document revision is required.";
 
         if (RequiresApproval(Operation))
         {
-            if (string.IsNullOrWhiteSpace(ApprovalId) || ApprovalId.Length != 64)
+            if ((ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)) || ApprovalId.Length != 64)
                 return "A 64-character approval id is required for a component mutation.";
             foreach (var character in ApprovalId)
                 if (!Uri.IsHexDigit(character)) return "The approval id must be hexadecimal.";
         }
-        else if (!string.IsNullOrWhiteSpace(ApprovalId))
+        else if (!(ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)))
         {
             return "An inspection must not carry an approval id.";
         }
 
         if (Operation is ComponentInsertionOperation.Regenerate or ComponentInsertionOperation.Remove &&
-            string.IsNullOrWhiteSpace(InstanceId))
+            (InstanceId is null || string.IsNullOrWhiteSpace(InstanceId)))
             return "This operation needs the instance id of the component already in the document.";
 
         if (Placement == ComponentInsertionPlacement.Point && (PointX is null || PointY is null || PointZ is null))

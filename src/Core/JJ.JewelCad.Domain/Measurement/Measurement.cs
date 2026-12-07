@@ -199,7 +199,7 @@ public sealed class Measurement
         if (dimension is QuantityDimension.Length && unit is not (MeasurementUnit.Millimeter or MeasurementUnit.Centimeter or MeasurementUnit.Meter or MeasurementUnit.Inch or MeasurementUnit.Micrometer))
             throw new DomainValidationException("A length must be expressed in a length unit.", nameof(unit));
 
-        if (string.IsNullOrWhiteSpace(method))
+        if ((method is null || string.IsNullOrWhiteSpace(method)))
             throw new DomainValidationException("A measurement must name the method that produced it.", nameof(method));
 
         if (source is null) throw new ArgumentNullException(nameof(source));

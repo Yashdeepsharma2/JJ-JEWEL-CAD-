@@ -15,7 +15,7 @@ public sealed class RingBandParameters
         BandWidth = bandWidth;
         RadialThickness = radialThickness;
         Profile = profile ?? throw new ArgumentNullException(nameof(profile));
-        DisplayName = string.IsNullOrWhiteSpace(displayName)
+        DisplayName = (displayName is null || string.IsNullOrWhiteSpace(displayName))
             ? "Ring band"
             : Guard.Required(displayName, nameof(displayName), 160);
         if (parameterVersion is < 1 or > 1000)

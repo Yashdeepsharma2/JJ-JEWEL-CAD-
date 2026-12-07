@@ -28,7 +28,7 @@ public sealed class VisualParameterGraph
     {
         if(graphId==Guid.Empty)throw new DomainValidationException("Graph identity required.");
         var values=nodes?.Take(129).ToArray()??throw new ArgumentNullException(nameof(nodes));
-        if(values.Length<1||values.Length>128||values.Any(n=>n is null||n.Id==Guid.Empty||string.IsNullOrWhiteSpace(n.Name)||n.Name.Length>100||n.Name.Any(char.IsControl)||n.Inputs is null||n.Inputs.Length>2||double.IsNaN(n.InputValue)||double.IsInfinity(n.InputValue)||!Enum.IsDefined(typeof(LengthUnit),n.Unit))||values.Select(n=>n.Id).Distinct().Count()!=values.Length)
+        if(values.Length<1||values.Length>128||values.Any(n=>n is null||n.Id==Guid.Empty||(n.Name is null || string.IsNullOrWhiteSpace(n.Name))||n.Name.Length>100||n.Name.Any(char.IsControl)||n.Inputs is null||n.Inputs.Length>2||double.IsNaN(n.InputValue)||double.IsInfinity(n.InputValue)||!Enum.IsDefined(typeof(LengthUnit),n.Unit))||values.Select(n=>n.Id).Distinct().Count()!=values.Length)
             throw new DomainValidationException("Graph requires1–128unique bounded parameter nodes.");
         _nodes=values.Select(n=>n with{Inputs=(Guid[])n.Inputs.Clone()}).ToArray();
         var definitions=new List<ParametricParameterDefinition>();

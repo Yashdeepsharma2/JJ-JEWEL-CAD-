@@ -131,8 +131,8 @@ public sealed class ComponentMetadata
         Description = Guard.Required(description, nameof(description), 2000);
         Author = Guard.Required(author, nameof(author), 160);
         Unit = unit;
-        Material = string.IsNullOrWhiteSpace(material) ? null : Guard.Required(material, nameof(material), 120);
-        PreviewReference = string.IsNullOrWhiteSpace(previewReference)
+        Material = (material is null || string.IsNullOrWhiteSpace(material)) ? null : Guard.Required(material, nameof(material), 120);
+        PreviewReference = (previewReference is null || string.IsNullOrWhiteSpace(previewReference))
             ? null
             : Guard.Required(previewReference, nameof(previewReference), 256);
         Scope = scope;
@@ -214,7 +214,7 @@ public sealed class ComponentMetadata
         var normalised = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var tag in tags)
         {
-            if (string.IsNullOrWhiteSpace(tag)) continue;
+            if ((tag is null || string.IsNullOrWhiteSpace(tag))) continue;
             var trimmed = tag.Trim().ToLowerInvariant();
             if (trimmed.Length > MaximumTagLength)
                 throw new DomainValidationException(

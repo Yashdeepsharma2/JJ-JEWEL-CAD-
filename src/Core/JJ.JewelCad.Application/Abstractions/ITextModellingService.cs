@@ -96,9 +96,9 @@ public sealed record TextModellingRequest(
             return "The text operation is unsupported.";
         if (Text is null) return "A text operation requires text to set.";
         if (Placement is null) return "A text operation requires a placement.";
-        if (string.IsNullOrWhiteSpace(DocumentId)) return "A document id is required.";
-        if (string.IsNullOrWhiteSpace(DesignId)) return "A design id is required.";
-        if (string.IsNullOrWhiteSpace(ComponentId)) return "A component id is required.";
+        if ((DocumentId is null || string.IsNullOrWhiteSpace(DocumentId))) return "A document id is required.";
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId))) return "A design id is required.";
+        if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId))) return "A component id is required.";
 
         if (double.IsNaN(DepthMillimeters) || double.IsInfinity(DepthMillimeters) ||
             DepthMillimeters < TextSolidBuilder.MinimumReliefMillimeters || DepthMillimeters > MaximumDepthMillimeters)
@@ -109,7 +109,7 @@ public sealed record TextModellingRequest(
 
         if (RequiresHost)
         {
-            if (string.IsNullOrWhiteSpace(HostComponentId))
+            if ((HostComponentId is null || string.IsNullOrWhiteSpace(HostComponentId)))
                 return "Engraving and embossing require the component they act on.";
             if (string.Equals(HostComponentId, ComponentId, StringComparison.OrdinalIgnoreCase))
                 return "A text operation cannot engrave a component into itself.";
@@ -118,7 +118,7 @@ public sealed record TextModellingRequest(
         // 64 hex characters, the same approval shape the other privileged operations use.
         if (RequiresApproval)
         {
-            if (string.IsNullOrWhiteSpace(ApprovalId) || ApprovalId.Length != 64)
+            if ((ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)) || ApprovalId.Length != 64)
                 return "This operation changes existing geometry and requires a 64-character approval id.";
             foreach (var character in ApprovalId)
                 if (!Uri.IsHexDigit(character)) return "The approval id must be hexadecimal.";
@@ -175,5 +175,5 @@ public sealed record TextModellingResult(
     /// True when the operator must be told the lettering is not in the typeface they chose. A design set in a substitute is
     /// a different design, so this is surfaced rather than logged.
     /// </summary>
-    public bool WasFontSubstituted => !string.IsNullOrWhiteSpace(SubstitutedFont);
+    public bool WasFontSubstituted => !(SubstitutedFont is null || string.IsNullOrWhiteSpace(SubstitutedFont));
 }

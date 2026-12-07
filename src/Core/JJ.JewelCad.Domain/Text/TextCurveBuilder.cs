@@ -21,7 +21,7 @@ public sealed class TextCurve
         double minimumZ = 0d,
         double maximumZ = 0d)
     {
-        if (string.IsNullOrEmpty(letter)) throw new DomainValidationException("A text curve needs its source letter.",
+        if ((letter is null || string.IsNullOrEmpty(letter))) throw new DomainValidationException("A text curve needs its source letter.",
             nameof(letter));
         if (points is null) throw new ArgumentNullException(nameof(points));
         if (points.Count < 3)

@@ -48,12 +48,12 @@ public sealed record WristwearModellingRequest(
     {
         if (!Enum.IsDefined(typeof(WristwearModellingOperation), Operation))
             return "The wristwear operation is unsupported.";
-        if (string.IsNullOrWhiteSpace(ApprovalId) || ApprovalId.Length != 64)
+        if ((ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)) || ApprovalId.Length != 64)
             return "A 64-character approval id is required.";
         foreach (var character in ApprovalId)
             if (!Uri.IsHexDigit(character)) return "The approval id must be hexadecimal.";
-        if (string.IsNullOrWhiteSpace(DocumentId)) return "A document id is required.";
-        if (string.IsNullOrWhiteSpace(DesignId)) return "A design id is required.";
+        if ((DocumentId is null || string.IsNullOrWhiteSpace(DocumentId))) return "A document id is required.";
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId))) return "A design id is required.";
         if (Component is null) return "A wristwear operation requires a component.";
         if (Component.Configuration is null) return "A wristwear operation requires a configuration.";
         if (Operation == WristwearModellingOperation.SimulateOpening &&

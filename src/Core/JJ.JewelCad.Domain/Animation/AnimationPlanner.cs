@@ -88,7 +88,7 @@ public sealed record AnimationPlanStep
             throw new DomainValidationException("A step's order cannot be negative.", nameof(order));
 
         var targets = (targetIds ?? Array.Empty<string>())
-            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Where(id => !(id is null || string.IsNullOrWhiteSpace(id)))
             .Select(id => id.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -229,7 +229,7 @@ public sealed record AnimationPlan
             ValidationFinding.Require(summary, nameof(summary), 2000),
             Array.AsReadOnly(clean),
             Array.AsReadOnly((warnings ?? Array.Empty<string>())
-                .Where(warning => !string.IsNullOrWhiteSpace(warning))
+                .Where(warning => !(warning is null || string.IsNullOrWhiteSpace(warning)))
                 .Select(warning => warning.Trim())
                 .ToArray()),
             Array.AsReadOnly((unimplemented ?? Array.Empty<AnimationPlanOperation>()).Distinct().ToArray()));

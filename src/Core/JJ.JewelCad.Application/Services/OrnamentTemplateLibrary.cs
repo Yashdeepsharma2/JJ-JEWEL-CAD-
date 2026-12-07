@@ -36,7 +36,7 @@ public sealed class OrnamentTemplateLibrary
         return _templates
             .Where(template => !builtInOnly || template.IsBuiltIn)
             .Where(template => category is null || template.OrnamentCategory == category.Value)
-            .Where(template => string.IsNullOrEmpty(query) ||
+            .Where(template => (query is null || string.IsNullOrEmpty(query)) ||
                                template.Name.IndexOf(query!, StringComparison.OrdinalIgnoreCase) >= 0 ||
                                template.Category.IndexOf(query!, StringComparison.OrdinalIgnoreCase) >= 0)
             .OrderBy(template => template.OrnamentCategory)

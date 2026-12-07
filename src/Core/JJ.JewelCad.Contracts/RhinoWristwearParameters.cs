@@ -101,9 +101,9 @@ public sealed class RhinoWristwearParameters
         if (!Enum.IsDefined(typeof(RhinoBandKind), Kind)) return "The wristwear band kind is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoWristwearCategory), Category))
             return "The wristwear category is unsupported.";
-        if (string.IsNullOrWhiteSpace(Style) || Style.Length > 40 || Style.Any(char.IsControl))
+        if ((Style is null || string.IsNullOrWhiteSpace(Style)) || Style.Length > 40 || Style.Any(char.IsControl))
             return "A wristwear style name must be 1-40 printable characters.";
-        if (string.IsNullOrWhiteSpace(Profile) || Profile.Length > 40 || Profile.Any(char.IsControl))
+        if ((Profile is null || string.IsNullOrWhiteSpace(Profile)) || Profile.Length > 40 || Profile.Any(char.IsControl))
             return "A wristwear profile name must be 1-40 printable characters.";
 
         var dimensionError = CheckRange("inner diameter", InnerDiameterMillimeters, 0.001d, 200d);
@@ -158,7 +158,7 @@ public sealed class RhinoWristwearParameters
 
         if (HasHinge)
         {
-            if (string.IsNullOrWhiteSpace(HingeMechanism) || HingeMechanism.Length > 40 ||
+            if ((HingeMechanism is null || string.IsNullOrWhiteSpace(HingeMechanism)) || HingeMechanism.Length > 40 ||
                 HingeMechanism.Any(char.IsControl))
                 return "A hinge mechanism name must be 1-40 printable characters.";
             dimensionError = CheckRange("knuckle diameter", KnuckleDiameterMillimeters, 0.6d, 12d);
@@ -180,7 +180,7 @@ public sealed class RhinoWristwearParameters
 
         if (HasClasp)
         {
-            if (string.IsNullOrWhiteSpace(ClaspMechanism) || ClaspMechanism.Length > 40 ||
+            if ((ClaspMechanism is null || string.IsNullOrWhiteSpace(ClaspMechanism)) || ClaspMechanism.Length > 40 ||
                 ClaspMechanism.Any(char.IsControl))
                 return "A clasp mechanism name must be 1-40 printable characters.";
             dimensionError = CheckRange("clasp length", ClaspLengthMillimeters, 2d, 40d);
@@ -193,7 +193,7 @@ public sealed class RhinoWristwearParameters
 
         if (HasDecoration)
         {
-            if (string.IsNullOrWhiteSpace(DecorationPattern) || DecorationPattern.Length > 40 ||
+            if ((DecorationPattern is null || string.IsNullOrWhiteSpace(DecorationPattern)) || DecorationPattern.Length > 40 ||
                 DecorationPattern.Any(char.IsControl))
                 return "A decoration pattern name must be 1-40 printable characters.";
             dimensionError = CheckRange("decoration depth", DecorationDepthMillimeters, 0.05d, 6d);

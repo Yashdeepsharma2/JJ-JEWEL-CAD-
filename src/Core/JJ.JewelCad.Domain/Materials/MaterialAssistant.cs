@@ -449,7 +449,7 @@ public static class MaterialAssistant
     }
 
     private static string TitleCase(string value) =>
-        string.IsNullOrEmpty(value) ? value : char.ToUpperInvariant(value[0]) + value.Substring(1);
+        (value is null || string.IsNullOrEmpty(value)) ? value : char.ToUpperInvariant(value[0]) + value.Substring(1);
 
     /// <summary>A stable key from the description, so the same request yields the same combination id across sessions.</summary>
     private static string StableKey(string text)

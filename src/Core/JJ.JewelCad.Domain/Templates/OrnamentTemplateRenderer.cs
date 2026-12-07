@@ -173,7 +173,7 @@ public sealed class OrnamentTemplateRenderer : ITemplateRenderer
 
     private static T ParseEnum<T>(string text, T fallback, string parameterName) where T : struct, Enum
     {
-        if (string.IsNullOrWhiteSpace(text)) return fallback;
+        if ((text is null || string.IsNullOrWhiteSpace(text))) return fallback;
         if (Enum.TryParse<T>(text, ignoreCase: true, out var parsed) && Enum.IsDefined(typeof(T), parsed))
             return parsed;
         // A template that names a style its engine does not have is a broken template, not a user error, so it is
@@ -213,7 +213,7 @@ public static class StableComponentId
 {
     public static string For(string templateId)
     {
-        if (string.IsNullOrWhiteSpace(templateId))
+        if ((templateId is null || string.IsNullOrWhiteSpace(templateId)))
             throw new DomainValidationException("A template id is required to derive a component id.", nameof(templateId));
         var first = Fnv1a(templateId, 2166136261u);
         var second = Fnv1a(templateId, 0x9E3779B9u);

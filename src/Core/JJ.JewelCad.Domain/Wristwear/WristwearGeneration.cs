@@ -25,13 +25,13 @@ public sealed class WristwearGenerationResult
         IReadOnlyList<GeometryValidationIssue> issues,
         string engineVersion)
     {
-        if (string.IsNullOrWhiteSpace(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)))
             throw new DomainValidationException("A generation result requires a component id.", nameof(componentId));
         ComponentId = componentId;
         Succeeded = succeeded;
         _parts = (parts ?? Array.Empty<WristwearPart>()).ToArray();
         _issues = (issues ?? Array.Empty<GeometryValidationIssue>()).ToArray();
-        EngineVersion = string.IsNullOrWhiteSpace(engineVersion) ? "wristwear/1.0.0" : engineVersion;
+        EngineVersion = (engineVersion is null || string.IsNullOrWhiteSpace(engineVersion)) ? "wristwear/1.0.0" : engineVersion;
 
         if (_parts.Length > MaximumParts)
             throw new DomainValidationException(

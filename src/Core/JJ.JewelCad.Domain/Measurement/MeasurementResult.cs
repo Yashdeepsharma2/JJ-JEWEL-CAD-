@@ -68,7 +68,7 @@ public sealed class MeasurementResult
     {
         if (failure == MeasurementFailure.None)
             throw new DomainValidationException("A failure result must name a failure.", nameof(failure));
-        if (string.IsNullOrWhiteSpace(reason))
+        if ((reason is null || string.IsNullOrWhiteSpace(reason)))
             throw new DomainValidationException("A failure result must say why.", nameof(reason));
 
         return new MeasurementResult(null, failure, reason, guidance);

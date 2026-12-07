@@ -20,7 +20,7 @@ public sealed class ProjectHistoryEntry
             throw new DomainValidationException("Unknown history operation.", nameof(operation));
         Id = id; ProjectId = projectId; Timestamp = timestamp.ToUniversalTime(); Operation = operation;
         Description = Guard.Required(description, nameof(description), 4000);
-        UserId = string.IsNullOrWhiteSpace(userId) ? null : Guard.Required(userId, nameof(userId), 200);
+        UserId = (userId is null || string.IsNullOrWhiteSpace(userId)) ? null : Guard.Required(userId, nameof(userId), 200);
         var objects = (affectedObjectIds ?? Array.Empty<Guid>()).Take(10001).ToArray();
         if (objects.Length > 10000 || objects.Contains(Guid.Empty))
             throw new DomainValidationException("Invalid history object references.", nameof(affectedObjectIds));

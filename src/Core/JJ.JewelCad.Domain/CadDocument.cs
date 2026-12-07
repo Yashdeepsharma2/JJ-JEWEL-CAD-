@@ -16,10 +16,10 @@ public sealed class CadDocument
         DocumentId = Guard.Required(documentId, nameof(documentId), 200);
         Name = Guard.Required(name, nameof(name), 240);
         Revision = Guard.Required(revision, nameof(revision), 120);
-        FileName = string.IsNullOrWhiteSpace(fileName) ? null : Guard.Required(fileName, nameof(fileName), 260);
+        FileName = (fileName is null || string.IsNullOrWhiteSpace(fileName)) ? null : Guard.Required(fileName, nameof(fileName), 260);
         ModifiedAt = modifiedAt.ToUniversalTime();
         IsModified = isModified;
-        Units = string.IsNullOrWhiteSpace(units) ? null : Guard.Required(units, nameof(units), 80);
+        Units = (units is null || string.IsNullOrWhiteSpace(units)) ? null : Guard.Required(units, nameof(units), 80);
         if (absoluteTolerance.HasValue && (double.IsNaN(absoluteTolerance.Value) || double.IsInfinity(absoluteTolerance.Value) || absoluteTolerance.Value <= 0))
             throw new DomainValidationException("Document absolute tolerance must be finite and positive.", nameof(absoluteTolerance));
         AbsoluteTolerance = absoluteTolerance;

@@ -64,5 +64,5 @@ public sealed class CadProject
     public IReadOnlyList<ProjectAssetReference> Assets { get; }
 
     private static string Optional(string? value, int limit) =>
-        string.IsNullOrWhiteSpace(value) ? string.Empty : Guard.Required(value, nameof(value), limit);
+        (value is null || string.IsNullOrWhiteSpace(value)) ? string.Empty : Guard.Required(value, nameof(value), limit);
 }

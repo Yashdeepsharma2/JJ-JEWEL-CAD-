@@ -15,7 +15,7 @@ public sealed class RingSpecification
         if(componentIds is null||componentIds.Count!=4||Enum.GetValues(typeof(RingComponentRole)).Cast<RingComponentRole>().Any(r=>!componentIds.ContainsKey(r))||
             componentIds.Values.Any(v=>v==Guid.Empty)||componentIds.Values.Distinct().Count()!=4)
             throw new DomainValidationException("Ring requires four unique, nonempty logical component identities.");
-        if(string.IsNullOrWhiteSpace(measurementStandard)||measurementStandard.Length>120||measurementStandard.Any(char.IsControl))
+        if((measurementStandard is null || string.IsNullOrWhiteSpace(measurementStandard))||measurementStandard.Length>120||measurementStandard.Any(char.IsControl))
             throw new DomainValidationException("Explicit bounded measurement standard required.");
         ComponentIds=new System.Collections.ObjectModel.ReadOnlyDictionary<RingComponentRole,Guid>(componentIds.ToDictionary(p=>p.Key,p=>p.Value));
         SchemaVersion=schemaVersion;DesignId=designId;Revision=revision;MeasurementStandard=measurementStandard;

@@ -13,7 +13,7 @@ public sealed class ApplicationSettings
 
         Theme = Guard.Required(theme, nameof(theme), 32);
         MeasurementUnit = Guard.Required(measurementUnit, nameof(measurementUnit), 32);
-        PreferredProviderId = string.IsNullOrWhiteSpace(preferredProviderId)
+        PreferredProviderId = (preferredProviderId is null || string.IsNullOrWhiteSpace(preferredProviderId))
             ? null
             : Guard.Required(preferredProviderId, nameof(preferredProviderId), 120);
         SchemaVersion = schemaVersion;

@@ -20,7 +20,7 @@ public static class JewelleryIntentReader
     };
     public static JewelleryIntent Read(string text)
     {
-        if(string.IsNullOrWhiteSpace(text)||text.Length>8000)throw new DomainValidationException("Intent text must contain 1–8000 characters.");
+        if((text is null || string.IsNullOrWhiteSpace(text))||text.Length>8000)throw new DomainValidationException("Intent text must contain 1–8000 characters.");
         var facts=new List<JewelleryIntentFact>();var unknowns=new List<string>();
         foreach(var entry in Vocabulary)
         {

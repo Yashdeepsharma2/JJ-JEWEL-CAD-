@@ -104,7 +104,7 @@ public static class JewelleryMeasurements
         MeasurementSource source,
         MeasurementCertainty certainty = MeasurementCertainty.Exact)
     {
-        if (string.IsNullOrWhiteSpace(position))
+        if ((position is null || string.IsNullOrWhiteSpace(position)))
             return MeasurementResult.Fail(
                 MeasurementFailure.InvalidRequest,
                 "A shank width must record where on the band it was taken, because a tapered shank has many widths.");

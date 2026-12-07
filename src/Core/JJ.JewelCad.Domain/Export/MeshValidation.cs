@@ -84,10 +84,10 @@ public sealed record MeshIssue
 
         Kind = kind;
         Severity = severity;
-        ObjectName = string.IsNullOrWhiteSpace(objectName) ? "(unnamed)" : objectName.Trim();
+        ObjectName = (objectName is null || string.IsNullOrWhiteSpace(objectName)) ? "(unnamed)" : objectName.Trim();
         Count = count < 0 ? 0 : count;
-        Description = string.IsNullOrWhiteSpace(description) ? kind.ToString() : description.Trim();
-        SuggestedAction = string.IsNullOrWhiteSpace(suggestedAction) ? string.Empty : suggestedAction.Trim();
+        Description = (description is null || string.IsNullOrWhiteSpace(description)) ? kind.ToString() : description.Trim();
+        SuggestedAction = (suggestedAction is null || string.IsNullOrWhiteSpace(suggestedAction)) ? string.Empty : suggestedAction.Trim();
     }
 
     public override string ToString() => $"[{Severity}] {ObjectName}: {Description}";

@@ -83,7 +83,7 @@ public sealed class OrnamentCommandCompiler
     /// </summary>
     public OrnamentCommandPlan Interpret(string requestText, string designId, string requestedBy, OrnamentCategory? expectedCategory = null)
     {
-        if (string.IsNullOrWhiteSpace(requestText))
+        if ((requestText is null || string.IsNullOrWhiteSpace(requestText)))
             throw new DomainValidationException("A request is required.", nameof(requestText));
         var text = requestText.ToLowerInvariant();
         var commands = new List<OrnamentCommand>();
@@ -315,5 +315,5 @@ public sealed class OrnamentCommandCompiler
         ParseStyle(name, StoneSeatShape.Round);
 
     private static T ParseStyle<T>(string? name, T fallback) where T : struct, Enum =>
-        !string.IsNullOrWhiteSpace(name) && Enum.TryParse<T>(name, ignoreCase: true, out var value) ? value : fallback;
+        !(name is null || string.IsNullOrWhiteSpace(name)) && Enum.TryParse<T>(name, ignoreCase: true, out var value) ? value : fallback;
 }

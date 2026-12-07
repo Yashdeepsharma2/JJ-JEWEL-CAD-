@@ -73,8 +73,8 @@ public sealed record RhinoComponentResult(
     {
         if (!Enum.IsDefined(typeof(RhinoComponentResultKind), Kind))
             return "The component result kind is unsupported.";
-        if (string.IsNullOrWhiteSpace(DesignId)) return "A component result requires a design id.";
-        if (string.IsNullOrWhiteSpace(ComponentId)) return "A component result requires a component id.";
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId))) return "A component result requires a design id.";
+        if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId))) return "A component result requires a component id.";
 
         var objects = Objects ?? Array.Empty<RhinoComponentObject>();
         if (objects.Count > MaximumObjects)
@@ -86,7 +86,7 @@ public sealed record RhinoComponentResult(
             return "A created component result must carry at least one object.";
         if (Succeeded && Kind == RhinoComponentResultKind.Refused)
             return "A refused component result cannot be a success.";
-        if (!Succeeded && string.IsNullOrWhiteSpace(ErrorCode))
+        if (!Succeeded && (ErrorCode is null || string.IsNullOrWhiteSpace(ErrorCode)))
             return "A failed component result must carry an error code.";
 
         if (IsShowingPreviousGeometry)
@@ -105,7 +105,7 @@ public sealed record RhinoComponentResult(
         {
             if (item is null) return "A component result contains a null object.";
             if (item.ObjectId == Guid.Empty) return $"Component object '{item.InstanceId}' has an empty id.";
-            if (string.IsNullOrWhiteSpace(item.UserStringKey))
+            if ((item.UserStringKey is null || string.IsNullOrWhiteSpace(item.UserStringKey)))
                 return $"Component object '{item.InstanceId}' has no user-string key, so it could not be relinked.";
             if (double.IsNaN(item.VolumeCubicMillimeters) || double.IsInfinity(item.VolumeCubicMillimeters))
                 return $"Component object '{item.InstanceId}' reports a non-finite volume.";

@@ -460,7 +460,7 @@ public sealed class JewelleryComponentCatalog
     /// </summary>
     public static string Fold(string text)
     {
-        if (string.IsNullOrEmpty(text)) return string.Empty;
+        if ((text is null || string.IsNullOrEmpty(text))) return string.Empty;
         var builder = new System.Text.StringBuilder(text.Length);
         foreach (var character in text)
         {

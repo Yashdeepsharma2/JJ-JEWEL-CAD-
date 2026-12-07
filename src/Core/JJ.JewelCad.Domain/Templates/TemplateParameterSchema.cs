@@ -30,7 +30,7 @@ public sealed class TemplateParameterSchema
         string? description = null,
         bool isAdvanced = false)
     {
-        if (string.IsNullOrWhiteSpace(name) || name.Length > MaximumNameLength)
+        if ((name is null || string.IsNullOrWhiteSpace(name)) || name.Length > MaximumNameLength)
             throw new DomainValidationException(
                 $"A parameter name is required and cannot exceed {MaximumNameLength} characters.", nameof(name));
         if (!Enum.IsDefined(typeof(ParametricParameterKind), kind))
@@ -42,14 +42,14 @@ public sealed class TemplateParameterSchema
             throw new DomainValidationException("A default value must match its parameter kind.", nameof(defaultValue));
 
         Name = name;
-        Label = string.IsNullOrWhiteSpace(label) ? name : Guard.Required(label, nameof(label), 160);
+        Label = (label is null || string.IsNullOrWhiteSpace(label)) ? name : Guard.Required(label, nameof(label), 160);
         Kind = kind;
         Group = group;
         DefaultValue = defaultValue;
         Order = order;
         Minimum = minimum;
         Maximum = maximum;
-        Description = string.IsNullOrWhiteSpace(description) ? null : Guard.Required(description, nameof(description), 500);
+        Description = (description is null || string.IsNullOrWhiteSpace(description)) ? null : Guard.Required(description, nameof(description), 500);
         IsAdvanced = isAdvanced;
 
         _choices = (choices ?? Array.Empty<string>()).ToArray();
@@ -143,7 +143,7 @@ public sealed class TemplateParameterSchema
                     : $"{Label} must be one of: {string.Join(", ", _choices)}.";
 
             case ParametricParameterKind.Text:
-                if (string.IsNullOrWhiteSpace(value.Text)) return $"{Label} needs a value.";
+                if ((value.Text is null || string.IsNullOrWhiteSpace(value.Text))) return $"{Label} needs a value.";
                 return value.Text!.Length > 256 ? $"{Label} cannot exceed 256 characters." : null;
 
             default:

@@ -6,12 +6,12 @@ public sealed class AiPlanRequest
 {
     public AiPlanRequest(string userPrompt, CadDocument document, string providerId, string modelId, string actorId, bool userConsented)
     {
-        UserPrompt = string.IsNullOrWhiteSpace(userPrompt) ? throw new ArgumentException("Prompt is required.", nameof(userPrompt)) : userPrompt.Trim();
+        UserPrompt = (userPrompt is null || string.IsNullOrWhiteSpace(userPrompt)) ? throw new ArgumentException("Prompt is required.", nameof(userPrompt)) : userPrompt.Trim();
         if (UserPrompt.Length > 16_000) throw new ArgumentOutOfRangeException(nameof(userPrompt));
         Document = document ?? throw new ArgumentNullException(nameof(document));
-        ProviderId = string.IsNullOrWhiteSpace(providerId) ? throw new ArgumentException("Provider is required.", nameof(providerId)) : providerId.Trim();
-        ModelId = string.IsNullOrWhiteSpace(modelId) ? throw new ArgumentException("Model is required.", nameof(modelId)) : modelId.Trim();
-        ActorId = string.IsNullOrWhiteSpace(actorId) ? throw new ArgumentException("Actor is required.", nameof(actorId)) : actorId.Trim();
+        ProviderId = (providerId is null || string.IsNullOrWhiteSpace(providerId)) ? throw new ArgumentException("Provider is required.", nameof(providerId)) : providerId.Trim();
+        ModelId = (modelId is null || string.IsNullOrWhiteSpace(modelId)) ? throw new ArgumentException("Model is required.", nameof(modelId)) : modelId.Trim();
+        ActorId = (actorId is null || string.IsNullOrWhiteSpace(actorId)) ? throw new ArgumentException("Actor is required.", nameof(actorId)) : actorId.Trim();
         UserConsented = userConsented;
     }
 

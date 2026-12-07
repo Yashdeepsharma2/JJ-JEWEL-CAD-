@@ -34,7 +34,7 @@ public sealed class GemstoneModellingResult
         if (succeeded && (!outcomeKnown || !validation.IsValid || string.IsNullOrWhiteSpace(documentRevision) ||
                           (geometryChanged && _geometryReferences.Length == 0)))
             throw new DomainValidationException("A successful gemstone result requires valid validation, a document revision, a known outcome, and geometry when geometry changed.", nameof(succeeded));
-        if (!succeeded && (string.IsNullOrWhiteSpace(errorCode) || string.IsNullOrWhiteSpace(message)))
+        if (!succeeded && ((errorCode is null || string.IsNullOrWhiteSpace(errorCode)) || string.IsNullOrWhiteSpace(message)))
             throw new DomainValidationException("A failed gemstone result requires an error code and message.", nameof(errorCode));
         if (measuredVolumeCubicMillimeters is { } volume && (!Guard.IsFiniteValue(volume) || volume <= 0d || volume > 1_000_000d))
             throw new DomainValidationException("Measured gemstone volume must be finite and within (0, 1,000,000] mm³.", nameof(measuredVolumeCubicMillimeters));

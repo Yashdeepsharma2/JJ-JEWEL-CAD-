@@ -14,7 +14,7 @@ public sealed class DocumentObjectSearchIndex
     public string DocumentId{get;}public string Revision{get;}
     public DocumentObjectSearchIndex(string documentId,string revision,IEnumerable<IndexedCadObject> objects)
     {
-        if(string.IsNullOrWhiteSpace(documentId)||documentId.Length>100||string.IsNullOrWhiteSpace(revision)||revision.Length>256)throw new DomainValidationException("Bounded document/revision required.");
+        if((documentId is null || string.IsNullOrWhiteSpace(documentId))||documentId.Length>100||(revision is null || string.IsNullOrWhiteSpace(revision))||revision.Length>256)throw new DomainValidationException("Bounded document/revision required.");
         _objects=objects?.Take(2001).ToArray()??throw new ArgumentNullException(nameof(objects));
         if(_objects.Length>2000||_objects.Any(o=>o is null||o.ObjectId==Guid.Empty||o.Name is null||o.Name.Length>200||o.Layer is null||o.Layer.Length>200||!Enum.IsDefined(typeof(SearchGeometryKind),o.Geometry)||!Enum.IsDefined(typeof(SearchMetadataState),o.Metadata)||o.Geometry==SearchGeometryKind.Any||
             (o.Metadata==SearchMetadataState.ValidatedSmartConfiguration)!=o.Category.HasValue||o.Category.HasValue&&!Enum.IsDefined(typeof(ComponentCategory),o.Category.Value))||_objects.Select(o=>o.ObjectId).Distinct().Count()!=_objects.Length)
@@ -54,7 +54,7 @@ public static class LocalObjectSearchLanguage
 {
     public static ObjectSearchRequest Interpret(string text)
     {
-        if(string.IsNullOrWhiteSpace(text)||text.Length>250||text.Any(char.IsControl))throw new DomainValidationException("Enter one bounded supported search query.");
+        if((text is null || string.IsNullOrWhiteSpace(text))||text.Length>250||text.Any(char.IsControl))throw new DomainValidationException("Enter one bounded supported search query.");
         var q=text.Trim();
         if(q.Equals("find all objects",StringComparison.OrdinalIgnoreCase))return new(ObjectSearchFilter.All,"");
         if(q.Equals("find objects missing smart metadata",StringComparison.OrdinalIgnoreCase))return new(ObjectSearchFilter.MissingSmartMetadata,"");

@@ -99,7 +99,7 @@ public sealed class AdvancedGeometryCommandCompiler
     /// </summary>
     public AdvancedGeometryIntent Interpret(string requestText)
     {
-        if (string.IsNullOrWhiteSpace(requestText))
+        if ((requestText is null || string.IsNullOrWhiteSpace(requestText)))
             throw new DomainValidationException("A surface request is required.", nameof(requestText));
 
         var text = requestText.ToLowerInvariant();
@@ -210,7 +210,7 @@ public sealed class AdvancedGeometryCommandCompiler
     public AdvancedGeometryPlanResult Compile(AdvancedGeometryIntent intent, string componentId)
     {
         if (intent is null) throw new ArgumentNullException(nameof(intent));
-        if (string.IsNullOrWhiteSpace(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)))
             throw new DomainValidationException("A component id is required.", nameof(componentId));
 
         var issues = new List<GeometryValidationIssue>(intent.Observations);

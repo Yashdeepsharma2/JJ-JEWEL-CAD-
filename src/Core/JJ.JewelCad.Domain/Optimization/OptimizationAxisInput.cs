@@ -6,7 +6,7 @@ public static class OptimizationAxisInput
 {
     public static IReadOnlyList<OptimizationAxis> Parse(string text)
     {
-        if(string.IsNullOrWhiteSpace(text)||text.Length>4096)throw new DomainValidationException("Explicit axis input is required, at most 4096 characters.");
+        if((text is null || string.IsNullOrWhiteSpace(text))||text.Length>4096)throw new DomainValidationException("Explicit axis input is required, at most 4096 characters.");
         var lines=text.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
         if(lines.Length is <1 or >6)throw new DomainValidationException("One to six explicit axes required.");
         var axes=new List<OptimizationAxis>();

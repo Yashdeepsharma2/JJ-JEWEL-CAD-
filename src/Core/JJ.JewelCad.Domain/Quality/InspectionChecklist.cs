@@ -63,7 +63,7 @@ public sealed class InspectionAnswer
         if (itemId == Guid.Empty || !Enum.IsDefined(typeof(InspectionItemResult), result))
             throw new DomainValidationException("Invalid inspection answer.");
         ItemId = itemId; Result = result; Source = Guard.Required(source, nameof(source), 1000);
-        Comment = string.IsNullOrWhiteSpace(comment) ? string.Empty : Guard.Required(comment, nameof(comment), 4000);
+        Comment = (comment is null || string.IsNullOrWhiteSpace(comment)) ? string.Empty : Guard.Required(comment, nameof(comment), 4000);
         if (result != InspectionItemResult.Pass && Comment.Length == 0)
             throw new DomainValidationException("Failure or not-applicable decisions require a reason.");
     }

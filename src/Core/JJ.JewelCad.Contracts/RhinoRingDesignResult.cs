@@ -39,17 +39,17 @@ public sealed class RhinoRingDesignResult
     public string? Validate()
     {
         if (!Succeeded) return null;
-        if (string.IsNullOrWhiteSpace(OperationId) || OperationId.Length > 80)
+        if ((OperationId is null || string.IsNullOrWhiteSpace(OperationId)) || OperationId.Length > 80)
             return "A successful ring design result requires a bounded operation identifier.";
-        if (string.IsNullOrWhiteSpace(DocumentRevision) || DocumentRevision.Length > 160)
+        if ((DocumentRevision is null || string.IsNullOrWhiteSpace(DocumentRevision)) || DocumentRevision.Length > 160)
             return "A successful ring design result requires a bounded document revision.";
         if (GeometryChanged && GeometryReferences.Length == 0)
             return "A successful ring design result that changed geometry requires at least one geometry reference.";
         if (GeometryReferences.Length > 256)
             return "The ring design result carries too many geometry references.";
         if (GeometryReferences.Any(reference => reference is null ||
-                                                string.IsNullOrWhiteSpace(reference.ObjectId) ||
-                                                string.IsNullOrWhiteSpace(reference.GeometryKind)))
+                                                (reference.ObjectId is null || string.IsNullOrWhiteSpace(reference.ObjectId)) ||
+                                                (reference.GeometryKind is null || string.IsNullOrWhiteSpace(reference.GeometryKind))))
             return "The ring design result carries an invalid geometry reference.";
         return null;
     }

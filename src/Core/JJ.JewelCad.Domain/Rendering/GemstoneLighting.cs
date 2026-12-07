@@ -54,7 +54,7 @@ public static class GemstoneLighting
     /// <summary>The light id one stone group's sparkle source will take.</summary>
     public static string SparkleLightId(string componentId)
     {
-        if (string.IsNullOrWhiteSpace(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)))
             throw new DomainValidationException("A stone group needs a component id to name its sparkle light.", nameof(componentId));
 
         return SparkleLightIdPrefix + componentId.Trim();
@@ -125,8 +125,8 @@ public static class GemstoneLighting
         return scene.Lights
             .Where(light => light.Id.StartsWith(SparkleLightIdPrefix, StringComparison.Ordinal))
             .Select(light => new GemstoneSceneSettings(
-                componentId: light.Id[SparkleLightIdPrefix.Length..],
-                appearanceId: GemstoneStones.AppearanceIdForComponent(scene, light.Id[SparkleLightIdPrefix.Length..]),
+                componentId: light.Id.Substring(SparkleLightIdPrefix.Length),
+                appearanceId: GemstoneStones.AppearanceIdForComponent(scene, light.Id.Substring(SparkleLightIdPrefix.Length)),
                 sparkleIntensity: light.Intensity / 18d,
                 sparkleDistanceMultiplier: light.DistanceMultiplier,
                 shadowIntensity: light.ShadowIntensity,

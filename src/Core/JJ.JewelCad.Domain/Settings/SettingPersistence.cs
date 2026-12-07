@@ -136,7 +136,7 @@ public static class SettingPersistence
     /// <summary>Parses a payload produced by <see cref="Serialize"/>. Returns null (never throws) for malformed input.</summary>
     public static SettingDefinition? Deserialize(string payload)
     {
-        if (string.IsNullOrWhiteSpace(payload)) return null;
+        if ((payload is null || string.IsNullOrWhiteSpace(payload))) return null;
         var lines = payload.Replace("\r\n", "\n").Split('\n');
         if (lines.Length < 2 || (lines[0].Trim() != Header && lines[0].Trim() != LayoutHeader)) return null;
 
@@ -251,10 +251,10 @@ public static class SettingPersistence
                 throw new DomainValidationException("The serialized configuration does not match its category.", "category");
 
             var name = Require(values, "name");
-            var parent = values.TryGetValue("parent", out var parentValue) && !string.IsNullOrEmpty(parentValue) ? parentValue : null;
+            var parent = values.TryGetValue("parent", out var parentValue) && !(parentValue is null || string.IsNullOrEmpty(parentValue)) ? parentValue : null;
             var role = ParseEnum<SettingComponentRole>(values, "role");
             var isTemplate = Require(values, "template") == "1";
-            var templateId = values.TryGetValue("templateId", out var templateValue) && !string.IsNullOrEmpty(templateValue) ? templateValue : null;
+            var templateId = values.TryGetValue("templateId", out var templateValue) && !(templateValue is null || string.IsNullOrEmpty(templateValue)) ? templateValue : null;
             var revision = (int)ParseDouble(values, "revision");
             var generated = (int)ParseDouble(values, "generated");
 

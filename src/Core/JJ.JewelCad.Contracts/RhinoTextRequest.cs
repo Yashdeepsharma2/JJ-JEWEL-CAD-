@@ -188,7 +188,7 @@ public sealed class RhinoTextRequest
         if (!Enum.IsDefined(typeof(RhinoTextRelief), Relief))
             return "The text relief is unsupported.";
 
-        if (string.IsNullOrWhiteSpace(DesignId))
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId)))
             return "A text operation requires a design id.";
         if (!IsStableId(ComponentId))
             return "A component id must be a stable 32-hex or GUID identifier.";
@@ -196,7 +196,7 @@ public sealed class RhinoTextRequest
             return "A display name must be at most 120 characters.";
 
         // Content.
-        if (Operation != RhinoTextOperationKind.Regenerate && string.IsNullOrWhiteSpace(Content))
+        if (Operation != RhinoTextOperationKind.Regenerate && (Content is null || string.IsNullOrWhiteSpace(Content)))
             return "Text content cannot be empty.";
         if (Content.Length > MaximumContentLength)
             return $"Text content cannot exceed {MaximumContentLength} characters.";
@@ -208,7 +208,7 @@ public sealed class RhinoTextRequest
             return "Text content contains a malformed surrogate pair, which cannot be set.";
 
         // Font.
-        if (string.IsNullOrWhiteSpace(FontFamily))
+        if ((FontFamily is null || string.IsNullOrWhiteSpace(FontFamily)))
             return "A text operation requires a font family.";
         if (FontFamily.Length > 120 || (FontStyle is not null && FontStyle.Length > 120))
             return "A font family or style name is too long.";
@@ -246,7 +246,7 @@ public sealed class RhinoTextRequest
         // Host and approval.
         if (RequiresHost)
         {
-            if (string.IsNullOrWhiteSpace(HostComponentId))
+            if ((HostComponentId is null || string.IsNullOrWhiteSpace(HostComponentId)))
                 return "Engraving and embossing require a host component to act on.";
             if (!IsStableId(HostComponentId))
                 return "A host component id must be a stable 32-hex or GUID identifier.";
@@ -256,7 +256,7 @@ public sealed class RhinoTextRequest
 
         if (RequiresApproval)
         {
-            if (string.IsNullOrWhiteSpace(ApprovalId) || ApprovalId.Length != ApprovalLength)
+            if ((ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)) || ApprovalId.Length != ApprovalLength)
                 return "This operation changes existing geometry and requires a one-time approval id.";
             if (!ApprovalId.All(character => char.IsLetterOrDigit(character) || character is '-' or '_'))
                 return "An approval id may contain only letters, digits, hyphens and underscores.";
@@ -283,7 +283,7 @@ public sealed class RhinoTextRequest
     /// <summary>Accepts a 32-hex id or a GUID, the two stable forms the rest of the IPC surface uses.</summary>
     private static bool IsStableId(string value)
     {
-        if (string.IsNullOrWhiteSpace(value) || value.Length > 80) return false;
+        if ((value is null || string.IsNullOrWhiteSpace(value)) || value.Length > 80) return false;
         if (Guid.TryParse(value, out _)) return true;
         return value.Length == 32 && value.All(Uri.IsHexDigit);
     }

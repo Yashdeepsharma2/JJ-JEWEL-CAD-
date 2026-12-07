@@ -83,7 +83,7 @@ public sealed class DimensionStyle
         MeasurementPrecision precision,
         DimensionTerminator terminator)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if ((name is null || string.IsNullOrWhiteSpace(name)))
             throw new DomainValidationException("A dimension style must be named.", nameof(name));
         if (name.Length > 80)
             throw new DomainValidationException("A dimension style name may be at most 80 characters.", nameof(name));
@@ -262,7 +262,7 @@ public sealed class Dimension
         string? textOverride = null,
         string? note = null)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("A dimension must have an id.", nameof(id));
         if (id.Length > 64)
             throw new DomainValidationException("A dimension id may be at most 64 characters.", nameof(id));
@@ -275,7 +275,7 @@ public sealed class Dimension
 
         if (textOverride is not null)
         {
-            if (string.IsNullOrWhiteSpace(textOverride))
+            if ((textOverride is null || string.IsNullOrWhiteSpace(textOverride)))
                 throw new DomainValidationException("An empty text override would print nothing at all.", nameof(textOverride));
             if (textOverride.Length > MaximumLabelLength)
                 throw new DomainValidationException($"A label may be at most {MaximumLabelLength} characters.", nameof(textOverride));

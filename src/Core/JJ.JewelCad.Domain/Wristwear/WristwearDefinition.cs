@@ -7,7 +7,7 @@ public sealed record WristwearAttachment : IEquatable<WristwearAttachment>
         string attachmentId, string label, double angleRadians, double offsetMillimeters,
         BandSurface surface)
     {
-        if (string.IsNullOrWhiteSpace(attachmentId) || attachmentId.Length > 64)
+        if ((attachmentId is null || string.IsNullOrWhiteSpace(attachmentId)) || attachmentId.Length > 64)
             throw new DomainValidationException("An attachment requires an id of 1-64 characters.",
                 nameof(attachmentId));
         if (label is null || label.Length > 80)
@@ -90,10 +90,10 @@ public sealed class WristwearComponent
         string? settingId = null,
         string? parentComponentId = null)
     {
-        if (string.IsNullOrWhiteSpace(componentId) || componentId.Length > 80 || !IsStableId(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)) || componentId.Length > 80 || !IsStableId(componentId))
             throw new DomainValidationException(
                 "A component id must be a stable 32-hex or GUID identifier.", nameof(componentId));
-        if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 120)
+        if ((displayName is null || string.IsNullOrWhiteSpace(displayName)) || displayName.Length > 120)
             throw new DomainValidationException("A component requires a name of 1-120 characters.",
                 nameof(displayName));
         if (!Enum.IsDefined(typeof(WristwearComponentRole), role))
@@ -190,7 +190,7 @@ public sealed record WristwearConnection : IEquatable<WristwearConnection>
         WristwearJoinKind kind,
         double toleranceMillimeters = 0.05d)
     {
-        if (string.IsNullOrWhiteSpace(connectionId) || connectionId.Length > 64)
+        if ((connectionId is null || string.IsNullOrWhiteSpace(connectionId)) || connectionId.Length > 64)
             throw new DomainValidationException("A connection requires an id of 1-64 characters.",
                 nameof(connectionId));
         if (!WristwearComponent.IsStableId(fromComponentId) || !WristwearComponent.IsStableId(toComponentId))
@@ -277,7 +277,7 @@ public sealed class WristwearDesign
     public static WristwearDesign Create(string name, WristwearCategory category, string? designId = null,
         string? notes = null)
     {
-        if (string.IsNullOrWhiteSpace(name) || name.Length > 120)
+        if ((name is null || string.IsNullOrWhiteSpace(name)) || name.Length > 120)
             throw new DomainValidationException("A design requires a name of 1-120 characters.", nameof(name));
         if (!Enum.IsDefined(typeof(WristwearCategory), category))
             throw new DomainValidationException("The wristwear category is unsupported.", nameof(category));

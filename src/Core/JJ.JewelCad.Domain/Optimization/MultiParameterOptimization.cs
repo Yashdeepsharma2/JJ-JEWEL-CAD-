@@ -66,7 +66,7 @@ public static class MultiParameterJewelleryOptimizer
             {
                 var evidence=await evaluate(values,token);token.ThrowIfCancellationRequested();
                 if(evidence is null||evidence.Metrics is null)throw new DomainValidationException("Missing actual geometry metrics.");
-                if(!string.IsNullOrWhiteSpace(evidence.DiagnosticNote))diagnostics.Add("Sample "+evaluations+": "+evidence.DiagnosticNote);
+                if(!(evidence.DiagnosticNote is null || string.IsNullOrWhiteSpace(evidence.DiagnosticNote)))diagnostics.Add("Sample "+evaluations+": "+evidence.DiagnosticNote);
                 CheckMeasured(evidence.MeasuredMinimumWallMm,request.MinimumMeasuredWallMm,"wall");
                 CheckMeasured(evidence.MeasuredMinimumClearanceMm,request.MinimumMeasuredClearanceMm,"clearance");
                 var m=evidence.Metrics;var reduction=(baseline.VolumeMm3-m.VolumeMm3)/baseline.VolumeMm3;

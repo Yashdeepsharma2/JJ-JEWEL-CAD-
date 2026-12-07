@@ -89,17 +89,17 @@ public sealed record ExportFormat
         bool carriesLayers,
         bool carriesColour)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("An export format needs an id.", nameof(id));
 
         if (extensions is null || extensions.Count == 0)
             throw new DomainValidationException("An export format needs at least one extension.", nameof(extensions));
 
         Id = id.Trim();
-        DisplayName = string.IsNullOrWhiteSpace(displayName) ? Id : displayName.Trim();
+        DisplayName = (displayName is null || string.IsNullOrWhiteSpace(displayName)) ? Id : displayName.Trim();
         Family = family;
         Extensions = Array.AsReadOnly(extensions.Select(NormaliseExtension).Distinct(StringComparer.Ordinal).ToArray());
-        Limitation = string.IsNullOrWhiteSpace(limitation) ? string.Empty : limitation.Trim();
+        Limitation = (limitation is null || string.IsNullOrWhiteSpace(limitation)) ? string.Empty : limitation.Trim();
         CarriesLayers = carriesLayers;
         CarriesColour = carriesColour;
     }
@@ -117,7 +117,7 @@ public sealed record ExportFormat
     /// <summary>Whether a file name ends in one of this format's extensions.</summary>
     public bool MatchesFileName(string path)
     {
-        if (string.IsNullOrWhiteSpace(path)) return false;
+        if ((path is null || string.IsNullOrWhiteSpace(path))) return false;
 
         var cleaned = path.Trim().ToLowerInvariant();
 

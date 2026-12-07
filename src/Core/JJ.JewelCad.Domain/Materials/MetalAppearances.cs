@@ -79,7 +79,7 @@ public static class MetalAppearances
 
     /// <summary>The appearance this installation pairs with a physical material by default, or null when it has none.</summary>
     public static string? DefaultAppearanceIdFor(string physicalMaterialId) =>
-        string.IsNullOrWhiteSpace(physicalMaterialId)
+        (physicalMaterialId is null || string.IsNullOrWhiteSpace(physicalMaterialId))
             ? null
             : (_defaultAppearanceForMaterial.TryGetValue(physicalMaterialId, out var id) ? id : null);
 

@@ -89,13 +89,13 @@ public sealed record JewelleryMaterial
             throw new DomainValidationException("Only gold alloys carry a karat value.", nameof(karat));
 
         // A supplier or laboratory figure with nobody named is not a certificate; it is an anonymous number presented as one.
-        if (confidence != MaterialValueConfidence.NominalReference && string.IsNullOrWhiteSpace(source))
+        if (confidence != MaterialValueConfidence.NominalReference && (source is null || string.IsNullOrWhiteSpace(source)))
             throw new DomainValidationException(
                 "A supplier-certified or laboratory-confirmed value must name its source; an unsourced certificate is not evidence.",
                 nameof(source));
 
         var colour = colourVariant is null ? null : ValidationFinding.Optional(colourVariant, 40, nameof(colourVariant));
-        if (family == PreciousMetalFamily.Gold && string.IsNullOrWhiteSpace(colour))
+        if (family == PreciousMetalFamily.Gold && (colour is null || string.IsNullOrWhiteSpace(colour)))
             throw new DomainValidationException(
                 "A gold alloy must state its colour variant, because white, yellow and rose golds of the same karat differ in density.",
                 nameof(colourVariant));
@@ -258,7 +258,7 @@ public sealed class JewelleryMaterialCatalogue
     }
 
     public JewelleryMaterial? Find(string id) =>
-        string.IsNullOrWhiteSpace(id) ? null : (_byId.TryGetValue(id, out var found) ? found : null);
+        (id is null || string.IsNullOrWhiteSpace(id)) ? null : (_byId.TryGetValue(id, out var found) ? found : null);
 
     /// <summary>
     /// The material for an id, or a refusal that names what is missing.

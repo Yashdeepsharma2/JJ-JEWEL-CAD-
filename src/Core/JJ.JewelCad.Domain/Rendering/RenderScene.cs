@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Rendering;
 
 /// <summary>Where a rendering scene came from, which decides whether it can be edited back to what it claims.</summary>
@@ -120,7 +122,7 @@ public sealed record RenderScene
     public bool IsRenderable =>
         Lights.Count > 0 &&
         Composition.HasResolvableFraming &&
-        (Backdrop.Kind != StudioBackdropKind.Image || !string.IsNullOrWhiteSpace(Backdrop.ImagePath));
+        (Backdrop.Kind != StudioBackdropKind.Image || !(Backdrop.ImagePath is null || string.IsNullOrWhiteSpace(Backdrop.ImagePath)));
 
     /// <summary>The lights whose job is to put a highlight on a stone, which a gemstone render should have at least one of.</summary>
     public IReadOnlyList<StudioLightDefinition> StoneLights =>
@@ -144,7 +146,7 @@ public sealed record RenderScene
         if (!Composition.HasResolvableFraming)
             problems.Add("The camera composition has no resolvable framing, so the shot has no camera position.");
 
-        if (Backdrop.Kind == StudioBackdropKind.Image && string.IsNullOrWhiteSpace(Backdrop.ImagePath))
+        if (Backdrop.Kind == StudioBackdropKind.Image && (Backdrop.ImagePath is null || string.IsNullOrWhiteSpace(Backdrop.ImagePath)))
             problems.Add("The backdrop is an image but no image file is set, so the background would be blank.");
 
         if (Backdrop.IsTransparent && Floor.IsVisible)

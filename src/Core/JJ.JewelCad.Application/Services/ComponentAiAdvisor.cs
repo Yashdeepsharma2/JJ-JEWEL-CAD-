@@ -100,7 +100,7 @@ public sealed class ComponentAiAdvisor
     /// </summary>
     public IReadOnlyList<ComponentRecommendation> Recommend(string request, int maximum = 6)
     {
-        if (string.IsNullOrWhiteSpace(request)) return Array.Empty<ComponentRecommendation>();
+        if ((request is null || string.IsNullOrWhiteSpace(request))) return Array.Empty<ComponentRecommendation>();
         if (maximum is < 1 or > 24) maximum = 6;
 
         var words = Tokenise(request);
@@ -389,7 +389,7 @@ public sealed class ComponentAiAdvisor
     /// </summary>
     public bool SuggestsAssembly(string request)
     {
-        if (string.IsNullOrWhiteSpace(request)) return false;
+        if ((request is null || string.IsNullOrWhiteSpace(request))) return false;
         var folded = JewelleryComponentCatalog.Fold(request);
         return folded.Contains("assembly", StringComparison.Ordinal) ||
                folded.Contains("set of", StringComparison.Ordinal) ||

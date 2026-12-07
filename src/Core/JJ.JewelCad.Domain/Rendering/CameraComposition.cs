@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Rendering;
 
 /// <summary>
@@ -127,7 +129,7 @@ public sealed record CameraComposition
         Framing switch
         {
             FramingMode.FixedDistance => FixedDistanceMm.HasValue,
-            FramingMode.FitComponent => !string.IsNullOrWhiteSpace(FocusedComponentId),
+            FramingMode.FitComponent => !(FocusedComponentId is null || string.IsNullOrWhiteSpace(FocusedComponentId)),
             _ => true
         };
 
@@ -182,7 +184,7 @@ public sealed record CameraComposition
                 "A fixed-distance composition must name the distance; otherwise there is nothing to position the camera at.",
                 nameof(fixedDistanceMm));
 
-        if (framing == FramingMode.FitComponent && string.IsNullOrWhiteSpace(focusedComponentId))
+        if (framing == FramingMode.FitComponent && (focusedComponentId is null || string.IsNullOrWhiteSpace(focusedComponentId)))
             throw new DomainValidationException(
                 "A component-framed composition must name the component; otherwise there is nothing to frame.",
                 nameof(focusedComponentId));

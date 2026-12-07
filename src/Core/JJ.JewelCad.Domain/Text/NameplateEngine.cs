@@ -50,7 +50,7 @@ public sealed class NameplateSpecification
         double curvatureRadiusMillimeters = 0d,
         double chainHoleDiameterMillimeters = 1.2d)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        if ((text is null || string.IsNullOrWhiteSpace(text)))
             throw new DomainValidationException("A nameplate requires text.", nameof(text));
         if (!Enum.IsDefined(typeof(NameplateOutline), outline))
             throw new DomainValidationException("The nameplate outline is unsupported.", nameof(outline));

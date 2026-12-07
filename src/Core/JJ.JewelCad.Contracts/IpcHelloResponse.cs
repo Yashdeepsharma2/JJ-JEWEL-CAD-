@@ -38,14 +38,14 @@ public sealed class IpcHelloResponse
     public string? Validate()
     {
         if (!IpcFeatureCapabilities.Valid(Capabilities) || (!Succeeded && Capabilities is not null)) return "Invalid hello capabilities.";
-        if (string.IsNullOrWhiteSpace(RequestId) || RequestId.Length > 160 || RequestId.Any(char.IsControl) ||
-            string.IsNullOrWhiteSpace(CorrelationId) || CorrelationId.Length > 160 || CorrelationId.Any(char.IsControl))
+        if ((RequestId is null || string.IsNullOrWhiteSpace(RequestId)) || RequestId.Length > 160 || RequestId.Any(char.IsControl) ||
+            (CorrelationId is null || string.IsNullOrWhiteSpace(CorrelationId)) || CorrelationId.Length > 160 || CorrelationId.Any(char.IsControl))
             return "The IPC hello response has invalid correlation fields.";
         if (Succeeded)
         {
             if (Error is not null || MajorVersion < 1 || MinorVersion < 0 ||
-                string.IsNullOrWhiteSpace(SessionId) || SessionId.Length > 128 || SessionId.Any(char.IsControl) ||
-                string.IsNullOrWhiteSpace(ServerNonce) || ServerNonce.Length > 128 || ServerNonce.Any(char.IsControl))
+                (SessionId is null || string.IsNullOrWhiteSpace(SessionId)) || SessionId.Length > 128 || SessionId.Any(char.IsControl) ||
+                (ServerNonce is null || string.IsNullOrWhiteSpace(ServerNonce)) || ServerNonce.Length > 128 || ServerNonce.Any(char.IsControl))
                 return "The IPC hello response is internally inconsistent.";
             return null;
         }

@@ -66,5 +66,5 @@ public sealed class RhinoSettingRequest
     private static bool IsStableId(string? value) => IsBounded(value, 80) && (Guid.TryParse(value, out _) || IsHex32(value));
     private static bool IsHex32(string value) => value.Length == 32 && value.All(Uri.IsHexDigit);
     private static bool IsBounded(string? value, int maximumLength) =>
-        !string.IsNullOrWhiteSpace(value) && value.Length <= maximumLength && !value.Any(char.IsControl);
+        !(value is null || string.IsNullOrWhiteSpace(value)) && value.Length <= maximumLength && !value.Any(char.IsControl);
 }

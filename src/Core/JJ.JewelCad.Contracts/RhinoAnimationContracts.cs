@@ -75,7 +75,7 @@ public sealed record RhinoAnimationPose
         double? axisZ = null,
         bool? visible = null)
     {
-        if (string.IsNullOrWhiteSpace(targetId))
+        if ((targetId is null || string.IsNullOrWhiteSpace(targetId)))
             throw new ArgumentException("An animation pose needs a target id.", nameof(targetId));
 
         TargetId = targetId.Trim();
@@ -206,10 +206,10 @@ public sealed record RhinoAnimationRequest
         string? sequenceName = null)
     {
         Operation = operation;
-        DocumentId = string.IsNullOrWhiteSpace(documentId) ? null : documentId.Trim();
+        DocumentId = (documentId is null || string.IsNullOrWhiteSpace(documentId)) ? null : documentId.Trim();
         Poses = poses ?? Array.Empty<RhinoAnimationPose>();
         Capture = capture;
-        SequenceName = string.IsNullOrWhiteSpace(sequenceName) ? null : sequenceName.Trim();
+        SequenceName = (sequenceName is null || string.IsNullOrWhiteSpace(sequenceName)) ? null : sequenceName.Trim();
 
         Validate();
     }
@@ -312,10 +312,10 @@ public sealed record RhinoAnimationCapabilities
         CanPreviewFrames = canPreviewFrames;
         CanApplyFrames = canApplyFrames;
         CanCaptureViewport = canCaptureViewport;
-        CaptureUnavailableReason = string.IsNullOrWhiteSpace(captureUnavailableReason)
+        CaptureUnavailableReason = (captureUnavailableReason is null || string.IsNullOrWhiteSpace(captureUnavailableReason))
             ? null
             : captureUnavailableReason.Trim();
-        PreviewDisclaimer = string.IsNullOrWhiteSpace(previewDisclaimer) ? null : previewDisclaimer.Trim();
+        PreviewDisclaimer = (previewDisclaimer is null || string.IsNullOrWhiteSpace(previewDisclaimer)) ? null : previewDisclaimer.Trim();
     }
 
     /// <summary>
@@ -377,8 +377,8 @@ public sealed record RhinoAnimationResult
         Refusals = refusals ?? Array.Empty<string>();
         Warnings = warnings ?? Array.Empty<string>();
         Capabilities = capabilities;
-        CapturedFilePath = string.IsNullOrWhiteSpace(capturedFilePath) ? null : capturedFilePath.Trim();
-        UndoRecordName = string.IsNullOrWhiteSpace(undoRecordName) ? null : undoRecordName.Trim();
+        CapturedFilePath = (capturedFilePath is null || string.IsNullOrWhiteSpace(capturedFilePath)) ? null : capturedFilePath.Trim();
+        UndoRecordName = (undoRecordName is null || string.IsNullOrWhiteSpace(undoRecordName)) ? null : undoRecordName.Trim();
     }
 
     /// <summary>

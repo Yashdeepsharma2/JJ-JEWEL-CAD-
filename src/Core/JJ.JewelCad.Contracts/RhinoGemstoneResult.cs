@@ -58,28 +58,28 @@ public sealed class RhinoGemstoneResult
     public string? Validate()
     {
         if (!Succeeded) return null;
-        if (string.IsNullOrWhiteSpace(OperationId) || OperationId.Length > 80)
+        if ((OperationId is null || string.IsNullOrWhiteSpace(OperationId)) || OperationId.Length > 80)
             return "A successful gemstone result requires a bounded operation identifier.";
-        if (string.IsNullOrWhiteSpace(DocumentRevision) || DocumentRevision.Length > 160)
+        if ((DocumentRevision is null || string.IsNullOrWhiteSpace(DocumentRevision)) || DocumentRevision.Length > 160)
             return "A successful gemstone result requires a bounded document revision.";
         if (GeometryChanged && GeometryReferences.Length == 0)
             return "A successful gemstone result that changed geometry requires at least one geometry reference.";
         if (GeometryReferences.Length > 256)
             return "The gemstone result carries too many geometry references.";
         if (GeometryReferences.Any(reference => reference is null ||
-                                                string.IsNullOrWhiteSpace(reference.ObjectId) ||
-                                                string.IsNullOrWhiteSpace(reference.GeometryKind)))
+                                                (reference.ObjectId is null || string.IsNullOrWhiteSpace(reference.ObjectId)) ||
+                                                (reference.GeometryKind is null || string.IsNullOrWhiteSpace(reference.GeometryKind))))
             return "The gemstone result carries an invalid geometry reference.";
         if (ValidationIssues.Length > 256 || ValidationIssues.Any(issue => issue is null ||
-                                                                          string.IsNullOrWhiteSpace(issue.Code) ||
-                                                                          string.IsNullOrWhiteSpace(issue.Message)))
+                                                                          (issue.Code is null || string.IsNullOrWhiteSpace(issue.Code)) ||
+                                                                          (issue.Message is null || string.IsNullOrWhiteSpace(issue.Message))))
             return "The gemstone result carries an invalid validation issue.";
         if (MeasuredVolumeCubicMillimeters is { } volume && (!IsFinite(volume) || volume <= 0d || volume > 1_000_000d))
             return "The measured gemstone volume is outside the supported range.";
         if (EstimatedCaratWeight is { } carat && (!IsFinite(carat) || carat <= 0d || carat > 2_000d))
             return "The estimated carat weight is outside the supported range.";
         if (EstimatedCaratWeight is not null &&
-            (string.IsNullOrWhiteSpace(CaratEstimateMethod) || string.IsNullOrWhiteSpace(DensitySource)))
+            ((CaratEstimateMethod is null || string.IsNullOrWhiteSpace(CaratEstimateMethod)) || string.IsNullOrWhiteSpace(DensitySource)))
             return "A carat estimate must declare its method and density source.";
         return null;
     }

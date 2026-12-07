@@ -215,7 +215,7 @@ public sealed class JewelleryText
     /// </summary>
     public static string Normalize(string? content)
     {
-        if (string.IsNullOrEmpty(content)) return string.Empty;
+        if ((content is null || string.IsNullOrEmpty(content))) return string.Empty;
         var builder = new StringBuilder(content.Length);
         foreach (var character in content)
         {

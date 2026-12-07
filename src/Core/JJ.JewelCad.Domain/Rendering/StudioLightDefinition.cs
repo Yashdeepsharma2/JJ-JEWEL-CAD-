@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Rendering;
 
 /// <summary>
@@ -307,11 +309,11 @@ public sealed record AppearanceColourRef
     /// <summary>Parses `#RRGGBB`. Refuses anything else rather than silently producing black.</summary>
     public static AppearanceColourRef FromHex(string hex)
     {
-        if (string.IsNullOrWhiteSpace(hex))
+        if ((hex is null || string.IsNullOrWhiteSpace(hex)))
             throw new DomainValidationException("A colour needs a value.", nameof(hex));
 
         var text = hex.Trim();
-        if (text.StartsWith("#", StringComparison.Ordinal)) text = text[1..];
+        if (text.StartsWith("#", StringComparison.Ordinal)) text = text.Substring(1);
 
         if (text.Length != 6)
             throw new DomainValidationException(
@@ -321,7 +323,7 @@ public sealed record AppearanceColourRef
         try
         {
             return new AppearanceColourRef(
-                Convert.ToInt32(text[..2], 16),
+                Convert.ToInt32(text.Substring(0, 2), 16),
                 Convert.ToInt32(text.Substring(2, 2), 16),
                 Convert.ToInt32(text.Substring(4, 2), 16));
         }

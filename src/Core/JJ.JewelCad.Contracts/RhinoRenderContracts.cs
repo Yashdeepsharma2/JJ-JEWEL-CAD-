@@ -67,16 +67,16 @@ public sealed record RhinoStudioLight
         bool castsShadow = true,
         double shadowIntensity = 0.5d)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new ArgumentException("A light needs an id.", nameof(id));
 
-        if (string.IsNullOrWhiteSpace(kind))
+        if ((kind is null || string.IsNullOrWhiteSpace(kind)))
             throw new ArgumentException("A light needs a kind.", nameof(kind));
 
         Id = id.Trim();
         Kind = kind.Trim();
-        Purpose = string.IsNullOrWhiteSpace(purpose) ? "Key" : purpose.Trim();
-        Name = string.IsNullOrWhiteSpace(name) ? Id : name.Trim();
+        Purpose = (purpose is null || string.IsNullOrWhiteSpace(purpose)) ? "Key" : purpose.Trim();
+        Name = (name is null || string.IsNullOrWhiteSpace(name)) ? Id : name.Trim();
 
         ValidateRange(intensity, 0d, 100d, nameof(intensity));
         Intensity = intensity;
@@ -180,7 +180,7 @@ public sealed record RhinoRenderRequest
             throw new ArgumentException("The render operation is unsupported.", nameof(operation));
 
         Operation = operation;
-        DocumentId = string.IsNullOrWhiteSpace(documentId) ? null : documentId.Trim();
+        DocumentId = (documentId is null || string.IsNullOrWhiteSpace(documentId)) ? null : documentId.Trim();
 
         var cleanLights = lights ?? Array.Empty<RhinoStudioLight>();
         if (cleanLights.Count > MaximumLights)
@@ -213,11 +213,11 @@ public sealed record RhinoRenderRequest
 
         WidthPixels = widthPixels;
         HeightPixels = heightPixels;
-        Format = string.IsNullOrWhiteSpace(format) ? "Png" : format.Trim();
+        Format = (format is null || string.IsNullOrWhiteSpace(format)) ? "Png" : format.Trim();
         JpegQuality = jpegQuality < 1 ? 1 : (jpegQuality > 100 ? 100 : jpegQuality);
         TransparentBackground = transparentBackground;
-        OutputPath = string.IsNullOrWhiteSpace(outputPath) ? null : outputPath.Trim();
-        SceneName = string.IsNullOrWhiteSpace(sceneName) ? null : sceneName.Trim();
+        OutputPath = (outputPath is null || string.IsNullOrWhiteSpace(outputPath)) ? null : outputPath.Trim();
+        SceneName = (sceneName is null || string.IsNullOrWhiteSpace(sceneName)) ? null : sceneName.Trim();
 
         Validate();
     }
@@ -295,13 +295,13 @@ public sealed record RhinoRenderCapabilities
         string? disclaimer = null)
     {
         CanCaptureViewport = canCaptureViewport;
-        CaptureUnavailableReason = string.IsNullOrWhiteSpace(captureUnavailableReason) ? null : captureUnavailableReason.Trim();
+        CaptureUnavailableReason = (captureUnavailableReason is null || string.IsNullOrWhiteSpace(captureUnavailableReason)) ? null : captureUnavailableReason.Trim();
         CanCreateLights = canCreateLights;
         CanSetGroundPlane = canSetGroundPlane;
         CanCaptureTransparent = canCaptureTransparent;
         SupportedFormats = supportedFormats ?? Array.Empty<string>();
         VerifiedInThisSession = verifiedInThisSession;
-        Disclaimer = string.IsNullOrWhiteSpace(disclaimer) ? null : disclaimer.Trim();
+        Disclaimer = (disclaimer is null || string.IsNullOrWhiteSpace(disclaimer)) ? null : disclaimer.Trim();
     }
 
     /// <summary>Everything unavailable, with the reason. A host that has not verified its capture path uses this.</summary>
@@ -355,13 +355,13 @@ public sealed record RhinoRenderResult
         DocumentId = documentId ?? string.Empty;
         Capabilities = capabilities;
         CreatedLightIds = createdLightIds ?? Array.Empty<string>();
-        ImagePath = string.IsNullOrWhiteSpace(imagePath) ? null : imagePath.Trim();
+        ImagePath = (imagePath is null || string.IsNullOrWhiteSpace(imagePath)) ? null : imagePath.Trim();
         ImageWidth = imageWidth;
         ImageHeight = imageHeight;
         ImageByteCount = imageByteCount;
         Warnings = warnings ?? Array.Empty<string>();
         Refusals = refusals ?? Array.Empty<string>();
-        UndoRecordName = string.IsNullOrWhiteSpace(undoRecordName) ? null : undoRecordName.Trim();
+        UndoRecordName = (undoRecordName is null || string.IsNullOrWhiteSpace(undoRecordName)) ? null : undoRecordName.Trim();
     }
 
     /// <summary>A refusal that changed nothing and wrote nothing.</summary>

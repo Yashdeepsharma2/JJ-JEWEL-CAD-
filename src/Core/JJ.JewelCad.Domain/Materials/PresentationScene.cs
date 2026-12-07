@@ -306,7 +306,7 @@ public sealed record PresentationScene
         {
             foreach (var pair in materialAssignments)
             {
-                if (string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value))
+                if ((pair.Key is null || string.IsNullOrWhiteSpace(pair.Key)) || string.IsNullOrWhiteSpace(pair.Value))
                     throw new DomainValidationException(
                         "A scene material assignment needs both a target and an appearance version.", nameof(materialAssignments));
 
@@ -336,7 +336,7 @@ public sealed record PresentationScene
     /// <summary>The appearance id at a version, for a target, or null when the scene did not set one.</summary>
     public (string AppearanceId, int Version)? AppearanceFor(string targetId)
     {
-        if (string.IsNullOrWhiteSpace(targetId) || !MaterialAssignments.TryGetValue(targetId, out var encoded))
+        if ((targetId is null || string.IsNullOrWhiteSpace(targetId)) || !MaterialAssignments.TryGetValue(targetId, out var encoded))
             return null;
 
         var marker = encoded.LastIndexOf("@v", StringComparison.Ordinal);

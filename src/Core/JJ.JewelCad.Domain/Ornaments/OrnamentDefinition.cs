@@ -19,7 +19,7 @@ public sealed class OrnamentComponent
         string? settingId = null,
         string? parentComponentId = null)
     {
-        if (string.IsNullOrWhiteSpace(componentId) || componentId.Length > 80 || !IsStableId(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)) || componentId.Length > 80 || !IsStableId(componentId))
             throw new DomainValidationException("A component id must be a stable 32-hex or GUID identifier.", nameof(componentId));
         ComponentId = componentId;
         DisplayName = Guard.Required(displayName, nameof(displayName), 160);
@@ -43,9 +43,9 @@ public sealed class OrnamentComponent
         }
         Attachments = Array.AsReadOnly(list.ToArray());
 
-        GemstoneId = string.IsNullOrWhiteSpace(gemstoneId) ? null : Guard.Required(gemstoneId, nameof(gemstoneId), 80);
-        SettingId = string.IsNullOrWhiteSpace(settingId) ? null : Guard.Required(settingId, nameof(settingId), 80);
-        ParentComponentId = string.IsNullOrWhiteSpace(parentComponentId) ? null : Guard.Required(parentComponentId, nameof(parentComponentId), 80);
+        GemstoneId = (gemstoneId is null || string.IsNullOrWhiteSpace(gemstoneId)) ? null : Guard.Required(gemstoneId, nameof(gemstoneId), 80);
+        SettingId = (settingId is null || string.IsNullOrWhiteSpace(settingId)) ? null : Guard.Required(settingId, nameof(settingId), 80);
+        ParentComponentId = (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : Guard.Required(parentComponentId, nameof(parentComponentId), 80);
     }
 
     /// <summary>Stable across regeneration, saves and Rhino reloads.</summary>
@@ -67,7 +67,7 @@ public sealed class OrnamentComponent
 
     public AttachmentPoint? FindAttachment(string name)
     {
-        if (string.IsNullOrWhiteSpace(name)) return null;
+        if ((name is null || string.IsNullOrWhiteSpace(name))) return null;
         foreach (var attachment in Attachments)
             if (string.Equals(attachment.Name, name, StringComparison.Ordinal)) return attachment;
         return null;
@@ -136,13 +136,13 @@ public sealed class OrnamentDesign
         if (!Enum.IsDefined(typeof(OrnamentCategory), category))
             throw new DomainValidationException("The ornament category is unsupported.", nameof(category));
         return new OrnamentDesign(
-            string.IsNullOrWhiteSpace(designId) ? Guid.NewGuid().ToString("N") : ValidateId(designId, nameof(designId)),
+            (designId is null || string.IsNullOrWhiteSpace(designId)) ? Guid.NewGuid().ToString("N") : ValidateId(designId, nameof(designId)),
             Guard.Required(name, nameof(name), 160),
             category,
             Array.Empty<OrnamentComponent>(),
             Array.Empty<OrnamentConnection>(),
             0,
-            string.IsNullOrWhiteSpace(notes) ? null : Guard.Required(notes, nameof(notes), 512));
+            (notes is null || string.IsNullOrWhiteSpace(notes)) ? null : Guard.Required(notes, nameof(notes), 512));
     }
 
     public OrnamentComponent? Find(string componentId)

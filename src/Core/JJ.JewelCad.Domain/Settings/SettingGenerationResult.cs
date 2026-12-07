@@ -16,7 +16,7 @@ public sealed class SettingGenerationResult
         bool isTensionModel,
         string engineVersion)
     {
-        if (string.IsNullOrWhiteSpace(settingId)) throw new DomainValidationException("A generation result requires a setting id.", nameof(settingId));
+        if ((settingId is null || string.IsNullOrWhiteSpace(settingId))) throw new DomainValidationException("A generation result requires a setting id.", nameof(settingId));
         SettingId = settingId;
         Revision = revision;
         _parts = parts?.ToArray() ?? throw new ArgumentNullException(nameof(parts));

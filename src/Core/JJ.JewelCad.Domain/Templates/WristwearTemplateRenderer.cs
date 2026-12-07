@@ -154,7 +154,7 @@ public sealed class WristwearTemplateRenderer : ITemplateRenderer
     private static DecorationParameters? DecorationOf(TemplateConfiguration configuration)
     {
         var patternText = TextOf(configuration, "decoration", string.Empty);
-        if (string.IsNullOrWhiteSpace(patternText)) return null;
+        if ((patternText is null || string.IsNullOrWhiteSpace(patternText))) return null;
 
         return new DecorationParameters(
             ParseEnum(patternText, DecorationPattern.Engraved, "decoration"),
@@ -174,7 +174,7 @@ public sealed class WristwearTemplateRenderer : ITemplateRenderer
 
     private static T ParseEnum<T>(string text, T fallback, string parameterName) where T : struct, Enum
     {
-        if (string.IsNullOrWhiteSpace(text)) return fallback;
+        if ((text is null || string.IsNullOrWhiteSpace(text))) return fallback;
         if (Enum.TryParse<T>(text, ignoreCase: true, out var parsed) && Enum.IsDefined(typeof(T), parsed))
             return parsed;
         throw new DomainValidationException(

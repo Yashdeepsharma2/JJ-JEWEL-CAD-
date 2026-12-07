@@ -135,7 +135,7 @@ public sealed record SettingDefinition
         StoneSeatParameters seat, SettingDimensions dimensions, string? parentComponentId,
         SettingComponentRole componentRole, bool isTemplate, string? templateId, int revision, int generatedRevision)
     {
-        if (string.IsNullOrWhiteSpace(id)) throw new DomainValidationException("A restored setting requires an id.", nameof(id));
+        if ((id is null || string.IsNullOrWhiteSpace(id))) throw new DomainValidationException("A restored setting requires an id.", nameof(id));
         if (stone is null) throw new ArgumentNullException(nameof(stone));
         if (configuration is null) throw new ArgumentNullException(nameof(configuration));
         if (seat is null) throw new ArgumentNullException(nameof(seat));
@@ -153,7 +153,7 @@ public sealed record SettingDefinition
             (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
             componentRole,
             isTemplate,
-            string.IsNullOrWhiteSpace(templateId) ? null : templateId,
+            (templateId is null || string.IsNullOrWhiteSpace(templateId)) ? null : templateId,
             Array.Empty<SettingParameterChange>(),
             revision,
             generatedRevision < 0 ? 0 : generatedRevision);
@@ -258,7 +258,7 @@ public sealed record SettingDefinition
     {
         var issues = new List<GeometryValidationIssue>(Configuration.Validate());
         foreach (var issue in Seat.ValidatedSafe()) issues.Add(issue);
-        if (string.IsNullOrWhiteSpace(ParentComponentId) && !IsTemplate)
+        if ((ParentComponentId is null || string.IsNullOrWhiteSpace(ParentComponentId)) && !IsTemplate)
             issues.Add(new GeometryValidationIssue("setting.parent.missing",
                 "A placed setting must belong to a parent jewellery component.", GeometryValidationSeverity.Warning));
         if (Revision < 1)
@@ -270,8 +270,8 @@ public sealed record SettingDefinition
     {
         var history = new List<SettingParameterChange>(History)
         {
-            new(Revision + 1, string.IsNullOrWhiteSpace(description) ? "parameter changed" : description.Trim(),
-                string.IsNullOrWhiteSpace(source) ? "user" : source.Trim(), DateTimeOffset.UtcNow)
+            new(Revision + 1, (description is null || string.IsNullOrWhiteSpace(description)) ? "parameter changed" : description.Trim(),
+                (source is null || string.IsNullOrWhiteSpace(source)) ? "user" : source.Trim(), DateTimeOffset.UtcNow)
         };
         if (history.Count > MaximumHistoryEntries) history.RemoveRange(0, history.Count - MaximumHistoryEntries);
         return history.AsReadOnly();
@@ -286,7 +286,7 @@ public sealed record SettingDefinition
 
     private static string ValidateName(string name)
     {
-        if (string.IsNullOrWhiteSpace(name)) throw new DomainValidationException("A setting requires a name.", nameof(name));
+        if ((name is null || string.IsNullOrWhiteSpace(name))) throw new DomainValidationException("A setting requires a name.", nameof(name));
         var trimmed = name.Trim();
         if (trimmed.Length > MaximumNameLength)
             throw new DomainValidationException($"A setting name may not exceed {MaximumNameLength} characters.", nameof(name));

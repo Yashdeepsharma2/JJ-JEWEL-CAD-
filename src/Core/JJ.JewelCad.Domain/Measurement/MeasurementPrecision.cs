@@ -86,15 +86,15 @@ public sealed class MeasurementSource
         string? componentId = null,
         string? label = null)
     {
-        if (string.IsNullOrWhiteSpace(geometryKind))
+        if ((geometryKind is null || string.IsNullOrWhiteSpace(geometryKind)))
             throw new DomainValidationException("A measurement source must name the geometry kind.", nameof(geometryKind));
-        if (string.IsNullOrWhiteSpace(reference))
+        if ((reference is null || string.IsNullOrWhiteSpace(reference)))
             throw new DomainValidationException("A measurement source must describe what was measured.", nameof(reference));
         if (reference.Length > MaximumReferenceLength)
             throw new DomainValidationException(
                 $"A measurement reference may be at most {MaximumReferenceLength} characters.", nameof(reference));
 
-        if (objectId is not null && string.IsNullOrWhiteSpace(objectId))
+        if (objectId is not null && (objectId is null || string.IsNullOrWhiteSpace(objectId)))
             throw new DomainValidationException("An object id, when given, cannot be empty.", nameof(objectId));
 
         return new MeasurementSource(objectId, reference, geometryKind.ToLowerInvariant(), componentId, label);
@@ -108,7 +108,7 @@ public sealed class MeasurementSource
     /// Whether this source still refers to live geometry: true when there is no object id to check, because a source without
     /// an id was never bound to one object and so cannot go stale by that object being deleted.
     /// </summary>
-    public bool IsBoundToObject => !string.IsNullOrWhiteSpace(ObjectId);
+    public bool IsBoundToObject => !(ObjectId is null || string.IsNullOrWhiteSpace(ObjectId));
 
     public override string ToString() =>
         Label is null ? $"{GeometryKind}:{Reference}" : $"{Label} ({GeometryKind}:{Reference})";

@@ -8,7 +8,7 @@ public sealed class DesignPreferenceProfile
 {
     public DesignPreferenceProfile(int schemaVersion,Guid profileId,int version,string name,bool enabled,IReadOnlyList<DesignPreference> preferences)
     {
-        if(schemaVersion!=1||profileId==Guid.Empty||version<1||string.IsNullOrWhiteSpace(name)||name.Length>100||name.Any(char.IsControl))throw new DomainValidationException("Invalid preference profile schema, identity, version or name.");
+        if(schemaVersion!=1||profileId==Guid.Empty||version<1||(name is null || string.IsNullOrWhiteSpace(name))||name.Length>100||name.Any(char.IsControl))throw new DomainValidationException("Invalid preference profile schema, identity, version or name.");
         if(preferences is null||preferences.Count>64)throw new DomainValidationException("At most 64 explicit preferences supported.");
         foreach(var p in preferences)Validate(p);
         if(preferences.Select(p=>(p.Category,p.Facet)).Distinct().Count()!=preferences.Count)throw new DomainValidationException("Only one preference per category/facet; explicit override required.");

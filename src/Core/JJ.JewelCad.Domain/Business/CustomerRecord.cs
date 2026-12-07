@@ -42,6 +42,6 @@ public sealed class CustomerRecord
     public IReadOnlyList<Guid> ProjectIds { get; }
     public DateTimeOffset CreatedAt { get; }
     public DateTimeOffset ModifiedAt { get; }
-    private static string Optional(string? text, int max) => string.IsNullOrWhiteSpace(text)
+    private static string Optional(string? text, int max) => (text is null || string.IsNullOrWhiteSpace(text))
         ? string.Empty : Guard.Required(text, nameof(text), max);
 }

@@ -10,8 +10,8 @@ public sealed class NativeRingAssemblyCommand
         DateTimeOffset deadline, JewelleryDesignSpecification specification, ProngLayout layout,
         bool assumptionsApproved, JewelleryEditTarget? editTarget = null, IReadOnlyList<NativeAssemblySupport>? supports = null)
     {
-        if (string.IsNullOrWhiteSpace(documentId) || documentId.Length > 100 ||
-            string.IsNullOrWhiteSpace(revision) || revision.Length > 100 ||
+        if ((documentId is null || string.IsNullOrWhiteSpace(documentId)) || documentId.Length > 100 ||
+            (revision is null || string.IsNullOrWhiteSpace(revision)) || revision.Length > 100 ||
             approvalId is null || approvalId.Length != 64 || !approvalId.All(Uri.IsHexDigit))
             throw new DomainValidationException("Assembly requires document/revision and a 64-hex one-time approval.");
         if (deadline <= DateTimeOffset.UtcNow || deadline > DateTimeOffset.UtcNow.AddMinutes(5))

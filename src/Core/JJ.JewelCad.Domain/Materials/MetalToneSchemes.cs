@@ -159,7 +159,7 @@ public sealed record MetalToneScheme
 
     /// <summary>Every physical material id the scheme names, for a manufacturing list. Distinct, because two regions may share an alloy.</summary>
     public IReadOnlyList<string> PhysicalMaterialIds =>
-        _assignments.Select(item => item.ResolveAppearance().PhysicalMaterialId).Distinct(StringComparer.Ordinal).ToArray();
+        _assignments.Select(item => item.ResolveAppearance().PhysicalMaterialId).OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
 
     public MetalToneScheme WithAssignment(ToneAssignment assignment)
     {

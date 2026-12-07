@@ -69,14 +69,14 @@ public sealed class RhinoJewelleryResult
             return null;
         }
 
-        if (string.IsNullOrWhiteSpace(ErrorCode) || string.IsNullOrWhiteSpace(Message))
+        if ((ErrorCode is null || string.IsNullOrWhiteSpace(ErrorCode)) || string.IsNullOrWhiteSpace(Message))
             return "Failed jewellery results must contain a structured error code and message.";
-        if (GeometryChanged && string.IsNullOrWhiteSpace(DocumentRevision))
+        if (GeometryChanged && (DocumentRevision is null || string.IsNullOrWhiteSpace(DocumentRevision)))
             return "A partial geometry change must report the resulting document revision.";
         return null;
     }
 
     private static bool IsStableId(string value) => IsBounded(value, 80) && Guid.TryParse(value, out _);
     private static bool IsBounded(string? value, int maximumLength) =>
-        !string.IsNullOrWhiteSpace(value) && value.Length <= maximumLength && !value.Any(char.IsControl);
+        !(value is null || string.IsNullOrWhiteSpace(value)) && value.Length <= maximumLength && !value.Any(char.IsControl);
 }

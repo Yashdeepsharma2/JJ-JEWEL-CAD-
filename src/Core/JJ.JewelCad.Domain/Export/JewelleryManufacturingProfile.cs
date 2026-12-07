@@ -6,7 +6,7 @@ public sealed class JewelleryManufacturingProfile
     public JewelleryManufacturingProfile(string id,string name,int version,ManufacturingCategory process,string processSpecification,
         double? minimumWallMm,double? minimumFeatureMm,double? minimumClearanceMm,MeshPreparationSettings meshSettings)
     {
-        if(string.IsNullOrWhiteSpace(processSpecification)||processSpecification.Length>1000)throw new DomainValidationException("Identify the user/process specification for these limits; no universal manufacturing numbers are supplied.");
+        if((processSpecification is null || string.IsNullOrWhiteSpace(processSpecification))||processSpecification.Length>1000)throw new DomainValidationException("Identify the user/process specification for these limits; no universal manufacturing numbers are supplied.");
         if(meshSettings is null)throw new DomainValidationException("Explicit mesh settings required.");
         Profile=ManufacturingProfile.Create(id,name,process,minimumWallMm.HasValue||minimumFeatureMm.HasValue||minimumClearanceMm.HasValue?ProfileProvenance.UserEntered:ProfileProvenance.Unspecified,sourceNote:processSpecification,
             minimumWallThicknessMm:minimumWallMm,minimumFeatureSizeMm:minimumFeatureMm,minimumClearanceMm:minimumClearanceMm,

@@ -9,7 +9,7 @@ public sealed class GeometryValidationIssue
         if (!Enum.IsDefined(typeof(GeometryValidationSeverity), severity))
             throw new DomainValidationException("Validation issue severity is unsupported.", nameof(severity));
         Severity = severity;
-        ParameterName = string.IsNullOrWhiteSpace(parameterName) ? null : Guard.Required(parameterName, nameof(parameterName), 100);
+        ParameterName = (parameterName is null || string.IsNullOrWhiteSpace(parameterName)) ? null : Guard.Required(parameterName, nameof(parameterName), 100);
     }
 
     public string Code { get; }

@@ -16,7 +16,7 @@ public sealed class AuthTokenSet
     public string TokenType { get; }
 
     private static string Require(string value, string name) =>
-        string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("Value is required.", name) : value.Trim();
+        (value is null || string.IsNullOrWhiteSpace(value)) ? throw new ArgumentException("Value is required.", name) : value.Trim();
 }
 
 public interface IAuthTokenStore

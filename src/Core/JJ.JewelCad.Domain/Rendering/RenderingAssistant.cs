@@ -118,7 +118,7 @@ public static class RenderingAssistant
     /// </summary>
     public static RenderingProposal Interpret(string? request, PresentationCategory category = PresentationCategory.Other)
     {
-        if (string.IsNullOrWhiteSpace(request))
+        if ((request is null || string.IsNullOrWhiteSpace(request)))
         {
             return RenderingProposal.Create(
                 RenderPlan.Create("plan.empty", request ?? string.Empty, "No request was given, so there is nothing to propose."),
@@ -249,7 +249,7 @@ public static class RenderingAssistant
         var summary = BuildSummary(steps, matches);
 
         var plan = RenderPlan.Create(
-            "plan." + Guid.NewGuid().ToString("N")[..8],
+            "plan." + Guid.NewGuid().ToString("N").Substring(0, 8),
             cleaned,
             summary,
             steps,

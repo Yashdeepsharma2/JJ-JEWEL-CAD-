@@ -103,9 +103,9 @@ public sealed class RhinoSurfaceRequest
             return "The surface operation is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoSurfaceCategory), Category))
             return "The surface category is unsupported.";
-        if (string.IsNullOrWhiteSpace(DesignId))
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId)))
             return "A surface operation requires a design id.";
-        if (string.IsNullOrWhiteSpace(ComponentId))
+        if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId)))
             return "A surface operation requires a component id.";
         if (ComponentId.Length > 80)
             return "A component id must be at most 80 characters.";
@@ -116,14 +116,14 @@ public sealed class RhinoSurfaceRequest
 
         if (RequiresApproval(Operation))
         {
-            if (string.IsNullOrWhiteSpace(ApprovalId))
+            if ((ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)))
                 return "This operation requires a one-time approval id.";
             if (ApprovalId!.Length != ApprovalLength)
                 return $"An approval id must be exactly {ApprovalLength} characters.";
             foreach (var character in ApprovalId)
                 if (!Uri.IsHexDigit(character)) return "An approval id must be hexadecimal.";
         }
-        else if (!string.IsNullOrWhiteSpace(ApprovalId))
+        else if (!(ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)))
         {
             return "An inspection request must not carry an approval id.";
         }
@@ -154,8 +154,8 @@ public sealed class RhinoSurfaceRequest
             case RhinoSurfaceOperationKind.BooleanCombine:
                 if (!Enum.IsDefined(typeof(RhinoBooleanOperation), BooleanOperation))
                     return "The Boolean operation is unsupported.";
-                if (string.IsNullOrWhiteSpace(BooleanLeftComponentId) ||
-                    string.IsNullOrWhiteSpace(BooleanRightComponentId))
+                if ((BooleanLeftComponentId is null || string.IsNullOrWhiteSpace(BooleanLeftComponentId)) ||
+                    (BooleanRightComponentId is null || string.IsNullOrWhiteSpace(BooleanRightComponentId)))
                     return "A Boolean requires two component ids.";
                 if (!IsStableId(BooleanLeftComponentId!) || !IsStableId(BooleanRightComponentId!))
                     return "Both Boolean operands must be stable 32-hex or GUID identifiers.";
@@ -164,8 +164,8 @@ public sealed class RhinoSurfaceRequest
                 return null;
 
             case RhinoSurfaceOperationKind.AnalyseContinuity:
-                if (string.IsNullOrWhiteSpace(ContinuityFirstComponentId) ||
-                    string.IsNullOrWhiteSpace(ContinuitySecondComponentId))
+                if ((ContinuityFirstComponentId is null || string.IsNullOrWhiteSpace(ContinuityFirstComponentId)) ||
+                    (ContinuitySecondComponentId is null || string.IsNullOrWhiteSpace(ContinuitySecondComponentId)))
                     return "A continuity analysis requires two component ids.";
                 if (!IsStableId(ContinuityFirstComponentId!) || !IsStableId(ContinuitySecondComponentId!))
                     return "Both continuity components must be stable 32-hex or GUID identifiers.";

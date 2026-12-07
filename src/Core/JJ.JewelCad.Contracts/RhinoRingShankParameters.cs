@@ -76,7 +76,7 @@ public sealed class RhinoRingShankParameters
         }
         if (Kind == RhinoRingShankKind.CustomProfile)
         {
-            if (string.IsNullOrWhiteSpace(CustomProfileId) || CustomProfileId.Length > 80 || CustomProfileId.Any(char.IsControl))
+            if ((CustomProfileId is null || string.IsNullOrWhiteSpace(CustomProfileId)) || CustomProfileId.Length > 80 || CustomProfileId.Any(char.IsControl))
                 return "A custom-profile shank requires a bounded custom profile identifier.";
             if (!Enum.IsDefined(typeof(RhinoJewelleryProfileKind), CustomProfileKind))
                 return "Custom-profile kind is unsupported.";

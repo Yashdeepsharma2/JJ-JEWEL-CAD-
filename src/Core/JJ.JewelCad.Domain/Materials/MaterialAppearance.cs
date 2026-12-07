@@ -137,7 +137,7 @@ public sealed record MaterialAppearance
     /// Whether this appearance claims a physical composition. True only when a physical material is actually linked; a gold
     /// colour with no link deliberately returns false.
     /// </summary>
-    public bool HasPhysicalLink => !string.IsNullOrWhiteSpace(PhysicalMaterialId);
+    public bool HasPhysicalLink => !(PhysicalMaterialId is null || string.IsNullOrWhiteSpace(PhysicalMaterialId));
 
     /// <summary>
     /// A sentence stating exactly what this appearance does and does not assert, for display in the Material Editor.
@@ -204,7 +204,7 @@ public sealed record MaterialAppearance
 
         // A version without an id, or an id without a version, is half a reference: it cannot be resolved and it cannot be
         // detected as stale. Both or neither.
-        if (!string.IsNullOrWhiteSpace(physicalMaterialId) != (physicalMaterialVersion is not null))
+        if (!(physicalMaterialId is null || string.IsNullOrWhiteSpace(physicalMaterialId)) != (physicalMaterialVersion is not null))
             throw new DomainValidationException(
                 "A physical material link needs both an id and a version. Half a reference cannot be resolved and is exactly " +
                 "what a stale link looks like.",
@@ -235,7 +235,7 @@ public sealed record MaterialAppearance
                 nameof(shader));
 
         // A coloured source with no provenance, or a claim of a reference with no source, is an unsourced assertion.
-        if (colourProvenance != AppearanceProvenance.Stylistic && string.IsNullOrWhiteSpace(colourSource))
+        if (colourProvenance != AppearanceProvenance.Stylistic && (colourSource is null || string.IsNullOrWhiteSpace(colourSource)))
             throw new DomainValidationException(
                 "A colour described as referenced, supplier-supplied or user-measured must name its source. An unsourced " +
                 "citation is not evidence.",

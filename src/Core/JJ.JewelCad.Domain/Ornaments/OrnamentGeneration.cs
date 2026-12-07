@@ -22,13 +22,13 @@ public sealed class OrnamentGenerationResult
         IReadOnlyList<GeometryValidationIssue> issues,
         string engineVersion)
     {
-        if (string.IsNullOrWhiteSpace(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)))
             throw new DomainValidationException("A generation result requires a component id.", nameof(componentId));
         ComponentId = componentId;
         Succeeded = succeeded;
         _parts = parts?.ToArray() ?? Array.Empty<OrnamentPart>();
         _issues = issues?.ToArray() ?? Array.Empty<GeometryValidationIssue>();
-        EngineVersion = string.IsNullOrWhiteSpace(engineVersion) ? "ornament/1.0.0" : engineVersion;
+        EngineVersion = (engineVersion is null || string.IsNullOrWhiteSpace(engineVersion)) ? "ornament/1.0.0" : engineVersion;
         if (succeeded)
         {
             foreach (var part in _parts)

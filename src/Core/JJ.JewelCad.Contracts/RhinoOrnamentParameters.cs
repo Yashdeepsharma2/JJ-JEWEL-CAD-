@@ -55,7 +55,7 @@ public sealed class RhinoOrnamentParameters
         if (!Enum.IsDefined(typeof(RhinoOrnamentCategory), Category)) return "The ornament category is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoOrnamentComponentRole), Role)) return "The ornament component role is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoOrnamentSide), Side)) return "The ornament side is unsupported.";
-        if (string.IsNullOrWhiteSpace(DisplayName) || DisplayName.Length > 160 || DisplayName.Any(char.IsControl))
+        if ((DisplayName is null || string.IsNullOrWhiteSpace(DisplayName)) || DisplayName.Length > 160 || DisplayName.Any(char.IsControl))
             return "An ornament display name is required and must be at most 160 characters.";
         if (ParameterVersion is < 1 or > 16) return "The ornament parameter version must be within 1-16.";
         if (!IsMillimetres(WidthMillimeters, 0.5d, 300d)) return "The ornament width must be within [0.5, 300] mm.";
@@ -196,7 +196,7 @@ public sealed class RhinoPendantParameters
             return "The bail inner diameter must be within [0.5, 20] mm.";
         if (BailInnerDiameterMillimeters < BailWireMillimeters * 2d)
             return "The bail inner diameter must be at least twice the bail wire.";
-        if (!string.IsNullOrEmpty(InitialText) && (InitialText!.Trim().Length > 4 || InitialText.Any(char.IsControl)))
+        if (!(InitialText is null || string.IsNullOrEmpty(InitialText)) && (InitialText!.Trim().Length > 4 || InitialText.Any(char.IsControl)))
             return "Engraved pendant text must be at most 4 characters and contain no control characters.";
         return null;
     }
@@ -350,9 +350,9 @@ public sealed class RhinoOrnamentConnection
     }
 
     internal static bool IsStableId(string? value) =>
-        !string.IsNullOrWhiteSpace(value) && value.Length <= 80 &&
+        !(value is null || string.IsNullOrWhiteSpace(value)) && value.Length <= 80 &&
         (Guid.TryParse(value, out _) || (value.Length == 32 && value.All(Uri.IsHexDigit)));
 
     internal static bool IsBounded(string? value, int maximumLength) =>
-        !string.IsNullOrWhiteSpace(value) && value.Length <= maximumLength && !value.Any(char.IsControl);
+        !(value is null || string.IsNullOrWhiteSpace(value)) && value.Length <= maximumLength && !value.Any(char.IsControl);
 }

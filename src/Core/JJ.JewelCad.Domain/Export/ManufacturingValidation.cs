@@ -79,11 +79,11 @@ public sealed record ManufacturingFinding
         Kind = kind;
         Result = result;
         Severity = severity;
-        Subject = string.IsNullOrWhiteSpace(subject) ? "(piece)" : subject.Trim();
-        Description = string.IsNullOrWhiteSpace(description) ? kind.ToString() : description.Trim();
+        Subject = (subject is null || string.IsNullOrWhiteSpace(subject)) ? "(piece)" : subject.Trim();
+        Description = (description is null || string.IsNullOrWhiteSpace(description)) ? kind.ToString() : description.Trim();
         MeasuredMm = measuredMm;
         LimitMm = limitMm;
-        SuggestedAction = string.IsNullOrWhiteSpace(suggestedAction) ? string.Empty : suggestedAction.Trim();
+        SuggestedAction = (suggestedAction is null || string.IsNullOrWhiteSpace(suggestedAction)) ? string.Empty : suggestedAction.Trim();
     }
 
     /// <summary>The check name in a user's words.</summary>
@@ -162,7 +162,7 @@ public sealed record ManufacturingValidationReport
     {
         if (profile is null) throw new DomainValidationException("A validation needs a profile to validate against.", nameof(profile));
 
-        DesignName = string.IsNullOrWhiteSpace(designName) ? "(design)" : designName.Trim();
+        DesignName = (designName is null || string.IsNullOrWhiteSpace(designName)) ? "(design)" : designName.Trim();
         ProfileId = profile.Id;
         ProfileName = profile.Name;
         ProfileVersion = profile.Version;

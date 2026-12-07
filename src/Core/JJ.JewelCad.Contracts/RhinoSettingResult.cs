@@ -69,7 +69,7 @@ public sealed class RhinoSettingResult
     /// <summary>Validates a host result before the client trusts it.</summary>
     public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(SettingId) || SettingId.Length > 80) return "A setting result requires a bounded setting id.";
+        if ((SettingId is null || string.IsNullOrWhiteSpace(SettingId)) || SettingId.Length > 80) return "A setting result requires a bounded setting id.";
         if (Revision < 0) return "A setting result revision cannot be negative.";
         if (Parts.Count > MaximumParts) return $"A setting result may not report more than {MaximumParts} parts.";
         if (Errors.Count > 200 || Warnings.Count > 200 || Diagnostics.Count > 200) return "A setting result may not exceed 200 entries per report list.";
@@ -81,14 +81,14 @@ public sealed class RhinoSettingResult
             return "The reported metal volume is outside the supported range.";
         foreach (var part in Parts)
         {
-            if (string.IsNullOrWhiteSpace(part.Label) || part.Label.Length > 120) return "A setting part requires a bounded label.";
-            if (string.IsNullOrWhiteSpace(part.ObjectId) || part.ObjectId.Length > 80) return "A setting part requires a host object id.";
+            if ((part.Label is null || string.IsNullOrWhiteSpace(part.Label)) || part.Label.Length > 120) return "A setting part requires a bounded label.";
+            if ((part.ObjectId is null || string.IsNullOrWhiteSpace(part.ObjectId)) || part.ObjectId.Length > 80) return "A setting part requires a host object id.";
             if (double.IsNaN(part.VolumeCubicMillimeters) || part.VolumeCubicMillimeters < 0d ||
                 part.VolumeCubicMillimeters > MaximumVolumeCubicMillimeters)
                 return "A setting part reports an out-of-range volume.";
         }
         if (Succeeded && Errors.Count > 0) return "A successful setting result may not carry errors.";
-        if (!Succeeded && string.IsNullOrWhiteSpace(FailureCode)) return "A failed setting result must carry a failure code.";
+        if (!Succeeded && (FailureCode is null || string.IsNullOrWhiteSpace(FailureCode))) return "A failed setting result must carry a failure code.";
         if (IsTensionModel && !ContainsTensionNotice(Diagnostics))
             return "A tension setting result must carry its structural-limits notice.";
         return null;
