@@ -65,7 +65,7 @@ public sealed class GemstoneCatalogue
             entries.Add(entry);
         }
         _store.SaveAll(entries);
-        return new GemstoneCatalogueSaveResult(existingIndex >= 0 ? entries[existingIndex] : entries[^1], Array.Empty<GemstoneCatalogueEntry>(), null);
+        return new GemstoneCatalogueSaveResult(existingIndex >= 0 ? entries[existingIndex] : entries[entries.Count - 1], Array.Empty<GemstoneCatalogueEntry>(), null);
     }
 
     public GemstoneCatalogueEntry Rename(string entryId, string name, string? catalogueNotes = null)

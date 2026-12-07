@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Animation;
 
 /// <summary>What happens to a component's orientation as it travels a path.</summary>

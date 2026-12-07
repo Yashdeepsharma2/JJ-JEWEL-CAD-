@@ -270,12 +270,12 @@ public sealed class WristwearEngine
         }
 
         issues.Add(OrnamentIssues.Warning("wristwear.engine.recovered",
-            $"Generation failed; the geometry from version {_snapshots[designId][^1].Version} is kept so the " +
+            $"Generation failed; the geometry from version {_snapshots[designId][_snapshots[designId].Count - 1].Version} is kept so the " +
             "viewport does not change. Fix the reported problem and regenerate."));
         // The recovered result carries the previous components but the NEW issues, so the caller can show the
         // failure next to the geometry the user is still looking at.
         return new WristwearEngineResult(designId, false, previous.Components, issues.AsReadOnly(),
-            _snapshots[designId][^1].Version);
+            _snapshots[designId][_snapshots[designId].Count - 1].Version);
     }
 
     private void Remember(string designId, WristwearEngineResult result)

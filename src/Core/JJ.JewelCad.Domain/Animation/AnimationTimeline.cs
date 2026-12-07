@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Animation;
 
 /// <summary>A named point on the timeline, for navigating a sequence and for describing what a section is for.</summary>

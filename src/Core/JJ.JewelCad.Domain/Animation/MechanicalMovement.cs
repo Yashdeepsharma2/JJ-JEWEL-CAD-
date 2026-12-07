@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Animation;
 
 /// <summary>A set of joints that make up one mechanical movement.</summary>

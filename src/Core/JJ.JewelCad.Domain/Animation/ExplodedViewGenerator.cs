@@ -151,7 +151,7 @@ public static class ExplodedViewGenerator
     /// </summary>
     public static AssemblyPartRole InferRole(string? partName)
     {
-        if (string.IsNullOrWhiteSpace(partName)) return AssemblyPartRole.Unclassified;
+        if (partName is null || string.IsNullOrWhiteSpace(partName)) return AssemblyPartRole.Unclassified;
 
         var name = partName.ToLowerInvariant();
 
