@@ -35,7 +35,7 @@ public sealed class AsyncRelayCommand : ICommand
     /// </summary>
     public async Task ExecuteAsync(object? parameter = null)
     {
-        if (!CanExecute(parameter)) return;
+        if (!CanExecute(parameter)) { return; }
         var cancellation = new CancellationTokenSource();
         if (Interlocked.CompareExchange(ref _running, cancellation, null) is not null)
         {

@@ -288,8 +288,8 @@ public static class StandardComponentLibrary
             {
                 var left = ComponentMeshBuilder.Taper(0.55d, 0.35d, 4.6d).Translate(-0.65d, 0d, 0d);
                 var right = ComponentMeshBuilder.Taper(0.55d, 0.35d, 4.6d).Translate(0.65d, 0d, 0d);
-                var base = ComponentMeshBuilder.Tube(1.3d, 0d, 0.9d, 24, 1).Translate(0d, 0d, -0.9d);
-                return ComponentMeshBuilder.Merge(left, right, base);
+                var prongBase = ComponentMeshBuilder.Tube(1.3d, 0d, 0.9d, 24, 1).Translate(0d, 0d, -0.9d);
+                return ComponentMeshBuilder.Merge(left, right, prongBase);
             },
             dimensions: new[]
             {

@@ -23,7 +23,7 @@ public sealed class RelayCommand : ICommand
     /// </summary>
     public void Execute(object? parameter)
     {
-        if (CanExecute(parameter)) _execute();
+        if (CanExecute(parameter)) { _execute(); }
     }
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
