@@ -116,6 +116,19 @@ jobs:
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
             Write-Output "::notice title=Verified $($app.Key) setup::Silent install, customer locked login/plan shell and owner window startup, same-version reinstall and uninstall passed. Workspace interactions, backend authorization and Rhino not tested."
           }
+      - name: Verify deployed licensing rejects unauthenticated customer and Owner access
+        shell: pwsh
+        run: |
+          $deployment = Get-Content packaging/windows/public-deployment.json -Raw | ConvertFrom-Json
+          $uri = "$($deployment.Supabase.ProjectUrl)/functions/v1/license-api"
+          $headers = @{ apikey = $deployment.Supabase.PublicKey }
+          $customer = Invoke-WebRequest $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"license-status","body":{"deviceId":"unauthenticated-probe-device"}}' -SkipHttpErrorCheck
+          if ([int]$customer.StatusCode -ne 401 -or ($customer.Content | ConvertFrom-Json).error -ne 'auth.required') { throw 'Customer endpoint did not reject unauthenticated access' }
+          $owner = Invoke-RestMethod $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"owner-list","body":{}}'
+          if ($owner.error -ne 'owner.session_required') { throw 'Owner endpoint did not enforce server-side session authorization' }
+          $password = Invoke-RestMethod $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"owner-password","body":{"newPassword":"unauthorized-probe-only"}}'
+          if ($password.error -ne 'owner.session_required') { throw 'Password change endpoint did not enforce authorization' }
+          Write-Output '::notice title=Licensing boundary checks::Deployed endpoint rejected unauthenticated Customer status, Owner list, and Owner password change; no plan/customer mutations performed.'
       - name: Compute installer download checksums
         shell: pwsh
         run: |
