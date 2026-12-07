@@ -50,7 +50,7 @@ public sealed record AdvancedGeometryModellingRequest(
     LoftConfiguration? Loft = null,
     RevolveConfiguration? Revolve = null,
     SubdConfiguration? Subd = null,
-    DecorationConfiguration? Decoration = null,
+    SurfaceDecorationBuilder.DecorationConfiguration? Decoration = null,
     string? BooleanLeftComponentId = null,
     string? BooleanRightComponentId = null,
     BooleanOperationKind BooleanOperation = BooleanOperationKind.Union,
