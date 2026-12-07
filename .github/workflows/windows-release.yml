@@ -23,11 +23,21 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - name: Validate built-in ornament templates before publishing
+      - name: Build ornament template regression checks
+        timeout-minutes: 5
         shell: pwsh
         run: |
-          dotnet run --project tools/JJ.JewelCad.StartupChecks/JJ.JewelCad.StartupChecks.csproj -c Release
-          if ($LASTEXITCODE -ne 0) { throw 'Built-in ornament template regression checks failed' }
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force out | Out-Null
+          dotnet build tools/JJ.JewelCad.StartupChecks/JJ.JewelCad.StartupChecks.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false -v:minimal 2>&1 | Tee-Object -FilePath out/startup-check-build.log
+          if ($LASTEXITCODE -ne 0) { throw 'Template regression check build failed; see startup-check-build.log' }
+      - name: Validate built-in ornament templates before publishing
+        timeout-minutes: 1
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet tools/JJ.JewelCad.StartupChecks/bin/Release/net10.0/JJ.JewelCad.StartupChecks.dll 2>&1 | Tee-Object -FilePath out/startup-check-run.log
+          if ($LASTEXITCODE -ne 0) { throw 'Built-in ornament template regression checks failed; see startup-check-run.log' }
       - name: Publish customer and owner applications
         shell: pwsh
         run: |
@@ -159,6 +169,7 @@ jobs:
         with:
           name: Windows-publish-logs
           path: |
+            out/startup-check-*.log
             out/publish-*.log
             out/install-*.log
           if-no-files-found: ignore
