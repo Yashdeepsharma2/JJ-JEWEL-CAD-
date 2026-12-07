@@ -224,6 +224,13 @@ public sealed class BraceletGenerator : IWristwearGenerator
             }
         }
 
+        foreach (var part in parts)
+        {
+            if (!part.Mesh.IsClosedManifold())
+                throw new DomainValidationException($"Link part '{part.Label}' is not a closed manifold.");
+        }
+        return parts.AsReadOnly();
+    }
     /// <summary>A rectangle outline centred on the origin, wound counter-clockwise for extrusion.</summary>
     private static IReadOnlyList<OutlinePoint> Plate(double length, double width) => new[]
     {
@@ -233,11 +240,5 @@ public sealed class BraceletGenerator : IWristwearGenerator
         new OutlinePoint(-length * 0.5d, width * 0.5d)
     };
 
-        foreach (var part in parts)
-        {
-            if (!part.Mesh.IsClosedManifold())
-                throw new DomainValidationException($"Link part '{part.Label}' is not a closed manifold.");
-        }
-        return parts.AsReadOnly();
-    }
+
 }
