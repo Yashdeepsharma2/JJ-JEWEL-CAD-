@@ -205,8 +205,8 @@ public sealed class InstancedWristwearResult
 /// <summary>Every wristwear generator: validate, generate, and name the styles it owns.</summary>
 public interface IWristwearGenerator
 {
-    WristwearCategory Category { get; }
-    string StyleName(IWristwearConfiguration configuration);
-    IReadOnlyList<string> SupportedStyles { get; }
-    WristwearGenerationResult Generate(WristwearComponent component);
+    public WristwearCategory Category { get; }
+    public string StyleName(IWristwearConfiguration configuration);
+    public IReadOnlyList<string> SupportedStyles { get; }
+    public WristwearGenerationResult Generate(WristwearComponent component);
 }

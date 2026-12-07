@@ -4,7 +4,7 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface IRhinoDocumentSessionService
 {
-    Task<RhinoDocumentSession> GetSessionAsync(CancellationToken cancellationToken);
-    Task<RhinoDocumentSession> ConnectAsync(CancellationToken cancellationToken);
-    Task DisconnectAsync(CancellationToken cancellationToken);
+    public Task<RhinoDocumentSession> GetSessionAsync(CancellationToken cancellationToken);
+    public Task<RhinoDocumentSession> ConnectAsync(CancellationToken cancellationToken);
+    public Task DisconnectAsync(CancellationToken cancellationToken);
 }

@@ -4,6 +4,6 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface IApplicationSettingsService
 {
-    Task<ApplicationSettings> LoadAsync(CancellationToken cancellationToken);
-    Task SaveAsync(ApplicationSettings settings, CancellationToken cancellationToken);
+    public Task<ApplicationSettings> LoadAsync(CancellationToken cancellationToken);
+    public Task SaveAsync(ApplicationSettings settings, CancellationToken cancellationToken);
 }

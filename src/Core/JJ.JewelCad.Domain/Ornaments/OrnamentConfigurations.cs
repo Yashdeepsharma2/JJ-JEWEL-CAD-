@@ -56,9 +56,9 @@ public sealed record OrnamentDimensions
 /// <summary>Base contract for every ornament configuration so the engine can validate uniformly.</summary>
 public interface IOrnamentConfiguration
 {
-    OrnamentCategory Category { get; }
-    OrnamentDimensions Dimensions { get; }
-    IReadOnlyList<GeometryValidationIssue> Validate();
+    public OrnamentCategory Category { get; }
+    public OrnamentDimensions Dimensions { get; }
+    public IReadOnlyList<GeometryValidationIssue> Validate();
 }
 
 /// <summary>Earring configuration. A pair is one configuration rendered twice with a side flag.</summary>

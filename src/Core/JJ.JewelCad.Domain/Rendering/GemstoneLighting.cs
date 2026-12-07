@@ -193,7 +193,7 @@ public static class GemstoneStones
 
         foreach (var materialOverride in scene.MaterialOverrides)
         {
-            var appearance = Materials.MaterialAppearanceCatalogue.For(materialOverride.MaterialId);
+            var appearance = Materials.MaterialAppearanceCatalogue.CreateDefault().LatestVersionOf(materialOverride.MaterialId);
             if (appearance is null || appearance.Category != Materials.MaterialCategory.Gemstone) continue;
 
             recommendations.Add(GemstoneSceneRecommendations.For(materialOverride.ComponentId, materialOverride.MaterialId));

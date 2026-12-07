@@ -5,7 +5,7 @@ namespace JJ.JewelCad.Application.Abstractions;
 /// <summary>Executes validated, explicitly approved typed setting operations against a live Rhino document.</summary>
 public interface ISettingModellingService
 {
-    Task<SettingModellingResult> ExecuteAsync(SettingModellingRequest request, CancellationToken cancellationToken);
+    public Task<SettingModellingResult> ExecuteAsync(SettingModellingRequest request, CancellationToken cancellationToken);
 }
 
 /// <summary>What the application asks the host to do with a setting.</summary>

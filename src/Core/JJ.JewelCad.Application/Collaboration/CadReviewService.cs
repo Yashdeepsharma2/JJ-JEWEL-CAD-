@@ -9,7 +9,7 @@ public sealed record CadReviewDocumentAccess(string Revision,IReadOnlyCollection
 /// <summary>Trusted server adapter MUST authorize subject/document against current ACL and resolve current authoritative references.</summary>
 public interface ICadReviewDocumentAuthority
 {
-    Task<CadReviewDocumentAccess> ReadAuthorizedAsync(string subject,string documentId,CancellationToken token);
+    public Task<CadReviewDocumentAccess> ReadAuthorizedAsync(string subject,string documentId,CancellationToken token);
 }
 public sealed record CadReviewNote(Guid Id,Guid ObjectId,string Author,DateTimeOffset CreatedUtc,string Text,CadReviewNoteStatus Status);
 public sealed record CadReviewProposal(Guid Id,Guid ObjectId,string Author,string BaselineRevision,string Parameter,double Previous,double Proposed,CadProposalStatus Status);

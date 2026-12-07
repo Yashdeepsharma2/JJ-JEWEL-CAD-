@@ -25,5 +25,5 @@ public sealed class AiPlanRequest
 
 public interface IAiProviderService
 {
-    Task<DesignPlan> CreatePlanAsync(AiPlanRequest request, CancellationToken cancellationToken);
+    public Task<DesignPlan> CreatePlanAsync(AiPlanRequest request, CancellationToken cancellationToken);
 }

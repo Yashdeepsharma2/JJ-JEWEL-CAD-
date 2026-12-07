@@ -4,6 +4,6 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface IAiModelCatalog
 {
-    IReadOnlyList<AiProviderDescriptor> GetProviders();
-    IReadOnlyList<AiModelDescriptor> GetModels(string providerId);
+    public IReadOnlyList<AiProviderDescriptor> GetProviders();
+    public IReadOnlyList<AiModelDescriptor> GetModels(string providerId);
 }

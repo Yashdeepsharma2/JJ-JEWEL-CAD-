@@ -136,19 +136,19 @@ public sealed record FontResolution(
 public interface IFontCatalogue
 {
     /// <summary>Every font this installation knows about, available or not.</summary>
-    IReadOnlyList<FontDescriptor> All { get; }
+    public IReadOnlyList<FontDescriptor> All { get; }
 
     /// <summary>Only the fonts that can actually be used for geometry right now.</summary>
-    IReadOnlyList<FontDescriptor> Available { get; }
+    public IReadOnlyList<FontDescriptor> Available { get; }
 
     /// <summary>
     /// Resolves a requested family and style. Never returns null: when nothing matches, a documented fallback is returned
     /// with the reason, because refusing to set text at all would be a worse outcome than setting it in a substitute.
     /// </summary>
-    FontResolution Resolve(string familyName, string? styleName = null);
+    public FontResolution Resolve(string familyName, string? styleName = null);
 
     /// <summary>Searches by family, style and category. An empty query returns the available fonts in name order.</summary>
-    IReadOnlyList<FontDescriptor> Search(string? query, FontFamilyCategory? category = null);
+    public IReadOnlyList<FontDescriptor> Search(string? query, FontFamilyCategory? category = null);
 }
 
 /// <summary>

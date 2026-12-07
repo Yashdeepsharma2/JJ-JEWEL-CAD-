@@ -3,11 +3,11 @@ namespace JJ.JewelCad.Domain;
 /// <summary>Reusable extension point for ring, pendant, earring, necklace and bracelet components.</summary>
 public interface IJewelleryComponent
 {
-    string DesignId { get; }
-    string ComponentId { get; }
-    string Category { get; }
-    string DisplayName { get; }
-    int ParameterVersion { get; }
-    ComponentRegenerationStatus RegenerationStatus { get; }
-    IReadOnlyList<GeometryReference> GeometryReferences { get; }
+    public string DesignId { get; }
+    public string ComponentId { get; }
+    public string Category { get; }
+    public string DisplayName { get; }
+    public int ParameterVersion { get; }
+    public ComponentRegenerationStatus RegenerationStatus { get; }
+    public IReadOnlyList<GeometryReference> GeometryReferences { get; }
 }

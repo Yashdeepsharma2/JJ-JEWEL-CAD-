@@ -5,5 +5,5 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface IGeometryOperationService
 {
-    Task<ServiceResult<string>> ExecuteAsync(GeometryOperation operation, string expectedDocumentId, string expectedDocumentRevision, string approvalId, CancellationToken cancellationToken);
+    public Task<ServiceResult<string>> ExecuteAsync(GeometryOperation operation, string expectedDocumentId, string expectedDocumentRevision, string approvalId, CancellationToken cancellationToken);
 }

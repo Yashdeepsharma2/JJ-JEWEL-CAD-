@@ -267,6 +267,6 @@ public sealed record AdvancedGeometryHostObject(
 /// <summary>The transport the application uses to place advanced geometry in Rhino.</summary>
 public interface IAdvancedGeometryModellingService
 {
-    Task<AdvancedGeometryModellingResult> ExecuteAsync(AdvancedGeometryModellingRequest request,
+    public Task<AdvancedGeometryModellingResult> ExecuteAsync(AdvancedGeometryModellingRequest request,
         CancellationToken cancellationToken);
 }

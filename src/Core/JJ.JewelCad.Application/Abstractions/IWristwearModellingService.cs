@@ -120,6 +120,6 @@ public sealed record WristwearModellingResult(
 /// <summary>The transport the application uses to place wristwear geometry in Rhino.</summary>
 public interface IWristwearModellingService
 {
-    Task<WristwearModellingResult> ExecuteAsync(WristwearModellingRequest request,
+    public Task<WristwearModellingResult> ExecuteAsync(WristwearModellingRequest request,
         CancellationToken cancellationToken);
 }

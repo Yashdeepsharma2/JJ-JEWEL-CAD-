@@ -218,6 +218,6 @@ public sealed record ComponentInsertionResult(
 /// <summary>The transport the application uses to place library components in Rhino.</summary>
 public interface IComponentInsertionService
 {
-    Task<ComponentInsertionResult> ExecuteAsync(ComponentInsertionRequest request,
+    public Task<ComponentInsertionResult> ExecuteAsync(ComponentInsertionRequest request,
         CancellationToken cancellationToken);
 }

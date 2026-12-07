@@ -4,6 +4,6 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface ICustomerProfileService
 {
-    Task<CustomerProfile?> GetAsync(string userId, CancellationToken cancellationToken);
-    Task<CustomerProfile> SaveAsync(CustomerProfile profile, CancellationToken cancellationToken);
+    public Task<CustomerProfile?> GetAsync(string userId, CancellationToken cancellationToken);
+    public Task<CustomerProfile> SaveAsync(CustomerProfile profile, CancellationToken cancellationToken);
 }

@@ -4,5 +4,5 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface IDeviceIdentityService
 {
-    Task<DeviceInfo> GetCurrentDeviceAsync(CancellationToken cancellationToken);
+    public Task<DeviceInfo> GetCurrentDeviceAsync(CancellationToken cancellationToken);
 }

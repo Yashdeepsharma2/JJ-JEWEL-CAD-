@@ -113,12 +113,12 @@ public sealed class TemplateRenderResult
 /// </summary>
 public interface ITemplateRenderer
 {
-    TemplateEngine Engine { get; }
+    public TemplateEngine Engine { get; }
 
     /// <summary>Human-readable engine identifier recorded in the render result and in user strings.</summary>
-    string EngineVersion { get; }
+    public string EngineVersion { get; }
 
-    TemplateRenderResult Render(JewelleryTemplate template, TemplateConfiguration configuration);
+    public TemplateRenderResult Render(JewelleryTemplate template, TemplateConfiguration configuration);
 }
 
 /// <summary>

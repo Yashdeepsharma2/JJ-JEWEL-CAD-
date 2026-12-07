@@ -267,23 +267,23 @@ public sealed class FontMetrics
 public interface IFontOutlineSource
 {
     /// <summary>Vertical metrics for the face.</summary>
-    FontMetrics Metrics { get; }
+    public FontMetrics Metrics { get; }
 
     /// <summary>Human-readable identification of the decoded face, recorded in diagnostics.</summary>
-    string FaceName { get; }
+    public string FaceName { get; }
 
     /// <summary>
     /// The outline for one Unicode scalar, or null when the font has no glyph for it. Returning null rather than a
     /// substitute lets the caller decide whether to drop the character, warn, or fall back — substituting silently would
     /// turn a missing character into a wrong character.
     /// </summary>
-    GlyphOutline? GetGlyph(int codePoint);
+    public GlyphOutline? GetGlyph(int codePoint);
 
     /// <summary>Kerning adjustment between two glyphs in font units, or 0 when the font has none.</summary>
-    double GetKerning(int leftCodePoint, int rightCodePoint);
+    public double GetKerning(int leftCodePoint, int rightCodePoint);
 
     /// <summary>Whether the font contains a glyph for the scalar.</summary>
-    bool HasGlyph(int codePoint);
+    public bool HasGlyph(int codePoint);
 }
 
 /// <summary>

@@ -101,7 +101,7 @@ public sealed record GemstoneSceneSettings
     /// </summary>
     public void ValidateAgainstCatalogue()
     {
-        var appearance = MaterialAppearanceCatalogue.For(AppearanceId)
+        var appearance = MaterialAppearanceCatalogue.CreateDefault().LatestVersionOf(AppearanceId)
             ?? throw new DomainValidationException(
                 $"Gemstone settings name the appearance '{AppearanceId}', which does not exist in this installation.",
                 nameof(AppearanceId));
@@ -140,7 +140,7 @@ public static class GemstoneSceneRecommendations
     /// </summary>
     public static GemstoneSceneSettings For(string componentId, string appearanceId)
     {
-        var appearance = MaterialAppearanceCatalogue.For(appearanceId)
+        var appearance = MaterialAppearanceCatalogue.CreateDefault().LatestVersionOf(appearanceId)
             ?? throw new DomainValidationException(
                 $"No appearance has the id '{appearanceId}'.", nameof(appearanceId));
 

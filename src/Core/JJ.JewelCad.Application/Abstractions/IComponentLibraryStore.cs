@@ -73,23 +73,23 @@ public sealed record ComponentLibraryEntry(
 public interface IComponentLibraryStore
 {
     /// <summary>Loads every stored entry. Corrupted entries are reported through diagnostics and skipped.</summary>
-    IReadOnlyList<ComponentLibraryEntry> LoadAll(out IReadOnlyList<string> diagnostics);
+    public IReadOnlyList<ComponentLibraryEntry> LoadAll(out IReadOnlyList<string> diagnostics);
 
     /// <summary>Atomically replaces the stored library.</summary>
-    void SaveAll(IReadOnlyList<ComponentLibraryEntry> entries);
+    public void SaveAll(IReadOnlyList<ComponentLibraryEntry> entries);
 
     /// <summary>Writes an export package. Validated and bounded; never overwrites the live library file.</summary>
-    void ExportToFile(string path, IReadOnlyList<ComponentLibraryEntry> entries);
+    public void ExportToFile(string path, IReadOnlyList<ComponentLibraryEntry> entries);
 
     /// <summary>
     /// Reads and validates a package, then merges or replaces. Never throws for a data problem; problems are reported
     /// in the result. The live library is untouched unless the entire package validates.
     /// </summary>
-    ComponentImportResult ImportFromFile(string path, ComponentImportMode mode);
+    public ComponentImportResult ImportFromFile(string path, ComponentImportMode mode);
 
     /// <summary>Copies the live library to a timestamped backup and returns its path.</summary>
-    string Backup();
+    public string Backup();
 
     /// <summary>Restores from a backup file. The current library is preserved as a new backup before the restore.</summary>
-    ComponentImportResult RestoreFrom(string backupPath);
+    public ComponentImportResult RestoreFrom(string backupPath);
 }

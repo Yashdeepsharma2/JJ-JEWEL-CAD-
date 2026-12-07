@@ -3,10 +3,10 @@ namespace JJ.JewelCad.Domain;
 /// <summary>Framework-neutral description of an editable mesh result.</summary>
 public interface IMeshGeometryDescriptor
 {
-    string GeometryId { get; }
-    LengthUnit Units { get; }
-    int VertexCount { get; }
-    int FaceCount { get; }
-    bool IsValid { get; }
-    CadBounds Bounds { get; }
+    public string GeometryId { get; }
+    public LengthUnit Units { get; }
+    public int VertexCount { get; }
+    public int FaceCount { get; }
+    public bool IsValid { get; }
+    public CadBounds Bounds { get; }
 }

@@ -12,7 +12,7 @@ namespace JJ.JewelCad.Application.Abstractions;
 /// </summary>
 public interface ITextModellingService
 {
-    Task<TextModellingResult> ExecuteAsync(TextModellingRequest request, CancellationToken cancellationToken);
+    public Task<TextModellingResult> ExecuteAsync(TextModellingRequest request, CancellationToken cancellationToken);
 }
 
 /// <summary>What the application asks the host to do with text.</summary>

@@ -3,10 +3,10 @@ namespace JJ.JewelCad.Domain;
 /// <summary>Base contract every setting configuration satisfies, so the engine can stay polymorphic.</summary>
 public interface ISettingConfiguration
 {
-    SettingCategory Category { get; }
+    public SettingCategory Category { get; }
 
     /// <summary>Validates everything known before geometry is generated. Returns an empty list when sound.</summary>
-    IReadOnlyList<GeometryValidationIssue> Validate();
+    public IReadOnlyList<GeometryValidationIssue> Validate();
 }
 
 /// <summary>

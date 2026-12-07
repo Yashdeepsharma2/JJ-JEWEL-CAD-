@@ -5,7 +5,7 @@ namespace JJ.JewelCad.Application.Abstractions;
 /// <summary>Executes validated, explicitly approved typed ornament operations against a live Rhino document.</summary>
 public interface IOrnamentModellingService
 {
-    Task<OrnamentModellingResult> ExecuteAsync(OrnamentModellingRequest request, CancellationToken cancellationToken);
+    public Task<OrnamentModellingResult> ExecuteAsync(OrnamentModellingRequest request, CancellationToken cancellationToken);
 }
 
 /// <summary>What the application asks the host to do with an ornament.</summary>

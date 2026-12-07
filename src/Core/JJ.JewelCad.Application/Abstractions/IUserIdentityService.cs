@@ -4,6 +4,6 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface IUserIdentityService
 {
-    Task<UserIdentity?> GetCurrentAsync(CancellationToken cancellationToken);
-    Task SignOutAsync(CancellationToken cancellationToken);
+    public Task<UserIdentity?> GetCurrentAsync(CancellationToken cancellationToken);
+    public Task SignOutAsync(CancellationToken cancellationToken);
 }

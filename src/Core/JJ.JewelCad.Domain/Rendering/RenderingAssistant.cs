@@ -298,7 +298,7 @@ public static class RenderingAssistant
         {
             if (!lowered.Contains(phrase, StringComparison.Ordinal)) continue;
 
-            var appearance = MaterialAppearanceCatalogue.For(id);
+            var appearance = MaterialAppearanceCatalogue.CreateDefault().LatestVersionOf(id);
             if (appearance is null) continue;
 
             matches.Add(new RenderingIntentMatch(

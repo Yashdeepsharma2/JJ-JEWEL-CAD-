@@ -8,16 +8,16 @@ namespace JJ.JewelCad.Domain;
 public interface ISettingGenerator
 {
     /// <summary>The setting family this generator owns.</summary>
-    SettingCategory Category { get; }
+    public SettingCategory Category { get; }
 
     /// <summary>Human-readable engine version stamped on every result.</summary>
-    string EngineVersion { get; }
+    public string EngineVersion { get; }
 
     /// <summary>
     /// Builds the setting geometry. <paramref name="definition"/> is fully validated first; when validation fails
     /// the returned result carries the errors and no parts.
     /// </summary>
-    SettingGenerationResult Generate(SettingDefinition definition);
+    public SettingGenerationResult Generate(SettingDefinition definition);
 }
 
 /// <summary>
@@ -27,14 +27,14 @@ public interface ISettingGenerator
 public interface ISettingEngine
 {
     /// <summary>Registers the generators that are available in this build.</summary>
-    IReadOnlyList<ISettingGenerator> Generators { get; }
+    public IReadOnlyList<ISettingGenerator> Generators { get; }
 
     /// <summary>Generates (or regenerates) a setting, preserving the previous valid model when this attempt fails.</summary>
-    SettingRegenerationOutcome Generate(SettingDefinition definition);
+    public SettingRegenerationOutcome Generate(SettingDefinition definition);
 
     /// <summary>Returns the last known good result for a setting id, or null when none exists.</summary>
-    SettingGenerationResult? LastValidResult(string settingId);
+    public SettingGenerationResult? LastValidResult(string settingId);
 
     /// <summary>True when the definition's parameters or stone changed after the last successful generation.</summary>
-    bool NeedsRegeneration(SettingDefinition definition);
+    public bool NeedsRegeneration(SettingDefinition definition);
 }

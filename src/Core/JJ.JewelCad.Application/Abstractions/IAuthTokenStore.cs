@@ -21,7 +21,7 @@ public sealed class AuthTokenSet
 
 public interface IAuthTokenStore
 {
-    Task<AuthTokenSet?> ReadAsync(CancellationToken cancellationToken);
-    Task SaveAsync(AuthTokenSet tokens, CancellationToken cancellationToken);
-    Task DeleteAsync(CancellationToken cancellationToken);
+    public Task<AuthTokenSet?> ReadAsync(CancellationToken cancellationToken);
+    public Task SaveAsync(AuthTokenSet tokens, CancellationToken cancellationToken);
+    public Task DeleteAsync(CancellationToken cancellationToken);
 }
