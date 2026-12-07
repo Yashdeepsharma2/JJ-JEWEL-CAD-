@@ -8,5 +8,6 @@
     <ProjectReference Include="../../Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="System.Management" />
   </ItemGroup>
 </Project>

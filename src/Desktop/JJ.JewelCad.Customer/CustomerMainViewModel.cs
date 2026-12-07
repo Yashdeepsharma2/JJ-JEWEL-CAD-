@@ -24,8 +24,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private readonly IRhinoDocumentSessionService _rhino;
     private readonly ICadDocumentService _documents;
-    private readonly IUserIdentityService _identity;
-    private readonly IUserSessionService _sessions;
+    private readonly JJ.JewelCad.Licensing.MachineLicenseClient _machineLicensing;
     private readonly ISecretStore _secretStore;
     private readonly IApplicationSettingsService _settings;
     private readonly IApplicationConfiguration _configuration;
@@ -45,10 +44,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private DesignPlan? _currentPlan;
     private string _status = "Ready";
     private string _rhinoStatus = "Rhino is not connected";
-    private string _userStatus = "Signed out";
+    private string _userStatus = "Checking machine plan";
     private string _theme = "System";
     private string _units = "Millimeters";
-    private string _email = string.Empty;
     private string _prompt = string.Empty;
     private string _toolSearchText = string.Empty;
     private string _planPreview = "No design plan yet. Draft a brief and create a typed plan to begin.";
@@ -57,7 +55,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private string _rhinoVersion = "—";
     private bool _hasAiConsent;
     private bool _approvalConfirmed;
-    private bool _isSignedIn;
+    private bool _isMachineLicensed;
     private bool _isRhinoConnected;
     private bool _showToolsPanel = true;
     private bool _showAiPanel = true;
@@ -67,14 +65,12 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private bool _isStatusError;
     private double _toolsPanelWidth = WindowPlacementState.Default.ToolsPanelWidth;
     private double _aiPanelWidth = WindowPlacementState.Default.AiPanelWidth;
-    private CancellationTokenSource? _signInCancellation;
     private CancellationTokenSource? _credentialCheckCancellation;
 
     public CustomerMainViewModel(
         IRhinoDocumentSessionService rhino,
         ICadDocumentService documents,
-        IUserIdentityService identity,
-        IUserSessionService sessions,
+        JJ.JewelCad.Licensing.MachineLicenseClient machineLicensing,
         ISecretStore secretStore,
         IApplicationSettingsService settings,
         IApplicationConfiguration configuration,
@@ -105,8 +101,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     {
         _rhino = rhino;
         _documents = documents;
-        _identity = identity;
-        _sessions = sessions;
+        _machineLicensing = machineLicensing;
         _secretStore = secretStore;
         _settings = settings;
         _configuration = configuration;
@@ -140,8 +135,6 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         ConnectRhinoCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Rhino connection failed. Confirm Rhino 8 and the JJ-JEWEL-CAD plugin are running.");
         SaveSettingsCommand = new AsyncRelayCommand(SavePreferencesAsync);
         SaveSettingsCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Preferences could not be saved.");
-        SignOutCommand = new AsyncRelayCommand(SignOutAsync);
-        SignOutCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Sign-out failed.");
         CreatePlanCommand = new AsyncRelayCommand(CreatePlanAsync, CanCreatePlan);
         CreatePlanCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan request failed. No unreviewed operation was sent to Rhino.");
         ExecuteApprovedCommand = new AsyncRelayCommand(ExecuteApprovedPlanAsync, CanExecuteApprovedPlan);
@@ -173,7 +166,6 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         RefreshCommand,
         ConnectRhinoCommand,
         SaveSettingsCommand,
-        SignOutCommand,
         CreatePlanCommand,
         ExecuteApprovedCommand,
         AttachTextFilesCommand,
@@ -204,12 +196,12 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool IsStatusError { get => _isStatusError; private set => SetProperty(ref _isStatusError, value); }
     public string RhinoStatus { get => _rhinoStatus; private set => SetProperty(ref _rhinoStatus, value); }
     public string UserStatus { get => _userStatus; private set => SetProperty(ref _userStatus, value); }
-    public bool IsSignedIn
+    public bool IsMachineLicensed
     {
-        get => _isSignedIn;
+        get => _isMachineLicensed;
         private set
         {
-            if (!SetProperty(ref _isSignedIn, value)) return;
+            if (!SetProperty(ref _isMachineLicensed, value)) return;
             CreatePlanCommand.RaiseCanExecuteChanged();
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
         }
@@ -244,7 +236,6 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public IReadOnlyList<string> UnitChoices { get; } = Array.AsReadOnly(new[] { "Millimeters", "Inches" });
     public string EnvironmentName => _configuration.EnvironmentName;
     public string BackendStatus => _supabase.Value.IsConfigured ? "Supabase configured" : "Supabase not configured (local mode)";
-    public string Email { get => _email; set => SetProperty(ref _email, value); }
     public string Prompt
     {
         get => _prompt;
@@ -342,7 +333,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool HasAttachments => _attachments.Count > 0;
     public bool HasConversationMessages => _conversationMessages.Count > 0;
     public bool IsAiBusy => CreatePlanCommand.IsRunning;
-    public bool HasRunningOperation => AsyncCommands.Any(command => command.IsRunning) || _signInCancellation is not null;
+    public bool HasRunningOperation => AsyncCommands.Any(command => command.IsRunning);
 
     public IReadOnlyList<AiProviderDescriptor> AvailableProviders
     {
@@ -398,7 +389,6 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public AsyncRelayCommand OpenValidationWorkspaceCommand { get; }
     public AsyncRelayCommand ConnectRhinoCommand { get; }
     public AsyncRelayCommand SaveSettingsCommand { get; }
-    public AsyncRelayCommand SignOutCommand { get; }
     public AsyncRelayCommand CreatePlanCommand { get; }
     public AsyncRelayCommand ExecuteApprovedCommand { get; }
     public AsyncRelayCommand AttachTextFilesCommand { get; }
@@ -424,38 +414,6 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             ReportFailure(exception, "Workspace initialization failed. Retry refresh or check local configuration.");
-        }
-    }
-
-    public async Task SignInAsync(string email, string password, CancellationToken cancellationToken)
-    {
-        var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var previous = Interlocked.Exchange(ref _signInCancellation, source);
-        CancelSafely(previous);
-        RaisePropertyChanged(nameof(HasRunningOperation));
-        try
-        {
-            Status = "Signing in…";
-            var identity = await _sessions.SignInAsync(email, password, source.Token).ConfigureAwait(true);
-            Email = identity.Email;
-            IsSignedIn = true;
-            UserStatus = $"Signed in as {identity.Email}";
-            Status = "Signed in";
-            await RefreshAsync(source.Token).ConfigureAwait(true);
-        }
-        catch (OperationCanceledException) when (source.IsCancellationRequested)
-        {
-            Status = "Sign-in canceled";
-        }
-        catch (Exception exception)
-        {
-            ReportFailure(exception, "Sign-in failed; check the HTTPS identity endpoint and credentials.");
-        }
-        finally
-        {
-            Interlocked.CompareExchange(ref _signInCancellation, null, source);
-            source.Dispose();
-            RaisePropertyChanged(nameof(HasRunningOperation));
         }
     }
 
@@ -523,12 +481,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     public void CancelPendingOperations()
     {
-        CancelSafely(Interlocked.Exchange(ref _signInCancellation, null));
         CancelSafely(Interlocked.Exchange(ref _credentialCheckCancellation, null));
         RefreshCommand.Cancel();
         ConnectRhinoCommand.Cancel();
         SaveSettingsCommand.Cancel();
-        SignOutCommand.Cancel();
         CreatePlanCommand.Cancel();
         ExecuteApprovedCommand.Cancel();
         AttachTextFilesCommand.Cancel();
@@ -546,10 +502,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
-        var user = await _identity.GetCurrentAsync(cancellationToken).ConfigureAwait(true);
-        IsSignedIn = user is not null;
-        Email = user?.Email ?? string.Empty;
-        UserStatus = user is null ? "Signed out" : $"Signed in as {user.Email}";
+        IsMachineLicensed = _machineLicensing.HasVerifiedPlan;
+        UserStatus = IsMachineLicensed ? "Licensed PC: " + _machineLicensing.MachineId : "PC plan not verified";
         UpdateRhinoStatus(await _rhino.GetSessionAsync(cancellationToken).ConfigureAwait(true));
         Status = "Status refreshed";
     }
@@ -573,27 +527,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             : "Rhino plugin unavailable; open Rhino 8 with JJ-JEWEL-CAD loaded";
     }
 
-    private async Task SignOutAsync(CancellationToken cancellationToken)
-    {
-        var confirmed = await _userInteraction.ConfirmAsync(
-            "Sign out",
-            "Sign out of JJ-JEWEL-CAD and clear the local authentication session?",
-            cancellationToken).ConfigureAwait(true);
-        if (!confirmed)
-        {
-            Status = "Sign-out canceled";
-            return;
-        }
-
-        await _sessions.SignOutAsync(cancellationToken).ConfigureAwait(true);
-        Email = string.Empty;
-        IsSignedIn = false;
-        UserStatus = "Signed out";
-        Status = "Signed out; local authentication tokens were cleared";
-    }
-
     private bool CanCreatePlan() =>
-        IsSignedIn &&
+        IsMachineLicensed &&
         IsRhinoConnected &&
         HasAiConsent &&
         !string.IsNullOrWhiteSpace(Prompt) &&
@@ -603,7 +538,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         HasStoredProviderCredential &&
         BuildProviderPrompt().Length <= MaximumPromptCharacters;
 
-    private bool CanExecuteApprovedPlan() => IsSignedIn && IsRhinoConnected && CurrentPlan is not null &&
+    private bool CanExecuteApprovedPlan() => IsMachineLicensed && IsRhinoConnected && CurrentPlan is not null &&
         ApprovalConfirmed && !_planExecutionAttempted && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning;
 
     private bool CanStartNewConversation() => !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning;
@@ -621,8 +556,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
         try
         {
-            var identity = await _identity.GetCurrentAsync(cancellationToken).ConfigureAwait(true);
-            if (identity is null) throw new InvalidOperationException("Sign in before creating a design plan.");
+            if (!_machineLicensing.HasVerifiedPlan) throw new UnauthorizedAccessException("A verified machine plan is required.");
+            var actorId = _machineLicensing.MachineId ?? throw new UnauthorizedAccessException("Machine identity unavailable.");
             var document = await _documents.GetActiveDocumentAsync(cancellationToken).ConfigureAwait(true);
             if (document is null) throw new InvalidOperationException("Open a document in Rhino 8 before creating a design plan.");
             var selectedProvider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider.");
@@ -644,7 +579,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             Status = $"Sending the brief and {Attachments.Count} text attachment(s) to {selectedProvider.DisplayName}…";
 
             var plan = await _aiProvider.CreatePlanAsync(
-                new AiPlanRequest(providerPrompt, document, selectedProvider.ProviderId, selectedModel.ModelId, identity.Subject, consent),
+                new AiPlanRequest(providerPrompt, document, selectedProvider.ProviderId, selectedModel.ModelId, actorId, consent),
                 cancellationToken).ConfigureAwait(true);
             CurrentPlan = plan;
             ApprovalConfirmed = false;
@@ -730,14 +665,12 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private async Task<bool> PlanContextIsCurrentAsync(DesignPlan plan, CancellationToken cancellationToken)
     {
-        var identity = await _identity.GetCurrentAsync(cancellationToken).ConfigureAwait(true);
-        if (identity is null || !string.Equals(identity.Subject, plan.CreatedBy, StringComparison.Ordinal))
+        if (!_machineLicensing.HasVerifiedPlan || !string.Equals(_machineLicensing.MachineId, plan.CreatedBy, StringComparison.Ordinal))
         {
-            IsSignedIn = identity is not null;
-            Email = identity?.Email ?? string.Empty;
-            UserStatus = identity is null ? "Signed out" : $"Signed in as {identity.Email}";
+            IsMachineLicensed = false;
+            UserStatus = "Machine plan not verified";
             ApprovalConfirmed = false;
-            Status = "The signed-in user changed. Create a new plan with the active account.";
+            Status = "Machine verification changed. Refresh the licensed plan before approval.";
             return false;
         }
 

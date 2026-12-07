@@ -31,7 +31,7 @@ public sealed class LicenseManagementWindow : Window
     private readonly TextBox _audit = new() { IsReadOnly = true, AcceptsReturn = true, Height = 130, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private readonly ComboBox _months = new() { ItemsSource = new[] { 1, 3, 6, 12 }, SelectedIndex = 0 };
     private readonly TextBox _reason = new() { MaxLength = 1000 };
-    private readonly TextBox _expiry = new() { Text = DateTimeOffset.UtcNow.AddMonths(1).ToString("O") };
+    private readonly TextBox _expiry = new() { Text = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromMinutes(330)).AddMonths(1).ToString("O") };
     private readonly PasswordBox _generated = new();
 
     public LicenseManagementWindow(IOptions<SupabaseOptions> options)
@@ -90,11 +90,13 @@ public sealed class LicenseManagementWindow : Window
         Label(_management, "Plan duration in calendar months"); _management.Children.Add(_months);
         Label(_management, "Required audit reason"); _management.Children.Add(_reason);
         Button(_management, "Activate / replace selected PC plan", () => DeviceActionAsync("owner-grant"));
-        Label(_management, "Expiry edit (ISO 8601 with timezone, e.g. 2027-01-01T00:00:00Z)"); _management.Children.Add(_expiry);
+        Label(_management, "Expiry edit (IST by default; ISO 8601, optional explicit offset)"); _management.Children.Add(_expiry);
         Button(_management, "Edit selected PC expiry", () => DeviceActionAsync("owner-edit-expiry"));
         Button(_management, "Remove selected PC plan", () => DeviceActionAsync("owner-remove"));
         Button(_management, "Ban selected PC", () => DeviceActionAsync("owner-ban"));
         Button(_management, "Unban selected PC (does not reactivate plan)", () => DeviceActionAsync("owner-unban"));
+        Button(_management, "Recover lost local device proof (same hardware only)", () => DeviceActionAsync("owner-recover-device"));
+        Button(_management, "Allow hardware rebind for 15 minutes (existing device proof required)", () => DeviceActionAsync("owner-allow-hardware-update"));
         Button(_management, "Generate single-use activation key", async () =>
         {
             var result = await RequestAsync("owner-generate-key", new { months = (int)_months.SelectedItem, reason = _reason.Text.Trim() });
@@ -141,7 +143,9 @@ public sealed class LicenseManagementWindow : Window
     {
         if (_devices.SelectedItem is not DeviceRow row) throw new InvalidOperationException("device.select_required");
         if (MessageBox.Show($"{action} for PC {row.DeviceId}?", "Confirm audited action", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
-        if (!DateTimeOffset.TryParse(_expiry.Text, out var expiresAt)) throw new InvalidOperationException("expiry.invalid");
+        var expiryText = _expiry.Text.Trim();
+        if (!System.Text.RegularExpressions.Regex.IsMatch(expiryText, @"(Z|[+-]\d{2}:\d{2})$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) expiryText += "+05:30";
+        if (!DateTimeOffset.TryParse(expiryText, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AllowWhiteSpaces, out var expiresAt)) throw new InvalidOperationException("expiry.invalid");
         await RequestAsync(action, new { deviceId = row.DeviceId, revision = row.Revision, months = (int)_months.SelectedItem, expiresAt, reason = _reason.Text.Trim() });
         await RefreshAsync();
         _status.Text = "Server accepted the change. Refreshed current revisions.";
@@ -153,10 +157,11 @@ public sealed class LicenseManagementWindow : Window
         _devices.ItemsSource = result.GetProperty("devices").EnumerateArray().Select(row => new DeviceRow(
             row.GetProperty("device_id").GetString()!, row.GetProperty("user_id").GetString()!,
             row.GetProperty("plan_id").GetString(), row.GetProperty("status").GetString()!,
-            row.GetProperty("expires_at").ValueKind == JsonValueKind.Null ? null : row.GetProperty("expires_at").GetString(),
-            row.GetProperty("banned").GetBoolean(), row.GetProperty("trial_used").GetBoolean(), row.GetProperty("revision").GetInt64())).ToArray();
+            row.GetProperty("expires_at").ValueKind == JsonValueKind.Null ? null : JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(row.GetProperty("expires_at").GetDateTimeOffset()),
+            row.GetProperty("banned").GetBoolean(), row.GetProperty("trial_used").GetBoolean(), row.GetProperty("revision").GetInt64(),
+            row.TryGetProperty("hardware_hashes", out var hashes) ? hashes.ToString() : "Legacy binding")).ToArray();
         _keys.ItemsSource = result.GetProperty("keys").EnumerateArray().Select(row => new KeyRow(
-            row.GetProperty("id").GetString()!, row.GetProperty("months").GetInt32(), row.GetProperty("disabled").GetBoolean(), row.GetProperty("redeemed_at").ToString())).ToArray();
+            row.GetProperty("id").GetString()!, row.GetProperty("months").GetInt32(), row.GetProperty("disabled").GetBoolean(), row.GetProperty("redeemed_at").ValueKind == JsonValueKind.Null ? "Unused" : JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(row.GetProperty("redeemed_at").GetDateTimeOffset()))).ToArray();
         _audit.Text = JsonSerializer.Serialize(result.GetProperty("audit"), new JsonSerializerOptions { WriteIndented = true });
     }
 
@@ -194,6 +199,6 @@ public sealed class LicenseManagementWindow : Window
     }
 
     private static void Label(Panel panel, string text) => panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 4) });
-    private sealed record DeviceRow(string DeviceId, string UserId, string? Plan, string Status, string? ExpiresAt, bool Banned, bool TrialUsed, long Revision);
+    private sealed record DeviceRow(string DeviceId, string BindingId, string? Plan, string Status, string? ExpiresAt, bool Banned, bool TrialUsed, long Revision, string HardwareHashes);
     private sealed record KeyRow(string Id, int Months, bool Disabled, string RedeemedAt);
 }

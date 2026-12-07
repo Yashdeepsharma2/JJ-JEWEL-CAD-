@@ -67,6 +67,7 @@ public partial class App : System.Windows.Application
             builder.Services.AddSingleton<ITextAttachmentPicker, WpfTextAttachmentPicker>();
             builder.Services.AddSingleton<IComponentLibraryFilePicker, WpfComponentLibraryFilePicker>();
             builder.Services.AddSingleton<IWindowPlacementStore, JsonWindowPlacementStore>();
+            builder.Services.AddSingleton<JJ.JewelCad.Licensing.MachineLicenseClient>();
             builder.Services.AddSingleton<CustomerMainViewModel>();
             builder.Services.AddSingleton<MainWindow>();
             _host = builder.Build();
@@ -125,15 +126,11 @@ public partial class App : System.Windows.Application
                 var valid = false;
                 try
                 {
-                    var identity = await _host.Services.GetRequiredService<IUserIdentityService>().GetCurrentAsync(CancellationToken.None);
-                    var device = await _host.Services.GetRequiredService<IDeviceIdentityService>().GetCurrentDeviceAsync(CancellationToken.None);
-                    if (identity is not null)
-                    {
-                        var plan = await _host.Services.GetRequiredService<ILicenseService>().GetCurrentEntitlementAsync(identity.Subject, device.DeviceId, CancellationToken.None);
-                        valid = plan is not null && plan.IsUsable(DateTimeOffset.UtcNow, device.DeviceId);
-                        if (valid && !locked && plan is not null)
-                            validUntil = plan.VerificationExpiresAt is { } lease && lease < plan.ExpiresAt ? lease : plan.ExpiresAt;
-                    }
+                    var machine = _host.Services.GetRequiredService<JJ.JewelCad.Licensing.MachineLicenseClient>();
+                    var plan = await machine.RequestAsync("license-status", null, CancellationToken.None);
+                    valid = plan is not null && machine.HasVerifiedPlan;
+                    if (valid && !locked && plan is not null)
+                        validUntil = plan.VerificationExpiresAt is { } lease && lease < plan.ExpiresAt ? lease : plan.ExpiresAt;
                 }
                 catch { valid = false; }
                 finally { checking = false; }

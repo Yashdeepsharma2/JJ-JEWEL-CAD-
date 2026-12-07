@@ -16,6 +16,7 @@ public static class WindowsSecurityServiceCollectionExtensions
         services.TryAddSingleton<ISecretStore>(_ => new WindowsDpapiSecretStore(directory));
         services.TryAddSingleton<IAuthTokenStore, WindowsAuthTokenStore>();
         services.TryAddSingleton<IDeviceIdentityService, WindowsDeviceIdentityService>();
+        services.TryAddSingleton<IMachineIdentityService, WindowsMachineIdentityService>();
         return services;
     }
 

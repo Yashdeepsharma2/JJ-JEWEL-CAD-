@@ -72,7 +72,7 @@ jobs:
             return $child
           }
           foreach ($app in @(
-            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Login and plan' },
+            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Machine plan*identity-ready*' },
             @{ Key='Owner'; Exe='JJ-JEWEL-OWNER'; Title='JJ-JEWEL-OWNER' }
           )) {
             $setup = (Resolve-Path "artifacts/$($app.Exe)-Setup.exe").Path
@@ -93,7 +93,7 @@ jobs:
             $legacy.Supabase.PublicKey = $null
             $legacy | ConvertTo-Json -Depth 20 | Set-Content "$dir/appsettings.json"
             Write-Host "::notice title=Installer lifecycle::$($app.Key) launch locked shell"
-            $gui = Start-Process "$dir/$($app.Exe).exe" -PassThru
+            $gui = Start-Process "$dir/$($app.Exe).exe" -ArgumentList '--startup-smoke' -PassThru
             try {
               $ready = $false
               for ($attempt = 0; $attempt -lt 30; $attempt++) {
@@ -128,19 +128,19 @@ jobs:
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
             Write-Output "::notice title=Verified $($app.Key) setup::Silent install, customer locked login/plan shell and owner window startup, same-version reinstall and uninstall passed. Authenticated desktop activation, Owner edits and Rhino not tested end-to-end."
           }
-      - name: Verify deployed licensing rejects unauthenticated customer and Owner access
+      - name: Verify deployed licensing requires machine proof and Owner authorization
         shell: pwsh
         run: |
           $deployment = Get-Content packaging/windows/public-deployment.json -Raw | ConvertFrom-Json
           $uri = "$($deployment.Supabase.ProjectUrl)/functions/v1/license-api"
           $headers = @{ apikey = $deployment.Supabase.PublicKey }
           $customer = Invoke-WebRequest $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"license-status","body":{"deviceId":"unauthenticated-probe-device"}}' -SkipHttpErrorCheck
-          if ([int]$customer.StatusCode -ne 401 -or ($customer.Content | ConvertFrom-Json).error -ne 'auth.required') { throw 'Customer endpoint did not reject unauthenticated access' }
+          if ([int]$customer.StatusCode -ne 200 -or ($customer.Content | ConvertFrom-Json).error -ne 'device.proof_required') { throw 'Customer endpoint did not require device proof' }
           $owner = Invoke-RestMethod $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"owner-list","body":{}}'
           if ($owner.error -ne 'owner.session_required') { throw 'Owner endpoint did not enforce server-side session authorization' }
           $password = Invoke-RestMethod $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"owner-password","body":{"newPassword":"unauthorized-probe-only"}}'
           if ($password.error -ne 'owner.session_required') { throw 'Password change endpoint did not enforce authorization' }
-          Write-Output '::notice title=Licensing boundary checks::Deployed endpoint rejected unauthenticated Customer status, Owner list, and Owner password change; no plan/customer mutations performed.'
+          Write-Output '::notice title=Licensing boundary checks::Deployed endpoint required machine proof and rejected unauthorized Owner list/password change; no plan/customer mutations performed.'
       - name: Compute installer download checksums
         shell: pwsh
         run: |
