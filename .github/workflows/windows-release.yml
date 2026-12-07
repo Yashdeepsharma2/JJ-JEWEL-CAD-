@@ -27,7 +27,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force artifacts | Out-Null
+          New-Item -ItemType Directory -Force artifacts,out | Out-Null
           $apps = @(
             @{ Project='Customer'; Exe='JJ-JEWEL-CAD' },
             @{ Project='Owner'; Exe='JJ-JEWEL-OWNER' }
