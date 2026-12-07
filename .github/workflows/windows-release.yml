@@ -93,6 +93,15 @@ jobs:
                 if ($gui.MainWindowTitle -eq 'Startup error') { throw "Application displayed startup error: $($app.Key)" }
               }
               if (!$ready) { throw "Workspace window was not observed: $($app.Key)" }
+            } catch {
+              $diagnostic = Join-Path $env:LOCALAPPDATA "$($app.Exe)/Diagnostics/startup-error.txt"
+              if (Test-Path $diagnostic) {
+                $detail = (Get-Content $diagnostic -Raw).Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+                Write-Output "::notice title=Safe startup diagnostics::$detail"
+              }
+              $failure = $_.Exception.Message.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::notice title=Workspace startup check::$failure"
+              throw
             } finally {
               if (!$gui.HasExited) { Stop-Process -Id $gui.Id -Force }
             }
