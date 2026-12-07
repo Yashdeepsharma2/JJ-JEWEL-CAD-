@@ -76,6 +76,21 @@ jobs:
             $expected = (Get-FileHash "out/$($app.Key)/$($app.Exe).exe" -Algorithm SHA256).Hash
             if ((Get-FileHash "$dir/$($app.Exe).exe" -Algorithm SHA256).Hash -ne $expected) { throw 'Installed EXE differs from publish output' }
             if (Test-Path "$dir/appsettings.Development.json") { throw 'Development configuration must not be installed' }
+            # Verify the installed WPF process reaches the real first-run window, not a startup-error dialog.
+            $gui = Start-Process "$dir/$($app.Exe).exe" -PassThru
+            try {
+              $ready = $false
+              for ($attempt = 0; $attempt -lt 30; $attempt++) {
+                Start-Sleep -Seconds 1
+                $gui.Refresh()
+                if ($gui.HasExited) { throw "Application exited before first-run configuration: $($app.Key)" }
+                if ($gui.MainWindowTitle -like '*first-run configuration*') { $ready = $true; break }
+                if ($gui.MainWindowTitle -eq 'Startup error') { throw "Application displayed startup error: $($app.Key)" }
+              }
+              if (!$ready) { throw "First-run configuration window was not observed: $($app.Key)" }
+            } finally {
+              if (!$gui.HasExited) { Stop-Process -Id $gui.Id -Force }
+            }
             # A valid JSON whitespace change stands in for deployment edits; upgrades must preserve it.
             Add-Content "$dir/appsettings.json" "`n "
             $configHash = (Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash
