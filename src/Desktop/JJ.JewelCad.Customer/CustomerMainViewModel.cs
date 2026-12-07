@@ -521,6 +521,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     public void CancelPendingOperations()
     {
+        foreach (var command in LicensedCommands) command.Cancel();
         CancelSafely(Interlocked.Exchange(ref _credentialCheckCancellation, null));
         RefreshCommand.Cancel();
         ConnectRhinoCommand.Cancel();

@@ -185,4 +185,25 @@
 <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
 <Setter Property="Padding" Value="12,8" />
 </Style>
+<Style TargetType="TabControl">
+<Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+<Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+<Setter Property="Padding" Value="20" />
+</Style>
+<Style TargetType="TabItem">
+<Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+<Setter Property="Background" Value="{DynamicResource PanelRaisedBrush}" />
+<Setter Property="Padding" Value="18,12" />
+<Setter Property="Template"><Setter.Value>
+<ControlTemplate TargetType="TabItem">
+<Border x:Name="TabSurface" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="8,8,0,0" Margin="0,0,6,0">
+<ContentPresenter ContentSource="Header" />
+</Border>
+<ControlTemplate.Triggers>
+<Trigger Property="IsSelected" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource SelectionBrush}" /><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Trigger>
+<Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" /></Trigger>
+</ControlTemplate.Triggers>
+</ControlTemplate>
+</Setter.Value></Setter>
+</Style>
 </ResourceDictionary>

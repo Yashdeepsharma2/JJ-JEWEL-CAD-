@@ -21,6 +21,7 @@ public sealed class LicenseManagementWindow : Window
     private readonly StackPanel _login = new();
     private readonly StackPanel _passwordPanel = new();
     private readonly StackPanel _management = new();
+    private readonly TabControl _console = new() { Margin = new Thickness(0, 16, 0, 0) };
     private readonly PasswordBox _password = new() { MaxLength = 72 };
     private readonly PasswordBox _current = new() { MaxLength = 72 };
     private readonly PasswordBox _newPassword = new() { MaxLength = 72 };
@@ -50,8 +51,12 @@ public sealed class LicenseManagementWindow : Window
         panel.Children.Add(new TextBlock { Text = "JJ-JEWEL · Owner license management", FontSize = 24 });
         panel.Children.Add(_status);
         panel.Children.Add(_login);
-        panel.Children.Add(_passwordPanel);
-        panel.Children.Add(_management);
+        _console.Items.Add(new TabItem { Header = "Dashboard · PCs & plans", Content = _management });
+        _console.Items.Add(new TabItem { Header = "Settings · Security", Content = _passwordPanel });
+        panel.Children.Add(_console);
+        _login.MaxWidth = 520;
+        _login.HorizontalAlignment = HorizontalAlignment.Left;
+        _login.MinWidth = 400;
         Label(_login, "Owner password (server checked; five failures lock login for 15 minutes)");
         _login.Children.Add(_password);
         Button(_login, "Unlock Owner console", async () =>
@@ -62,7 +67,9 @@ public sealed class LicenseManagementWindow : Window
             _token = result.GetProperty("token").GetString();
             _sessionExpires = result.GetProperty("expiresAt").GetDateTimeOffset();
             _login.Visibility = Visibility.Collapsed;
-            _passwordPanel.Visibility = Visibility.Collapsed;
+            _console.Visibility = Visibility.Visible;
+            _console.SelectedIndex = 0;
+            _passwordPanel.Visibility = Visibility.Visible;
             _management.Visibility = Visibility.Visible;
             _status.Text = "Welcome back · Owner dashboard · session valid for 15 minutes";
             await RefreshAsync();
@@ -87,7 +94,7 @@ public sealed class LicenseManagementWindow : Window
         });
         Button(_management, "Settings · Change password", () =>
         {
-            _passwordPanel.Visibility = _passwordPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+            _console.SelectedIndex = 1;
             return Task.CompletedTask;
         });
         Button(_management, "Lock / sign out", async () =>
@@ -146,6 +153,7 @@ public sealed class LicenseManagementWindow : Window
         _pageOffset = 0;
         _token = null; _generated.Clear(); _password.Clear(); _current.Clear(); _newPassword.Clear(); _confirm.Clear();
         _login.Visibility = Visibility.Visible;
+        _console.Visibility = Visibility.Collapsed;
         _passwordPanel.Visibility = Visibility.Collapsed;
         _management.Visibility = Visibility.Collapsed;
         _devices.ItemsSource = null; _keys.ItemsSource = null; _audit.Clear();
