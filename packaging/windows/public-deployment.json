@@ -2,5 +2,8 @@
   "Supabase": {
     "ProjectUrl": "https://zyalizjipsisdohhktzk.supabase.co",
     "PublicKey": "sb_publishable_USWWYO6WNu6LDtYUQ0zEMw_ED9-0lqP"
+  },
+  "Licensing": {
+    "EntitlementVerificationPublicKeySpki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPpTK4yBNENJQGYMvNSOxez5bfTcMYjXO3DuBcheOO+8MGikiebQOOIN4lVQPCRO0wxu5roV/5vEzfFnvgWfJtQ=="
   }
 }

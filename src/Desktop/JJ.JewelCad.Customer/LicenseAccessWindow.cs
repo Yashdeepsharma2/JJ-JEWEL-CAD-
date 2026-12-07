@@ -10,6 +10,8 @@ namespace JJ.JewelCad.Customer;
 /// <summary>Unlicensed login/plan shell. No CAD workspace is constructed before verified access.</summary>
 public sealed class LicenseAccessWindow : Window
 {
+    private readonly JJ.JewelCad.Infrastructure.Configuration.SupabaseOptions _deployment;
+    private readonly IEdgeFunctionClient _functions;
     private readonly IUserSessionService _sessions;
     private readonly IUserIdentityService _identity;
     private readonly IDeviceIdentityService _devices;
@@ -25,8 +27,10 @@ public sealed class LicenseAccessWindow : Window
     private bool _closed;
 
     public LicenseAccessWindow(IUserSessionService sessions, IUserIdentityService identity,
-        IDeviceIdentityService devices, ILicenseService licenses, IOptions<LicenseOptions> options)
+        IDeviceIdentityService devices, ILicenseService licenses, IOptions<LicenseOptions> options, IEdgeFunctionClient functions, IOptions<JJ.JewelCad.Infrastructure.Configuration.SupabaseOptions> deployment)
     {
+        _deployment = deployment.Value;
+        _functions = functions;
         _sessions = sessions;
         _identity = identity;
         _devices = devices;
@@ -53,7 +57,29 @@ public sealed class LicenseAccessWindow : Window
             await _sessions.SignInAsync(_email.Text.Trim(), password, CancellationToken.None);
             await CheckAsync();
         });
+        AddAction("Create customer account", async () =>
+        {
+            var password = _password.Password;
+            _password.Clear();
+            if (password.Length < 12) { _status.Text = "Use at least 12 characters for your new account password."; return; }
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+            using var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, _deployment.ProjectUrl!.TrimEnd('/') + "/auth/v1/signup");
+            request.Headers.TryAddWithoutValidation("apikey", _deployment.PublicKey);
+            request.Content = System.Net.Http.Json.JsonContent.Create(new { email = _email.Text.Trim(), password });
+            using var response = await http.SendAsync(request);
+            _status.Text = response.IsSuccessStatusCode
+                ? "Account request submitted. Check your email for confirmation, then sign in. Existing-account details are not disclosed."
+                : "Account request was not accepted. Check your email/password or contact support.";
+        });
         AddAction("Refresh plan / open licensed workspace", CheckAsync);
+        AddAction("Start first-time 1-day trial", async () =>
+        {
+            if (!HasVerificationKey()) return;
+            var device = await _devices.GetCurrentDeviceAsync(CancellationToken.None);
+            var response = await _functions.InvokeAsync<object, System.Text.Json.JsonElement>("license-trial", new { deviceId = device.DeviceId }, Guid.NewGuid().ToString("N"), CancellationToken.None);
+            if (response.TryGetProperty("error", out var error)) { _status.Text = "Trial not granted: " + error.GetString(); return; }
+            await CheckAsync();
+        });
         _actions.Children.Add(new TextBlock { Text = "Single-use activation key", Margin = new Thickness(0, 10, 0, 0) });
         _actions.Children.Add(_activation);
         AddAction("Activate key", async () =>
@@ -73,7 +99,7 @@ public sealed class LicenseAccessWindow : Window
         });
         panel.Children.Add(new TextBlock
         {
-            Text = "Support: yashdeep.sharma2@gmail.com\nPhone / WhatsApp: +919509695161\nPlans requested: first-time 1-day trial; 1, 3, 6 or 12 calendar months.\nPlan provisioning is server-controlled; no plan is granted by this screen.",
+            Text = "Support: yashdeep.sharma2@gmail.com\nPhone / WhatsApp: +919509695161\nPlans: first-time 1-day trial; 1, 3, 6 or 12 calendar months.\nPlan provisioning is server-controlled; no plan is granted by this screen.",
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0)
         });
         Loaded += async (_, _) => await RunAsync(async () =>

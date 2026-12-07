@@ -26,10 +26,14 @@ public sealed class EcdsaEntitlementVerifier : ISignedEntitlementVerifier
         {
             using var ecdsa = ECDsa.Create();
             ecdsa.ImportSubjectPublicKeyInfo(_publicKey, out var bytesRead);
-            if (bytesRead != _publicKey.Length || !ecdsa.VerifyData(payload, signature, HashAlgorithmName.SHA256))
+            if (bytesRead != _publicKey.Length || !ecdsa.VerifyData(payload, signature, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation))
                 throw new CryptographicException("Entitlement signature is not valid.");
             var claims = JsonSerializer.Deserialize<EntitlementClaims>(payload, JsonOptions)
                 ?? throw new InvalidDataException("Entitlement claims are empty.");
+            var now = DateTimeOffset.UtcNow;
+            if (claims.KeyId != "jj-license-2026-01" || claims.IssuedAt > now.AddSeconds(30) ||
+                claims.VerificationExpiresAt <= now || claims.VerificationExpiresAt > claims.IssuedAt.AddSeconds(61))
+                throw new CryptographicException("Entitlement verification lease is invalid or stale.");
             return new LicenseEntitlement(claims.EntitlementId, claims.UserId, claims.PlanId, claims.DeviceId,
                 Enum.Parse<EntitlementStatus>(claims.Status, ignoreCase: true), claims.IssuedAt, claims.ExpiresAt, claims.KeyId);
         }
@@ -49,6 +53,7 @@ public sealed class EcdsaEntitlementVerifier : ISignedEntitlementVerifier
         [JsonPropertyName("status")] public string Status { get; set; } = string.Empty;
         [JsonPropertyName("issuedAt")] public DateTimeOffset IssuedAt { get; set; }
         [JsonPropertyName("expiresAt")] public DateTimeOffset ExpiresAt { get; set; }
+        [JsonPropertyName("verificationExpiresAt")] public DateTimeOffset VerificationExpiresAt { get; set; }
         [JsonPropertyName("keyId")] public string KeyId { get; set; } = string.Empty;
     }
 }
