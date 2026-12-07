@@ -25,8 +25,40 @@ internal sealed class JewelleryInspectorControls : IDisposable
         var explain=new Button{Text="Ask AI to explain this finding (commentary only)"};explain.Click+=async(_,_)=>await Explain();
         var cancel=new Button{Text="Cancel explanation"};cancel.Click+=(_,_)=>_request?.Cancel();
         var correct=new Button{Text="Propose supported scalar correction for selected finding…"};correct.Click+=(_,_)=>Correct();
+        var planarCap=new Button{Text="Review planar-hole caps on independent open Brep…"};
+        planarCap.Click+=(_,_)=>RepairPlanarCap();
+        var orientationRepair=new Button{Text="Review inward independent-Brep orientation repair…"};
+        orientationRepair.Click+=(_,_)=>RepairOrientation();
         _findings.SelectedIndexChanged+=(_,_)=>{_request?.Cancel();_consent.Checked=false;_explanation.Text=string.Empty;var f=Selected();_details.Text=f is null?string.Empty:f.Code+"\nSeverity: "+f.Severity+" / evidence: "+f.Evidence+"\n"+f.Message+"\nMethod: "+f.Method+"\nObjects: "+string.Join(", ",f.ObjectIds);};
-        layout.AddRow(new Label{Text="Jewellery Design Inspector — deterministic geometry evidence first"});layout.AddRow(_scope);layout.AddRow(_preference);layout.AddRow(new Label{Text="Preferred ratio min / max"},_minimum,_maximum);layout.AddRow(run,again);layout.AddRow(_summary);layout.AddRow(_findings);layout.AddRow(_details);layout.AddRow(highlight,zoom);layout.AddRow(_consent);layout.AddRow(explain,cancel);layout.AddRow(_explanation);layout.AddRow(correct);
+        layout.AddRow(new Label{Text="Jewellery Design Inspector — deterministic geometry evidence first"});layout.AddRow(_scope);layout.AddRow(_preference);layout.AddRow(new Label{Text="Preferred ratio min / max"},_minimum,_maximum);layout.AddRow(run,again);layout.AddRow(_summary);layout.AddRow(_findings);layout.AddRow(_details);layout.AddRow(highlight,zoom);layout.AddRow(_consent);layout.AddRow(explain,cancel);layout.AddRow(_explanation);layout.AddRow(correct);layout.AddRow(orientationRepair);layout.AddRow(planarCap);
+    }
+    private void RepairPlanarCap()
+    {
+        try
+        {
+            _request?.Cancel();_consent.Checked=false;_explanation.Text=string.Empty;
+            var doc=Current();var finding=Selected()??throw new ArgumentException("Select one actual naked-edge warning.");
+            if(finding.Code!="brep.naked"||finding.Evidence!=JewelleryInspectionEvidence.GeometryCheck||finding.Severity!=GeometryValidationSeverity.Warning||finding.ObjectIds.Count!=1)
+                throw new ArgumentException("Planar capping requires a deterministic naked-edge warning on one independent Brep.");
+            if(NativeOrientationRepair.ReviewPlanarCap(doc,finding.ObjectIds[0],_snapshot!.Revision))Inspect(true);
+            else _summary.Text="Capping cancelled/failed; no repair success claim. Inspect document state before retry.";
+        }
+        catch(Exception ex)when(ex is ArgumentException or InvalidOperationException){_summary.Text="Capping refused: "+ex.Message;}
+    }
+    private void RepairOrientation()
+    {
+        try
+        {
+            _request?.Cancel();_consent.Checked=false;_explanation.Text=string.Empty;
+            var doc=Current();var finding=Selected()??throw new ArgumentException("Select the inward Brep orientation finding first.");
+            if(finding.Code!="brep.orientation"||finding.Evidence!=JewelleryInspectionEvidence.GeometryCheck||finding.Severity!=GeometryValidationSeverity.Warning||finding.ObjectIds.Count!=1)
+                throw new ArgumentException("This repair requires one deterministic inward-Brep orientation warning, not an AI suggestion or other defect.");
+            var repaired=NativeOrientationRepair.Review(doc,finding.ObjectIds[0],_snapshot!.Revision);
+            if(repaired)Inspect(true);
+            else _summary.Text="Orientation repair cancelled/failed; inspect actual document state before retrying. No repair success claimed.";
+        }
+        catch(Exception ex)when(ex is ArgumentException or InvalidOperationException)
+        {_summary.Text="Orientation repair refused: "+ex.Message;}
     }
     private JewelleryInspectionFinding? Selected()=>_snapshot is not null&&_findings.SelectedIndex>=0&&_findings.SelectedIndex<_snapshot.Findings.Count?_snapshot.Findings[_findings.SelectedIndex]:null;
     private RhinoDoc Current(bool requireRevision=true)

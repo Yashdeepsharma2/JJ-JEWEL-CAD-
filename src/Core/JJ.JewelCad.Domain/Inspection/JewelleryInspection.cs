@@ -54,7 +54,11 @@ public sealed class JewelleryInspectionComparison
         if(before is null||after is null||before.Document!=after.Document||!before.ObjectIds.OrderBy(g=>g).SequenceEqual(after.ObjectIds.OrderBy(g=>g)))throw new DomainValidationException("Reinspection must cover the exact same document/object boundary.");
         var prior=before.Findings.Where(f=>f.Evidence==JewelleryInspectionEvidence.GeometryCheck&&f.Severity!=GeometryValidationSeverity.Information).Select(f=>f.StableKey).Distinct().ToArray();
         var warnings=after.Findings.Where(f=>f.Evidence==JewelleryInspectionEvidence.GeometryCheck&&f.Severity!=GeometryValidationSeverity.Information).Select(f=>f.StableKey).ToArray();
-        var completed=after.Findings.Where(f=>f.Evidence==JewelleryInspectionEvidence.GeometryCheck&&f.Severity==GeometryValidationSeverity.Information).Select(f=>f.StableKey).Except(warnings).ToArray();
+        // A changed probe/method/tolerance or a failed repeated check cannot prove repair.
+        var incomplete=after.Findings.Where(f=>f.Evidence==JewelleryInspectionEvidence.NotEvaluated).Select(f=>f.StableKey).ToArray();
+        var completed=after.Findings.Where(f=>f.Evidence==JewelleryInspectionEvidence.GeometryCheck&&f.Severity==GeometryValidationSeverity.Information&&
+            before.Findings.Any(p=>p.StableKey==f.StableKey&&p.Evidence==JewelleryInspectionEvidence.GeometryCheck&&p.Method==f.Method))
+            .Select(f=>f.StableKey).Except(warnings).Except(incomplete).ToArray();
         return new(prior.Intersect(completed).ToArray(),prior.Intersect(warnings).ToArray(),prior.Except(completed).Except(warnings).ToArray());
     }
 }

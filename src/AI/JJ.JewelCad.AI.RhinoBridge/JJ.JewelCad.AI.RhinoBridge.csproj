@@ -18,6 +18,13 @@
   <ItemGroup>
     <Compile Include="../JJ.JewelCad.AI/JewelleryAnimationJson.cs" Link="Shared/JewelleryAnimationJson.cs" />
     <Compile Include="../JJ.JewelCad.AI/VisualizationProposal.cs" Link="Shared/VisualizationProposal.cs" />
+    <Compile Include="../JJ.JewelCad.AI/DesignPreferenceStore.cs" Link="Shared/DesignPreferenceStore.cs" />
+    <Compile Include="../JJ.JewelCad.AI/CadExecutionReceipt.cs" Link="Shared/CadExecutionReceipt.cs" />
+    <Compile Include="../JJ.JewelCad.AI/JewelleryOperationPlanner.cs" Link="Shared/JewelleryOperationPlanner.cs" />
+    <Compile Include="../JJ.JewelCad.AI/VisualParameterGraphJson.cs" Link="Shared/VisualParameterGraphJson.cs" />
+    <Compile Include="../JJ.JewelCad.AI/StudioReferenceSnapshot.cs" Link="Shared/StudioReferenceSnapshot.cs" />
+    <Compile Include="../JJ.JewelCad.AI/CadWorkflowDefinition.cs" Link="Shared/CadWorkflowDefinition.cs" />
+    <Compile Include="../JJ.JewelCad.AI/IntelligentCadCommandReview.cs" Link="Shared/IntelligentCadCommandReview.cs" />
     <Compile Include="../JJ.JewelCad.AI/InspectionExplanation.cs" Link="Shared/InspectionExplanation.cs" />
     <Compile Include="../JJ.JewelCad.AI/JewelleryVision.cs" Link="Shared/JewelleryVision.cs" />
     <Compile Include="../JJ.JewelCad.AI/NativeToolProposal.cs" Link="Shared/NativeToolProposal.cs" />

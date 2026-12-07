@@ -34,17 +34,27 @@ internal static class NativeToolProposalExecutor
             NativeToolProposal.Serialize(proposal), Array.Empty<Guid>()) }, true, CancellationToken.None);
         if (!route.CanEnterLocalReview) { RhinoApp.WriteLine(string.Join("; ", route.Errors)); return Result.Failure; }
 
+        var commandContext = IntelligentCommandContext.Capture(document);
+        var contextPreflight = IntelligentCadCommandReview.Review(proposal, commandContext, commandContext, true);
+        if (!contextPreflight.CanReview) { RhinoApp.WriteLine(string.Join("; ", contextPreflight.Errors)); return Result.Failure; }
+
         using var review = new Dialog<bool> { Title = "JJ — typed AI tool proposal" };
         var layout = NativePatternConnectorTools.Layout();
         layout.AddRow(new Label { Text = "Provider proposal is DATA, not approval. Review every dimension/assumption. Targets are the locally captured selection only; no target IDs came from the provider.\nFinal native parameter/geometry/material review follows. Any edits there become a fresh human-reviewed recipe. No manufacturing certification." });
         layout.AddRow(new TextArea { Text = NativeToolProposal.Serialize(proposal), ReadOnly = true, Height = 320, Wrap = true });
+        layout.AddRow(new TextArea { Text = "LOCAL CONTEXT ONLY — not uploaded. Confirm these targets/create-only intent.\n" + System.Text.Json.JsonSerializer.Serialize(commandContext), ReadOnly = true, Height = 130, Wrap = true });
+        var targetsConfirmed = new CheckBox { Text = "I explicitly confirm these target IDs, or create-only intent for this proposal", Checked = false };
+        layout.AddRow(targetsConfirmed);
         var assumptions = new CheckBox { Text = "I reviewed all parameters and every listed assumption", Checked = false };
         layout.AddRow(assumptions); var apply = new Button { Text = "Review actual host output", Enabled = false }; var cancel = new Button { Text = "Cancel" };
-        assumptions.CheckedChanged += (_, _) => apply.Enabled = assumptions.Checked == true;
+        assumptions.CheckedChanged += (_, _) => apply.Enabled = assumptions.Checked == true && targetsConfirmed.Checked == true;
+        targetsConfirmed.CheckedChanged += (_, _) => apply.Enabled = assumptions.Checked == true && targetsConfirmed.Checked == true;
         apply.Click += (_, _) => review.Close(true); cancel.Click += (_, _) => review.Close(false); review.AbortButton = cancel;
         layout.AddRow(cancel, apply); review.Content = layout;
         if (!review.ShowModal(RhinoEtoApp.MainWindow)) return Result.Cancel;
         if (!ContextValid()) return Result.Failure;
+        var freshReview = IntelligentCadCommandReview.Review(proposal, commandContext, IntelligentCommandContext.Capture(document), targetsConfirmed.Checked == true);
+        if (!freshReview.CanReview) { RhinoApp.WriteLine(string.Join("; ", freshReview.Errors)); return Result.Failure; }
         try
         {
             var documentId = document.RuntimeSerialNumber.ToString(CultureInfo.InvariantCulture);

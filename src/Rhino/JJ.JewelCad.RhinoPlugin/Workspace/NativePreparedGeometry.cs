@@ -1,3 +1,4 @@
+using JJ.JewelCad.AI;
 using System.Globalization;
 using System.Security.Cryptography;
 using Eto.Drawing;
@@ -66,6 +67,19 @@ internal static class NativeFinishingReview
         var created = new List<Guid>();
         using var priorAttributes = target?.Attributes.Duplicate();
         var touched = false; var success = false; var rollbackFailed = false;
+        var operationId=Guid.NewGuid();
+        void WriteReceipt(Guid objectId)
+        {
+            var current=document.Objects.FindId(objectId)??throw new InvalidOperationException("Receipt target disappeared.");
+            using var attributes=current.Attributes.Duplicate();
+            const string key="JJ.JewelCad.Smart.ExecutionHistory.v1";
+            var receipt=new CadExecutionReceipt(1,operationId,objectId,approval.DocumentId,approval.Revision,
+                DateTimeOffset.UtcNow,title,document.ModelUnitSystem.ToString(),document.ModelAbsoluteTolerance,
+                target is not null,true,"Object geometry matched approved prepared geometry before receipt write. This is NOT whole-transaction/undo completion, provider verification, collision or manufacturing evidence.");
+            attributes.SetUserString(key,CadExecutionReceiptHistory.Append(attributes.GetUserString(key),receipt));
+            if(!document.Objects.ModifyAttributes(objectId,attributes,true))throw new InvalidOperationException("Execution receipt write failed.");
+        }
+
         try
         {
             if (target is not null)
@@ -80,6 +94,7 @@ internal static class NativeFinishingReview
                 if (!document.Objects.ModifyAttributes(target.Id, attributes, true)) throw new InvalidOperationException("Metadata refused.");
                 var current = document.Objects.FindId(target.Id);
                 if (current is null || !GeometryBase.GeometryEquals(current.Geometry, draft.Parts[0])) throw new InvalidOperationException("Replacement postcondition failed.");
+                WriteReceipt(target.Id);
             }
             else
             {
@@ -102,6 +117,7 @@ internal static class NativeFinishingReview
                     created.Add(id); touched = true;
                     var current = document.Objects.FindId(id);
                     if (current is null || !GeometryBase.GeometryEquals(current.Geometry, part)) throw new InvalidOperationException("Add postcondition failed.");
+                    WriteReceipt(id);
                 }
             }
             success = true;

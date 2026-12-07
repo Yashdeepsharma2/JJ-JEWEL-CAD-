@@ -35,3 +35,27 @@ No dedicated live-provider/vision/end-to-end Rhino test evidence exists in this 
 ## Priority implementation path
 
 Preserve the consent/secret/typed-operation protections. Add a versioned jewellery specification and validated compiler into existing ring/stone/setting engines, rather than expanding provider output into unrestricted scripts. First prove a single approved ring plus gemstone/setting creation and scoped prompt edit in genuine Rhino. Add image understanding with explicit unknown dimensions/assumptions and the same compiler. Then prove document/selection/parameter synchronization, disconnect/reconnect and actual render/export outputs.
+
+## Phase56 reinspection of older findings — 2026-12-01
+
+The initial ff227c1 table is a historical snapshot, NOT current universal capability inventory.
+Source now includes JewelleryProposalService, NativeToolProposal, NativeToolProposalExecutor,
+JewelleryOperationPlanner, scoped parameter edits, vision proposals and bounded create-only
+motif/connector batches. Thus the old statements that only primitive schemas exist, or that no
+vision/typed jewellery provider route exists, are superseded at SOURCE CODE ONLY level. No live
+provider acceptance is established by these changes. Existing ring/stone/setting engines are not
+all unified into natural-language compatible-setting automation. The mandatory actual gemstone →
+setting E2E has not run. Configured runtime provider credentials remain uninspected; no network
+request was made. Supabase is not a substitute provider or Rhino host.
+
+Phase56 fixed missing linked-source integration in the net8 AI.RhinoBridge project for the planner,
+DesignPreferenceStore and CadExecutionReceipt consumed by plugin source. Added linked deterministic
+IntelligentCadCommandReview, local bounded context capture and explicit target/create-intent review.
+These are source changes, NOT a successful net8 compile/API resolution result. Existing authenticated
+HTTP/consent/typed parser boundary is retained; no new provider/executor or arbitrary scripts.
+
+Current unresolved items: full provider-generated dependency-bound operation plans; runtime-proven
+registered operations; general dimensional/geometric constraint integration; complete command receipts
+with original instruction/approval/result; validated replay; asynchronous Rhino-safe scheduling and
+recovery; actual host geometry, unrelated-object preservation, undo/redo and save/reopen evidence.
+Status remains SOURCE CODE ONLY / BLOCKED BY EXTERNAL DEPENDENCY for actual build/provider/host tests.

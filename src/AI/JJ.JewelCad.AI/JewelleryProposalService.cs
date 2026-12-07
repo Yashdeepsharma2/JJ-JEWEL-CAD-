@@ -71,7 +71,7 @@ public sealed class JewelleryProposalService
     private async Task<string> RequestJsonAsync(string providerId, string modelId, string prompt, string instruction, bool consent, CancellationToken cancellationToken, IReadOnlyList<JewelleryVisionReference>? images = null)
     {
         if (!consent) throw new UnauthorizedAccessException("Consent is required before sending a design brief.");
-        if (string.IsNullOrWhiteSpace(prompt) || prompt.Length > 16_000) throw new ArgumentException("Brief must contain 1–16000 characters.");
+        if (string.IsNullOrWhiteSpace(prompt) || prompt.Length > 128_000) throw new ArgumentException("Brief must contain 1–128000 characters (including optional command reference).");
         var provider = _options.Providers.SingleOrDefault(p => p.Enabled && p.Id == providerId && p.Model == modelId)
             ?? throw new InvalidOperationException("Provider/model is not enabled.");
         if (!Uri.TryCreate(provider.Endpoint, UriKind.Absolute, out var endpoint) || endpoint.Scheme != "https" ||
