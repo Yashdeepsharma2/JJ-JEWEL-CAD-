@@ -343,7 +343,7 @@ public sealed record ConnectorConfiguration(
         style, 0.9d, 6d, 1.2d, style is ClaspStyle.SpringRing or ClaspStyle.Box, null);
 }
 
-internal static class OrnamentIssues
+public static class OrnamentIssues
 {
     public static GeometryValidationIssue Error(string code, string message) =>
         new(code, message, GeometryValidationSeverity.Error);
