@@ -64,7 +64,7 @@ Source increments extend through Phase 68, but many advanced workflows remain pa
 
 At the user's request, test projects, historical phase validators/mirror checks, Markdown reports and generated audit outputs were removed. The solution no longer includes the five removed test projects. This cleanup **reduces regression coverage; it does not resolve defects or count as passing tests**. Product source, contract schemas, backend files, toolbar resources and legal notices are retained. Deleted material remains recoverable from Git history.
 
-The current development sandbox has no .NET SDK or Rhino; no new executable has been built or runtime-verified here. Use the Windows workflow to establish actual compile results before publishing.
+The current development sandbox has no .NET SDK or Rhino. An actual Windows GitHub Actions publish was attempted: [build run 47743281504](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47743281504). It failed during Customer compilation, including missing Domain references in Contracts and missing `System.Runtime.CompilerServices.IsExternalInit` support. Owner publishing was not reached. No executable or release assets were produced, and neither application was runtime-verified. Resolve compile failures and rerun the Windows workflow before claiming working downloads.
 
 ## License
 
