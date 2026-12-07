@@ -91,3 +91,23 @@ Release compiler, nullability and security diagnostics retain their warning-as-e
 ## License
 
 See [LICENSE](LICENSE) and [third-party notices](LICENSES-AND-THIRD-PARTY-NOTICES.md). Distribute the notices with binaries.
+
+### First launch and desktop shortcuts
+
+New installers select **Create a desktop shortcut** by default (it can be deselected).
+Both desktop EXEs and installers include product icons. Existing installations need the updated installer;
+previously downloaded EXEs will not change automatically.
+
+On first launch, missing public Supabase deployment settings open a configuration window instead of the
+previous generic startup failure. Enter only your deployment's HTTPS project URL and public anon/publishable
+key, obtained from your administrator. No service-role key, database password or license bypass is involved.
+Configuration is saved to the installed `appsettings.json`; environment overrides remain authoritative.
+Cancelling closes the application. Backend authorization and existing configuration validation remain enforced.
+If startup still fails, the dialog names a local diagnostics file under
+`%LOCALAPPDATA%\JJ-JEWEL-CAD\Diagnostics\startup-error.txt` (Owner uses `JJ-JEWEL-OWNER`).
+This file records exception types and stack traces, not exception messages or configuration values.
+Windows CI [run 47778055991](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47778055991)
+built both updated setup EXEs and verified that each installed WPF application reaches its first-run
+configuration window, followed by configuration-preserving reinstall and uninstall. This does not verify
+the main workspace after configuration, Rhino operations, or the reported user's machine. Updated release
+assets still need publication; the previously downloaded installers do not contain these fixes.
