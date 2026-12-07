@@ -23,7 +23,7 @@ foreach ($app in @(
     @{ Key = 'Owner'; Exe = 'JJ-JEWEL-OWNER' }
 )) {
     $source = (Resolve-Path (Join-Path $PublishRoot $app.Key)).Path
-    foreach ($file in @("$($app.Exe).exe", 'appsettings.json', 'LICENSE', 'LICENSES-AND-THIRD-PARTY-NOTICES.md')) {
+    foreach ($file in @("$($app.Exe).exe", 'appsettings.json', 'deployment-defaults.json', 'LICENSE', 'LICENSES-AND-THIRD-PARTY-NOTICES.md')) {
         if (!(Test-Path (Join-Path $source $file) -PathType Leaf)) { throw "Missing installer input: $source\$file" }
     }
     $lines = @(& $compiler '/Qp' "/DAppKey=$($app.Key)" "/DPublishDir=$source" "/O$output" $script 2>&1)

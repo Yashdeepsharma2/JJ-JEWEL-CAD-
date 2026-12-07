@@ -16,5 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../packaging/windows/public-deployment.json" Link="deployment-defaults.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
