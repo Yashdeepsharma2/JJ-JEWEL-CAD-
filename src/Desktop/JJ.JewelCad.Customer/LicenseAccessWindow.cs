@@ -1,9 +1,6 @@
-using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
-using JJ.JewelCad.Application.Abstractions;
 using JJ.JewelCad.Licensing;
-using Microsoft.Extensions.Options;
 
 namespace JJ.JewelCad.Customer;
 

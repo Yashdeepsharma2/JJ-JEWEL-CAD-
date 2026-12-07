@@ -27,8 +27,13 @@ public sealed class MachineLicenseClient : IDisposable
 
     public async Task<LicenseEntitlement?> RequestAsync(string action, string? activationCode, CancellationToken cancellationToken)
     {
+        try { return await SendCoreAsync(action, activationCode, cancellationToken).ConfigureAwait(false); }
+        catch { Current = null; throw; }
+    }
+
+    private async Task<LicenseEntitlement?> SendCoreAsync(string action, string? activationCode, CancellationToken cancellationToken)
+    {
         if (action is not ("license-status" or "license-activate" or "license-trial")) throw new ArgumentException("Invalid machine action.", nameof(action));
-        Current = null;
         var snapshot = await _hardware.ReadAsync(cancellationToken).ConfigureAwait(false);
         var binding = await Task.Run(() => LoadBinding(snapshot.MachineId, cancellationToken), cancellationToken).ConfigureAwait(false);
         MachineId = binding.DeviceId;
@@ -50,7 +55,7 @@ public sealed class MachineLicenseClient : IDisposable
             finally { CryptographicOperations.ZeroMemory(encoded); }
             MachineId = canonicalId;
         }
-        if (!root.TryGetProperty("signedPayload", out var payload) || payload.ValueKind == JsonValueKind.Null) return null;
+        if (!root.TryGetProperty("signedPayload", out var payload) || payload.ValueKind == JsonValueKind.Null) { Current = null; return null; }
         var plan = _verifier.VerifyAndParse(payload.GetString()!, root.GetProperty("signature").GetString()!);
         if (!string.Equals(plan.DeviceId, binding.DeviceId, StringComparison.Ordinal) || !plan.IsUsable(DateTimeOffset.UtcNow, binding.DeviceId))
             throw new CryptographicException("License does not match this machine.");

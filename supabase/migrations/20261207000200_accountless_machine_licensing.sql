@@ -105,3 +105,5 @@ do $$ declare definition text; begin
  definition:=replace(definition,'now()+make_interval(months=>k.months)', '((now() at time zone ''Asia/Kolkata'')+make_interval(months=>k.months)) at time zone ''Asia/Kolkata''');
  execute definition;
 end $$;
+
+alter function public.jj_license_dispatch(uuid,text,jsonb,text) set timezone='Asia/Kolkata';
