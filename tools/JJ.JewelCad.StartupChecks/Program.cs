@@ -2,12 +2,14 @@ using JJ.JewelCad.Application.Services;
 using JJ.JewelCad.Domain;
 
 // Exercise the actual constructor used by Customer dependency injection, not a copied fixture.
+Console.WriteLine("Constructing built-in ornament template libraries…");
 var first = new OrnamentTemplateLibrary();
 var second = new OrnamentTemplateLibrary();
 if (first.All.Count != 17) throw new InvalidOperationException("Expected all 17 shipped ornament templates.");
 var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 foreach (var template in first.All)
 {
+    Console.WriteLine($"Checking {template.TemplateId}: {template.Name}");
     if (!Guid.TryParseExact(template.TemplateId, "N", out _) || !ids.Add(template.TemplateId))
         throw new InvalidOperationException($"Invalid or duplicate built-in id: {template.Name}");
     if (!template.IsBuiltIn || template.Validate() is not null)
