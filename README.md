@@ -11,7 +11,14 @@ The CI workflow now builds **two separate Windows x64 installers**, not product 
 | `JJ-JEWEL-CAD-Setup.exe` | Customer application (`JJ-JEWEL-CAD.exe`) | [Customer Setup EXE](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases/latest/download/JJ-JEWEL-CAD-Setup.exe) |
 | `JJ-JEWEL-OWNER-Setup.exe` | Owner application (`JJ-JEWEL-OWNER.exe`) | [Owner Setup EXE](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases/latest/download/JJ-JEWEL-OWNER-Setup.exe) |
 
-**Installer CI verification is pending for this change.** The earlier successful portable-application build is not proof that these installers work. Permanent release assets have not been published: the integration previously returned HTTP 403 for workflow dispatch. The reserved release links above are not active until an authorized release succeeds.
+**Both setup EXEs were built and installation-checked successfully on Windows CI:** [successful installer build 47758621102](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47758621102), source commit `1f36e066680cb9a97af6d0b5dd0834066f62ae61`.
+
+- Customer setup: **55,587,895 bytes**.
+- Owner setup: **55,414,751 bytes**.
+- Both passed silent install, installed-EXE SHA-256 comparison, configuration-preserving same-version reinstall, and uninstall checks. The app GUIs and Rhino were not launched.
+- The run's `JJ-JEWEL-Windows-Installers-x64` artifact contains just the two setup EXEs plus their checksum file (not per-app ZIP packages). GitHub sign-in is required and artifact retention limits apply.
+
+**Permanent direct EXE release downloads remain pending:** the integration previously returned HTTP 403 for workflow dispatch. No release was created, and the reserved release links above are not active. A repository owner must run the release workflow with a `release_tag` using an authorized identity, or reconnect the Arena GitHub integration with the necessary Actions access. No passwords or tokens should be shared in chat.
 
 [Windows installer workflow](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/workflows/windows-release.yml) · [All releases](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases)
 
@@ -79,7 +86,7 @@ The local development sandbox still has no .NET SDK or Rhino, but the Windows Gi
 
 Release compiler, nullability and security diagnostics retain their warning-as-error policy. Only cosmetic `IDE0008` (explicit type versus `var`) and `IDE0011` (braces) remain nonblocking warnings, not suppressed diagnostics. Full publish logs are retained in the `Windows-publish-logs` Actions artifact. The workflow attempts both desktop projects even if one fails, but the combined binary artifact/release stage requires both to succeed.
 
-**Next verification needs:** a Windows x64 desktop to launch both bundles, approved public backend/entitlement configuration for connected workflows, and a licensed Rhino 8 installation plus a separately built/installed plugin for actual CAD scenarios. No privileged backend keys are required or requested for compilation. Release publication remains blocked by the integration's workflow-dispatch permission, not by compilation.
+**Next verification needs:** a Windows x64 desktop to launch both bundles, approved public backend/entitlement configuration for connected workflows, and a licensed Rhino 8 installation plus a separately built/installed plugin for actual CAD scenarios. No privileged backend keys are required or requested for compilation. The new installer build and install/reinstall/uninstall checks also passed in run 47758621102. Release publication remains blocked by the integration's workflow-dispatch permission, not by compilation or installer creation.
 
 ## License
 
