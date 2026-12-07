@@ -102,7 +102,7 @@ public static class ComponentParameterBinder
             return ComponentRegenerationResult.Failed(component, previousMesh, issues);
         }
 
-        return ComponentRegenerationResult.Succeeded(component, rebuilt, ordered, issues);
+        return ComponentRegenerationResult.Success(component, rebuilt, ordered, issues);
     }
 
     /// <summary>
@@ -189,7 +189,7 @@ public sealed class ComponentRegenerationResult
 
     public int ErrorCount => Issues.Count(issue => issue.Severity == GeometryValidationSeverity.Error);
 
-    internal static ComponentRegenerationResult Succeeded(
+    internal static ComponentRegenerationResult Success(
         JewelleryComponentDefinition component,
         SettingMesh mesh,
         IReadOnlyDictionary<string, ParametricParameterValue> values,

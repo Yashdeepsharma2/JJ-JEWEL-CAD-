@@ -1,5 +1,3 @@
-using JJ.JewelCad.Domain.Gemstones;
-
 namespace JJ.JewelCad.Domain.Measurement;
 
 /// <summary>

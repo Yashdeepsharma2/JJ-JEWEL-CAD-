@@ -40,8 +40,8 @@ public sealed record MeshPreparationSettings
 {
     public const double MinimumChordHeightMm = 0.001d;
     public const double MaximumChordHeightMm = 2d;
-    public const double MinimumEdgeLengthMm = 0d;
-    public const double MaximumEdgeLengthMm = 100d;
+    public const double MinimumAllowedEdgeLengthMm = 0d;
+    public const double MaximumAllowedEdgeLengthMm = 100d;
     public const double MinimumAngleToleranceDegrees = 1d;
     public const double MaximumAngleToleranceDegrees = 180d;
     public const double MinimumGridAmplification = 1d;
@@ -128,8 +128,8 @@ public sealed record MeshPreparationSettings
         RequireRange(chordHeightMm, MinimumChordHeightMm, MaximumChordHeightMm, nameof(chordHeightMm), "a chord height");
         RequireRange(angleToleranceDegrees, MinimumAngleToleranceDegrees, MaximumAngleToleranceDegrees,
             nameof(angleToleranceDegrees), "an angle tolerance");
-        RequireRange(maximumEdgeLengthMm, 0d, MaximumEdgeLengthMm, nameof(maximumEdgeLengthMm), "a maximum edge length");
-        RequireRange(minimumEdgeLengthMm, 0d, MaximumEdgeLengthMm, nameof(minimumEdgeLengthMm), "a minimum edge length");
+        RequireRange(maximumEdgeLengthMm, MinimumAllowedEdgeLengthMm, MaximumAllowedEdgeLengthMm, nameof(maximumEdgeLengthMm), "a maximum edge length");
+        RequireRange(minimumEdgeLengthMm, MinimumAllowedEdgeLengthMm, MaximumAllowedEdgeLengthMm, nameof(minimumEdgeLengthMm), "a minimum edge length");
         RequireRange(gridAmplification, MinimumGridAmplification, MaximumGridAmplification,
             nameof(gridAmplification), "a grid amplification");
 
