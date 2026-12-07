@@ -51,6 +51,16 @@ public static class StartupConfiguration
             for (Exception? current = exception; current is not null; current = current.InnerException)
             {
                 writer.WriteLine(current.GetType().FullName);
+                // Extract identifiers only from WPF's fixed read-only-binding diagnostic.
+                // Never log arbitrary exception messages (which can contain provider secrets).
+                if (current is InvalidOperationException &&
+                    current.StackTrace?.Contains("PropertyPathWorker.CheckReadOnly", StringComparison.Ordinal) == true)
+                {
+                    var binding = System.Text.RegularExpressions.Regex.Match(current.Message,
+                        @"read-only property '(?<property>[A-Za-z_][A-Za-z0-9_]{0,127})' of type '(?<type>[A-Za-z_][A-Za-z0-9_.+`]{0,255})'");
+                    if (binding.Success)
+                        writer.WriteLine($"Read-only binding: {binding.Groups["type"].Value}.{binding.Groups["property"].Value}");
+                }
                 writer.WriteLine(current.StackTrace);
             }
             return $"{product} could not start. Check appsettings.json and deployment configuration.\n\nSafe technical diagnostics (no configuration values):\n{path}";
