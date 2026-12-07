@@ -2891,7 +2891,7 @@
                                         <TextBlock DockPanel.Dock="Right" Text="NO CAD CHANGES YET"
                                                    Style="{StaticResource MutedText}" FontSize="9" />
                                     </DockPanel>
-                                    <TextBox Text="{Binding PlanPreview}" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                                    <TextBox Text="{Binding PlanPreview, Mode=OneWay}" IsReadOnly="True" IsReadOnlyCaretVisible="True"
                                              TextWrapping="Wrap" VerticalContentAlignment="Top" FontFamily="Consolas"
                                              FontSize="10" MaxHeight="150" VerticalScrollBarVisibility="Auto"
                                              Background="{DynamicResource PanelRaisedBrush}" Margin="0,6,0,4"
