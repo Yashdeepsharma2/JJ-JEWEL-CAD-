@@ -57,34 +57,34 @@ public sealed record SettingDefinition
     }
 
     /// <summary>Stable identifier; survives regeneration, editing and component re-parenting.</summary>
-    public string Id { get; }
-    public string Name { get; }
-    public SettingCategory Category { get; }
+    public string Id { get; private init; }
+    public string Name { get; private init; }
+    public SettingCategory Category { get; private init; }
 
     /// <summary>Snapshot of the real gemstone this setting was built for (id + geometry signature).</summary>
-    public SettingStoneReference Stone { get; }
-    public ISettingConfiguration Configuration { get; }
-    public StoneSeatParameters Seat { get; }
-    public SettingDimensions Dimensions { get; }
+    public SettingStoneReference Stone { get; private init; }
+    public ISettingConfiguration Configuration { get; private init; }
+    public StoneSeatParameters Seat { get; private init; }
+    public SettingDimensions Dimensions { get; private init; }
 
     /// <summary>Parent jewellery component id (band, head, pendant body) — null until placed.</summary>
-    public string? ParentComponentId { get; }
-    public SettingComponentRole ComponentRole { get; }
+    public string? ParentComponentId { get; private init; }
+    public SettingComponentRole ComponentRole { get; private init; }
 
     /// <summary>True when this setting is a reusable template rather than a placed instance.</summary>
-    public bool IsTemplate { get; }
+    public bool IsTemplate { get; private init; }
 
     /// <summary>Id of the template this instance was created from, when applicable.</summary>
-    public string? TemplateId { get; }
+    public string? TemplateId { get; private init; }
 
     /// <summary>Parameter modification trail (bounded, newest last).</summary>
-    public IReadOnlyList<SettingParameterChange> History { get; }
+    public IReadOnlyList<SettingParameterChange> History { get; private init; }
 
     /// <summary>Increments on every successful parameter change; used to detect stale geometry.</summary>
-    public int Revision { get; }
+    public int Revision { get; private init; }
 
     /// <summary>Revision that the last successful generation recorded (set by the engine, never by the UI).</summary>
-    public int GeneratedRevision { get; }
+    public int GeneratedRevision { get; private init; }
 
     /// <summary>True when parameters changed after the last successful generation.</summary>
     public bool IsGeometryOutdated => Revision > GeneratedRevision;
@@ -117,7 +117,7 @@ public sealed record SettingDefinition
             configuration,
             resolvedSeat,
             resolvedDimensions,
-            string.IsNullOrWhiteSpace(parentComponentId) ? null : parentComponentId.Trim(),
+            (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
             componentRole,
             isTemplate: false,
             templateId: null,
@@ -150,7 +150,7 @@ public sealed record SettingDefinition
             configuration,
             seat,
             dimensions,
-            string.IsNullOrWhiteSpace(parentComponentId) ? null : parentComponentId.Trim(),
+            (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
             componentRole,
             isTemplate,
             string.IsNullOrWhiteSpace(templateId) ? null : templateId,
@@ -186,7 +186,7 @@ public sealed record SettingDefinition
             Id = Guid.NewGuid().ToString("N"),
             Name = ValidateName(name),
             Stone = stone,
-            ParentComponentId = string.IsNullOrWhiteSpace(parentComponentId) ? null : parentComponentId.Trim(),
+            ParentComponentId = (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
             ComponentRole = role,
             IsTemplate = false,
             TemplateId = IsTemplate ? Id : TemplateId,
@@ -235,7 +235,7 @@ public sealed record SettingDefinition
 
     public SettingDefinition WithParent(string? parentComponentId, SettingComponentRole role) => this with
     {
-        ParentComponentId = string.IsNullOrWhiteSpace(parentComponentId) ? null : parentComponentId.Trim(),
+        ParentComponentId = (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
         ComponentRole = role
     };
 

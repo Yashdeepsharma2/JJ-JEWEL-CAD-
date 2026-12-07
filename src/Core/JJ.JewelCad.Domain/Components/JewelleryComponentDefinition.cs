@@ -193,7 +193,7 @@ public sealed class JewelleryComponentDefinition
         DefaultValues = defaultValues is null
             ? null
             : new ReadOnlyDictionary<string, ParametricParameterValue>(
-                new Dictionary<string, ParametricParameterValue>(defaultValues, StringComparer.Ordinal));
+                defaultValues.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal));
 
         Dependencies = (dependencies ?? Array.Empty<string>())
             .Where(id => !string.IsNullOrWhiteSpace(id))

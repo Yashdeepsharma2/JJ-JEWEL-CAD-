@@ -134,7 +134,7 @@ public class GlyphContour
     /// </summary>
     public IReadOnlyList<(GlyphPoint Start, GlyphPoint Control, GlyphPoint End)> Segments()
     {
-        var segments = new List<(GlyphPoint, GlyphPoint, GlyphPoint)>(_points.Length);
+        var segments = new List<(GlyphPoint Start, GlyphPoint Control, GlyphPoint End)>(_points.Length);
         var count = _points.Length;
 
         // Find a starting on-curve point; if the contour is entirely off-curve, synthesise the midpoint between the last and
@@ -401,9 +401,9 @@ public sealed class TrueTypeFont : IFontOutlineSource
         var xHeight = ascent * 0.52d;
         if (_tables.TryGetValue("OS/2", out var os2) && os2.Length >= 90)
         {
-            var version = ReadUInt16(os2.Offset);
+            var os2Version = ReadUInt16(os2.Offset);
             // sCapHeight is at offset 88 and sxHeight at 86 in version 2 and later.
-            if (version >= 2)
+            if (os2Version >= 2)
             {
                 var declaredX = ReadInt16(os2.Offset + 86);
                 var declaredCap = ReadInt16(os2.Offset + 88);

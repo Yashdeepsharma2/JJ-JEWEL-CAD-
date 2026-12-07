@@ -152,7 +152,6 @@ public static class TextSolidBuilder
                 continue;
             }
 
-            IReadOnlyList<OutlinePoint> outlines;
             try
             {
                 var nested = GlyphGeometry.FlattenGlyph(

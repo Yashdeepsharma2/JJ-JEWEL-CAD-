@@ -30,7 +30,7 @@ public enum ComponentSortOrder
 /// <summary>One search hit, carrying the component and why it matched so the UI can say so.</summary>
 public sealed record ComponentSearchHit(JewelleryComponentDefinition Component, int Score, IReadOnlyList<string> MatchedOn)
 {
-    public string ComponentId => Component.Component.Metadata.ComponentId;
+    public string ComponentId => Component.Metadata.ComponentId;
 }
 
 /// <summary>
@@ -362,22 +362,22 @@ public sealed class JewelleryComponentCatalog
                 var score = 0;
                 if (text is not null)
                 {
-                    if (Fold(metadata.ComponentId).Contains(text, StringComparison.Ordinal))
+                    if (Fold(metadata.ComponentId).Contains(text))
                     {
                         score += 100;
                         matchedOn.Add("id");
                     }
-                    if (Fold(metadata.Name).Contains(text, StringComparison.Ordinal))
+                    if (Fold(metadata.Name).Contains(text))
                     {
                         score += 60;
                         matchedOn.Add("name");
                     }
-                    if (metadata.Tags.Any(tag => Fold(tag).Contains(text, StringComparison.Ordinal)))
+                    if (metadata.Tags.Any(tag => Fold(tag).Contains(text)))
                     {
                         score += 30;
                         matchedOn.Add("tag");
                     }
-                    if (Fold(metadata.Description).Contains(text, StringComparison.Ordinal))
+                    if (Fold(metadata.Description).Contains(text))
                     {
                         score += 10;
                         matchedOn.Add("description");
@@ -449,8 +449,8 @@ public sealed class JewelleryComponentCatalog
         lock (_gate)
         {
             _byId.Clear();
-            foreach (var (id, versions) in staged._byId)
-                _byId[id] = versions;
+            foreach (var pair in staged._byId)
+                _byId[pair.Key] = pair.Value;
         }
     }
 

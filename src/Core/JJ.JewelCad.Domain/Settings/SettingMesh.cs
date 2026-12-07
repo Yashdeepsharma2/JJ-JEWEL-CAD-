@@ -182,7 +182,7 @@ public sealed class SettingMesh
     {
         var low = first < second ? first : second;
         var high = first < second ? second : first;
-        var key = ((long)low << 32) | (uint)high;
+        var key = ((long)low, (long)high);
         edges[key] = edges.TryGetValue(key, out var count) ? count + 1 : 1;
     }
 

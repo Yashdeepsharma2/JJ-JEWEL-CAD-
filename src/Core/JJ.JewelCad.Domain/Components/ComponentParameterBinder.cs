@@ -194,8 +194,8 @@ public sealed class ComponentRegenerationResult
         SettingMesh mesh,
         IReadOnlyDictionary<string, ParametricParameterValue> values,
         IReadOnlyList<GeometryValidationIssue> issues) =>
-        new(component, mesh, new ReadOnlyDictionary<string, ParametricParameterValue>(new Dictionary<string, ParametricParameterValue>(values, StringComparer.Ordinal)),
-            issues.AsReadOnly(), ComponentRegenerationStatus.Current);
+        new(component, mesh, new ReadOnlyDictionary<string, ParametricParameterValue>(values.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)),
+            Array.AsReadOnly(issues.ToArray()), ComponentRegenerationStatus.Current);
 
     internal static ComponentRegenerationResult Failed(
         JewelleryComponentDefinition component,
@@ -205,5 +205,5 @@ public sealed class ComponentRegenerationResult
             previousMesh ?? component.BuildMesh(),
             new ReadOnlyDictionary<string, ParametricParameterValue>(
                 new Dictionary<string, ParametricParameterValue>(StringComparer.Ordinal)),
-            issues.AsReadOnly(), ComponentRegenerationStatus.Failed);
+            Array.AsReadOnly(issues.ToArray()), ComponentRegenerationStatus.Failed);
 }

@@ -149,7 +149,7 @@ public sealed class WristwearComponent
     /// <summary>The component mirrored across the X axis, so a left and right half of a hinged band match.</summary>
     public WristwearComponent MirroredAs(string componentId, string displayName) =>
         new(componentId, displayName, Role, Configuration,
-            _attachments.Select(a => a with { AngleRadians = Math.PI - a.AngleRadians }).ToArray(),
+            _attachments.Select(a => new WristwearAttachment(a.AttachmentId, a.Label, Math.PI - a.AngleRadians, a.OffsetMillimeters, a.Surface)).ToArray(),
             GemstoneId, SettingId, ParentComponentId);
 
     internal static bool IsStableId(string value)
@@ -448,7 +448,7 @@ public sealed class WristwearDesign
                     $"Component '{component.DisplayName}' names a parent that is not in the design."));
         }
         // A hinged design must have a hinge, and a clasped design a clasp: the graph is the contract.
-        var roles = _components.Values.Select(c => c.Role).ToHashSet();
+        var roles = new HashSet<WristwearComponentRole>(_components.Values.Select(c => c.Role));
         if (roles.Contains(WristwearComponentRole.Hinge) && !roles.Contains(WristwearComponentRole.Pin))
             issues.Add(OrnamentIssues.Warning("wristwear.design.hinge_no_pin",
                 "The design has a hinge but no pin; the hinge is modelled open."));

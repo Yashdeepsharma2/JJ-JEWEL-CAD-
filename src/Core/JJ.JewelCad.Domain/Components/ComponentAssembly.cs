@@ -53,11 +53,11 @@ public sealed class AssemblyNode
         Placement = placement ?? throw new ArgumentNullException(nameof(placement));
         var placementError = placement.Validate();
         if (placementError is not null) throw new DomainValidationException(placementError, nameof(placement));
-        Connections = (connections ?? Array.Empty<AssemblyConnection>()).ToArray().AsReadOnly();
+        Connections = Array.AsReadOnly((connections ?? Array.Empty<AssemblyConnection>()).ToArray());
         ParameterValues = parameterValues is null
             ? null
             : new System.Collections.ObjectModel.ReadOnlyDictionary<string, ParametricParameterValue>(
-                new Dictionary<string, ParametricParameterValue>(parameterValues, StringComparer.Ordinal));
+                parameterValues.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal));
         ParentNodeId = string.IsNullOrWhiteSpace(parentNodeId) ? null : parentNodeId.Trim().ToLowerInvariant();
         if (ParentNodeId is not null && string.Equals(ParentNodeId, NodeId, StringComparison.Ordinal))
             throw new DomainValidationException("A node cannot be its own parent.", nameof(parentNodeId));
@@ -159,12 +159,13 @@ public sealed class ComponentAssembly
         foreach (var node in list)
         {
             if (node is null) throw new DomainValidationException("An assembly cannot contain a null node.", nameof(nodes));
-            if (!_nodes.TryAdd(node.NodeId, node))
+            if (_nodes.ContainsKey(node.NodeId))
                 throw new DomainValidationException(
                     $"Assembly node id '{node.NodeId}' appears more than once.", nameof(nodes));
+            _nodes.Add(node.NodeId, node);
         }
 
-        RootNodeId = string.IsNullOrWhiteSpace(rootNodeId)
+        RootNodeId = (rootNodeId is null || string.IsNullOrWhiteSpace(rootNodeId))
             ? list[0].NodeId
             : rootNodeId.Trim().ToLowerInvariant();
         if (!_nodes.ContainsKey(RootNodeId))
