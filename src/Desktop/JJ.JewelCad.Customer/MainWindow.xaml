@@ -2700,28 +2700,28 @@
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="600"
-                                Visibility="{Binding IsMaterialWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                                Visibility="{Binding IsMaterialWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <local:MaterialWorkspaceView DataContext="{Binding MaterialWorkspace}" />
                         </Border>
 
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="600"
-                                Visibility="{Binding IsMeasurementWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                                Visibility="{Binding IsMeasurementWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <local:MeasurementWorkspaceView DataContext="{Binding MeasurementWorkspace}" />
                         </Border>
 
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="600"
-                                Visibility="{Binding IsAnimationWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                                Visibility="{Binding IsAnimationWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <local:AnimationWorkspaceView DataContext="{Binding AnimationWorkspace}" />
                         </Border>
 
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="760"
-                                Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                                Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <StackPanel>
                                 <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
                                 <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
