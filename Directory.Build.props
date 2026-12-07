@@ -7,6 +7,8 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Cosmetic style remains visible but does not block binary verification. Compiler/nullability/security diagnostics stay fatal. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IDE0008;IDE0011</WarningsNotAsErrors>
     <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>

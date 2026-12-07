@@ -55,6 +55,13 @@ jobs:
             $hash = Get-FileHash $_.FullName -Algorithm SHA256
             "$($hash.Hash.ToLower())  $($_.Name)"
           } | Set-Content artifacts/SHA256SUMS.txt
+      - name: Retain full publish logs including warnings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-publish-logs
+          path: out/publish-*.log
+          if-no-files-found: ignore
       - name: Upload downloadable build artifacts
         uses: actions/upload-artifact@v4
         with:
