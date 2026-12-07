@@ -37,7 +37,7 @@ public static class ConfigurationServiceCollectionExtensions
         services.AddOptions<HttpPipelineOptions>().Bind(configuration.GetSection(HttpPipelineOptions.SectionName)).ValidateOnStart();
         services.AddOptions<DiagnosticOptions>().Bind(configuration.GetSection(DiagnosticOptions.SectionName)).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<JewelCadOptions>, JewelCadOptionsValidator>());
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<SupabaseOptions>>(_ => new SupabaseOptionsValidator(environmentName)));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<SupabaseOptions>>(new SupabaseOptionsValidator(environmentName)));
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<AiProviderOptions>, AiProviderOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<RhinoOptions>, RhinoOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<HttpPipelineOptions>, HttpPipelineOptionsValidator>());

@@ -98,19 +98,22 @@ New installers select **Create a desktop shortcut** by default (it can be desele
 Both desktop EXEs and installers include product icons. Existing installations need the updated installer;
 previously downloaded EXEs will not change automatically.
 
-On first launch, missing public Supabase deployment settings open a configuration window instead of the
-previous generic startup failure. Enter only your deployment's HTTPS project URL and public anon/publishable
-key, obtained from your administrator. No service-role key, database password or license bypass is involved.
-Configuration is saved to the installed `appsettings.json`; environment overrides remain authoritative.
-Cancelling closes the application. Backend authorization and existing configuration validation remain enforced.
-If startup still fails, the dialog names a local diagnostics file under
+Customer and Owner installers now bundle the JJ-JEWEL-CAD project's **public publishable** deployment
+configuration from `packaging/windows/public-deployment.json` as `deployment-defaults.json`. End users
+are not asked for project URLs or keys. On first launch (including upgrades retaining the old empty
+`appsettings.json`), a completely unconfigured Supabase pair is filled automatically. Existing configured
+projects and environment overrides remain authoritative; partial custom configurations fail rather than
+silently mixing projects. No service-role/secret key, password, license or Owner privilege is bundled.
+The public project identifier/key are intentionally distributable; server authentication, RLS and entitlement
+checks remain required. No database schema, policies or users were modified by this packaging change.
+
+If startup fails, the dialog names a local diagnostics file under
 `%LOCALAPPDATA%\JJ-JEWEL-CAD\Diagnostics\startup-error.txt` (Owner uses `JJ-JEWEL-OWNER`).
 This file records exception types and stack traces, not exception messages or configuration values.
-Windows CI [run 47778055991](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47778055991)
-built both updated setup EXEs and verified that each installed WPF application reaches its first-run
-configuration window, followed by configuration-preserving reinstall and uninstall. This does not verify
-the main workspace after configuration, Rhino operations, or the reported user's machine. Updated release
-assets still need publication; the previously downloaded installers do not contain these fixes.
+The new CI check requires the installed workspace window without a deployment-key prompt, including
+migration of a retained blank configuration. Passing this check is not CAD/backend/interaction certification.
+The previously published installers still show the old prompt until these changes are merged and a new
+main release succeeds.
 
 ### Automatic installer publication
 
