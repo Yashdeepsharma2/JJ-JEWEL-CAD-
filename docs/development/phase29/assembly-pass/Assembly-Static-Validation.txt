@@ -1,2 +1,0 @@
-PASS: source guards for separate connected-metal/stone builds, explicit supports, scoped identity/revision, approval/replay, checked rollback/postconditions, consent-bound AI review, native ornament/bracelet adapters and real instance transforms.
-NOT VERIFIED: .NET builds/tests, geometry feasibility/Boolean success, actual rollback/undo, Eto/Rhino APIs, provider responses, material physics or manufacturing fit.

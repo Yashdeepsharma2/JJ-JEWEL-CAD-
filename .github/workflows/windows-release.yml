@@ -1,0 +1,77 @@
+name: Windows desktop build and release
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'New release tag (e.g. v0.1.0-dev.1). Leave empty for build artifacts only.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish customer and owner applications
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          $apps = @(
+            @{ Project='Customer'; Exe='JJ-JEWEL-CAD' },
+            @{ Project='Owner'; Exe='JJ-JEWEL-OWNER' }
+          )
+          foreach ($app in $apps) {
+            $out = "out/$($app.Project)"
+            dotnet publish "src/Desktop/JJ.JewelCad.$($app.Project)/JJ.JewelCad.$($app.Project).csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $out
+            if ($LASTEXITCODE -ne 0) { throw "Publish failed for $($app.Project)" }
+            $exe = "$out/$($app.Exe).exe"
+            if (!(Test-Path $exe) -or (Get-Item $exe).Length -lt 1MB) { throw "Missing/invalid executable: $exe" }
+            Copy-Item $exe artifacts/
+            Copy-Item LICENSE,LICENSES-AND-THIRD-PARTY-NOTICES.md,README.md $out/
+            Compress-Archive -Path "$out/*" -DestinationPath "artifacts/$($app.Exe)-win-x64.zip"
+          }
+          Get-ChildItem artifacts -File | ForEach-Object {
+            $hash = Get-FileHash $_.FullName -Algorithm SHA256
+            "$($hash.Hash.ToLower())  $($_.Name)"
+          } | Set-Content artifacts/SHA256SUMS.txt
+      - name: Upload downloadable build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: JJ-JEWEL-Windows-x64
+          path: artifacts/*
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: JJ-JEWEL-Windows-x64
+          path: artifacts
+      - name: Publish explicitly requested development release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
+          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Customer and owner EXEs plus ZIP bundles and SHA-256 checksums. ZIP bundles include configuration and legal notices; recommended for first launch. Standalone EXEs require external environment configuration. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests or live WPF/Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."

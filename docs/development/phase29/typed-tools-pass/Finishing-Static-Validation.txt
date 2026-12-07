@@ -1,3 +1,0 @@
-PASS: 28 native handlers; finishing preview/approval/all-letter engraving/isolated actual material binding source guards.
-NOT VERIFIED: compilation, C# tests, Eto modal viewport rendering, font outlines, Rhino booleans/material rendering/undo/rollback or full AI parity.
-PASS: shared-service preview-before-mutation, expired/stale/cancel refusal, legacy all-letter text, isolated IPC materials and stable-ID component swap source guards.

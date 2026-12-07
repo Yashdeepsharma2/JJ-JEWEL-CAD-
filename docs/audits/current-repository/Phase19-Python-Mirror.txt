@@ -1,4 +1,0 @@
-
-PASS: 73 mirrored behaviour checks over output geometry, formats, transparency, naming, the queue,
-      scene versioning, the plan's operation set, assistant interpretation and light placement.
-NOTE: a Python port of the C#'s rules. No C# was compiled and no image was produced.

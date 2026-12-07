@@ -1,2 +1,0 @@
-PASS: 12 original RUI menu/toolbar routes resolve to native commands; bounded gemstone edit/pose and rollback/dependency/source guards present.
-NOT VERIFIED: RUI appearance/docking, C# compilation, Rhino edits/rollback, AI execution or connected assembly.

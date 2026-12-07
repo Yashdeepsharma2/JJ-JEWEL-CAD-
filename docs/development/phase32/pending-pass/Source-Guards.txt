@@ -1,2 +1,0 @@
-PASS: local scoped motif/previous-recipe proposal, failed-proposal invalidation and exact legacy resolver/wire validation source guards.
-NOT VERIFIED: C# compilation/tests, genuine Rhino edits/restore/identity/undo/recovery or provider runtime.

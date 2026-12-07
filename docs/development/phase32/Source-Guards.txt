@@ -1,2 +1,0 @@
-PASS: Phase32 original motif typed generator/compiler, closed proposal boundary, reviewed native host and constrained variation source wiring.
-NOT VERIFIED: C# compilation/tests, actual mesh/Brep output, Rhino preview/insert/edit/undo/reopen, provider request/response or full text-to-jewellery acceptance.
