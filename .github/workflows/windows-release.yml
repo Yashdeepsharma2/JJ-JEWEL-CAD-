@@ -41,7 +41,7 @@ jobs:
               } | Select-Object -Unique -First 60)
               for ($i = 0; $i -lt $errors.Count; $i += 6) {
                 $chunk = ($errors[$i..([Math]::Min($i + 5, $errors.Count - 1))] -join "`n").Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
-                Write-Output "::notice title=Publish compiler diagnostics $i::$chunk"
+                Write-Output "::notice title=Publish compiler diagnostics ${i}::$chunk"
               }
               throw "Publish failed for $($app.Project)"
             }
