@@ -72,7 +72,14 @@ public sealed class MachineLicenseClient : IDisposable
             try { acquired = mutex.WaitOne(TimeSpan.FromSeconds(10)); }
             catch (AbandonedMutexException) { acquired = true; }
             if (!acquired) throw new IOException("Another instance is preparing machine licensing. Retry shortly.");
-            var bytes = _secrets.ReadAsync(BindingKey, cancellationToken).GetAwaiter().GetResult();
+            byte[]? bytes;
+            try { bytes = _secrets.ReadAsync(BindingKey, cancellationToken).GetAwaiter().GetResult(); }
+            catch (InvalidOperationException exception) when (exception.InnerException is CryptographicException)
+            {
+                // OS/profile migration made the old DPAPI credential unreadable. A fresh local proof
+                // does not grant access: server hardware history still requires explicit Owner recovery.
+                bytes = null;
+            }
             if (bytes is not null)
             {
                 try { return JsonSerializer.Deserialize<Binding>(bytes) ?? throw new InvalidDataException("Invalid device binding."); }

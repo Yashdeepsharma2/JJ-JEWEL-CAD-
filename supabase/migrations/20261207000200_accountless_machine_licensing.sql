@@ -14,9 +14,9 @@ create table public.jj_machine_credentials(
 );
 alter table public.jj_machine_credentials enable row level security;
 revoke all on public.jj_machine_credentials from public,anon,authenticated;
-create unique index jj_machine_pair_ws on public.jj_machine_credentials((enrollment_ids->>'windows'),(enrollment_ids->>'system')) where enrollment_ids ? 'windows' and enrollment_ids ? 'system';
-create unique index jj_machine_pair_wb on public.jj_machine_credentials((enrollment_ids->>'windows'),(enrollment_ids->>'board')) where enrollment_ids ? 'windows' and enrollment_ids ? 'board';
-create unique index jj_machine_pair_sb on public.jj_machine_credentials((enrollment_ids->>'system'),(enrollment_ids->>'board')) where enrollment_ids ? 'system' and enrollment_ids ? 'board';
+create unique index jj_machine_pair_ws on public.jj_machine_credentials((coalesce(activation_ids,enrollment_ids)->>'windows'),(coalesce(activation_ids,enrollment_ids)->>'system')) where coalesce(activation_ids,enrollment_ids) ? 'windows' and coalesce(activation_ids,enrollment_ids) ? 'system';
+create unique index jj_machine_pair_wb on public.jj_machine_credentials((coalesce(activation_ids,enrollment_ids)->>'windows'),(coalesce(activation_ids,enrollment_ids)->>'board')) where coalesce(activation_ids,enrollment_ids) ? 'windows' and coalesce(activation_ids,enrollment_ids) ? 'board';
+create unique index jj_machine_pair_sb on public.jj_machine_credentials((coalesce(activation_ids,enrollment_ids)->>'system'),(coalesce(activation_ids,enrollment_ids)->>'board')) where coalesce(activation_ids,enrollment_ids) ? 'system' and coalesce(activation_ids,enrollment_ids) ? 'board';
 
 create function public.jj_machine_license_dispatch(p_action text,p_body jsonb) returns jsonb
 language plpgsql security definer set search_path=pg_catalog,public,extensions as $$
@@ -29,10 +29,10 @@ begin
  perform pg_advisory_xact_lock(hashtextextended(dev,3));
  select * into c from public.jj_machine_credentials where device_id=dev for update;
  if c.device_id is null then
-   select count(*) into matched from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where x.enrollment_ids->>e.key=e.value)>=2;
+   select count(*) into matched from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where coalesce(x.activation_ids,x.enrollment_ids)->>e.key=e.value)>=2;
    if matched>1 then return jsonb_build_object('error','hardware.ambiguous_owner_recovery_required'); end if;
    if matched=1 then
-     select * into c from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where x.enrollment_ids->>e.key=e.value)>=2 for update;
+     select * into c from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where coalesce(x.activation_ids,x.enrollment_ids)->>e.key=e.value)>=2 for update;
      if c.secret_hash is not null or coalesce(c.recover_until<=now(),true) then return jsonb_build_object('error','hardware.already_registered'); end if;
      dev:=c.device_id;
      p_body:=jsonb_set(p_body,'{deviceId}',to_jsonb(dev));
@@ -40,7 +40,7 @@ begin
  end if;
  if c.device_id is null then
    if exists(select 1 from public.jj_license_devices where device_id=dev) then return jsonb_build_object('error','device.owner_recovery_required'); end if;
-   if exists(select 1 from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where x.enrollment_ids->>e.key=e.value)>=2) then return jsonb_build_object('error','hardware.already_registered'); end if;
+   if exists(select 1 from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where coalesce(x.activation_ids,x.enrollment_ids)->>e.key=e.value)>=2) then return jsonb_build_object('error','hardware.already_registered'); end if;
    principal:=gen_random_uuid();
    insert into public.jj_license_principals values(principal);
    insert into public.jj_machine_credentials(device_id,principal_id,secret_hash,enrollment_ids) values(dev,principal,encode(extensions.digest(secret,'sha256'),'hex'),ids) returning * into c;

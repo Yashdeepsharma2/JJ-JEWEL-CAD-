@@ -125,86 +125,112 @@ The GitHub Actions job needs repository `contents: write` permission (declared i
 If repository policy blocks it, the run will fail visibly rather than claim delivery. Builds remain unsigned
 and experimental; first-run window checks do not verify the configured main workspace or Rhino operations.
 
-## Customer plans and Owner management
+## Accountless machine plans and Owner management
 
-### Customer
+### Customer: no signup, login or manually entered PC ID
 
-- Starts at **Login and plan**, without technical URL/key prompts or Owner controls.
-- Create a customer account (Supabase email confirmation policy applies), sign in/out, display stable PC ID,
-  refresh plan, request a first-time 1-day trial, or submit an activation key.
-- Trial is limited to once per registered device **and** account, and is not granted to an account with a
-  previous paid plan. Trial history survives plan removal and ordinary app reinstall.
-- Paid plans are 1, 3, 6 or 12 **calendar months**, calculated server-side. One row/plan per device prevents
-  overlapping plans. Customer activation rejects an already active plan; Owner can explicitly replace it.
-- Keys use 192 random bits, are stored only as SHA-256 hashes and are redeemed under row locks in the same
-  transaction as the plan grant. Consumed/disabled keys cannot activate another PC.
-- A signed account/device-bound plan is required before constructing the CAD workspace. P-256/SHA-256
-  signatures use IEEE-P1363 format. Online verification leases last at most 60 seconds; desktop refresh is
-  attempted every 15 seconds with local expiry checks every second, including while a refresh is pending.
-- Failed verification/expiry disables and hides the workspace and requests cancellation of pending desktop
-  operations. This is a desktop gate, not proven per-command Rhino enforcement or rollback of dispatched IPC.
-- Support: `yashdeep.sharma2@gmail.com`, phone/WhatsApp `+919509695161`.
+- Starts at **Machine plan**. There is no customer email, password, signup, sign-in/out or editable PC-ID field,
+  including inside the CAD tool panel. No anonymous or hidden Supabase Auth user is created.
+- Automatically reads Windows MachineGuid, SMBIOS System UUID and motherboard serial via registry/WMI.
+  Empty, zero/default/placeholder IDs are rejected. Only domain-separated SHA-256 hashes are sent to
+  Supabase, not raw serial numbers or Windows product/license keys. CPU/RAM/SSD/BIOS **version** changes
+  are not fingerprint inputs.
+- At least two valid identifiers are required. Activation pins a hardware baseline; later requests need
+  **two matching identifiers plus the saved device credential**. One changed/missing identifier can be
+  tolerated. Initial pending registration hashes are also kept so Owner can identify/activate a PC before
+  it has a paid plan. Uniqueness checks/indexes use the effective activation/enrollment baseline to prevent
+  simple new-PC-ID trial reuse, including after normal identifier drift.
+- A separate random 256-bit device credential is saved with Windows current-user DPAPI **before** any
+  enrollment request. It is not derived from public IDs and is never put in `appsettings.json`. Copying a
+  PC ID alone is insufficient. The credential is Windows-profile protected; another Windows profile,
+  deleted local secrets or a clean OS install may require Owner recovery, not customer signup.
+- First-time trial is 24 hours on that registered machine. Trial history survives plan removal and ordinary
+  app reinstall; recovery retains the original canonical PC ID and does not reset its trial.
+- Paid plans are 1/3/6/12 **IST calendar months**, granted by a one-use key or explicitly through Owner.
+  One row/plan per PC prevents overlapping plans. Consumed/disabled keys cannot activate another PC.
+- Customer can refresh its machine plan, start the first trial or enter an activation key. No plan is granted
+  merely by opening the app. Support: `yashdeep.sharma2@gmail.com`, phone/WhatsApp `+919509695161`.
 
-PC IDs hash the Windows MachineGuid with an application namespace and are stable across app reinstalls
-and Windows accounts on the same installation. This is **not hardware attestation**: OS reinstall/cloning or
-an administrator spoofing the identifier can defeat a purely software PC identity. Older prototype random
-IDs are not silently treated as hardware IDs or imported as paid entitlements.
+Machine identity is **not cryptographic hardware/TPM attestation**. The app does not claim to read/verify a
+TPM endorsement key. A local administrator, cloned VM or compromised OS can spoof software-reported
+identifiers; multiple hashes are not proof against that threat. Major changes to the motherboard/system
+identity require explicitly audited Owner rebind. Genuine TPM attestation would require a separate
+provisioning/verification design, not a fabricated fallback ID.
+
+### Time and license enforcement
+
+Licensing calendar arithmetic uses `Asia/Kolkata`; Customer expiry and Owner plan/key/audit dates display
+**IST** regardless of the PC's selected timezone. Owner expiry input without an explicit timezone is treated
+as IST. Database `timestamptz` values remain unambiguous instants, rather than timezone-less local strings.
+The server, not the PC clock, grants plan durations. Trials are rolling 24-hour periods, not an implicit
+end-of-calendar-day cutoff.
+
+A signed machine-bound P-256/SHA-256 entitlement is required before constructing the CAD workspace.
+Signatures use IEEE-P1363 format. Verification leases last at most 60 seconds; desktop refresh is attempted
+every 15 seconds, with a local expiry check each second even while refresh is pending. Cached access is
+not extended by a failed refresh. Failed verification/expiry disables and hides the workspace and requests
+cancellation of pending desktop operations. This is a desktop gate, **not proven per-command Rhino
+license enforcement**, a tamper-proof local clock, or rollback of operations already dispatched over IPC.
+AI plan approval binds to the verified machine actor and existing document revision/consent checks, not
+a fabricated signed-in human identity. Legacy cloud/storage APIs that still require Supabase user JWTs
+remain separately authorized/fail closed; the device credential is never substituted for a JWT or service key.
 
 ### Owner EXE only
 
-The initial password was provisioned **as a server-side bcrypt hash**, not committed or embedded in either
-EXE. Owner startup displays the password prompt; successful login receives a random 256-bit session token
-held only in memory, expiring after 15 minutes. Five failed logins lock password login for 15 minutes. The
-initial password must be changed before management is allowed. New passwords require 12–72 characters,
-at most 72 UTF-8 bytes (bcrypt's limit). Password change revokes all sessions. Owner data clears on lock,
-expiry or sign-out. The single shared Owner credential is distinct from customer Supabase Auth accounts;
-logging into Customer never creates an Owner session or unlocks management.
+The requested initial password is provisioned as a server-side bcrypt hash, not committed/embedded in
+an EXE. First login must change it before management is available. New passwords require 12–72 characters,
+at most 72 UTF-8 bytes. Five failed logins lock password login for 15 minutes. The random Owner session
+is held only in memory and expires after 15 minutes; password change revokes all sessions. Customer never
+exposes Owner controls, even if the same person operates both applications.
 
-The Owner console provides:
+Owner supports paged PC/binding IDs, hardware hashes, plan/expiry/status, trial/ban flags and revision lists;
+audited plan grant/replacement, expiry edit, remove, ban/unban; one-use key generation/copy, unused-key
+disable; password change, sign-out and recent audit history. Plaintext keys are shown once, not stored
+on the server. Windows clipboard history is outside app control. Unban does not silently reactivate a plan;
+stale revisions are rejected.
 
-- PC/user ID, plan, expiry, status, ban/trial flags and revision lists, paged in groups of 100.
-- Explicit audited plan grant/replacement, expiry edit, removal, ban and unban. Unban does not automatically
-  reactivate a plan. Stale revisions are rejected rather than overwriting another change.
-- Generate a one-use plan key, copy it once, list key metadata and disable unused keys. Plaintext keys cannot
-  be recovered later. Windows clipboard history is outside the application's control.
-- Password change, sign-out and recent audit history. Required reasons and confirmation protect destructive
-  UI actions; authorization is always checked again on the server.
+Two explicit, reasoned recovery operations are available:
 
-This is license-management control over Supabase data and Customer access, **not** arbitrary SQL execution,
-infrastructure administration, remote desktop control or a service-role key bundled into the Owner EXE.
-An authorized Supabase administrator can reset the Owner hash in `jj_owner_security` using bcrypt, set
-`must_change=true`, and increment `generation` to revoke all outstanding Owner sessions. Do not paste
-passwords/private keys into chat, source, logs or public deployment JSON.
+- **Lost device proof:** a 15-minute, one-use claim window; at least two matching hardware hashes are still
+  required. It revokes the old proof. After OS/profile changes, a successful recovery automatically restores
+  the original canonical PC identity/plan without a PC-ID entry field or new trial.
+- **Major hardware update:** a 15-minute, one-use rebind window requiring the existing protected device
+  credential. Unauthorized mismatches stay locked. Losing both the proof and enough hardware identity
+  requires manual Owner investigation/transfer, not automatic adoption of an unrelated PC.
 
-### Backend deployment and verification
+Owner must verify the intended physical PC before opening recovery: software fingerprints are not TPM
+attestation. This console administers **licensing only**, not arbitrary Supabase SQL, infrastructure or
+remote desktop commands. An authorized Supabase administrator can reset the Owner bcrypt hash,
+set `must_change=true`, and increment `generation` to revoke sessions. Never paste secrets into chat/source.
 
-The connected JJ-JEWEL-CAD Supabase project now has six RLS-enabled, desktop-inaccessible licensing tables
-and the service-role-only `jj_license_dispatch` RPC. `supabase/functions/license-api/index.ts` is deployed as
-`license-api`. Gateway JWT validation is disabled deliberately: the function explicitly verifies Customer
-bearer tokens with Supabase Auth, while Owner requests require the separate server-issued Owner session.
-The function alone uses provider-managed service credentials. Anonymous/authenticated database roles
-cannot call the privileged RPC or read/write these tables directly. No pre-existing CAD/business tables or
-customer plans were deleted.
+### Backend and validation
 
-`JJ_LICENSE_SIGNING_PKCS8` is stored only in Supabase function secrets. The matching public SPKI is bundled
-in `packaging/windows/public-deployment.json`; existing explicitly configured verification keys take
-precedence. The first JSON/JWK secret write failed; provisioning as Base64 PKCS8 then succeeded and the
-function was updated accordingly. Local temporary private-key files were deleted after a cryptographic
-format/matching-public-key check. No signing private key is present in source or either installer.
+`license-api` is deployed in the connected JJ-JEWEL-CAD Supabase project. Eight RLS-enabled licensing tables
+are inaccessible to anonymous/authenticated database roles; privileged RPCs are service-role-only.
+`jj_machine_license_dispatch` validates device proof and fingerprint matches; `jj_machine_owner_dispatch`
+checks Owner sessions before management/recovery. Customer requests do **not** use Supabase Auth signup
+or login. Internal principal UUIDs (including compatibility columns named `user_id`) identify machine license
+bindings, not human accounts. Legacy identifiers were preserved; no customer/plan/Auth data was deleted.
 
-SQL verification used clearly synthetic, transaction-rolled-back fixtures (not real customer sessions).
-Checks passed for RLS/private grants, initial-password gate, password/session revocation, trial reuse/device
-ownership rejection, key single-use, all four calendar-month durations, expiry edits, ban/unban/remove,
-stale revisions, paid-account trial rejection, Owner listing/pagination and five-failure login lockout. One ambiguous SQL column found during
-these checks was corrected before the rerun passed. No synthetic users/devices/plans were retained and
-the initial Owner password-change requirement remains in force. These were sequential checks, not a
-concurrency/load or penetration test.
+`JJ_LICENSE_SIGNING_PKCS8` remains only in Supabase function secrets. Its matching public SPKI is bundled
+in `packaging/windows/public-deployment.json`. No signing private key, server role or Owner password is
+in either installer. Temporary local signing-key files from provisioning were deleted. Source migrations
+record the initial server-authorized plan/key system and the later accountless hardware/IST transition.
 
-Windows CI [47804242867](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47804242867)
-built both installers and passed Customer locked-shell/Owner password-window startup, retained blank
-configuration migration, binary hashes, reinstall/uninstall and deployed endpoint rejection of unauthenticated
-Customer status, Owner listing and password change. This successful run covers source commit `f9660092eec8f40cf4c44360dd2ea10cc5c94bee`, including the signed-lease timer, password bounds, pagination and bounded installer lifecycle waits.
-Authenticated desktop signup/email confirmation, trial/activation all the way through the edge signature
-and into the CAD workspace, live Owner UI edits/password change, concurrency, revocation during CAD work,
-and Rhino operations remain to be exercised end-to-end. These limits must not be represented as complete
-production/runtime certification. Branch changes are not new release assets until main publication succeeds.
+Transaction-rolled-back synthetic SQL checks passed for missing/forged device-proof denial, hardware-bound
+trial and duplicate rejection, activation baseline capture, one-ID-change tolerance, major mismatch denial,
+authorized/time-limited rebind, proof recovery expiry/one-use, automatic canonical-ID recovery without a
+second plan or trial, private grants, Owner hardware listing, IST month-boundary arithmetic and IST month
+grant durations. Post-check counts showed zero Auth users, zero retained synthetic machines and the initial
+Owner password-change requirement still enabled. Earlier checks covered key single use, plan lengths,
+ban/unban/remove, stale revisions and Owner password/session throttling. These are sequential checks,
+not concurrency/load or penetration certification.
+
+Windows CI [47810645542](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47810645542)
+passed both installer builds, retained-config migration, Customer automatic hardware collection (at least
+two real host identifiers), accountless shell/Owner password-window launch, binary hashes, reinstall,
+uninstall and deployed endpoint rejection of missing machine proof/unauthorized Owner operations.
+The `--startup-smoke` check suppresses CI-machine enrollment and never grants a license or bypasses its
+gate. Full desktop activation through the edge signature into the CAD workspace, actual repaired hardware,
+real Owner UI recovery, concurrency, revocation during CAD work and Rhino operations still need end-to-end
+verification. Branch changes are not updated release downloads until main publication succeeds.
