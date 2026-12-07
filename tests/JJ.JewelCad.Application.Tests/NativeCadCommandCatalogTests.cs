@@ -27,4 +27,20 @@ public sealed class NativeCadCommandCatalogTests
         Assert.NotNull(NativeCadCommandCatalog.UnavailableReason(NativeCadCommandId.EditRingDimensions, true, "AdvancedGemstone", true));
         Assert.Null(NativeCadCommandCatalog.UnavailableReason(NativeCadCommandId.EditRingDimensions, true, "RingBand", true));
     }
+    [Fact] public void EveryDefinedNativeCommandHasOneRegistryRow()
+    {
+        Assert.Equal(Enum.GetValues<NativeCadCommandId>().OrderBy(id=>id),NativeCadCommandCatalog.Commands.Select(c=>c.Id).OrderBy(id=>id));
+    }
+    [Fact] public void AllUnitRestrictedCommandsRefuseNonMillimetres()
+    {
+        Assert.All(NativeCadCommandCatalog.Commands.Where(c=>c.MillimetresOnly),c=>Assert.NotNull(NativeCadCommandCatalog.UnavailableReason(c.Id,true,c.SelectedCategory,false)));
+    }
+    [Fact] public void AllSelectionRestrictedCommandsRefuseMissingCategory()
+    {
+        Assert.All(NativeCadCommandCatalog.Commands.Where(c=>c.SelectedCategory is not null),c=>Assert.NotNull(NativeCadCommandCatalog.UnavailableReason(c.Id,true,null,true)));
+    }
+    [Fact] public void RegistryEntriesHaveNamesCategoriesAndSchemas()
+    {
+        Assert.All(NativeCadCommandCatalog.Commands,c=>{Assert.False(string.IsNullOrWhiteSpace(c.Name));Assert.False(string.IsNullOrWhiteSpace(c.Category));Assert.False(string.IsNullOrWhiteSpace(c.InputSchema));});
+    }
 }

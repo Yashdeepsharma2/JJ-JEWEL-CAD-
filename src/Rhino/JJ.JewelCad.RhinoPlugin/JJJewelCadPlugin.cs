@@ -26,6 +26,9 @@ public sealed class JJJewelCadPlugin : PlugIn
     internal JJ.JewelCad.AI.RhinoBridge.RhinoAiBridge NativeAi => _nativeAi ??= new JJ.JewelCad.AI.RhinoBridge.RhinoAiBridge();
     public bool IsIpcRunning => _ipcServer?.IsRunning == true;
     internal string? WorkspaceRevision(RhinoDoc document) => _revisionTracker?.GetRevision(document);
+    internal JJ.JewelCad.Contracts.RhinoChangeFeed? WorkspaceChanges(RhinoDoc document,long afterSequence) =>
+        _revisionTracker?.ReadChanges(document.RuntimeSerialNumber.ToString(System.Globalization.CultureInfo.InvariantCulture),afterSequence,200);
+
     internal bool TryReadNativeRing(RhinoDoc document, Rhino.DocObjects.RhinoObject item,
         out JJ.JewelCad.Contracts.RhinoRingBandParameters? parameters, out string? error)
     {
@@ -201,6 +204,11 @@ public sealed class JJJewelCadPlugin : PlugIn
             _logger = _services.GetRequiredService<ILogger<JJJewelCadPlugin>>();
             _revisionTracker = _services.GetRequiredService<DocumentRevisionTracker>();
             _ipcServer = _services.GetRequiredService<RhinoIpcServer>();
+            Panels.RegisterPanel(this, typeof(MasterDesignStudioPanel), "JJ Master Design Studio", null);
+            Panels.RegisterPanel(this, typeof(DesignIntelligencePanel), "JJ Design Intelligence", null);
+            Panels.RegisterPanel(this, typeof(DocumentObjectSearchPanel), "JJ Object Search", null);
+            Panels.RegisterPanel(this, typeof(DesignKnowledgePanel), "JJ Design Knowledge", null);
+            Panels.RegisterPanel(this, typeof(OperationHistoryPanel), "JJ Operation History", null);
             Panels.RegisterPanel(this, typeof(AiWorkshopPanel), "JJ AI Workshop", null);
             Panels.RegisterPanel(this, typeof(SmartComponentLibraryPanel), "JJ Smart Components", null);
             Panels.RegisterPanel(this, typeof(JewelleryPropertiesPanel), "JJ Jewellery Properties", null);

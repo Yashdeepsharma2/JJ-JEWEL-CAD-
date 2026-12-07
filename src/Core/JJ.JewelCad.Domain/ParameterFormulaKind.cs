@@ -8,5 +8,7 @@ public enum ParameterFormulaKind
     Multiply,
     Divide,
     CircumferenceFromDiameter,
-    DiameterFromCircumference
+    DiameterFromCircumference,
+    RadiusFromDiameter,
+    DiameterFromRadius
 }

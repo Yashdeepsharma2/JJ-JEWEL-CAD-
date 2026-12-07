@@ -38,6 +38,11 @@ internal static class SmartComponentHost
         if (objects.Length > 2000) throw new ArgumentException("Smart-instance scan budget exceeded; no mutation.");
         var states = objects.Select(o => (Object: o, Configuration: Read(o))).ToArray(); // invalid managed state refuses rather than ignoring dependencies
         if (configuration.Dependencies.Any(id => states.Count(s => s.Configuration.InstanceId == id) != 1)) throw new ArgumentException("Missing/ambiguous instance dependency; nothing inserted.");
+        // Audit the whole bounded captured instance graph before generating or changing geometry.
+        // Replacement must not hide an unrelated duplicate or introduce a directed cycle.
+        _ = new SmartComponentDependencyIndex(states.Select(s=>s.Configuration),Catalogue);
+        var proposedStates=states.Where(s=>!targetId.HasValue||s.Object.Id!=targetId.Value).Select(s=>s.Configuration).Append(configuration);
+        _ = new SmartComponentDependencyIndex(proposedStates,Catalogue);
         using var draft = Prepare(document, configuration);
         if(editReceipt is not null){if(editReceipt.Length>8000)throw new ArgumentException("Edit receipt too large.");draft.SmartMetadata["JJ.JewelCad.Smart.EditReceipt.v1"]=editReceipt;}
         if (targetId.HasValue)

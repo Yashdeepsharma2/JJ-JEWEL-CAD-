@@ -190,14 +190,17 @@ public sealed class ParametricDesignModel
 
     private static ParametricParameterValue Evaluate(ParametricParameterDefinition definition, ParametricParameterValue[] inputs)
     {
-        if (definition.Formula is ParameterFormulaKind.CircumferenceFromDiameter or ParameterFormulaKind.DiameterFromCircumference)
+        if (definition.Formula is ParameterFormulaKind.CircumferenceFromDiameter or ParameterFormulaKind.DiameterFromCircumference or ParameterFormulaKind.RadiusFromDiameter or ParameterFormulaKind.DiameterFromRadius)
         {
             if (definition.Kind != ParametricParameterKind.Length || inputs.Length != 1 || inputs[0].Kind != ParametricParameterKind.Length)
                 throw new DomainValidationException("Ring diameter/circumference formulas require one length input and one length output.", definition.Name);
             var source = inputs[0].AsLength();
-            var result = definition.Formula == ParameterFormulaKind.CircumferenceFromDiameter
-                ? Length.Multiply(source, Math.PI)
-                : Length.Multiply(source, 1d / Math.PI);
+            var factor = definition.Formula switch {
+                ParameterFormulaKind.CircumferenceFromDiameter => Math.PI,
+                ParameterFormulaKind.DiameterFromCircumference => 1d / Math.PI,
+                ParameterFormulaKind.RadiusFromDiameter => 0.5d,
+                _ => 2d };
+            var result = Length.Multiply(source, factor);
             return ParametricParameterValue.FromLength(result);
         }
 

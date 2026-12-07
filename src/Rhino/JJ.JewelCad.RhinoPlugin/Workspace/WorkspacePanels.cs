@@ -53,6 +53,10 @@ public sealed class JewelleryPropertiesPanel : LiveWorkspacePanel
         layout.AddRow(new Label { Text = "JJ-JEWEL-CAD — Jewellery Properties & Tools" });
         layout.AddRow(DocumentStatus);
         layout.AddRow(_properties);
+        var masterStudio = new Button { Text = "Master Design Studio — existing tools / selected-object receipts" };
+        masterStudio.Click += (_,_) => Panels.OpenPanel(typeof(MasterDesignStudioPanel).GUID);
+        layout.AddRow(masterStudio);
+
         var smartLibrary = new Button { Text = "Smart Components — browse / edit selected / replace" };
         smartLibrary.Click += (_,_) => Panels.OpenPanel(typeof(SmartComponentLibraryPanel).GUID);
         layout.AddRow(smartLibrary);
@@ -158,7 +162,7 @@ public sealed class JewelleryPropertiesPanel : LiveWorkspacePanel
                 if (!string.IsNullOrEmpty(value)) lines.Add(key + ": " + (value.Length > 4000 ? value.Substring(0, 4000) + " [truncated]" : value));
             }
             lines.Add("Material assignment index: " + obj.Attributes.MaterialIndex + " (not a certified metal or purity)");
-            lines.Add("Parameter edits / manufacturing measurement: unavailable in this panel.\n");
+            lines.Add("Use matching registered native edit controls above where available; unsupported edits stay disabled. Manufacturing measurements are not performed by this property summary.\n");
         }
         if (selected.Length > 64) lines.Add("Selection truncated to 64 objects. Refine selection in Rhino.");
         SetProperties(string.Join("\n", lines));

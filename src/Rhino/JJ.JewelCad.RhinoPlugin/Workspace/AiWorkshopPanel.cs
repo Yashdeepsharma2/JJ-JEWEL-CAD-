@@ -17,6 +17,7 @@ namespace JJ.JewelCad.RhinoPlugin.Workspace;
 [Guid("54B9D2D8-579C-46DB-A7E4-632E1B956028")]
 public sealed class AiWorkshopPanel : LiveWorkspacePanel
 {
+    private readonly DesignPreferenceControls _designPreferences;
     private readonly Button _generateTool = new() { Text = "Propose typed original motif / jewellery / library tool" };
     private readonly Button _approveTool = new() { Text = "Review typed tool & actual host output", Enabled = false };
     private NativeToolProposal? _toolProposal;
@@ -25,6 +26,7 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
     private readonly Label _destination = new();
     private readonly DropDown _model = new();
     private readonly TextArea _prompt = new() { Height = 110, Wrap = true };
+    private readonly CheckBox _commandReferenceConsent = new() { Text = "Include registered Rhino command names with AI requests (includes installed plug-in names; reference only)." };
     private readonly TextArea _preview = new() { Height = 200, ReadOnly = true, Wrap = true };
     private readonly TextArea _history = new() { Height = 100, ReadOnly = true, Wrap = true };
     private readonly CheckBox _consent = new() { Text = "Send this prompt to the selected provider. No geometry is sent. A stored baseline is included ONLY with separate scoped-edit consent." };
@@ -79,6 +81,55 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
         layout.AddRow(new Label { Text = "JJ — AI Workshop (same active Rhino document)" });
         layout.AddRow(DocumentStatus); layout.AddRow(_configure);
         layout.AddRow(new Label { Text = "Provider" }, _provider); layout.AddRow(new Label { Text = "Configured model" }, _model); layout.AddRow(_destination);
+        _designPreferences = new DesignPreferenceControls(layout);
+        var batchReview = new Button { Text = "Review bounded multi-engine JSON plan (motif/connector only)" };
+        batchReview.Click += (_, _) => { if (!_busy && RhinoDoc.ActiveDoc is { } batchDoc) _status.Text = "Batch host result: " + JJ.JewelCad.RhinoPlugin.Commands.JJMultiEnginePlanCommand.Review(batchDoc); };
+        layout.AddRow(batchReview);
+        var workflowReview = new Button { Text = "Workflow definition editor / dependency review (bounded)" };
+        workflowReview.Click += (_, _) => { if (!_busy && RhinoDoc.ActiveDoc is { } workflowDoc) CadWorkflowReviewControls.Show(workflowDoc); };
+        layout.AddRow(workflowReview);
+        var parameterGraph = new Button { Text = "Typed parameter nodes (scripting-free laboratory)" };
+        parameterGraph.Click += (_, _) => { if (!_busy && RhinoDoc.ActiveDoc is { } graphDoc) VisualParameterGraphControls.Show(graphDoc); };
+        layout.AddRow(parameterGraph);
+        var historyPanel=new Button{Text="Actual change events / approved native Undo-Redo"};
+        historyPanel.Click+=(_,_)=>Panels.OpenPanel(typeof(OperationHistoryPanel).GUID);layout.AddRow(historyPanel);
+
+        var compareVersions=new Button{Text="Compare saved3DM files (no restore/AI inference)"};
+        compareVersions.Click+=(_,_)=>{if(!_busy)VersionComparisonControls.Show();};layout.AddRow(compareVersions);
+
+        var circleConstraints=new Button{Text="Evaluate actual circle relationship (no geometry changes)"};
+        circleConstraints.Click+=(_,_)=>{if(!_busy&&RhinoDoc.ActiveDoc is{} constraintDoc)CircleConstraintControls.Show(constraintDoc);};layout.AddRow(circleConstraints);
+
+        var impactPreview=new Button{Text="Selected smart parameter — dependency impact / native review"};
+        impactPreview.Click+=(_,_)=>{if(!_busy&&RhinoDoc.ActiveDoc is{} impactDoc)SmartChangeImpactControls.Show(impactDoc);};layout.AddRow(impactPreview);
+
+        var knowledge=new Button{Text="Design Knowledge — actual declared relationships"};
+        knowledge.Click+=(_,_)=>Panels.OpenPanel(typeof(DesignKnowledgePanel).GUID);layout.AddRow(knowledge);
+
+        var objectSearch=new Button{Text="Find actual document objects (local supported queries)"};
+        objectSearch.Click+=(_,_)=>Panels.OpenPanel(typeof(DocumentObjectSearchPanel).GUID);layout.AddRow(objectSearch);
+
+        var intelligence=new Button{Text="Design Intelligence — actual document metrics"};
+        intelligence.Click+=(_,_)=>Panels.OpenPanel(typeof(DesignIntelligencePanel).GUID);layout.AddRow(intelligence);
+
+        var componentDependencies = new Button { Text = "Actual smart components / dependency impact" };
+        componentDependencies.Click += (_, _) => { if (!_busy && RhinoDoc.ActiveDoc is { } componentDoc) ComponentDependencyControls.Show(componentDoc); };
+        layout.AddRow(componentDependencies);
+
+
+
+
+        var commands = new Button { Text = "Browse all registered Rhino commands (reference only)" };
+        commands.Click += (_, _) => {
+            try {
+                var text = RhinoCommandReference.Capture();
+                var dialog = new Dialog { Title = "Registered Rhino commands — NOT executable AI tools", ClientSize = new Size(760, 560) };
+                dialog.Content = new TextArea { ReadOnly = true, Wrap = true, Text = text };
+                dialog.ShowModal(this);
+            }
+            catch (Exception) { _status.Text = "Rhino command registry unavailable. No command list invented."; }
+        };
+        layout.AddRow(commands); layout.AddRow(_commandReferenceConsent);
         layout.AddRow(_prompt); layout.AddRow(_scopedConsent); layout.AddRow(new Label { Text = "Scoped edit target (requires baseline consent)" }, _scope); layout.AddRow(_consent); layout.AddRow(_generate, _cancel);
         var library = new Button { Text = "Discover smart library IDs / schemas / previews" };
         library.Click += (_,_) => Panels.OpenPanel(typeof(SmartComponentLibraryPanel).GUID);
@@ -172,6 +223,14 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
     }
     private void ReviewMotifVariations()
     {
+        // Selected-source exploration MUST create a separate design, never regenerate the source.
+        if (_busy) return;
+        if (RhinoDoc.ActiveDoc is { } explorationDoc && explorationDoc.Objects.GetSelectedObjects(false, false).Any())
+        {
+            _toolProposal = null; _proposal = null; _assumptions.Checked = false;
+            _status.Text = "Independent exploration result: " + JJ.JewelCad.RhinoPlugin.Commands.JJDesignExplorationCommand.Explore(explorationDoc);
+            UpdateAvailability(); return;
+        }
         if(_busy || _toolProposal?.Tool!=NativeProposalTool.OriginalMotif)
         { _status.Text="First obtain an OriginalMotif typed proposal. Variations do not execute geometry."; return; }
         var baseline=_toolProposal;var p=baseline.Read<RadialMotifParameters>();
@@ -252,6 +311,10 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
             if (revision is null) return;
             var targets = doc.Objects.GetSelectedObjects(false, false).Select(o => o.Id).ToArray();
             var provider = _providers[_provider.SelectedIndex]; var prompt = _prompt.Text ?? string.Empty;
+            if (_commandReferenceConsent.Checked == true) prompt += "\n" + RhinoCommandReference.Capture();
+            var preferenceContext = _designPreferences.RequestContext();
+            if (preferenceContext.Length > 0) prompt += "\n" + preferenceContext;
+
             _toolProposal = null; _proposal = null; _proposalEditTarget = null; _preview.Text = string.Empty; _assumptions.Checked = false;
             activeRequest = new CancellationTokenSource(); _request = activeRequest; var token = activeRequest.Token;
             SetBusy(true); _status.Text = "Requesting closed typed tool proposal. Only prompt is sent; selection IDs/geometry are NOT uploaded.";
@@ -290,6 +353,7 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
             var documentSerial = doc.RuntimeSerialNumber; var capturedRevision = plugin.WorkspaceRevision(doc);
             _document = documentSerial; _revision = capturedRevision;
             var selected = _providers[_provider.SelectedIndex]; var prompt = _prompt.Text ?? string.Empty;
+            if (_commandReferenceConsent.Checked == true) prompt += "\n" + RhinoCommandReference.Capture();
             var design = Guid.NewGuid(); JewelleryDesignSpecification? baseline = null; JewelleryEditTarget? editTarget = null;
             if (_scopedConsent.Checked == true)
             {

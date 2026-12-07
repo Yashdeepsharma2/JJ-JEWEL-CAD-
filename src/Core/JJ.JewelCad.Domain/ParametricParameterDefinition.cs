@@ -83,7 +83,7 @@ public sealed class ParametricParameterDefinition
 
     private void ValidateFormulaShape()
     {
-        var isRingFormula = Formula is ParameterFormulaKind.CircumferenceFromDiameter or ParameterFormulaKind.DiameterFromCircumference;
+        var isRingFormula = Formula is ParameterFormulaKind.CircumferenceFromDiameter or ParameterFormulaKind.DiameterFromCircumference or ParameterFormulaKind.RadiusFromDiameter or ParameterFormulaKind.DiameterFromRadius;
         if (Formula == ParameterFormulaKind.None) return;
         if (isRingFormula && (Kind != ParametricParameterKind.Length || _dependencies.Length != 1))
             throw new DomainValidationException("Ring diameter/circumference formulas require one length dependency and a length result.", nameof(Formula));
