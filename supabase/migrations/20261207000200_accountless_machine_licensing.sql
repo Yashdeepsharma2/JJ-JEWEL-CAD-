@@ -9,7 +9,7 @@ alter table public.jj_license_devices add foreign key(user_id) references public
 alter table public.jj_trial_accounts add foreign key(user_id) references public.jj_license_principals(id);
 create table public.jj_machine_credentials(
  device_id text primary key, principal_id uuid not null unique references public.jj_license_principals(id),
- secret_hash text, rebind_until timestamptz, enrollment_ids jsonb not null, activation_ids jsonb,
+ secret_hash text, recover_until timestamptz, rebind_until timestamptz, enrollment_ids jsonb not null, activation_ids jsonb,
  created_at timestamptz not null default now()
 );
 alter table public.jj_machine_credentials enable row level security;
@@ -33,7 +33,7 @@ begin
    if matched>1 then return jsonb_build_object('error','hardware.ambiguous_owner_recovery_required'); end if;
    if matched=1 then
      select * into c from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where x.enrollment_ids->>e.key=e.value)>=2 for update;
-     if c.secret_hash is not null then return jsonb_build_object('error','hardware.already_registered'); end if;
+     if c.secret_hash is not null or coalesce(c.recover_until<=now(),true) then return jsonb_build_object('error','hardware.already_registered'); end if;
      dev:=c.device_id;
      p_body:=jsonb_set(p_body,'{deviceId}',to_jsonb(dev));
    end if;
@@ -54,8 +54,9 @@ begin
      else return jsonb_build_object('error','hardware.mismatch_owner_recovery_required'); end if;
    end if;
    if c.secret_hash is null then
-     -- Only an explicitly audited Owner recovery can clear this hash.
-     update public.jj_machine_credentials set secret_hash=encode(extensions.digest(secret,'sha256'),'hex') where device_id=dev;
+     if coalesce(c.recover_until<=now(),true) then return jsonb_build_object('error','device.recovery_window_expired'); end if;
+     -- Only an explicitly audited, time-limited Owner recovery can clear this hash.
+     update public.jj_machine_credentials set secret_hash=encode(extensions.digest(secret,'sha256'),'hex'),recover_until=null where device_id=dev;
      insert into public.jj_license_audit(actor,action,device_id) values(c.principal_id::text,'device-proof-recovered',dev);
    elsif c.secret_hash<>encode(extensions.digest(secret,'sha256'),'hex') then return jsonb_build_object('error','device.proof_invalid_owner_recovery_required'); end if;
  end if;
@@ -81,7 +82,7 @@ begin
    if not found or row_data.revision is distinct from (p_body->>'revision')::bigint then return jsonb_build_object('error','revision.stale'); end if;
    if not exists(select 1 from public.jj_machine_credentials where device_id=row_data.device_id) then return jsonb_build_object('error','device.legacy_migration_required'); end if;
    if p_action='owner-recover-device' then
-     update public.jj_machine_credentials set secret_hash=null where device_id=row_data.device_id;
+     update public.jj_machine_credentials set secret_hash=null,recover_until=now()+interval '15 minutes' where device_id=row_data.device_id;
    else
      update public.jj_machine_credentials set rebind_until=now()+interval '15 minutes' where device_id=row_data.device_id;
    end if;

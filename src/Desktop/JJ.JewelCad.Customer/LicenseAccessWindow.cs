@@ -95,6 +95,22 @@ public sealed class LicenseAccessWindow : Window
         _busy = true;
         _actions.IsEnabled = false;
         try { await action(); }
+        catch (InvalidOperationException exception)
+        {
+            _status.Text = exception.Message switch
+            {
+                "trial.already_used" => "This PC has already used its trial. Activate a paid key or contact the Owner.",
+                "key.invalid_or_used" or "key.invalid" => "Activation key is invalid, disabled or already used. CAD stays locked.",
+                "plan.already_active" => "This PC already has an active plan. Refresh the machine plan.",
+                "device.banned" => "This PC is banned. Contact the Owner.",
+                "hardware.identifiers_required" or "hardware.insufficient_identifiers" => "Not enough automatic hardware IDs could be read. Contact support; no ID entry or signup is needed.",
+                "hardware.already_registered" or "hardware.mismatch_owner_recovery_required" or
+                "hardware.ambiguous_owner_recovery_required" or "device.owner_recovery_required" or
+                "device.proof_invalid_owner_recovery_required" or "device.recovery_window_expired" =>
+                    "This PC needs Owner-authorized hardware/device-proof recovery. CAD stays locked; no customer login is required.",
+                _ => "Unable to verify this PC or plan. CAD stays locked. Check your connection or contact support."
+            };
+        }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             _status.Text = "Unable to verify this PC or plan. CAD stays locked. Check your connection or contact support.";

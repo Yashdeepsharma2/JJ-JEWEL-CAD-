@@ -95,7 +95,7 @@ public sealed class LicenseManagementWindow : Window
         Button(_management, "Remove selected PC plan", () => DeviceActionAsync("owner-remove"));
         Button(_management, "Ban selected PC", () => DeviceActionAsync("owner-ban"));
         Button(_management, "Unban selected PC (does not reactivate plan)", () => DeviceActionAsync("owner-unban"));
-        Button(_management, "Recover lost local device proof (same hardware only)", () => DeviceActionAsync("owner-recover-device"));
+        Button(_management, "Recover lost device proof for 15 minutes (same hardware only)", () => DeviceActionAsync("owner-recover-device"));
         Button(_management, "Allow hardware rebind for 15 minutes (existing device proof required)", () => DeviceActionAsync("owner-allow-hardware-update"));
         Button(_management, "Generate single-use activation key", async () =>
         {
