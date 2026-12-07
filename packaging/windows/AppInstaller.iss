@@ -38,10 +38,11 @@ CloseApplications=yes
 RestartApplications=no
 DisableProgramGroupPage=yes
 SetupLogging=yes
+SetupIconFile=icons\{#AppKey}.ico
 VersionInfoVersion=0.1.0.0
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"; Flags: unchecked
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Excludes: "appsettings*.json,*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs

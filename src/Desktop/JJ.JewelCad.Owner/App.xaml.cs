@@ -17,6 +17,12 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         try
         {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            if (!JJ.JewelCad.Presentation.StartupConfiguration.EnsureConfigured("JJ-JEWEL-OWNER"))
+            {
+                Shutdown();
+                return;
+            }
             var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ??
                 (Debugger.IsAttached ? "Development" : "Production");
             var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
@@ -33,11 +39,12 @@ public partial class App : System.Windows.Application
             await _host.StartAsync();
             var window = _host.Services.GetRequiredService<MainWindow>();
             MainWindow = window;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
             window.Show();
         }
-        catch
+        catch (Exception exception)
         {
-            MessageBox.Show("JJ-JEWEL-OWNER could not start. Check local diagnostics and configuration.", "Startup error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(JJ.JewelCad.Presentation.StartupConfiguration.DescribeFailure("JJ-JEWEL-OWNER", exception), "Startup error", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(-1);
         }
     }

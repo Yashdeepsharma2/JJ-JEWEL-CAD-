@@ -45,6 +45,12 @@ public partial class App : System.Windows.Application
         SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
         try
         {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            if (!JJ.JewelCad.Presentation.StartupConfiguration.EnsureConfigured("JJ-JEWEL-CAD"))
+            {
+                Shutdown();
+                return;
+            }
             var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ??
                 (Debugger.IsAttached ? "Development" : "Production");
             var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
@@ -66,11 +72,12 @@ public partial class App : System.Windows.Application
             var window = _host.Services.GetRequiredService<MainWindow>();
             await window.RestoreWindowPlacementAsync(CancellationToken.None);
             MainWindow = window;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
             window.Show();
         }
-        catch
+        catch (Exception exception)
         {
-            MessageBox.Show("JJ-JEWEL-CAD could not start. Check local diagnostics and configuration.", "Startup error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(JJ.JewelCad.Presentation.StartupConfiguration.DescribeFailure("JJ-JEWEL-CAD", exception), "Startup error", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(-1);
         }
     }
