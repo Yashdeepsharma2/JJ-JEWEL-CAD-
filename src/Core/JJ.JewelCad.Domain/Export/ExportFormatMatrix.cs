@@ -58,6 +58,7 @@ public sealed record FormatMatrixRow
         FormatId = format.Id;
         DisplayName = format.DisplayName;
         Family = format.Family;
+        Limitation = format.Limitation;
         Readiness = readiness;
         Detail = (detail is null || string.IsNullOrWhiteSpace(detail)) ? null : detail.Trim();
         LastTestedAt = lastTestedAt;

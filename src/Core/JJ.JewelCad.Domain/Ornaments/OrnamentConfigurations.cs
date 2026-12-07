@@ -1,3 +1,5 @@
+using static JJ.JewelCad.Domain.OrnamentIssues;
+
 namespace JJ.JewelCad.Domain;
 
 /// <summary>
@@ -176,7 +178,7 @@ public sealed record PendantConfiguration(
                 "The bail inner diameter must be at least twice the wire diameter and at most 20 mm."));
         if (Style is PendantStyle.Initial or PendantStyle.Name)
         {
-            if (string.IsNullOrWhiteSpace(InitialText))
+            if ((InitialText is null || string.IsNullOrWhiteSpace(InitialText)))
                 issues.Add(Error("ornament.pendant.text_missing", "An initial or name pendant requires text."));
             else if (InitialText.Trim().Length > MaximumFeatureCharacters)
                 issues.Add(Error("ornament.pendant.text_long",

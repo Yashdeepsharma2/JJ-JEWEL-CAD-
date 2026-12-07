@@ -130,7 +130,7 @@ public sealed class Annotation
 
     /// <summary>The lines the text is made of, as a renderer needs them.</summary>
     public IReadOnlyList<string> Lines =>
-        Text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        Text.Replace("\r\n", "\n").Split('\n');
 
     /// <summary>True when this annotation has a leader to at least one target.</summary>
     public bool HasLeader => LeaderTargets.Count > 0;
@@ -168,7 +168,7 @@ public sealed class Annotation
         string? linkedId = null,
         string? modelObjectId = null)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("An annotation must have an id.", nameof(id));
         if (id.Length > 64)
             throw new DomainValidationException("An annotation id may be at most 64 characters.", nameof(id));
@@ -178,7 +178,7 @@ public sealed class Annotation
 
         // Empty text is refused rather than allowed as an invisible annotation: an annotation with nothing in it is either a
         // mistake or a deleted object, and both should be removed rather than carried around and rendered as nothing.
-        if (string.IsNullOrWhiteSpace(text))
+        if ((text is null || string.IsNullOrWhiteSpace(text)))
             throw new DomainValidationException("An annotation must have text.", nameof(text));
         if (text.Length > MaximumTextLength)
             throw new DomainValidationException($"An annotation may be at most {MaximumTextLength} characters.", nameof(text));
@@ -203,7 +203,7 @@ public sealed class Annotation
         if (needsTargets && targets.Count == 0)
             throw new DomainValidationException($"A {kind} annotation needs at least one leader target.", nameof(leaderTargets));
 
-        var built = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        var built = text.Replace("\r\n", "\n");
         if (built.Split('\n').Length > MaximumLines)
             throw new DomainValidationException($"An annotation may have at most {MaximumLines} lines.", nameof(text));
 
@@ -256,8 +256,8 @@ public static class AnnotationLabels
         }
 
         var text = $"{quantity}\u00d7 {ShapeName(shape)}, {size}";
-        if (!string.IsNullOrWhiteSpace(settingDescription)) text += $", {settingDescription.Trim()}";
-        if (!string.IsNullOrWhiteSpace(grade)) text += $"\n{grade!.Trim()}";
+        if (!(settingDescription is null || string.IsNullOrWhiteSpace(settingDescription))) text += $", {settingDescription.Trim()}";
+        if (!(grade is null || string.IsNullOrWhiteSpace(grade))) text += $"\n{grade!.Trim()}";
         return text;
     }
 
@@ -269,15 +269,15 @@ public static class AnnotationLabels
     /// </summary>
     public static string Component(string name, string componentId, string? materialName = null, int quantity = 1)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if ((name is null || string.IsNullOrWhiteSpace(name)))
             throw new DomainValidationException("A component label needs a name.", nameof(name));
-        if (string.IsNullOrWhiteSpace(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)))
             throw new DomainValidationException("A component label needs the component id.", nameof(componentId));
         if (quantity < 1)
             throw new DomainValidationException("A component label needs a positive quantity.", nameof(quantity));
 
         var text = quantity > 1 ? $"{quantity}\u00d7 {name.Trim()} [{componentId.Trim()}]" : $"{name.Trim()} [{componentId.Trim()}]";
-        if (!string.IsNullOrWhiteSpace(materialName)) text += $"\n{materialName!.Trim()}";
+        if (!(materialName is null || string.IsNullOrWhiteSpace(materialName))) text += $"\n{materialName!.Trim()}";
         return text;
     }
 
@@ -306,13 +306,13 @@ public static class AnnotationLabels
     /// </summary>
     public static string Manufacturing(string ruleId, string title, string? measuredSummary, string severity)
     {
-        if (string.IsNullOrWhiteSpace(ruleId))
+        if ((ruleId is null || string.IsNullOrWhiteSpace(ruleId)))
             throw new DomainValidationException("A manufacturing note must cite the rule that raised it.", nameof(ruleId));
-        if (string.IsNullOrWhiteSpace(title))
+        if ((title is null || string.IsNullOrWhiteSpace(title)))
             throw new DomainValidationException("A manufacturing note must have a title.", nameof(title));
 
         var text = $"{severity.Trim().ToUpperInvariant()}: {title.Trim()}\n[{ruleId.Trim()}]";
-        if (!string.IsNullOrWhiteSpace(measuredSummary)) text += $"\n{measuredSummary!.Trim()}";
+        if (!(measuredSummary is null || string.IsNullOrWhiteSpace(measuredSummary))) text += $"\n{measuredSummary!.Trim()}";
         return text;
     }
 
@@ -321,14 +321,14 @@ public static class AnnotationLabels
     /// </summary>
     public static string Section(string letter, string? title = null, double? scale = null)
     {
-        if (string.IsNullOrWhiteSpace(letter))
+        if ((letter is null || string.IsNullOrWhiteSpace(letter)))
             throw new DomainValidationException("A section needs a letter.", nameof(letter));
         if (letter.Trim().Length > 4)
             throw new DomainValidationException("A section letter may be at most four characters.", nameof(letter));
 
         var text = letter.Trim().ToUpperInvariant();
         text += "-" + text;
-        if (!string.IsNullOrWhiteSpace(title)) text += " " + title!.Trim();
+        if (!(title is null || string.IsNullOrWhiteSpace(title))) text += " " + title!.Trim();
         if (scale is not null) text += $"\nSCALE {FormatScale(scale.Value)}";
         return text;
     }
@@ -336,10 +336,10 @@ public static class AnnotationLabels
     /// <summary>A detail view callout: letter, title and scale.</summary>
     public static string Detail(string letter, string title, double scale)
     {
-        if (string.IsNullOrWhiteSpace(letter))
+        if ((letter is null || string.IsNullOrWhiteSpace(letter)))
             throw new DomainValidationException("A detail view needs a letter.", nameof(letter));
         var text = letter.Trim().ToUpperInvariant();
-        if (!string.IsNullOrWhiteSpace(title)) text += " " + title.Trim();
+        if (!(title is null || string.IsNullOrWhiteSpace(title))) text += " " + title.Trim();
         text += $"\nSCALE {FormatScale(scale)}";
         return text;
     }

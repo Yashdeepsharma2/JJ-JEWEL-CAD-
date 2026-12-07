@@ -330,7 +330,7 @@ public static class GeometryIntegrityInspector
                 "The body has open or non-manifold topology, so it has no defined inside and cannot be manufactured as a " +
                 "solid. Nothing else in this report can be relied on until this is repaired.",
                 "Close the shell, or rebuild the body as a solid. In Rhino, join the surfaces and check for naked edges " +
-                "before continuing.", target, "JJ-JEWEL-CAD inspection"));
+                "before continuing.", target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         if (integrity.OpenEdgeCount > 0)

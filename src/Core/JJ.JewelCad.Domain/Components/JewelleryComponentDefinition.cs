@@ -61,7 +61,7 @@ public sealed record ComponentAnchor(
 
     public double AxisLength => Math.Sqrt(AxisX * AxisX + AxisY * AxisY + AxisZ * AxisZ);
 
-    public string Validate()
+    public string? Validate()
     {
         if ((Name is null || string.IsNullOrWhiteSpace(Name))) return "An anchor needs a name.";
         if (!Enum.IsDefined(typeof(ComponentAnchorKind), Kind)) return $"Anchor '{Name}' has an unsupported kind.";

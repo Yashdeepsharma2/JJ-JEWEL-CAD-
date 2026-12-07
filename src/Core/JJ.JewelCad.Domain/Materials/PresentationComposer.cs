@@ -54,8 +54,8 @@ public sealed record PresentationPlan
             scene,
             camera,
             rig,
-            Array.AsReadOnly((missingAppearances ?? Array.Empty<string>()).Where(item => !string.IsNullOrWhiteSpace(item)).Distinct().ToArray()),
-            Array.AsReadOnly((notes ?? Array.Empty<string>()).Where(item => !string.IsNullOrWhiteSpace(item)).Distinct().ToArray()));
+            Array.AsReadOnly((missingAppearances ?? Array.Empty<string>()).Where(item => !(item is null || string.IsNullOrWhiteSpace(item))).Distinct().ToArray()),
+            Array.AsReadOnly((notes ?? Array.Empty<string>()).Where(item => !(item is null || string.IsNullOrWhiteSpace(item))).Distinct().ToArray()));
     }
 }
 
@@ -141,7 +141,7 @@ public static class PresentationComposer
 
                 recorded[pair.Key] = PresentationScene.Encode(atVersion.Id, atVersion.Version);
 
-                if (atVersion.Texture is { } texture && !string.IsNullOrWhiteSpace(texture.Path))
+                if (atVersion.Texture is { } texture && !(texture.Path is null || string.IsNullOrWhiteSpace(texture.Path)))
                     planNotes.Add($"'{atVersion.Name}' uses the texture '{texture.Path}'. If that file has moved, the surface will " +
                                   "render untextured and the picture will not match the one approved.");
             }

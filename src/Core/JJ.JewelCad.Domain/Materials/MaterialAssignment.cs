@@ -64,18 +64,18 @@ public sealed record MaterialAssignment
     }
 
     /// <summary>The object id, component id, or assembly id this assignment applies to.</summary>
-    public string TargetId { get; }
+    public string TargetId { get; private init; }
 
-    public MaterialAssignmentScope Scope { get; }
+    public MaterialAssignmentScope Scope { get; private init; }
 
-    public string AppearanceId { get; }
+    public string AppearanceId { get; private init; }
 
-    public int AppearanceVersion { get; }
+    public int AppearanceVersion { get; private init; }
 
-    public MaterialAssignmentSource Source { get; }
+    public MaterialAssignmentSource Source { get; private init; }
 
     /// <summary>Why this material was chosen, when the user gave a reason. Carried into the drawing's notes.</summary>
-    public string? Note { get; }
+    public string? Note { get; private init; }
 
     public static MaterialAssignment Create(
         string targetId,
@@ -123,9 +123,9 @@ public sealed record ResolvedMaterial
         Assignment = assignment;
     }
 
-    public MaterialAppearance Appearance { get; }
+    public MaterialAppearance Appearance { get; private init; }
 
-    public MaterialAssignment Assignment { get; }
+    public MaterialAssignment Assignment { get; private init; }
 
     /// <summary>Where the material came from.</summary>
     public MaterialAssignmentSource Source => Assignment.Source;
@@ -252,10 +252,10 @@ public sealed class MaterialAssignmentSet
             (MaterialAssignmentScope.Object, objectId, MaterialAssignmentSource.Explicit)
         };
 
-        if (!string.IsNullOrWhiteSpace(componentId))
+        if (!(componentId is null || string.IsNullOrWhiteSpace(componentId)))
             candidates.Add((MaterialAssignmentScope.Component, componentId!, MaterialAssignmentSource.FromComponent));
 
-        if (!string.IsNullOrWhiteSpace(assemblyId))
+        if (!(assemblyId is null || string.IsNullOrWhiteSpace(assemblyId)))
             candidates.Add((MaterialAssignmentScope.Assembly, assemblyId!, MaterialAssignmentSource.FromAssembly));
 
         foreach (var candidate in candidates)
@@ -282,8 +282,8 @@ public sealed class MaterialAssignmentSet
 
         return (null,
             $"No material is assigned to object '{objectId}'" +
-            (string.IsNullOrWhiteSpace(componentId) ? string.Empty : $", its component '{componentId}'") +
-            (string.IsNullOrWhiteSpace(assemblyId) ? string.Empty : $", or the assembly '{assemblyId}'") +
+            ((componentId is null || string.IsNullOrWhiteSpace(componentId)) ? string.Empty : $", its component '{componentId}'") +
+            ((assemblyId is null || string.IsNullOrWhiteSpace(assemblyId)) ? string.Empty : $", or the assembly '{assemblyId}'") +
             ". Nothing will be rendered with a default metal, because guessing the metal would put a price on the wrong one.");
     }
 

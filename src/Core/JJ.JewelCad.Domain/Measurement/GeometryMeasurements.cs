@@ -225,7 +225,7 @@ public static class GeometryMeasurements
         foreach (var point in points)
         {
             var offset = origin.DisplacementTo(point);
-            var distance = Math.Abs(offset.Dot(normal));
+            var distance = Math.Abs((offset.X * normal.X + offset.Y * normal.Y + offset.Z * normal.Z));
             if (distance > planarToleranceMillimeters)
             {
                 return MeasurementResult.Fail(

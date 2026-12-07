@@ -73,7 +73,7 @@ public sealed class MaterialAppearanceCatalogue
     /// </summary>
     public (MaterialAppearance? Appearance, string? Error) Resolve(string appearanceId, int version)
     {
-        if (string.IsNullOrWhiteSpace(appearanceId))
+        if ((appearanceId is null || string.IsNullOrWhiteSpace(appearanceId)))
             return (null, "No appearance id was supplied.");
 
         if (!_byId.TryGetValue(appearanceId, out var versions))
@@ -90,7 +90,7 @@ public sealed class MaterialAppearanceCatalogue
 
     /// <summary>The newest version of an appearance, for "apply the current gold".</summary>
     public MaterialAppearance? LatestVersionOf(string appearanceId) =>
-        string.IsNullOrWhiteSpace(appearanceId) || !_byId.TryGetValue(appearanceId, out var versions)
+        (appearanceId is null || string.IsNullOrWhiteSpace(appearanceId)) || !_byId.TryGetValue(appearanceId, out var versions)
             ? null
             : versions[versions.Keys.Max()];
 
@@ -106,7 +106,7 @@ public sealed class MaterialAppearanceCatalogue
     /// </summary>
     public IReadOnlyList<MaterialAppearance> Search(string? text)
     {
-        if (string.IsNullOrWhiteSpace(text)) return Latest;
+        if ((text is null || string.IsNullOrWhiteSpace(text))) return Latest;
 
         var needle = text.Trim();
         return Array.AsReadOnly(Latest

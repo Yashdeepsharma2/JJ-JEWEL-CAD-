@@ -32,14 +32,14 @@ public sealed class JewelleryDesignComponent : IParametricComponent
             throw new DomainValidationException("Component regeneration state is unsupported.", nameof(regenerationStatus));
         RegenerationStatus = regenerationStatus;
 
-        var values = new Dictionary<string, ParametricParameterValue>(parameterValues ?? throw new ArgumentNullException(nameof(parameterValues)), StringComparer.Ordinal);
-        if (values.Count > 256 || values.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
+        var values = (parameterValues ?? throw new ArgumentNullException(nameof(parameterValues))).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+        if (values.Count > 256 || values.Any(pair => (pair.Key is null || string.IsNullOrWhiteSpace(pair.Key)) || pair.Value is null))
             throw new DomainValidationException("Component parameter state is invalid or excessive.", nameof(parameterValues));
         _parameterValues = new ReadOnlyDictionary<string, ParametricParameterValue>(values);
         _geometryReferences = (geometryReferences ?? Array.Empty<GeometryReference>()).ToArray();
         if (_geometryReferences.Length > 256 || _geometryReferences.Any(reference => reference is null || reference.ComponentId != ComponentId))
             throw new DomainValidationException("Component geometry references are invalid or excessive.", nameof(geometryReferences));
-        ParameterFingerprint = string.IsNullOrWhiteSpace(parameterFingerprint)
+        ParameterFingerprint = (parameterFingerprint is null || string.IsNullOrWhiteSpace(parameterFingerprint))
             ? ComputeFingerprint(values)
             : Guard.Required(parameterFingerprint, nameof(parameterFingerprint), 64);
     }
@@ -56,11 +56,11 @@ public sealed class JewelleryDesignComponent : IParametricComponent
 
     public JewelleryDesignComponent WithStatus(ComponentRegenerationStatus status) =>
         new(DesignId, ComponentId, Category, DisplayName, ParameterVersion, status,
-            new Dictionary<string, ParametricParameterValue>(_parameterValues), _geometryReferences, ParameterFingerprint);
+            _parameterValues.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal), _geometryReferences, ParameterFingerprint);
 
     public JewelleryDesignComponent WithGeometryReferences(IEnumerable<GeometryReference> references, ComponentRegenerationStatus status = ComponentRegenerationStatus.Current) =>
         new(DesignId, ComponentId, Category, DisplayName, ParameterVersion, status,
-            new Dictionary<string, ParametricParameterValue>(_parameterValues), references, ParameterFingerprint);
+            _parameterValues.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal), references, ParameterFingerprint);
 
     public JewelleryDesignComponent WithParameters(IDictionary<string, ParametricParameterValue> parameters, int version) =>
         new(DesignId, ComponentId, Category, DisplayName, version, ComponentRegenerationStatus.Dirty,

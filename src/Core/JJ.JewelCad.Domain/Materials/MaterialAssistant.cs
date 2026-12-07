@@ -239,7 +239,7 @@ public static class MaterialAssistant
     {
         if (catalogue is null) throw new ArgumentNullException(nameof(catalogue));
 
-        if (string.IsNullOrWhiteSpace(description))
+        if ((description is null || string.IsNullOrWhiteSpace(description)))
             return MaterialCombinationSet.Empty("No description was given, so there is nothing to interpret.");
 
         var text = description!.ToLowerInvariant();
@@ -326,7 +326,7 @@ public static class MaterialAssistant
                 alternatives.Add(MaterialCombination.Create(
                     "jj.combination." + StableKey(text) + ".polished",
                     NameFor(second, gems, wantsEnamel) + ", polished",
-                    SummaryFor(second, (SurfaceFinish.Polished, "polished", 0.8d), gems, wantsEnamel),
+                    SummaryFor(second, ("polished", SurfaceFinish.Polished, 0.8d), gems, wantsEnamel),
                     plainComponents));
             }
         }
@@ -471,7 +471,7 @@ public static class MaterialAssistant
 /// </summary>
 public sealed class MaterialCombinationSet
 {
-    private MaterialCombinationSet(IReadOnlyList<MaterialCombination> combinations, string? explanation)
+    internal MaterialCombinationSet(IReadOnlyList<MaterialCombination> combinations, string? explanation)
     {
         Combinations = combinations;
         Explanation = explanation;
@@ -490,7 +490,7 @@ public sealed class MaterialCombinationSet
 
     public static MaterialCombinationSet Empty(string explanation) =>
         new(Array.AsReadOnly(Array.Empty<MaterialCombination>()),
-            string.IsNullOrWhiteSpace(explanation) ? "No recommendations." : explanation);
+            (explanation is null || string.IsNullOrWhiteSpace(explanation)) ? "No recommendations." : explanation);
 
     public static MaterialCombinationSet From(IReadOnlyList<MaterialCombination> combinations) =>
         new(combinations, null);
