@@ -111,3 +111,15 @@ built both updated setup EXEs and verified that each installed WPF application r
 configuration window, followed by configuration-preserving reinstall and uninstall. This does not verify
 the main workspace after configuration, Rhino operations, or the reported user's machine. Updated release
 assets still need publication; the previously downloaded installers do not contain these fixes.
+
+### Automatic installer publication
+
+Every push/merge to `main` now publishes a new development release automatically **only after** both
+Windows installers build and pass the installation/first-run/reinstall/uninstall checks. The tag is generated
+as `v0.1.0-dev.<workflow-run-number>.<attempt>`; no manual `release_tag` is needed. Branch pushes and PR
+checks build artifacts only and cannot publish. Manual tagged releases remain available. Release publication
+is serialized, checks the downloaded SHA-256 sums, and skips superseded main builds. The latest release
+links update only when publication succeeds; merging alone does not prove a release succeeded.
+The GitHub Actions job needs repository `contents: write` permission (declared in the workflow).
+If repository policy blocks it, the run will fail visibly rather than claim delivery. Builds remain unsigned
+and experimental; first-run window checks do not verify the configured main workspace or Rhino operations.

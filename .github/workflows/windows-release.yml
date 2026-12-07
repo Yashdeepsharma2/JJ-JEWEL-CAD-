@@ -126,24 +126,41 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    concurrency:
+      group: windows-installer-release
+      cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@v7
         with:
           name: JJ-JEWEL-Windows-Installers-x64
           path: artifacts
-      - name: Publish explicitly requested development release
+      - name: Publish verified development installers
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           SOURCE_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$EVENT_NAME" == 'push' ]]; then
+            # An older queued build must never replace a newer main release.
+            current_main=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')
+            if [[ "$current_main" != "$SOURCE_SHA" ]]; then
+              echo 'Skipping superseded main build; the current main build will publish.'
+              exit 0
+            fi
+            RELEASE_TAG="v0.1.0-dev.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          fi
+          for asset in JJ-JEWEL-CAD-Setup.exe JJ-JEWEL-OWNER-Setup.exe SHA256SUMS.txt; do
+            test -s "artifacts/$asset" || { echo "Missing release asset: $asset"; exit 1; }
+          done
+          (cd artifacts && tr -d '\r' < SHA256SUMS.txt | sha256sum --check)
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
-          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/first-run configuration window/same-version reinstall/uninstall checks passed; main workspace launch is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests or live WPF/Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
+          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/first-run configuration window/same-version reinstall/uninstall checks passed; main workspace launch is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, main-workspace or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
