@@ -100,7 +100,7 @@ jobs:
             $process = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
-            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, same-version upgrade and uninstall passed. GUI launch and Rhino not tested."
+            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, first-run WPF configuration window, same-version reinstall and uninstall passed. Main workspace and Rhino not tested."
           }
       - name: Compute installer download checksums
         shell: pwsh
@@ -146,4 +146,4 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
-          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/same-version upgrade/uninstall checks passed; GUI launch is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests or live WPF/Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
+          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/first-run configuration window/same-version reinstall/uninstall checks passed; main workspace launch is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests or live WPF/Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."

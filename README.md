@@ -106,5 +106,8 @@ Cancelling closes the application. Backend authorization and existing configurat
 If startup still fails, the dialog names a local diagnostics file under
 `%LOCALAPPDATA%\JJ-JEWEL-CAD\Diagnostics\startup-error.txt` (Owner uses `JJ-JEWEL-OWNER`).
 This file records exception types and stack traces, not exception messages or configuration values.
-These source changes require a new Windows CI build and desktop verification; they do not prove the
-reported user's machine has been fixed.
+Windows CI [run 47778055991](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47778055991)
+built both updated setup EXEs and verified that each installed WPF application reaches its first-run
+configuration window, followed by configuration-preserving reinstall and uninstall. This does not verify
+the main workspace after configuration, Rhino operations, or the reported user's machine. Updated release
+assets still need publication; the previously downloaded installers do not contain these fixes.
