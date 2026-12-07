@@ -338,7 +338,7 @@ public sealed partial class CustomerMainViewModel
             RingLastResult = Status;
             return;
         }
-        if (!TryBuildRingParameters(out var parameters, out var parameterError))
+        if (!TryBuildRingParameters(out var parameters, out var parameterError) || parameters is null)
         {
             Status = parameterError ?? "Ring parameters are invalid.";
             RingLastResult = Status;

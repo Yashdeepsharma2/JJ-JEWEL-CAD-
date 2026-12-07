@@ -124,12 +124,12 @@ public sealed partial class CustomerMainViewModel
         set
         {
             if (!SetProperty(ref _settingCategory, value)) return;
-            OnPropertyChanged(nameof(SettingIsProng));
-            OnPropertyChanged(nameof(SettingIsBezel));
-            OnPropertyChanged(nameof(SettingIsChannel));
-            OnPropertyChanged(nameof(SettingIsPave));
-            OnPropertyChanged(nameof(SettingIsAdvanced));
-            OnPropertyChanged(nameof(SettingIsTension));
+            RaisePropertyChanged(nameof(SettingIsProng));
+            RaisePropertyChanged(nameof(SettingIsBezel));
+            RaisePropertyChanged(nameof(SettingIsChannel));
+            RaisePropertyChanged(nameof(SettingIsPave));
+            RaisePropertyChanged(nameof(SettingIsAdvanced));
+            RaisePropertyChanged(nameof(SettingIsTension));
             RefreshSettingPreview();
         }
     }
@@ -265,7 +265,7 @@ public sealed partial class CustomerMainViewModel
         set
         {
             if (!SetProperty(ref _settingAdvancedStyle, value)) return;
-            OnPropertyChanged(nameof(SettingIsTension));
+            RaisePropertyChanged(nameof(SettingIsTension));
             RefreshSettingPreview();
         }
     }
@@ -484,7 +484,7 @@ public sealed partial class CustomerMainViewModel
             SettingReadout = "Select a gemstone from the catalogue above; the setting is built from its real outline and depth.";
             SettingValidationSummary = stoneError ?? string.Empty;
             SettingApprovalConfirmed = false;
-            OnPropertyChanged(nameof(SettingPreviewParts));
+            RaisePropertyChanged(nameof(SettingPreviewParts));
             RaiseSettingCommandStates();
             return;
         }
@@ -495,7 +495,7 @@ public sealed partial class CustomerMainViewModel
             _settingPreviewDefinition = null;
             SettingReadout = "Correct the highlighted parameter to preview the setting.";
             SettingValidationSummary = configurationError ?? "The setting parameters are invalid.";
-            OnPropertyChanged(nameof(SettingPreviewParts));
+            RaisePropertyChanged(nameof(SettingPreviewParts));
             RaiseSettingCommandStates();
             return;
         }
@@ -512,7 +512,7 @@ public sealed partial class CustomerMainViewModel
         {
             _settingPreview = null;
             SettingValidationSummary = exception.Message;
-            OnPropertyChanged(nameof(SettingPreviewParts));
+            RaisePropertyChanged(nameof(SettingPreviewParts));
             RaiseSettingCommandStates();
             return;
         }
@@ -524,7 +524,7 @@ public sealed partial class CustomerMainViewModel
             ? "The engine rejected these parameters; the last valid geometry is preserved."
             : BuildSettingReadout(outcome.Geometry);
         SettingValidationSummary = BuildSettingValidationSummary(outcome.Geometry, outcome.Issues);
-        OnPropertyChanged(nameof(SettingPreviewParts));
+        RaisePropertyChanged(nameof(SettingPreviewParts));
         RaiseSettingCommandStates();
     }
 

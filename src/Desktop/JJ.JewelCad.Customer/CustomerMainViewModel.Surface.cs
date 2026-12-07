@@ -472,7 +472,7 @@ public sealed partial class CustomerMainViewModel
                     ? new SubdConfiguration(intent.SubdPrimitive ?? SubdPrimitive.Torus, intent.SizeMillimeters)
                     : null,
                 Decoration: intent.Category == AdvancedGeometryCategory.DecorativeSurface
-                    ? new DecorationConfiguration(intent.Decoration, intent.DepthMillimeters, intent.RepeatCount,
+                    ? new SurfaceDecorationBuilder.DecorationConfiguration(intent.Decoration, intent.DepthMillimeters, intent.RepeatCount,
                         intent.Symmetric)
                     : null);
 
