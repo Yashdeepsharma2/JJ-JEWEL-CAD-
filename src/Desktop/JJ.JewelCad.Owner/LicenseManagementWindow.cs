@@ -14,16 +14,17 @@ public sealed class LicenseManagementWindow : Window
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(25) };
     private readonly SupabaseOptions _options;
     private string? _token;
+    private int _pageOffset;
     private bool _busy;
     private DateTimeOffset _sessionExpires;
     private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly StackPanel _login = new();
     private readonly StackPanel _passwordPanel = new();
     private readonly StackPanel _management = new();
-    private readonly PasswordBox _password = new();
-    private readonly PasswordBox _current = new();
-    private readonly PasswordBox _newPassword = new();
-    private readonly PasswordBox _confirm = new();
+    private readonly PasswordBox _password = new() { MaxLength = 72 };
+    private readonly PasswordBox _current = new() { MaxLength = 72 };
+    private readonly PasswordBox _newPassword = new() { MaxLength = 72 };
+    private readonly PasswordBox _confirm = new() { MaxLength = 72 };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 10) };
     private readonly DataGrid _devices = new() { IsReadOnly = true, AutoGenerateColumns = true, Height = 230, SelectionMode = DataGridSelectionMode.Single };
     private readonly DataGrid _keys = new() { IsReadOnly = true, AutoGenerateColumns = true, Height = 130, SelectionMode = DataGridSelectionMode.Single };
@@ -60,12 +61,12 @@ public sealed class LicenseManagementWindow : Window
             _passwordPanel.Visibility = Visibility.Visible;
             var mustChange = result.GetProperty("mustChangePassword").GetBoolean();
             _management.Visibility = mustChange ? Visibility.Collapsed : Visibility.Visible;
-            _status.Text = mustChange ? "Change the initial password before management access. Use at least 12 characters." : "Unlocked for 15 minutes. Every action remains server-authorized.";
+            _status.Text = mustChange ? "Change the initial password before management access. Use 12–72 characters (at most 72 UTF-8 bytes)." : "Unlocked for 15 minutes. Every action remains server-authorized.";
             if (!mustChange) await RefreshAsync();
         });
         Label(_passwordPanel, "Change Owner password (revokes all Owner sessions)");
         Label(_passwordPanel, "Current password"); _passwordPanel.Children.Add(_current);
-        Label(_passwordPanel, "New password — minimum 12 characters"); _passwordPanel.Children.Add(_newPassword);
+        Label(_passwordPanel, "New password — 12–72 characters, at most 72 UTF-8 bytes"); _passwordPanel.Children.Add(_newPassword);
         Label(_passwordPanel, "Confirm new password"); _passwordPanel.Children.Add(_confirm);
         Button(_passwordPanel, "Change password and lock", async () =>
         {
@@ -84,6 +85,8 @@ public sealed class LicenseManagementWindow : Window
         Label(_management, "Registered PCs — select a row before granting/editing/removing/banning. Refresh after each edit.");
         _management.Children.Add(_devices);
         Button(_management, "Refresh PCs, keys and audit", RefreshAsync);
+        Button(_management, "Previous 100 PCs / keys", async () => { _pageOffset = Math.Max(0, _pageOffset - 100); await RefreshAsync(); });
+        Button(_management, "Next 100 PCs / keys", async () => { _pageOffset += 100; await RefreshAsync(); });
         Label(_management, "Plan duration in calendar months"); _management.Children.Add(_months);
         Label(_management, "Required audit reason"); _management.Children.Add(_reason);
         Button(_management, "Activate / replace selected PC plan", () => DeviceActionAsync("owner-grant"));
@@ -125,6 +128,7 @@ public sealed class LicenseManagementWindow : Window
 
     private void Lock()
     {
+        _pageOffset = 0;
         _token = null; _generated.Clear(); _password.Clear(); _current.Clear(); _newPassword.Clear(); _confirm.Clear();
         _login.Visibility = Visibility.Visible;
         _passwordPanel.Visibility = Visibility.Collapsed;
@@ -145,7 +149,7 @@ public sealed class LicenseManagementWindow : Window
 
     private async Task RefreshAsync()
     {
-        var result = await RequestAsync("owner-list", new { });
+        var result = await RequestAsync("owner-list", new { offset = _pageOffset });
         _devices.ItemsSource = result.GetProperty("devices").EnumerateArray().Select(row => new DeviceRow(
             row.GetProperty("device_id").GetString()!, row.GetProperty("user_id").GetString()!,
             row.GetProperty("plan_id").GetString(), row.GetProperty("status").GetString()!,

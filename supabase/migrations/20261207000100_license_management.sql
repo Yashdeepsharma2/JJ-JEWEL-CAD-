@@ -34,6 +34,7 @@ create or replace function public.jj_license_dispatch(p_actor uuid, p_action tex
 returns jsonb language plpgsql security definer set search_path = pg_catalog, public, extensions as $$
 declare
  s public.jj_owner_security%rowtype; d public.jj_license_devices%rowtype; k public.jj_license_keys%rowtype;
+ v_offset integer := greatest(0,least(coalesce((p_body->>'offset')::integer,0),1000000));
  dev text := p_body->>'deviceId'; raw_key text; token text; months integer; reason text; result jsonb;
 begin
  if p_action like 'owner-%' then
@@ -41,7 +42,7 @@ begin
    if not found then return jsonb_build_object('error','owner.not_provisioned'); end if;
    if p_action='owner-login' then
      if s.locked_until > now() then return jsonb_build_object('error','owner.rate_limited'); end if;
-     if length(coalesce(p_body->>'password','')) not between 8 and 256 or
+     if length(coalesce(p_body->>'password','')) not between 8 and 72 or
         extensions.crypt(p_body->>'password',s.password_hash) is distinct from s.password_hash then
        update public.jj_owner_security set failures=failures+1, locked_until=case when failures+1>=5 then now()+interval '15 minutes' else null end where singleton;
        insert into public.jj_license_audit(actor,action) values('unauthenticated','owner-login-denied');
@@ -62,7 +63,7 @@ begin
      return jsonb_build_object('accepted',true);
    end if;
    if p_action='owner-password' then
-     if length(coalesce(p_body->>'newPassword','')) not between 12 and 256 or p_body->>'newPassword'=p_body->>'password' then return jsonb_build_object('error','password.minimum_12'); end if;
+     if length(coalesce(p_body->>'newPassword','')) not between 12 and 72 or octet_length(p_body->>'newPassword')>72 or p_body->>'newPassword'=p_body->>'password' then return jsonb_build_object('error','password.minimum_12'); end if;
      if extensions.crypt(coalesce(p_body->>'password',''),s.password_hash) is distinct from s.password_hash then return jsonb_build_object('error','owner.denied'); end if;
      update public.jj_owner_security set password_hash=extensions.crypt(p_body->>'newPassword',extensions.gen_salt('bf',12)), must_change=false,generation=generation+1 where singleton;
      delete from public.jj_owner_sessions;
@@ -71,8 +72,8 @@ begin
    end if;
    if s.must_change then return jsonb_build_object('error','owner.change_initial_password'); end if;
    if p_action='owner-list' then
-     return jsonb_build_object('devices',coalesce((select jsonb_agg(to_jsonb(x)) from(select * from public.jj_license_devices order by updated_at desc limit 500)x),'[]'::jsonb),
-       'keys',coalesce((select jsonb_agg(to_jsonb(x)) from(select id,months,created_at,redeemed_at,redeemed_device,disabled from public.jj_license_keys order by created_at desc limit 500)x),'[]'::jsonb),
+     return jsonb_build_object('devices',coalesce((select jsonb_agg(to_jsonb(x)) from(select device_id,user_id,entitlement_id,plan_id,expires_at,case when status='Active' and expires_at<=now() then 'Expired' else status end as status,banned,trial_used,revision,updated_at from public.jj_license_devices order by updated_at desc,device_id limit 100 offset v_offset)x),'[]'::jsonb),
+       'keys',coalesce((select jsonb_agg(to_jsonb(x)) from(select id,jj_license_keys.months,created_at,redeemed_at,redeemed_device,disabled from public.jj_license_keys order by created_at desc,id limit 100 offset v_offset)x),'[]'::jsonb),
        'audit',coalesce((select jsonb_agg(to_jsonb(x)) from(select * from public.jj_license_audit order by id desc limit 100)x),'[]'::jsonb));
    end if;
    reason:=trim(coalesce(p_body->>'reason',''));
@@ -144,3 +145,6 @@ end;
 $$;
 revoke all on function public.jj_license_dispatch(uuid,text,jsonb,text) from public,anon,authenticated;
 grant execute on function public.jj_license_dispatch(uuid,text,jsonb,text) to service_role;
+
+create index jj_license_devices_recent on public.jj_license_devices(updated_at desc,device_id);
+create index jj_license_keys_recent on public.jj_license_keys(created_at desc,id);

@@ -57,9 +57,20 @@ jobs:
         shell: pwsh
         run: ./packaging/windows/Build-Installers.ps1
       - name: Verify silent install, configuration-preserving upgrade and uninstall
+        timeout-minutes: 8
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          function Invoke-InstallerProcess([string]$File, [string[]]$Arguments, [string]$Stage) {
+            Write-Host "::notice title=Installer lifecycle::$Stage"
+            $child = Start-Process $File -ArgumentList $Arguments -PassThru
+            if (!$child.WaitForExit(120000)) {
+              $child.Kill($true)
+              throw "Installer lifecycle timed out: $Stage"
+            }
+            if ($child.ExitCode -ne 0) { throw "Installer failed: $Stage ($($child.ExitCode))" }
+            return $child
+          }
           foreach ($app in @(
             @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Login and plan' },
             @{ Key='Owner'; Exe='JJ-JEWEL-OWNER'; Title='JJ-JEWEL-OWNER' }
@@ -68,7 +79,7 @@ jobs:
             $dir = Join-Path $env:RUNNER_TEMP "JJ-Installer-$($app.Key)"
             $log = Join-Path $env:GITHUB_WORKSPACE "out/install-$($app.Key).log"
             $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$dir`"", "/LOG=`"$log`"")
-            $process = Start-Process $setup -ArgumentList $arguments -Wait -PassThru
+            $process = Invoke-InstallerProcess -File $setup -Arguments $arguments -Stage "$($app.Key) install/reinstall"
             if ($process.ExitCode -ne 0) { throw "Installation failed: $($app.Key) ($($process.ExitCode))" }
             foreach ($name in @("$($app.Exe).exe", 'appsettings.json', 'deployment-defaults.json', 'LICENSE', 'LICENSES-AND-THIRD-PARTY-NOTICES.md', 'unins000.exe')) {
               if (!(Test-Path (Join-Path $dir $name))) { throw "Installed file missing: $name" }
@@ -81,6 +92,7 @@ jobs:
             $legacy.Supabase.ProjectUrl = $null
             $legacy.Supabase.PublicKey = $null
             $legacy | ConvertTo-Json -Depth 20 | Set-Content "$dir/appsettings.json"
+            Write-Host "::notice title=Installer lifecycle::$($app.Key) launch locked shell"
             $gui = Start-Process "$dir/$($app.Exe).exe" -PassThru
             try {
               $ready = $false
@@ -103,15 +115,15 @@ jobs:
               Write-Output "::notice title=Workspace startup check::$failure"
               throw
             } finally {
-              if (!$gui.HasExited) { Stop-Process -Id $gui.Id -Force }
+              if (!$gui.HasExited) { $gui.Kill($true); $gui.WaitForExit(10000) | Out-Null }
             }
             # A valid JSON whitespace change stands in for deployment edits; upgrades must preserve it.
             Add-Content "$dir/appsettings.json" "`n "
             $configHash = (Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash
-            $process = Start-Process $setup -ArgumentList $arguments -Wait -PassThru
+            $process = Invoke-InstallerProcess -File $setup -Arguments $arguments -Stage "$($app.Key) install/reinstall"
             if ($process.ExitCode -ne 0) { throw 'Upgrade install failed' }
             if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Upgrade overwrote user configuration' }
-            $process = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+            $process = Invoke-InstallerProcess -File "$dir/unins000.exe" -Arguments @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Stage "$($app.Key) uninstall"
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
             Write-Output "::notice title=Verified $($app.Key) setup::Silent install, customer locked login/plan shell and owner window startup, same-version reinstall and uninstall passed. Workspace interactions, backend authorization and Rhino not tested."
