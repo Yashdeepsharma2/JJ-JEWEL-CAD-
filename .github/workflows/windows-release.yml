@@ -61,7 +61,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           foreach ($app in @(
-            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Customer Workspace' },
+            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Login and plan' },
             @{ Key='Owner'; Exe='JJ-JEWEL-OWNER'; Title='JJ-JEWEL-OWNER' }
           )) {
             $setup = (Resolve-Path "artifacts/$($app.Exe)-Setup.exe").Path
@@ -114,7 +114,7 @@ jobs:
             $process = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
-            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, workspace window startup (no deployment-key prompt), same-version reinstall and uninstall passed. Workspace interactions, backend authorization and Rhino not tested."
+            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, customer locked login/plan shell and owner window startup, same-version reinstall and uninstall passed. Workspace interactions, backend authorization and Rhino not tested."
           }
       - name: Compute installer download checksums
         shell: pwsh
@@ -177,4 +177,4 @@ jobs:
           done
           (cd artifacts && tr -d '\r' < SHA256SUMS.txt | sha256sum --check)
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
-          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/workspace window startup/same-version reinstall/uninstall checks passed; workspace window launch passed; workspace interactions are not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, workspace interaction or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
+          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/login/plan shell startup/same-version reinstall/uninstall checks passed; customer locked login/plan shell and owner window launch passed; licensed CAD access is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, workspace interaction or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."

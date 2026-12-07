@@ -12,6 +12,8 @@ namespace JJ.JewelCad.Customer;
 public partial class App : System.Windows.Application
 {
     private IHost? _host;
+    private bool _openingWorkspace;
+    private System.Windows.Threading.DispatcherTimer? _licenseTimer;
     private string _themePreference = "System";
 
     public void ApplyTheme(string preference)
@@ -69,11 +71,11 @@ public partial class App : System.Windows.Application
             builder.Services.AddSingleton<MainWindow>();
             _host = builder.Build();
             await _host.StartAsync();
-            var window = _host.Services.GetRequiredService<MainWindow>();
-            await window.RestoreWindowPlacementAsync(CancellationToken.None);
-            MainWindow = window;
+            var gate = ActivatorUtilities.CreateInstance<LicenseAccessWindow>(_host.Services);
+            gate.AccessVerified += async (_, _) => await OpenVerifiedWorkspaceAsync(gate);
+            MainWindow = gate;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
-            window.Show();
+            gate.Show();
         }
         catch (Exception exception)
         {
@@ -82,8 +84,58 @@ public partial class App : System.Windows.Application
         }
     }
 
+    private async Task OpenVerifiedWorkspaceAsync(LicenseAccessWindow gate)
+    {
+        if (_openingWorkspace || _host is null) return;
+        _openingWorkspace = true;
+        try
+        {
+            var window = _host.Services.GetRequiredService<MainWindow>();
+            await window.RestoreWindowPlacementAsync(CancellationToken.None);
+            MainWindow = window;
+            window.IsEnabled = true;
+            window.Show();
+            gate.Hide();
+            // Fail closed on expiry, revocation, sign-out or loss of online verification.
+            _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+            var checking = false;
+            _licenseTimer.Tick += async (_, _) =>
+            {
+                if (checking || _host is null) return;
+                checking = true;
+                var valid = false;
+                try
+                {
+                    var identity = await _host.Services.GetRequiredService<IUserIdentityService>().GetCurrentAsync(CancellationToken.None);
+                    var device = await _host.Services.GetRequiredService<IDeviceIdentityService>().GetCurrentDeviceAsync(CancellationToken.None);
+                    if (identity is not null)
+                    {
+                        var plan = await _host.Services.GetRequiredService<ILicenseService>().GetCurrentEntitlementAsync(identity.Subject, device.DeviceId, CancellationToken.None);
+                        valid = plan is not null && plan.IsUsable(DateTimeOffset.UtcNow, device.DeviceId);
+                    }
+                }
+                catch { valid = false; }
+                finally { checking = false; }
+                if (valid) return;
+                window.IsEnabled = false;
+                window.Hide();
+                _licenseTimer?.Stop();
+                MainWindow = gate;
+                gate.Show();
+                _openingWorkspace = false;
+            };
+            _licenseTimer.Start();
+        }
+        catch (Exception exception)
+        {
+            _openingWorkspace = false;
+            MessageBox.Show(JJ.JewelCad.Presentation.StartupConfiguration.DescribeFailure("JJ-JEWEL-CAD", exception), "Workspace error");
+        }
+    }
+
     protected override async void OnExit(ExitEventArgs e)
     {
+        _licenseTimer?.Stop();
         SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
         if (_host is not null)
         {

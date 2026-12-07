@@ -19,9 +19,4 @@ public static class LicensingServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddJewelCadOwnerLicensing(this IServiceCollection services)
-    {
-        services.TryAddSingleton<IOwnerLicensingService, OwnerLicensingService>();
-        return services;
-    }
 }

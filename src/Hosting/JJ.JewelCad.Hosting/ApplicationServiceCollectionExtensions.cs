@@ -26,7 +26,6 @@ public static class ApplicationServiceCollectionExtensions
         services.AddJewelCadWindowsSecurity("JJ-JEWEL-OWNER");
         services.AddJewelCadSupabase();
         services.AddJewelCadLicensing(configuration, environmentName);
-        services.AddJewelCadOwnerLicensing();
         return services;
     }
 }

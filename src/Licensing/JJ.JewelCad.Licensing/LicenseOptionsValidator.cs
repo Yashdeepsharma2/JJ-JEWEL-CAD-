@@ -5,17 +5,16 @@ namespace JJ.JewelCad.Licensing;
 
 public sealed class LicenseOptionsValidator : IValidateOptions<LicenseOptions>
 {
-    private readonly string _environmentName;
-    public LicenseOptionsValidator(string environmentName) => _environmentName = environmentName;
+    public LicenseOptionsValidator(string environmentName) { _ = environmentName; }
 
     public ValidateOptionsResult Validate(string? name, LicenseOptions options)
     {
         var key = options.EntitlementVerificationPublicKeySpki;
         if (string.IsNullOrWhiteSpace(key))
         {
-            return string.Equals(_environmentName, "Development", StringComparison.OrdinalIgnoreCase) || string.Equals(_environmentName, "Test", StringComparison.OrdinalIgnoreCase)
-                ? ValidateOptionsResult.Success
-                : ValidateOptionsResult.Fail("Licensing:EntitlementVerificationPublicKeySpki is required outside Development/Test.");
+            // Missing deployment key means licensing unavailable, not a licensed customer.
+            // The login/plan shell may open; the verifier rejects every entitlement without a key.
+            return ValidateOptionsResult.Success;
         }
 
         try

@@ -9,17 +9,17 @@ namespace JJ.JewelCad.Licensing;
 public sealed class EcdsaEntitlementVerifier : ISignedEntitlementVerifier
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { PropertyNameCaseInsensitive = true, MaxDepth = 16 };
-    private readonly byte[] _publicKey;
+    private readonly byte[]? _publicKey;
 
     public EcdsaEntitlementVerifier(IOptions<LicenseOptions> options)
     {
         var encoded = options.Value.EntitlementVerificationPublicKeySpki;
-        if (string.IsNullOrWhiteSpace(encoded)) throw new InvalidOperationException("Licensing verification public key is not configured.");
-        _publicKey = Convert.FromBase64String(encoded);
+        _publicKey = string.IsNullOrWhiteSpace(encoded) ? null : Convert.FromBase64String(encoded);
     }
 
     public LicenseEntitlement VerifyAndParse(string signedPayloadBase64, string signatureBase64)
     {
+        if (_publicKey is null) throw new CryptographicException("Licensing is not configured; access remains locked.");
         var payload = Convert.FromBase64String(signedPayloadBase64);
         var signature = Convert.FromBase64String(signatureBase64);
         try
