@@ -40,6 +40,16 @@ public sealed class MachineLicenseClient : IDisposable
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
         var root = document.RootElement;
         if (root.TryGetProperty("error", out var error)) throw new InvalidOperationException(error.GetString() ?? "machine.rejected");
+        if (root.TryGetProperty("machineId", out var canonical) && canonical.GetString() is { } canonicalId && canonicalId != binding.DeviceId)
+        {
+            if (canonicalId.Length != 64 || !canonicalId.All(c => char.IsAsciiHexDigitUpper(c) || char.IsAsciiDigit(c)))
+                throw new CryptographicException("Invalid canonical machine binding.");
+            binding = new Binding(canonicalId, binding.Secret);
+            var encoded = JsonSerializer.SerializeToUtf8Bytes(binding);
+            try { await _secrets.SaveAsync(BindingKey, encoded, cancellationToken).ConfigureAwait(false); }
+            finally { CryptographicOperations.ZeroMemory(encoded); }
+            MachineId = canonicalId;
+        }
         if (!root.TryGetProperty("signedPayload", out var payload) || payload.ValueKind == JsonValueKind.Null) return null;
         var plan = _verifier.VerifyAndParse(payload.GetString()!, root.GetProperty("signature").GetString()!);
         if (!string.Equals(plan.DeviceId, binding.DeviceId, StringComparison.Ordinal) || !plan.IsUsable(DateTimeOffset.UtcNow, binding.DeviceId))

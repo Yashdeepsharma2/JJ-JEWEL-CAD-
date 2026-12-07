@@ -26,8 +26,8 @@ public sealed class WindowsMachineIdentityService : IMachineIdentityService
     {
         try
         {
-            using var searcher = new ManagementObjectSearcher("root\\cimv2", $"SELECT {property} FROM {table}",
-                new EnumerationOptions { Timeout = TimeSpan.FromSeconds(3), ReturnImmediately = false });
+            using var searcher = new ManagementObjectSearcher(new ManagementScope("root\\cimv2"), new ObjectQuery($"SELECT {property} FROM {table}"),
+                new System.Management.EnumerationOptions { Timeout = TimeSpan.FromSeconds(3), ReturnImmediately = false });
             using var results = searcher.Get();
             foreach (ManagementObject item in results)
             {

@@ -162,7 +162,25 @@ public sealed class LicenseManagementWindow : Window
             row.TryGetProperty("hardware_hashes", out var hashes) ? hashes.ToString() : "Legacy binding")).ToArray();
         _keys.ItemsSource = result.GetProperty("keys").EnumerateArray().Select(row => new KeyRow(
             row.GetProperty("id").GetString()!, row.GetProperty("months").GetInt32(), row.GetProperty("disabled").GetBoolean(), row.GetProperty("redeemed_at").ValueKind == JsonValueKind.Null ? "Unused" : JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(row.GetProperty("redeemed_at").GetDateTimeOffset()))).ToArray();
-        _audit.Text = JsonSerializer.Serialize(result.GetProperty("audit"), new JsonSerializerOptions { WriteIndented = true });
+        var audit = System.Text.Json.Nodes.JsonNode.Parse(result.GetProperty("audit").GetRawText());
+        FormatDatesIst(audit);
+        _audit.Text = audit?.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) ?? "[]";
+    }
+
+    private static void FormatDatesIst(System.Text.Json.Nodes.JsonNode? node)
+    {
+        if (node is System.Text.Json.Nodes.JsonObject obj)
+        {
+            foreach (var item in obj.ToArray())
+            {
+                if (item.Key.EndsWith("_at", StringComparison.Ordinal) && item.Value is System.Text.Json.Nodes.JsonValue value &&
+                    value.TryGetValue<string>(out var text) && DateTimeOffset.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date))
+                    obj[item.Key] = JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(date);
+                else FormatDatesIst(item.Value);
+            }
+        }
+        else if (node is System.Text.Json.Nodes.JsonArray array)
+            foreach (var child in array) FormatDatesIst(child);
     }
 
     private async Task<JsonElement> RequestAsync(string action, object body)

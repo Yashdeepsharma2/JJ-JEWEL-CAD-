@@ -28,7 +28,17 @@ begin
  if (select count(*) from jsonb_object_keys(ids)) not between 2 and 3 or exists(select 1 from jsonb_each(ids) e where e.key not in('windows','system','board') or jsonb_typeof(e.value)<>'string' or (ids->>e.key)!~'^[A-F0-9]{64}$') then return jsonb_build_object('error','hardware.identifiers_required'); end if;
  perform pg_advisory_xact_lock(hashtextextended(dev,3));
  select * into c from public.jj_machine_credentials where device_id=dev for update;
- if not found then
+ if c.device_id is null then
+   select count(*) into matched from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where x.enrollment_ids->>e.key=e.value)>=2;
+   if matched>1 then return jsonb_build_object('error','hardware.ambiguous_owner_recovery_required'); end if;
+   if matched=1 then
+     select * into c from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where x.enrollment_ids->>e.key=e.value)>=2 for update;
+     if c.secret_hash is not null then return jsonb_build_object('error','hardware.already_registered'); end if;
+     dev:=c.device_id;
+     p_body:=jsonb_set(p_body,'{deviceId}',to_jsonb(dev));
+   end if;
+ end if;
+ if c.device_id is null then
    if exists(select 1 from public.jj_license_devices where device_id=dev) then return jsonb_build_object('error','device.owner_recovery_required'); end if;
    if exists(select 1 from public.jj_machine_credentials x where (select count(*) from jsonb_each_text(ids) e where x.enrollment_ids->>e.key=e.value)>=2) then return jsonb_build_object('error','hardware.already_registered'); end if;
    principal:=gen_random_uuid();
@@ -39,17 +49,19 @@ begin
    if matched<2 then
      if c.rebind_until>now() and c.secret_hash=encode(extensions.digest(secret,'sha256'),'hex') then
        update public.jj_machine_credentials set enrollment_ids=ids,activation_ids=case when activation_ids is null then null else ids end,rebind_until=null where device_id=dev;
+       update public.jj_license_devices set revision=revision+1,updated_at=now() where device_id=dev;
        insert into public.jj_license_audit(actor,action,device_id) values(c.principal_id::text,'hardware-rebound-with-device-proof',dev);
      else return jsonb_build_object('error','hardware.mismatch_owner_recovery_required'); end if;
    end if;
    if c.secret_hash is null then
      -- Only an explicitly audited Owner recovery can clear this hash.
      update public.jj_machine_credentials set secret_hash=encode(extensions.digest(secret,'sha256'),'hex') where device_id=dev;
+     insert into public.jj_license_audit(actor,action,device_id) values(c.principal_id::text,'device-proof-recovered',dev);
    elsif c.secret_hash<>encode(extensions.digest(secret,'sha256'),'hex') then return jsonb_build_object('error','device.proof_invalid_owner_recovery_required'); end if;
  end if;
  result:=public.jj_license_dispatch(c.principal_id,p_action,p_body);
  if result ? 'claims' and c.activation_ids is null then update public.jj_machine_credentials set activation_ids=ids where device_id=dev; end if;
- return result;
+ return result || jsonb_build_object('machineId',dev);
 end $$;
 revoke all on function public.jj_machine_license_dispatch(text,jsonb) from public,anon,authenticated;
 grant execute on function public.jj_machine_license_dispatch(text,jsonb) to service_role;
