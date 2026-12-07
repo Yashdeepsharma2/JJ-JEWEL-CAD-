@@ -159,7 +159,46 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         _attachments.CollectionChanged += (_, _) => OnAttachmentsChanged();
         _conversationMessages.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(HasConversationMessages));
         ToolCategories = BuildToolCategories();
+        foreach (var command in LicensedCommands)
+            command.AccessGuard = () => _machineLicensing.HasVerifiedPlan;
     }
+
+    private IEnumerable<AsyncRelayCommand> LicensedCommands => new[]
+    {
+        BackupLibraryCommand,
+        CreateGemstoneCommand,
+        CreatePlanCommand,
+        CreateRingBandCommand,
+        CreateRingDesignCommand,
+        DeleteComponentCommand,
+        DuplicateComponentCommand,
+        ExecuteApprovedCommand,
+        ExportLibraryCommand,
+        GenerateOrnamentCommand,
+        GenerateSettingCommand,
+        GenerateSurfaceCommand,
+        GenerateWristwearCommand,
+        ImportLibraryCommand,
+        InsertAssemblyCommand,
+        InsertComponentCommand,
+        InspectComponentsCommand,
+        InspectGemstoneCommand,
+        InspectRingBandCommand,
+        InspectRingDesignCommand,
+        InspectSurfaceCommand,
+        OpenValidationWorkspaceCommand,
+        PreviewComponentCommand,
+        RecommendComponentsCommand,
+        RefreshComponentLibraryCommand,
+        RegenerateComponentCommand,
+        RegenerateGemstoneCommand,
+        RegenerateRingBandCommand,
+        RegenerateRingDesignCommand,
+        RegenerateSurfaceCommand,
+        RenameComponentCommand,
+        SaveComponentCommand,
+        ValidateDocumentCommand
+    };
 
     private IEnumerable<AsyncRelayCommand> AsyncCommands => new[]
     {
@@ -204,6 +243,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             if (!SetProperty(ref _isMachineLicensed, value)) return;
             CreatePlanCommand.RaiseCanExecuteChanged();
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
+            foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
         }
     }
     public bool IsRhinoConnected
@@ -500,10 +540,17 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         RaisePropertyChanged(nameof(HasRunningOperation));
     }
 
+    public void UpdateLicenseState()
+    {
+        var wasLicensed = IsMachineLicensed;
+        IsMachineLicensed = _machineLicensing.HasVerifiedPlan;
+        UserStatus = IsMachineLicensed ? "Active machine plan" : "Activate / Plan — no verified plan";
+        if (wasLicensed && !IsMachineLicensed) CancelPendingOperations();
+    }
+
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
-        IsMachineLicensed = _machineLicensing.HasVerifiedPlan;
-        UserStatus = IsMachineLicensed ? "Licensed PC: " + _machineLicensing.MachineId : "PC plan not verified";
+        UpdateLicenseState();
         UpdateRhinoStatus(await _rhino.GetSessionAsync(cancellationToken).ConfigureAwait(true));
         Status = "Status refreshed";
     }
@@ -591,6 +638,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
                 isUser: false);
             Status = "Typed plan ready for review. Nothing has been sent to Rhino.";
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
+            foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -982,6 +1030,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             if (!SetProperty(ref _currentPlan, value)) return;
             RaisePropertyChanged(nameof(HasCurrentPlan));
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
+            foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
         }
     }
 }

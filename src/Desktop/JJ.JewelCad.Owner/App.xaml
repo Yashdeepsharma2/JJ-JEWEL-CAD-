@@ -3,9 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
-        <SolidColorBrush x:Key="AccentBrush" Color="#FFB9824A" />
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#FF17191E" />
-        <SolidColorBrush x:Key="PanelBrush" Color="#FF22252B" />
-        <SolidColorBrush x:Key="TextBrush" Color="#FFF3F0EA" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Console.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

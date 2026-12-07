@@ -24,7 +24,8 @@ public sealed class AsyncRelayCommand : ICommand
     public event EventHandler<AsyncCommandFailedEventArgs>? ExecutionFailed;
     public bool IsRunning => Volatile.Read(ref _running) is not null;
     public bool CanCancel => IsRunning;
-    public bool CanExecute(object? parameter) => !IsRunning && (_canExecute?.Invoke() ?? true);
+    public Func<bool>? AccessGuard { get; set; }
+    public bool CanExecute(object? parameter) => !IsRunning && (AccessGuard?.Invoke() ?? true) && (_canExecute?.Invoke() ?? true);
 
     /// <summary>
     /// Runs the command and returns a task that completes when it finishes.

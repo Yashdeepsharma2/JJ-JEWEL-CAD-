@@ -38,6 +38,10 @@ public sealed class LicenseManagementWindow : Window
     {
         _options = options.Value;
         Title = "JJ-JEWEL-OWNER";
+        SetResourceReference(BackgroundProperty, "SurfaceBrush");
+        SetResourceReference(ForegroundProperty, "TextBrush");
+        FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
+        FontSize = 14;
         Width = 1100;
         Height = 850;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -58,11 +62,10 @@ public sealed class LicenseManagementWindow : Window
             _token = result.GetProperty("token").GetString();
             _sessionExpires = result.GetProperty("expiresAt").GetDateTimeOffset();
             _login.Visibility = Visibility.Collapsed;
-            _passwordPanel.Visibility = Visibility.Visible;
-            var mustChange = result.GetProperty("mustChangePassword").GetBoolean();
-            _management.Visibility = mustChange ? Visibility.Collapsed : Visibility.Visible;
-            _status.Text = mustChange ? "Change the initial password before management access. Use 12–72 characters (at most 72 UTF-8 bytes)." : "Unlocked for 15 minutes. Every action remains server-authorized.";
-            if (!mustChange) await RefreshAsync();
+            _passwordPanel.Visibility = Visibility.Collapsed;
+            _management.Visibility = Visibility.Visible;
+            _status.Text = "Welcome back · Owner dashboard · session valid for 15 minutes";
+            await RefreshAsync();
         });
         Label(_passwordPanel, "Change Owner password (revokes all Owner sessions)");
         Label(_passwordPanel, "Current password"); _passwordPanel.Children.Add(_current);
@@ -78,6 +81,16 @@ public sealed class LicenseManagementWindow : Window
             _status.Text = "Password changed. All Owner sessions revoked; sign in again.";
         });
         Button(_passwordPanel, "Lock / sign out", async () =>
+        {
+            try { await RequestAsync("owner-logout", new { }); }
+            finally { Lock(); }
+        });
+        Button(_management, "Settings · Change password", () =>
+        {
+            _passwordPanel.Visibility = _passwordPanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+            return Task.CompletedTask;
+        });
+        Button(_management, "Lock / sign out", async () =>
         {
             try { await RequestAsync("owner-logout", new { }); }
             finally { Lock(); }
@@ -209,7 +222,16 @@ public sealed class LicenseManagementWindow : Window
             if (_busy) return;
             _busy = true; button.IsEnabled = false;
             try { await action(); }
-            catch (InvalidOperationException exception) { _status.Text = "Not accepted: " + exception.Message; }
+            catch (InvalidOperationException exception)
+            {
+                _status.Text = exception.Message switch
+                {
+                    "owner.denied" => "Password not accepted. Use your current Owner password; changing it is optional in Settings.",
+                    "owner.rate_limited" => "Too many failed attempts. Wait 15 minutes before trying again.",
+                    "owner.session_required" => "Your session expired. Unlock the console again.",
+                    _ => "Not accepted: " + exception.Message
+                };
+            }
             catch { _status.Text = "Request failed. No success is assumed; refresh server state before retrying."; }
             finally { _busy = false; button.IsEnabled = true; }
         };
