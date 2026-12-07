@@ -33,11 +33,10 @@ public partial class App : System.Windows.Application
                 EnvironmentName = environment
             });
             builder.Services.AddJewelCadOwnerApplication(builder.Configuration, builder.Environment.EnvironmentName);
-            builder.Services.AddSingleton<OwnerMainViewModel>();
-            builder.Services.AddSingleton<MainWindow>();
+            builder.Services.AddSingleton<LicenseManagementWindow>();
             _host = builder.Build();
             await _host.StartAsync();
-            var window = _host.Services.GetRequiredService<MainWindow>();
+            var window = _host.Services.GetRequiredService<LicenseManagementWindow>();
             MainWindow = window;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             window.Show();

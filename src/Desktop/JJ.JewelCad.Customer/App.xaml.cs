@@ -12,6 +12,8 @@ namespace JJ.JewelCad.Customer;
 public partial class App : System.Windows.Application
 {
     private IHost? _host;
+    private bool _openingWorkspace;
+    private System.Windows.Threading.DispatcherTimer? _licenseTimer;
     private string _themePreference = "System";
 
     public void ApplyTheme(string preference)
@@ -65,15 +67,16 @@ public partial class App : System.Windows.Application
             builder.Services.AddSingleton<ITextAttachmentPicker, WpfTextAttachmentPicker>();
             builder.Services.AddSingleton<IComponentLibraryFilePicker, WpfComponentLibraryFilePicker>();
             builder.Services.AddSingleton<IWindowPlacementStore, JsonWindowPlacementStore>();
+            builder.Services.AddSingleton<JJ.JewelCad.Licensing.MachineLicenseClient>();
             builder.Services.AddSingleton<CustomerMainViewModel>();
             builder.Services.AddSingleton<MainWindow>();
             _host = builder.Build();
             await _host.StartAsync();
-            var window = _host.Services.GetRequiredService<MainWindow>();
-            await window.RestoreWindowPlacementAsync(CancellationToken.None);
-            MainWindow = window;
+            var gate = ActivatorUtilities.CreateInstance<LicenseAccessWindow>(_host.Services);
+            gate.AccessVerified += async (_, _) => await OpenVerifiedWorkspaceAsync(gate);
+            MainWindow = gate;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
-            window.Show();
+            gate.Show();
         }
         catch (Exception exception)
         {
@@ -82,8 +85,69 @@ public partial class App : System.Windows.Application
         }
     }
 
+    private async Task OpenVerifiedWorkspaceAsync(LicenseAccessWindow gate)
+    {
+        if (_openingWorkspace || _host is null) return;
+        _openingWorkspace = true;
+        try
+        {
+            var window = _host.Services.GetRequiredService<MainWindow>();
+            await window.RestoreWindowPlacementAsync(CancellationToken.None);
+            MainWindow = window;
+            window.IsEnabled = true;
+            window.Show();
+            gate.Hide();
+            // Fail closed on expiry, revocation, sign-out or loss of online verification.
+            _licenseTimer?.Stop();
+            _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            var checking = false;
+            var locked = false;
+            var validUntil = gate.VerifiedUntil;
+            var nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
+            void LockWorkspace()
+            {
+                if (locked) return;
+                locked = true;
+                window.IsEnabled = false;
+                _host?.Services.GetRequiredService<CustomerMainViewModel>().CancelPendingOperations();
+                window.Hide();
+                _licenseTimer?.Stop();
+                MainWindow = gate;
+                gate.Show();
+                _openingWorkspace = false;
+            }
+            _licenseTimer.Tick += async (_, _) =>
+            {
+                if (locked) return;
+                if (DateTimeOffset.UtcNow >= validUntil) { LockWorkspace(); return; }
+                if (checking || _host is null || DateTimeOffset.UtcNow < nextRefresh) return;
+                nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
+                checking = true;
+                var valid = false;
+                try
+                {
+                    var machine = _host.Services.GetRequiredService<JJ.JewelCad.Licensing.MachineLicenseClient>();
+                    var plan = await machine.RequestAsync("license-status", null, CancellationToken.None);
+                    valid = plan is not null && machine.HasVerifiedPlan;
+                    if (valid && !locked && plan is not null)
+                        validUntil = plan.VerificationExpiresAt is { } lease && lease < plan.ExpiresAt ? lease : plan.ExpiresAt;
+                }
+                catch { valid = false; }
+                finally { checking = false; }
+                if (!valid) LockWorkspace();
+            };
+            _licenseTimer.Start();
+        }
+        catch (Exception exception)
+        {
+            _openingWorkspace = false;
+            MessageBox.Show(JJ.JewelCad.Presentation.StartupConfiguration.DescribeFailure("JJ-JEWEL-CAD", exception), "Workspace error");
+        }
+    }
+
     protected override async void OnExit(ExitEventArgs e)
     {
+        _licenseTimer?.Stop();
         SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
         if (_host is not null)
         {

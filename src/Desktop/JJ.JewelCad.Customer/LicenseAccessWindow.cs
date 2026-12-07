@@ -1,0 +1,124 @@
+using System.Windows;
+using System.Windows.Controls;
+using JJ.JewelCad.Licensing;
+
+namespace JJ.JewelCad.Customer;
+
+/// <summary>Accountless automatic-PC plan shell. No CAD workspace is constructed before verified access.</summary>
+public sealed class LicenseAccessWindow : Window
+{
+    private readonly MachineLicenseClient _machine;
+    private readonly PasswordBox _activation = new();
+    private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };
+    private readonly TextBlock _device = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly StackPanel _actions = new();
+    private bool _busy;
+    private bool _closed;
+
+    public LicenseAccessWindow(MachineLicenseClient machine, JJ.JewelCad.Application.Abstractions.IMachineIdentityService hardware)
+    {
+        _machine = machine;
+        Title = "JJ-JEWEL-CAD — Machine plan";
+        Width = 580;
+        SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        var panel = new StackPanel { Margin = new Thickness(24) };
+        Content = panel;
+        panel.Children.Add(new TextBlock { Text = "JJ-JEWEL-CAD · Customer", FontSize = 24 });
+        panel.Children.Add(_device);
+        panel.Children.Add(_status);
+        panel.Children.Add(_actions);
+        AddAction("Refresh machine plan / open licensed workspace", CheckAsync);
+        AddAction("Start first-time 1-day trial on this PC", async () =>
+        {
+            await _machine.RequestAsync("license-trial", null, CancellationToken.None);
+            await CheckAsync();
+        });
+        _actions.Children.Add(new TextBlock { Text = "Single-use activation key", Margin = new Thickness(0, 10, 0, 0) });
+        _actions.Children.Add(_activation);
+        AddAction("Activate key", async () =>
+        {
+            var key = _activation.Password.Trim();
+            _activation.Clear();
+            await _machine.RequestAsync("license-activate", key, CancellationToken.None);
+            await CheckAsync();
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = "Support: yashdeep.sharma2@gmail.com\nPhone / WhatsApp: +919509695161\nPlans: first-time 1-day trial; 1, 3, 6 or 12 calendar months.\nPlan provisioning is server-controlled; no plan is granted by this screen.",
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0)
+        });
+        Loaded += async (_, _) => await RunAsync(async () =>
+        {
+            if (Environment.GetCommandLineArgs().Contains("--startup-smoke", StringComparer.Ordinal))
+            {
+                // Read real host identity but never enroll an ephemeral CI machine or grant a plan.
+                var snapshot = await hardware.ReadAsync(CancellationToken.None);
+                _device.Text = "Automatic PC ID: " + snapshot.MachineId;
+                if (snapshot.Fingerprints.Count < 2) throw new InvalidOperationException("hardware.insufficient_identifiers");
+                Title += " · identity-ready";
+                _status.Text = "Startup smoke check: IDs collected, no enrollment or plan granted.";
+                return;
+            }
+            await CheckAsync();
+        });
+        Closed += (_, _) => _closed = true;
+    }
+
+    public DateTimeOffset VerifiedUntil { get; private set; }
+    public event EventHandler? AccessVerified;
+
+    private async Task CheckAsync()
+    {
+        var plan = await _machine.RequestAsync("license-status", null, CancellationToken.None);
+        _device.Text = "Automatic PC ID: " + _machine.MachineId;
+        if (plan is null || !plan.IsUsable(DateTimeOffset.UtcNow, _machine.MachineId!))
+        {
+            _status.Text = "No verified active plan for this PC. CAD locked.";
+            return;
+        }
+        VerifiedUntil = plan.VerificationExpiresAt is { } lease && lease < plan.ExpiresAt ? lease : plan.ExpiresAt;
+        _status.Text = $"Plan: {plan.PlanId} · expires {MachineLicenseClient.FormatIst(plan.ExpiresAt)}";
+        if (!_closed) AccessVerified?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void AddAction(string label, Func<Task> action)
+    {
+        var button = new Button { Content = label, Margin = new Thickness(0, 10, 0, 0), Padding = new Thickness(8) };
+        button.Click += async (_, _) => await RunAsync(action);
+        _actions.Children.Add(button);
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (_busy || _closed) return;
+        _busy = true;
+        _actions.IsEnabled = false;
+        try { await action(); }
+        catch (InvalidOperationException exception)
+        {
+            _status.Text = exception.Message switch
+            {
+                "trial.already_used" => "This PC has already used its trial. Activate a paid key or contact the Owner.",
+                "key.invalid_or_used" or "key.invalid" => "Activation key is invalid, disabled or already used. CAD stays locked.",
+                "plan.already_active" => "This PC already has an active plan. Refresh the machine plan.",
+                "device.banned" => "This PC is banned. Contact the Owner.",
+                "hardware.identifiers_required" or "hardware.insufficient_identifiers" => "Not enough automatic hardware IDs could be read. Contact support; no ID entry or signup is needed.",
+                "hardware.already_registered" or "hardware.mismatch_owner_recovery_required" or
+                "hardware.ambiguous_owner_recovery_required" or "device.owner_recovery_required" or
+                "device.proof_invalid_owner_recovery_required" or "device.recovery_window_expired" =>
+                    "This PC needs Owner-authorized hardware/device-proof recovery. CAD stays locked; no customer login is required.",
+                _ => "Unable to verify this PC or plan. CAD stays locked. Check your connection or contact support."
+            };
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            _status.Text = "Unable to verify this PC or plan. CAD stays locked. Check your connection or contact support.";
+        }
+        finally
+        {
+            if (_machine.MachineId is { } id) _device.Text = "Automatic PC ID: " + id;
+            _busy = false; _actions.IsEnabled = true;
+        }
+    }
+}

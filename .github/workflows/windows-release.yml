@@ -57,18 +57,29 @@ jobs:
         shell: pwsh
         run: ./packaging/windows/Build-Installers.ps1
       - name: Verify silent install, configuration-preserving upgrade and uninstall
+        timeout-minutes: 8
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          function Invoke-InstallerProcess([string]$File, [string[]]$Arguments, [string]$Stage) {
+            Write-Host "::notice title=Installer lifecycle::$Stage"
+            $child = Start-Process $File -ArgumentList $Arguments -PassThru
+            if (!$child.WaitForExit(120000)) {
+              $child.Kill($true)
+              throw "Installer lifecycle timed out: $Stage"
+            }
+            if ($child.ExitCode -ne 0) { throw "Installer failed: $Stage ($($child.ExitCode))" }
+            return $child
+          }
           foreach ($app in @(
-            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Customer Workspace' },
+            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Machine plan*identity-ready*' },
             @{ Key='Owner'; Exe='JJ-JEWEL-OWNER'; Title='JJ-JEWEL-OWNER' }
           )) {
             $setup = (Resolve-Path "artifacts/$($app.Exe)-Setup.exe").Path
             $dir = Join-Path $env:RUNNER_TEMP "JJ-Installer-$($app.Key)"
             $log = Join-Path $env:GITHUB_WORKSPACE "out/install-$($app.Key).log"
             $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$dir`"", "/LOG=`"$log`"")
-            $process = Start-Process $setup -ArgumentList $arguments -Wait -PassThru
+            $process = Invoke-InstallerProcess -File $setup -Arguments $arguments -Stage "$($app.Key) install/reinstall"
             if ($process.ExitCode -ne 0) { throw "Installation failed: $($app.Key) ($($process.ExitCode))" }
             foreach ($name in @("$($app.Exe).exe", 'appsettings.json', 'deployment-defaults.json', 'LICENSE', 'LICENSES-AND-THIRD-PARTY-NOTICES.md', 'unins000.exe')) {
               if (!(Test-Path (Join-Path $dir $name))) { throw "Installed file missing: $name" }
@@ -81,7 +92,8 @@ jobs:
             $legacy.Supabase.ProjectUrl = $null
             $legacy.Supabase.PublicKey = $null
             $legacy | ConvertTo-Json -Depth 20 | Set-Content "$dir/appsettings.json"
-            $gui = Start-Process "$dir/$($app.Exe).exe" -PassThru
+            Write-Host "::notice title=Installer lifecycle::$($app.Key) launch locked shell"
+            $gui = Start-Process "$dir/$($app.Exe).exe" -ArgumentList '--startup-smoke' -PassThru
             try {
               $ready = $false
               for ($attempt = 0; $attempt -lt 30; $attempt++) {
@@ -103,19 +115,32 @@ jobs:
               Write-Output "::notice title=Workspace startup check::$failure"
               throw
             } finally {
-              if (!$gui.HasExited) { Stop-Process -Id $gui.Id -Force }
+              if (!$gui.HasExited) { $gui.Kill($true); $gui.WaitForExit(10000) | Out-Null }
             }
             # A valid JSON whitespace change stands in for deployment edits; upgrades must preserve it.
             Add-Content "$dir/appsettings.json" "`n "
             $configHash = (Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash
-            $process = Start-Process $setup -ArgumentList $arguments -Wait -PassThru
+            $process = Invoke-InstallerProcess -File $setup -Arguments $arguments -Stage "$($app.Key) install/reinstall"
             if ($process.ExitCode -ne 0) { throw 'Upgrade install failed' }
             if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Upgrade overwrote user configuration' }
-            $process = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+            $process = Invoke-InstallerProcess -File "$dir/unins000.exe" -Arguments @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Stage "$($app.Key) uninstall"
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
-            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, workspace window startup (no deployment-key prompt), same-version reinstall and uninstall passed. Workspace interactions, backend authorization and Rhino not tested."
+            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, automatic machine-plan shell, hardware collection and Owner password window startup, same-version reinstall and uninstall passed. Full desktop activation, Owner edits and Rhino not tested end-to-end."
           }
+      - name: Verify deployed licensing requires machine proof and Owner authorization
+        shell: pwsh
+        run: |
+          $deployment = Get-Content packaging/windows/public-deployment.json -Raw | ConvertFrom-Json
+          $uri = "$($deployment.Supabase.ProjectUrl)/functions/v1/license-api"
+          $headers = @{ apikey = $deployment.Supabase.PublicKey }
+          $customer = Invoke-WebRequest $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"license-status","body":{"deviceId":"unauthenticated-probe-device"}}' -SkipHttpErrorCheck
+          if ([int]$customer.StatusCode -ne 200 -or ($customer.Content | ConvertFrom-Json).error -ne 'device.proof_required') { throw 'Customer endpoint did not require device proof' }
+          $owner = Invoke-RestMethod $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"owner-list","body":{}}'
+          if ($owner.error -ne 'owner.session_required') { throw 'Owner endpoint did not enforce server-side session authorization' }
+          $password = Invoke-RestMethod $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"owner-password","body":{"newPassword":"unauthorized-probe-only"}}'
+          if ($password.error -ne 'owner.session_required') { throw 'Password change endpoint did not enforce authorization' }
+          Write-Output '::notice title=Licensing boundary checks::Deployed endpoint required machine proof and rejected unauthorized Owner list/password change; no plan/customer mutations performed.'
       - name: Compute installer download checksums
         shell: pwsh
         run: |
@@ -177,4 +202,4 @@ jobs:
           done
           (cd artifacts && tr -d '\r' < SHA256SUMS.txt | sha256sum --check)
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
-          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/workspace window startup/same-version reinstall/uninstall checks passed; workspace window launch passed; workspace interactions are not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, workspace interaction or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
+          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/accountless machine-plan shell startup/same-version reinstall/uninstall checks passed; accountless Customer machine-plan shell and Owner password window launch passed; licensed CAD access is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, workspace interaction or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."

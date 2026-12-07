@@ -19,7 +19,8 @@ public sealed class LicenseEntitlement
         EntitlementStatus status,
         DateTimeOffset issuedAt,
         DateTimeOffset expiresAt,
-        string keyId)
+        string keyId,
+        DateTimeOffset? verificationExpiresAt = null)
     {
         EntitlementId = Guard.Required(entitlementId, nameof(entitlementId), 160);
         UserId = Guard.Required(userId, nameof(userId), 200);
@@ -38,6 +39,7 @@ public sealed class LicenseEntitlement
             throw new DomainValidationException("Entitlement expiry must be after issue time.", nameof(expiresAt));
         }
 
+        VerificationExpiresAt = verificationExpiresAt?.ToUniversalTime();
         Status = status;
     }
 
@@ -49,9 +51,11 @@ public sealed class LicenseEntitlement
     public DateTimeOffset IssuedAt { get; }
     public DateTimeOffset ExpiresAt { get; }
     public string KeyId { get; }
+    public DateTimeOffset? VerificationExpiresAt { get; }
 
     public bool IsUsable(DateTimeOffset now, string deviceId) =>
         (Status == EntitlementStatus.Active || Status == EntitlementStatus.GracePeriod) &&
         ExpiresAt > now.ToUniversalTime() &&
+        (VerificationExpiresAt is null || VerificationExpiresAt > now.ToUniversalTime()) &&
         string.Equals(DeviceId, deviceId, StringComparison.Ordinal);
 }

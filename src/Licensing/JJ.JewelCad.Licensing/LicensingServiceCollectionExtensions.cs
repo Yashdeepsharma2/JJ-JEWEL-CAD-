@@ -13,15 +13,19 @@ public static class LicensingServiceCollectionExtensions
         if (services.Any(descriptor => descriptor.ServiceType == typeof(LicensingRegistered))) return services;
         services.AddSingleton<LicensingRegistered>();
         services.AddOptions<LicenseOptions>().Bind(configuration.GetSection(LicenseOptions.SectionName)).ValidateOnStart();
+        services.PostConfigure<LicenseOptions>(options =>
+        {
+            if (!string.IsNullOrWhiteSpace(options.EntitlementVerificationPublicKeySpki)) return;
+            var path = Path.Combine(AppContext.BaseDirectory, "deployment-defaults.json");
+            if (!File.Exists(path)) return;
+            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+            if (document.RootElement.TryGetProperty("Licensing", out var section) && section.TryGetProperty("EntitlementVerificationPublicKeySpki", out var key))
+                options.EntitlementVerificationPublicKeySpki = key.GetString();
+        });
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<LicenseOptions>>(new LicenseOptionsValidator(environmentName)));
         services.TryAddSingleton<ISignedEntitlementVerifier, EcdsaEntitlementVerifier>();
         services.TryAddSingleton<ILicenseService, LicenseService>();
         return services;
     }
 
-    public static IServiceCollection AddJewelCadOwnerLicensing(this IServiceCollection services)
-    {
-        services.TryAddSingleton<IOwnerLicensingService, OwnerLicensingService>();
-        return services;
-    }
 }

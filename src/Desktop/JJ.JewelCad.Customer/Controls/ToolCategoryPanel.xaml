@@ -112,20 +112,10 @@
                                        Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="2,4,2,0" />
                         </StackPanel>
                     </Expander>
-                    <Expander Header="Account" IsExpanded="False">
+                    <Expander Header="Machine license" IsExpanded="False">
                         <StackPanel Margin="3,6,3,4">
-                            <TextBlock Text="{Binding UserStatus}" Style="{StaticResource MutedText}"
-                                       FontSize="11" TextWrapping="Wrap" Margin="0,0,0,5" />
-                            <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"
-                                     AutomationProperties.Name="Account email" ToolTip="Email address" />
-                            <PasswordBox x:Name="PasswordBox" AutomationProperties.Name="Account password"
-                                         ToolTip="Password is used for sign-in only and is not saved locally."
-                                         Margin="0,5,0,4" />
-                            <Button Content="Sign in" Click="SignIn_Click" Style="{StaticResource PrimaryButton}" />
-                            <Button Content="Sign out" Command="{Binding SignOutCommand}"
-                                    Style="{StaticResource ToolbarButton}" Margin="0,4,0,0" />
-                            <TextBlock Text="Credentials are sent only to the configured HTTPS identity endpoint."
-                                       Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="2,5,2,0" />
+                            <TextBlock Text="{Binding UserStatus}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                            <TextBlock Text="PC identity is collected automatically. No signup or customer login is required. Plans use IST." Style="{StaticResource MutedText}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Expander>
                 </StackPanel>
