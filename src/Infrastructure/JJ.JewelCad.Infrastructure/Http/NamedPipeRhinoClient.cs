@@ -552,7 +552,7 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
         }
 
         if (string.IsNullOrWhiteSpace(result.OperationId))
-            return JewelleryModellingResult.Failure(response.RequestId, "ipc.response.invalid",
+            return GemstoneModellingResult.Failure(response.RequestId, "ipc.response.invalid",
                 "Rhino returned no operation identity; inspect the document before retrying.", outcomeKnown: false);
 
         try
