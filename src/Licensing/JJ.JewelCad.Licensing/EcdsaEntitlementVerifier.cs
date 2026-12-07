@@ -35,7 +35,7 @@ public sealed class EcdsaEntitlementVerifier : ISignedEntitlementVerifier
                 claims.VerificationExpiresAt <= now || claims.VerificationExpiresAt > claims.IssuedAt.AddSeconds(61))
                 throw new CryptographicException("Entitlement verification lease is invalid or stale.");
             return new LicenseEntitlement(claims.EntitlementId, claims.UserId, claims.PlanId, claims.DeviceId,
-                Enum.Parse<EntitlementStatus>(claims.Status, ignoreCase: true), claims.IssuedAt, claims.ExpiresAt, claims.KeyId);
+                Enum.Parse<EntitlementStatus>(claims.Status, ignoreCase: true), claims.IssuedAt, claims.ExpiresAt, claims.KeyId, claims.VerificationExpiresAt);
         }
         finally
         {

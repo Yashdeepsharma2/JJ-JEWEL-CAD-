@@ -97,11 +97,30 @@ public partial class App : System.Windows.Application
             window.Show();
             gate.Hide();
             // Fail closed on expiry, revocation, sign-out or loss of online verification.
-            _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+            _licenseTimer?.Stop();
+            _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             var checking = false;
+            var locked = false;
+            var validUntil = gate.VerifiedUntil;
+            var nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
+            void LockWorkspace()
+            {
+                if (locked) return;
+                locked = true;
+                window.IsEnabled = false;
+                _host?.Services.GetRequiredService<CustomerMainViewModel>().CancelPendingOperations();
+                window.Hide();
+                _licenseTimer?.Stop();
+                MainWindow = gate;
+                gate.Show();
+                _openingWorkspace = false;
+            }
             _licenseTimer.Tick += async (_, _) =>
             {
-                if (checking || _host is null) return;
+                if (locked) return;
+                if (DateTimeOffset.UtcNow >= validUntil) { LockWorkspace(); return; }
+                if (checking || _host is null || DateTimeOffset.UtcNow < nextRefresh) return;
+                nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
                 checking = true;
                 var valid = false;
                 try
@@ -112,18 +131,13 @@ public partial class App : System.Windows.Application
                     {
                         var plan = await _host.Services.GetRequiredService<ILicenseService>().GetCurrentEntitlementAsync(identity.Subject, device.DeviceId, CancellationToken.None);
                         valid = plan is not null && plan.IsUsable(DateTimeOffset.UtcNow, device.DeviceId);
+                        if (valid && !locked && plan is not null)
+                            validUntil = plan.VerificationExpiresAt is { } lease && lease < plan.ExpiresAt ? lease : plan.ExpiresAt;
                     }
                 }
                 catch { valid = false; }
                 finally { checking = false; }
-                if (valid) return;
-                window.IsEnabled = false;
-                _host.Services.GetRequiredService<CustomerMainViewModel>().CancelPendingOperations();
-                window.Hide();
-                _licenseTimer?.Stop();
-                MainWindow = gate;
-                gate.Show();
-                _openingWorkspace = false;
+                if (!valid) LockWorkspace();
             };
             _licenseTimer.Start();
         }

@@ -113,6 +113,7 @@ public sealed class LicenseAccessWindow : Window
         Closed += (_, _) => _closed = true;
     }
 
+    public DateTimeOffset VerifiedUntil { get; private set; }
     public event EventHandler? AccessVerified;
 
     private bool HasVerificationKey()
@@ -134,6 +135,7 @@ public sealed class LicenseAccessWindow : Window
             _status.Text = "No verified active plan for this account and PC. CAD locked.";
             return;
         }
+        VerifiedUntil = plan.VerificationExpiresAt is { } lease && lease < plan.ExpiresAt ? lease : plan.ExpiresAt;
         _status.Text = $"Plan: {plan.PlanId} · expires {plan.ExpiresAt:u}";
         if (!_closed) AccessVerified?.Invoke(this, EventArgs.Empty);
     }
