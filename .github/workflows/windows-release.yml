@@ -49,6 +49,7 @@ jobs:
             }
             $exe = "$out/$($app.Exe).exe"
             if (!(Test-Path $exe) -or (Get-Item $exe).Length -lt 1MB) { throw "Missing/invalid executable: $exe" }
+            Write-Output "::notice title=Published $($app.Project) executable::$exe ($((Get-Item $exe).Length) bytes); compile/publish only, not runtime verification."
             Copy-Item $exe artifacts/
             Copy-Item LICENSE,LICENSES-AND-THIRD-PARTY-NOTICES.md,README.md $out/
             Compress-Archive -Path "$out/*" -DestinationPath "artifacts/$($app.Exe)-win-x64.zip"

@@ -17,7 +17,6 @@ namespace JJ.JewelCad.Customer;
 public sealed partial class CustomerMainViewModel
 {
     private const int MaximumRingDesignDisplayNameCharacters = 160;
-    private const int MaximumRingDimensionCharacters = 32;
     private const int MaximumTemplateNameCharacters = 120;
     private const int MaximumTemplateCategoryCharacters = 80;
 
