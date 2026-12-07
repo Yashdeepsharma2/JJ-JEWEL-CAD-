@@ -2253,9 +2253,9 @@
                                         <DataTemplate>
                                             <TextBlock FontSize="10" TextWrapping="Wrap"
                                                        Foreground="{DynamicResource MutedTextBrush}">
-                                                <Run Text="{Binding Code}" FontFamily="Consolas" />
+                                                <Run Text="{Binding Code, Mode=OneWay}" FontFamily="Consolas" />
                                                 <Run Text=" " />
-                                                <Run Text="{Binding Message}" />
+                                                <Run Text="{Binding Message, Mode=OneWay}" />
                                             </TextBlock>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
