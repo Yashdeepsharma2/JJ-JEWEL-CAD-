@@ -877,8 +877,7 @@
                                                    Foreground="{DynamicResource MutedTextBrush}" Margin="0,4,0,0"
                                                    AutomationProperties.Name="Component geometry readout" />
 
-                                        <TextBlock Text="Static component · no editable parameters" FontSize="10"
-                                                   Style="{DynamicResource MutedText}" Margin="0,4,0,0">
+                                        <TextBlock Text="Static component · no editable parameters" FontSize="10" Margin="0,4,0,0">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
                                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -2776,10 +2775,9 @@
                                       IsEnabled="{Binding IsPlanningInputEnabled}"
                                       DisplayMemberPath="DisplayName" AutomationProperties.Name="AI provider"
                                       Margin="0,4,0,8" />
-                            <TextBlock Text="No AI provider is enabled in the current configuration."
-                                       Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,7">
+                            <TextBlock Text="No AI provider is enabled in the current configuration." FontSize="10" TextWrapping="Wrap" Margin="0,0,0,7">
                                 <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding HasNoEnabledProviders}" Value="True">
@@ -2866,11 +2864,10 @@
                                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                         <Grid>
                                             <ItemsControl ItemsSource="{Binding ConversationMessages}" />
-                                            <TextBlock Text="No provider request has completed in this session."
-                                                       Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="2,4"
+                                            <TextBlock Text="No provider request has completed in this session." FontSize="10" TextWrapping="Wrap" Margin="2,4"
                                                        IsHitTestVisible="False">
                                                 <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
                                                         <Setter Property="Visibility" Value="Visible" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding HasConversationMessages}" Value="True">
