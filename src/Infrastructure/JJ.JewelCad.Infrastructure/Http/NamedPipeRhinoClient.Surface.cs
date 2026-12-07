@@ -1,3 +1,4 @@
+using JJ.JewelCad.Infrastructure.Logging;
 using System.Security.Cryptography;
 using System.Text.Json;
 using JJ.JewelCad.Application.Abstractions;
@@ -158,7 +159,7 @@ public sealed partial class NamedPipeRhinoClient : IAdvancedGeometryModellingSer
             AdvancedGeometryCategory.SubdForm =>
                 "SubD geometry is a control-cage form. A conversion to NURBS or mesh does not preserve SubD cage " +
                 "editing, and this result is not a claim that it does.",
-            AdvancedGeometryCategory.DecoratedSurface =>
+            AdvancedGeometryCategory.DecorativeSurface =>
                 "Decorative relief is design geometry. Raised or recessed lettering needs a host font, so the " +
                 "glyphs are not present in this result; the plate is.",
             AdvancedGeometryCategory.SweptSolid or AdvancedGeometryCategory.LoftedSurface

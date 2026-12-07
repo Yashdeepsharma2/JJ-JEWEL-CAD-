@@ -291,6 +291,10 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
                     outcomeKnown: false);
         }
 
+        if (string.IsNullOrWhiteSpace(result.OperationId))
+            return JewelleryModellingResult.Failure(response.RequestId, "ipc.response.invalid",
+                "Rhino returned no operation identity; inspect the document before retrying.", outcomeKnown: false);
+
         try
         {
             var references = result.GeometryReferences
@@ -419,6 +423,10 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
                     outcomeKnown: false);
         }
 
+        if (string.IsNullOrWhiteSpace(result.OperationId))
+            return JewelleryModellingResult.Failure(response.RequestId, "ipc.response.invalid",
+                "Rhino returned no operation identity; inspect the document before retrying.", outcomeKnown: false);
+
         try
         {
             var references = result.GeometryReferences
@@ -542,6 +550,10 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
                     "Rhino reported success without a gemstone result; inspect the document before retrying.",
                     outcomeKnown: false);
         }
+
+        if (string.IsNullOrWhiteSpace(result.OperationId))
+            return JewelleryModellingResult.Failure(response.RequestId, "ipc.response.invalid",
+                "Rhino returned no operation identity; inspect the document before retrying.", outcomeKnown: false);
 
         try
         {

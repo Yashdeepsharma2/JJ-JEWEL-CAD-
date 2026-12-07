@@ -61,12 +61,12 @@ public sealed partial class NamedPipeRhinoClient : IComponentInsertionService
                 $"Check the document before retrying. ({Shorten(exception.Message)})");
         }
 
-        if (!response.Succeeded || response.Value?.ComponentResult is null)
+        if (!response.Succeeded || response.Payload?.ComponentResult is null)
             return ComponentInsertionResult.Failure(request.DesignId, request.ComponentId, request.InstanceId,
                 response.Error?.Code ?? "component.response.invalid",
                 response.Error?.Message ?? "The Rhino host returned no component result.");
 
-        return FromContract(response.Value.ComponentResult, request);
+        return FromContract(response.Payload.ComponentResult, request);
     }
 
     /// <summary>Maps the application request onto the wire type. Every member is named, so a field cannot silently
