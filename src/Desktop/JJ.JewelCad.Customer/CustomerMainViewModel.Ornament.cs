@@ -123,9 +123,9 @@ public sealed partial class CustomerMainViewModel
         set
         {
             if (!SetProperty(ref _ornamentCategoryName, value)) return;
-            OnPropertyChanged(nameof(OrnamentIsEarring));
-            OnPropertyChanged(nameof(OrnamentIsPendant));
-            OnPropertyChanged(nameof(OrnamentIsNecklace));
+            RaisePropertyChanged(nameof(OrnamentIsEarring));
+            RaisePropertyChanged(nameof(OrnamentIsPendant));
+            RaisePropertyChanged(nameof(OrnamentIsNecklace));
             OrnamentApprovalConfirmed = false;
             RefreshOrnamentTemplateList();
             RefreshOrnamentPreview();
@@ -160,7 +160,7 @@ public sealed partial class CustomerMainViewModel
         set
         {
             if (!SetProperty(ref _earringStyle, value)) return;
-            OnPropertyChanged(nameof(EarringUsesHoopDiameter));
+            RaisePropertyChanged(nameof(EarringUsesHoopDiameter));
             OrnamentApprovalConfirmed = false;
             RefreshOrnamentPreview();
         }
@@ -280,9 +280,9 @@ public sealed partial class CustomerMainViewModel
             if (isLocket && !_pendantHollow)
             {
                 _pendantHollow = true;
-                OnPropertyChanged(nameof(PendantHollow));
+                RaisePropertyChanged(nameof(PendantHollow));
             }
-            OnPropertyChanged(nameof(PendantIsLocket));
+            RaisePropertyChanged(nameof(PendantIsLocket));
             OrnamentApprovalConfirmed = false;
             RefreshOrnamentPreview();
         }
@@ -419,8 +419,8 @@ public sealed partial class CustomerMainViewModel
         set
         {
             if (!SetProperty(ref _necklaceStyle, value)) return;
-            OnPropertyChanged(nameof(NecklaceUsesBeads));
-            OnPropertyChanged(nameof(NecklaceUsesFigaroRepeat));
+            RaisePropertyChanged(nameof(NecklaceUsesBeads));
+            RaisePropertyChanged(nameof(NecklaceUsesFigaroRepeat));
             OrnamentApprovalConfirmed = false;
             RefreshOrnamentPreview();
         }
@@ -548,7 +548,7 @@ public sealed partial class CustomerMainViewModel
             _ornamentPreviewComponent = null;
             OrnamentReadout = "Set valid parameters to preview the ornament geometry.";
             OrnamentValidation = error ?? "The ornament parameters are invalid.";
-            OnPropertyChanged(nameof(OrnamentPreviewParts));
+            RaisePropertyChanged(nameof(OrnamentPreviewParts));
             GenerateOrnamentCommand.RaiseCanExecuteChanged();
             return;
         }
@@ -562,7 +562,7 @@ public sealed partial class CustomerMainViewModel
             OrnamentStaging = BuildNecklaceStaging(component, outcome.Geometry);
         else
             OrnamentStaging = string.Empty;
-        OnPropertyChanged(nameof(OrnamentPreviewParts));
+        RaisePropertyChanged(nameof(OrnamentPreviewParts));
         GenerateOrnamentCommand.RaiseCanExecuteChanged();
     }
 
@@ -659,7 +659,7 @@ public sealed partial class CustomerMainViewModel
             _ornamentPreview = null;
             OrnamentReadout = "Correct the highlighted parameter to preview the ornament.";
             OrnamentValidation = $"The {field} is not a number.";
-            OnPropertyChanged(nameof(OrnamentPreviewParts));
+            RaisePropertyChanged(nameof(OrnamentPreviewParts));
             GenerateOrnamentCommand.RaiseCanExecuteChanged();
             return false;
         }
@@ -828,14 +828,14 @@ public sealed partial class CustomerMainViewModel
                 _necklaceBeadDiameter = necklace.BeadDiameterMillimeters.ToString("0.###", CultureInfo.InvariantCulture);
                 break;
         }
-        OnPropertyChanged(nameof(EarringStyleValue));
-        OnPropertyChanged(nameof(EarringBack));
-        OnPropertyChanged(nameof(EarringStoneCount));
-        OnPropertyChanged(nameof(PendantStyleValue));
-        OnPropertyChanged(nameof(PendantHollow));
-        OnPropertyChanged(nameof(NecklaceStyleValue));
-        OnPropertyChanged(nameof(NecklaceAddClasp));
-        OnPropertyChanged(nameof(NecklaceUsesBeads));
+        RaisePropertyChanged(nameof(EarringStyleValue));
+        RaisePropertyChanged(nameof(EarringBack));
+        RaisePropertyChanged(nameof(EarringStoneCount));
+        RaisePropertyChanged(nameof(PendantStyleValue));
+        RaisePropertyChanged(nameof(PendantHollow));
+        RaisePropertyChanged(nameof(NecklaceStyleValue));
+        RaisePropertyChanged(nameof(NecklaceAddClasp));
+        RaisePropertyChanged(nameof(NecklaceUsesBeads));
         OrnamentApprovalConfirmed = false;
     }
 

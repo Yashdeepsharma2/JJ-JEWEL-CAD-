@@ -1,3 +1,4 @@
+using JJ.JewelCad.Domain;
 using System.Collections.ObjectModel;
 using JJ.JewelCad.Contracts;
 using JJ.JewelCad.Customer.Animation;
@@ -25,7 +26,7 @@ public sealed class AnimationTrackRowViewModel : ObservableObject
         AnimationTrackTarget.Component => "Component",
         AnimationTrackTarget.Joint => "Joint",
         AnimationTrackTarget.Camera => "Camera",
-        AnimationTrackTarget.Lighting => "Lighting",
+        AnimationTrackTarget.Appearance => "Appearance",
         _ => "Other"
     };
 
@@ -53,7 +54,7 @@ public sealed class AnimationMarkerRowViewModel
 
     public AnimationMarker Marker { get; }
     public int Frame => Marker.Frame;
-    public string Label => Marker.Label;
+    public string Label => Marker.Name;
     public string Percent => $"{Marker.Frame}";
 }
 
@@ -354,7 +355,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
     {
         try
         {
-            time = new AnimationTime(30, NewSequenceSeconds);
+            time = AnimationTime.Create(30, NewSequenceSeconds);
             return true;
         }
         catch (DomainValidationException error)
@@ -486,7 +487,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
     /// frame written to disk are the same frame. The host returns which objects it moved and which it refused, and a refusal is shown
     /// rather than being smoothed over: an animation that silently moved nothing is worse than one that reports a missing component.
     /// </summary>
-    private async Task PreviewFrameAsync()
+    private async Task PreviewFrameAsync(CancellationToken cancellationToken = default)
     {
         if (_timeline is null || _send is null)
         {
@@ -512,7 +513,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
                 poses: poses,
                 sequenceName: _timeline.Name);
 
-            var result = await _send(request, CancellationToken.None).ConfigureAwait(true);
+            var result = await _send(request, cancellationToken).ConfigureAwait(true);
 
             if (result is null)
             {
@@ -568,7 +569,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
         return poses;
     }
 
-    private async Task ResetPoseAsync()
+    private async Task ResetPoseAsync(CancellationToken cancellationToken = default)
     {
         if (_send is null)
         {
@@ -581,7 +582,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
         {
             var result = await _send(
                 new RhinoAnimationRequest(RhinoAnimationOperationKind.Reset, documentId: null),
-                CancellationToken.None).ConfigureAwait(true);
+                cancellationToken).ConfigureAwait(true);
 
             StatusMessage = result is null
                 ? "Rhino did not answer the reset, so the document's state is unknown."
@@ -597,7 +598,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
         }
     }
 
-    private async Task RefreshCapabilitiesAsync()
+    private async Task RefreshCapabilitiesAsync(CancellationToken cancellationToken = default)
     {
         if (_gateway is null)
         {
@@ -608,7 +609,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            _capabilities = await _gateway.GetCapabilitiesAsync(CancellationToken.None).ConfigureAwait(true);
+            _capabilities = await _gateway.GetCapabilitiesAsync(cancellationToken).ConfigureAwait(true);
             RaisePropertyChanged(nameof(CanCapture));
             RaisePropertyChanged(nameof(CaptureStatus));
             StatusMessage = CaptureStatus;
@@ -635,7 +636,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
         StatusMessage = "Frames will be written to " + chosen;
     }
 
-    private async Task ExportFramesAsync()
+    private async Task ExportFramesAsync(CancellationToken cancellationToken = default)
     {
         if (_timeline is null || _gateway is null)
         {
@@ -664,7 +665,7 @@ public sealed class AnimationWorkspaceViewModel : ObservableObject
                 ExportWidth,
                 ExportHeight,
                 progress,
-                CancellationToken.None).ConfigureAwait(true);
+                cancellationToken).ConfigureAwait(true);
 
             if (result.Succeeded)
             {

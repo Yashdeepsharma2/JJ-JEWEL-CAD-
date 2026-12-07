@@ -39,7 +39,7 @@ public sealed partial class CustomerMainViewModel
 
     private string _surfaceCategory = nameof(AdvancedGeometryCategory.DecorativeSurface);
     private string _surfaceSubdPrimitive = nameof(SubdPrimitive.Torus);
-    private string _surfaceDecoration = nameof(SurfaceDecoration.RepeatingMotif);
+    private string _surfaceDecoration = nameof(JJ.JewelCad.Domain.SurfaceDecoration.RepeatingMotif);
     private string _surfaceSize = "30";
     private string _surfaceDepth = "0.8";
     private string _surfaceRepeats = "12";
