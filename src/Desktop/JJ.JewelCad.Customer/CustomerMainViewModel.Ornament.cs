@@ -705,6 +705,9 @@ public sealed partial class CustomerMainViewModel
 
         var errors = issues.Count(issue => issue.Severity == GeometryValidationSeverity.Error);
         var warnings = issues.Count(issue => issue.Severity == GeometryValidationSeverity.Warning);
+        // Informational-only diagnostics have neither an error nor a warning to dereference.
+        if (errors == 0 && warnings == 0)
+            return "No geometric errors or warnings reported. Informational diagnostics remain available; this is not manufacturing certification.";
         var firstError = issues.FirstOrDefault(issue => issue.Severity == GeometryValidationSeverity.Error);
         var firstWarning = issues.FirstOrDefault(issue => issue.Severity == GeometryValidationSeverity.Warning);
         var text = errors > 0 && firstError is not null
@@ -714,8 +717,6 @@ public sealed partial class CustomerMainViewModel
         if (firstError?.Code.StartsWith("ornament.connection", StringComparison.Ordinal) == true ||
             firstWarning?.Code.StartsWith("ornament.connection", StringComparison.Ordinal) == true)
             text += " These are geometric tests only and are not a mechanical strength certification.";
-        if (errors == 0 && warnings == 0)
-            text = "All geometric checks passed for this configuration.";
         return text;
     }
 

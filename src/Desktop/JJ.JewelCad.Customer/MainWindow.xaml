@@ -2253,9 +2253,9 @@
                                         <DataTemplate>
                                             <TextBlock FontSize="10" TextWrapping="Wrap"
                                                        Foreground="{DynamicResource MutedTextBrush}">
-                                                <Run Text="{Binding Code}" FontFamily="Consolas" />
+                                                <Run Text="{Binding Code, Mode=OneWay}" FontFamily="Consolas" />
                                                 <Run Text=" " />
-                                                <Run Text="{Binding Message}" />
+                                                <Run Text="{Binding Message, Mode=OneWay}" />
                                             </TextBlock>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -2700,28 +2700,28 @@
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="600"
-                                Visibility="{Binding IsMaterialWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                                Visibility="{Binding IsMaterialWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <local:MaterialWorkspaceView DataContext="{Binding MaterialWorkspace}" />
                         </Border>
 
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="600"
-                                Visibility="{Binding IsMeasurementWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                                Visibility="{Binding IsMeasurementWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <local:MeasurementWorkspaceView DataContext="{Binding MeasurementWorkspace}" />
                         </Border>
 
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="600"
-                                Visibility="{Binding IsAnimationWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                                Visibility="{Binding IsAnimationWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <local:AnimationWorkspaceView DataContext="{Binding AnimationWorkspace}" />
                         </Border>
 
                         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="760"
-                                Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibility}}">
+                                Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <StackPanel>
                                 <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
                                 <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
@@ -2891,7 +2891,7 @@
                                         <TextBlock DockPanel.Dock="Right" Text="NO CAD CHANGES YET"
                                                    Style="{StaticResource MutedText}" FontSize="9" />
                                     </DockPanel>
-                                    <TextBox Text="{Binding PlanPreview}" IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                                    <TextBox Text="{Binding PlanPreview, Mode=OneWay}" IsReadOnly="True" IsReadOnlyCaretVisible="True"
                                              TextWrapping="Wrap" VerticalContentAlignment="Top" FontFamily="Consolas"
                                              FontSize="10" MaxHeight="150" VerticalScrollBarVisibility="Auto"
                                              Background="{DynamicResource PanelRaisedBrush}" Margin="0,6,0,4"

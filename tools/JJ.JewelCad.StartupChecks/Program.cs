@@ -1,0 +1,30 @@
+using JJ.JewelCad.Application.Services;
+using JJ.JewelCad.Domain;
+
+// Exercise the actual constructor used by Customer dependency injection, not a copied fixture.
+var first = new OrnamentTemplateLibrary();
+var second = new OrnamentTemplateLibrary();
+if (first.All.Count != 17) throw new InvalidOperationException("Expected all 17 shipped ornament templates.");
+var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+foreach (var template in first.All)
+{
+    if (!Guid.TryParseExact(template.TemplateId, "N", out _) || !ids.Add(template.TemplateId))
+        throw new InvalidOperationException($"Invalid or duplicate built-in id: {template.Name}");
+    if (!template.IsBuiltIn || template.Validate() is not null)
+        throw new InvalidOperationException($"Invalid built-in template: {template.Name}: {template.Validate()}");
+    if (second.Get(template.TemplateId).Name != template.Name)
+        throw new InvalidOperationException("Built-in template identity changed between library instances.");
+    foreach (var component in template.Components)
+        if (component.BuildConfiguration() is null)
+            throw new InvalidOperationException($"Cannot reconstruct configuration: {template.Name}");
+}
+// Fix the shipped data, never relax the domain's identifier validation to accept slugs.
+try
+{
+    var valid = first.All[0];
+    _ = new OrnamentTemplate("builtin-invalid-slug", valid.Name, valid.Category,
+        valid.OrnamentCategory, valid.Components, isBuiltIn: true);
+    throw new InvalidOperationException("Malformed template id was accepted.");
+}
+catch (DomainValidationException) { }
+Console.WriteLine("PASS: 17 built-in templates construct, validate and retain unique stable IDs; malformed IDs remain rejected.");
