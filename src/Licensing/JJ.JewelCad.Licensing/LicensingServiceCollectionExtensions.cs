@@ -13,7 +13,7 @@ public static class LicensingServiceCollectionExtensions
         if (services.Any(descriptor => descriptor.ServiceType == typeof(LicensingRegistered))) return services;
         services.AddSingleton<LicensingRegistered>();
         services.AddOptions<LicenseOptions>().Bind(configuration.GetSection(LicenseOptions.SectionName)).ValidateOnStart();
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<LicenseOptions>>(_ => new LicenseOptionsValidator(environmentName)));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<LicenseOptions>>(new LicenseOptionsValidator(environmentName)));
         services.TryAddSingleton<ISignedEntitlementVerifier, EcdsaEntitlementVerifier>();
         services.TryAddSingleton<ILicenseService, LicenseService>();
         return services;

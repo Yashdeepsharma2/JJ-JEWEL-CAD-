@@ -61,8 +61,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           foreach ($app in @(
-            @{ Key='Customer'; Exe='JJ-JEWEL-CAD' },
-            @{ Key='Owner'; Exe='JJ-JEWEL-OWNER' }
+            @{ Key='Customer'; Exe='JJ-JEWEL-CAD'; Title='JJ-JEWEL-CAD *Customer Workspace' },
+            @{ Key='Owner'; Exe='JJ-JEWEL-OWNER'; Title='JJ-JEWEL-OWNER' }
           )) {
             $setup = (Resolve-Path "artifacts/$($app.Exe)-Setup.exe").Path
             $dir = Join-Path $env:RUNNER_TEMP "JJ-Installer-$($app.Key)"
@@ -70,24 +70,38 @@ jobs:
             $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$dir`"", "/LOG=`"$log`"")
             $process = Start-Process $setup -ArgumentList $arguments -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "Installation failed: $($app.Key) ($($process.ExitCode))" }
-            foreach ($name in @("$($app.Exe).exe", 'appsettings.json', 'LICENSE', 'LICENSES-AND-THIRD-PARTY-NOTICES.md', 'unins000.exe')) {
+            foreach ($name in @("$($app.Exe).exe", 'appsettings.json', 'deployment-defaults.json', 'LICENSE', 'LICENSES-AND-THIRD-PARTY-NOTICES.md', 'unins000.exe')) {
               if (!(Test-Path (Join-Path $dir $name))) { throw "Installed file missing: $name" }
             }
             $expected = (Get-FileHash "out/$($app.Key)/$($app.Exe).exe" -Algorithm SHA256).Hash
             if ((Get-FileHash "$dir/$($app.Exe).exe" -Algorithm SHA256).Hash -ne $expected) { throw 'Installed EXE differs from publish output' }
             if (Test-Path "$dir/appsettings.Development.json") { throw 'Development configuration must not be installed' }
-            # Verify the installed WPF process reaches the real first-run window, not a startup-error dialog.
+            # Verify an upgrade from an old blank configuration reaches the actual workspace without a key prompt.
+            $legacy = Get-Content "$dir/appsettings.json" -Raw | ConvertFrom-Json
+            $legacy.Supabase.ProjectUrl = $null
+            $legacy.Supabase.PublicKey = $null
+            $legacy | ConvertTo-Json -Depth 20 | Set-Content "$dir/appsettings.json"
             $gui = Start-Process "$dir/$($app.Exe).exe" -PassThru
             try {
               $ready = $false
               for ($attempt = 0; $attempt -lt 30; $attempt++) {
                 Start-Sleep -Seconds 1
                 $gui.Refresh()
-                if ($gui.HasExited) { throw "Application exited before first-run configuration: $($app.Key)" }
-                if ($gui.MainWindowTitle -like '*first-run configuration*') { $ready = $true; break }
+                if ($gui.HasExited) { throw "Application exited before workspace: $($app.Key)" }
+                if ($gui.MainWindowTitle -like '*first-run configuration*') { throw 'Customer must not be asked for deployment keys' }
+                if ($gui.MainWindowTitle -like $app.Title) { $ready = $true; break }
                 if ($gui.MainWindowTitle -eq 'Startup error') { throw "Application displayed startup error: $($app.Key)" }
               }
-              if (!$ready) { throw "First-run configuration window was not observed: $($app.Key)" }
+              if (!$ready) { throw "Workspace window was not observed: $($app.Key)" }
+            } catch {
+              $diagnostic = Join-Path $env:LOCALAPPDATA "$($app.Exe)/Diagnostics/startup-error.txt"
+              if (Test-Path $diagnostic) {
+                $detail = (Get-Content $diagnostic -Raw).Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+                Write-Output "::notice title=Safe startup diagnostics::$detail"
+              }
+              $failure = $_.Exception.Message.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::notice title=Workspace startup check::$failure"
+              throw
             } finally {
               if (!$gui.HasExited) { Stop-Process -Id $gui.Id -Force }
             }
@@ -100,7 +114,7 @@ jobs:
             $process = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
-            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, first-run WPF configuration window, same-version reinstall and uninstall passed. Main workspace and Rhino not tested."
+            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, workspace window startup (no deployment-key prompt), same-version reinstall and uninstall passed. Workspace interactions, backend authorization and Rhino not tested."
           }
       - name: Compute installer download checksums
         shell: pwsh
@@ -163,4 +177,4 @@ jobs:
           done
           (cd artifacts && tr -d '\r' < SHA256SUMS.txt | sha256sum --check)
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
-          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/first-run configuration window/same-version reinstall/uninstall checks passed; main workspace launch is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, main-workspace or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
+          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/workspace window startup/same-version reinstall/uninstall checks passed; workspace window launch passed; workspace interactions are not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, workspace interaction or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
