@@ -124,8 +124,10 @@ public sealed record BraceletSizing
 }
 
 /// <summary>A hinge: two arms, an axle, and the geometry that lets both states be modelled.</summary>
-public sealed record HingeParameters
+public sealed record HingeParameters : IWristwearConfiguration
 {
+    public WristwearCategory Category => WristwearCategory.Accessory;
+
     public const double MaximumBarrels = 8;
 
     public HingeParameters(
@@ -239,8 +241,10 @@ public sealed record HingeParameters
 }
 
 /// <summary>A clasp: a geometric fit, never a strength claim.</summary>
-public sealed record LockingParameters
+public sealed record LockingParameters : IWristwearConfiguration
 {
+    public WristwearCategory Category => WristwearCategory.Accessory;
+
     public LockingParameters(
         LockingMechanism mechanism,
         double bodyLengthMillimeters,
@@ -298,8 +302,10 @@ public sealed record LockingParameters
 }
 
 /// <summary>A decoration applied to a band: depth, spacing, repetition and the gems it may carry.</summary>
-public sealed record DecorationParameters
+public sealed record DecorationParameters : IWristwearConfiguration
 {
+    public WristwearCategory Category => WristwearCategory.Accessory;
+
     public const int MaximumRepeats = 240;
 
     public DecorationParameters(
@@ -357,6 +363,14 @@ public sealed record DecorationParameters
     public bool IsEngraved => Pattern is DecorationPattern.Engraved or DecorationPattern.Recessed;
     public bool IsStoneSet => Pattern is DecorationPattern.DiamondSet or DecorationPattern.Pave
         or DecorationPattern.ChannelSet;
+
+    public IReadOnlyList<GeometryValidationIssue> Validate()
+    {
+        // Reuse the constructor's invariant checks; fit to the actual band is checked by the builder.
+        _ = new DecorationParameters(Pattern, Surface, DepthMillimeters, RepeatCount, SpacingDegrees,
+            Symmetric, CarriesGemstones, GemstoneDiameterMillimeters);
+        return Array.Empty<GeometryValidationIssue>();
+    }
 
     public static DecorationParameters Default(DecorationPattern pattern = DecorationPattern.Engraved) =>
         new(pattern, BandSurface.Outer, 0.25d, 48, 0d, true,

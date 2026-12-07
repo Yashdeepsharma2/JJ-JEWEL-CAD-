@@ -103,7 +103,7 @@ public sealed class WristwearEngine
     public IReadOnlyList<string> SupportedCategories => new[]
     {
         nameof(WristwearCategory.Bangle), nameof(WristwearCategory.Kada),
-        nameof(WristwearCategory.Bracelet), nameof(WristwearCategory.Cuff)
+        nameof(WristwearCategory.Bracelet)
     };
 
     /// <summary>Generates every component of a design.</summary>
@@ -148,7 +148,7 @@ public sealed class WristwearEngine
         var results = new List<WristwearGenerationResult>();
         if (previous is not null)
         {
-            foreach (var existing in previous.Result.Components)
+            foreach (var existing in previous.Components)
             {
                 if (string.Equals(existing.ComponentId, componentId, StringComparison.Ordinal)) continue;
                 if (design.Find(existing.ComponentId) is null) continue;

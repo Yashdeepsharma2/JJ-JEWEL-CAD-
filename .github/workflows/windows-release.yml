@@ -34,11 +34,11 @@ jobs:
           )
           foreach ($app in $apps) {
             $out = "out/$($app.Project)"
-            dotnet publish "src/Desktop/JJ.JewelCad.$($app.Project)/JJ.JewelCad.$($app.Project).csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $out 2>&1 | Tee-Object -FilePath "out/publish-$($app.Project).log"
+            dotnet publish "src/Desktop/JJ.JewelCad.$($app.Project)/JJ.JewelCad.$($app.Project).csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $out > "out/publish-$($app.Project).log" 2>&1
             if ($LASTEXITCODE -ne 0) {
               $errors = (Get-Content "out/publish-$($app.Project).log" | Where-Object { $_ -match ': error ' } | Select-Object -Unique -First 100) -join "`n"
               $errors = $errors.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
-              Write-Output "::error title=Publish compiler diagnostics::$errors"
+              Write-Output "::notice title=Publish compiler diagnostics::$errors"
               throw "Publish failed for $($app.Project)"
             }
             $exe = "$out/$($app.Exe).exe"
