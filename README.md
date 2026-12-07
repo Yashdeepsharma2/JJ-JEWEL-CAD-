@@ -6,19 +6,14 @@ AI-assisted jewellery CAD for Windows with a genuine Rhino 8 workspace and a sep
 
 The CI workflow now builds **two separate Windows x64 installers**, not product ZIP bundles:
 
-| Installer | Installs | Permanent release download (pending publication) |
+| Installer | Installs | Latest published release download |
 | --- | --- | --- |
 | `JJ-JEWEL-CAD-Setup.exe` | Customer application (`JJ-JEWEL-CAD.exe`) | [Customer Setup EXE](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases/latest/download/JJ-JEWEL-CAD-Setup.exe) |
 | `JJ-JEWEL-OWNER-Setup.exe` | Owner application (`JJ-JEWEL-OWNER.exe`) | [Owner Setup EXE](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases/latest/download/JJ-JEWEL-OWNER-Setup.exe) |
 
-**Both setup EXEs were built and installation-checked successfully on Windows CI:** [successful installer build 47758621102](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47758621102), source commit `1f36e066680cb9a97af6d0b5dd0834066f62ae61`.
-
-- Customer setup: **55,587,895 bytes**.
-- Owner setup: **55,414,751 bytes**.
-- Both passed silent install, installed-EXE SHA-256 comparison, configuration-preserving same-version reinstall, and uninstall checks. The app GUIs and Rhino were not launched.
-- The run's `JJ-JEWEL-Windows-Installers-x64` artifact contains just the two setup EXEs plus their checksum file (not per-app ZIP packages). GitHub sign-in is required and artifact retention limits apply.
-
-**Permanent direct EXE release downloads remain pending:** the integration previously returned HTTP 403 for workflow dispatch. No release was created, and the reserved release links above are not active. A repository owner must run the release workflow with a `release_tag` using an authorized identity, or reconnect the Arena GitHub integration with the necessary Actions access. No passwords or tokens should be shared in chat.
+Latest published downloads may be older than this branch. The new licensing UI requires a successful
+merge-to-main build/release before those links update. Do not assume that a merged PR or a compiled EXE
+means every CAD/backend workflow has been verified.
 
 [Windows installer workflow](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/workflows/windows-release.yml) · [All releases](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases)
 
@@ -33,7 +28,10 @@ The CI workflow now builds **two separate Windows x64 installers**, not product 
 
 The Windows workflow publishes both desktop projects, compiles two Inno Setup installers, checks silent install/same-version upgrade/uninstall, and uploads the setup EXEs on pushes and pull requests. The Windows runner must have Inno Setup 6 or 7 installed. It does **not** require Rhino to build these two desktop applications and does **not** build the Rhino plugin.
 
-To publish actual GitHub release downloads, run **Windows EXE installers and release** manually from the intended branch/ref with a new `release_tag`, for example `v0.1.0-dev.1`. Leave the field empty to build artifacts without creating a release. A release is created only after both applications publish and both installers pass the CI checks; it is explicitly labelled an experimental development build and set as the latest release so the stable download URLs above resolve. Do not interpret the absence of a prerelease flag as production certification.
+Merges/pushes to `main` automatically publish both verified installers with a generated development tag.
+Branches and PRs build artifacts only. Manual `workflow_dispatch` with a new `release_tag` remains optional.
+A failed build, startup or endpoint authorization check blocks publication. Builds remain unsigned and
+experimental; setting a release as latest is not production certification.
 
 For a local desktop build, use Windows x64 and the .NET 10 SDK:
 
@@ -86,7 +84,7 @@ The local development sandbox still has no .NET SDK or Rhino, but the Windows Gi
 
 Release compiler, nullability and security diagnostics retain their warning-as-error policy. Only cosmetic `IDE0008` (explicit type versus `var`) and `IDE0011` (braces) remain nonblocking warnings, not suppressed diagnostics. Full publish logs are retained in the `Windows-publish-logs` Actions artifact. The workflow attempts both desktop projects even if one fails, but the combined binary artifact/release stage requires both to succeed.
 
-**Next verification needs:** a Windows x64 desktop to launch both bundles, approved public backend/entitlement configuration for connected workflows, and a licensed Rhino 8 installation plus a separately built/installed plugin for actual CAD scenarios. No privileged backend keys are required or requested for compilation. The new installer build and install/reinstall/uninstall checks also passed in run 47758621102. Release publication remains blocked by the integration's workflow-dispatch permission, not by compilation or installer creation.
+**Next verification needs:** a Windows x64 desktop to launch both bundles, approved public backend/entitlement configuration for connected workflows, and a licensed Rhino 8 installation plus a separately built/installed plugin for actual CAD scenarios. No privileged backend keys are required or requested for compilation. The new installer build and install/reinstall/uninstall checks also passed in run 47758621102. Automatic main releases do not require the integration to dispatch a workflow manually.
 
 ## License
 
@@ -105,7 +103,7 @@ are not asked for project URLs or keys. On first launch (including upgrades reta
 projects and environment overrides remain authoritative; partial custom configurations fail rather than
 silently mixing projects. No service-role/secret key, password, license or Owner privilege is bundled.
 The public project identifier/key are intentionally distributable; server authentication, RLS and entitlement
-checks remain required. No database schema, policies or users were modified by this packaging change.
+checks remain required. The licensing backend described below is provisioned separately from public desktop configuration.
 
 If startup fails, the dialog names a local diagnostics file under
 `%LOCALAPPDATA%\JJ-JEWEL-CAD\Diagnostics\startup-error.txt` (Owner uses `JJ-JEWEL-OWNER`).
@@ -127,40 +125,86 @@ The GitHub Actions job needs repository `contents: write` permission (declared i
 If repository policy blocks it, the run will fail visibly rather than claim delivery. Builds remain unsigned
 and experimental; first-run window checks do not verify the configured main workspace or Rhino operations.
 
-Current branch validation: Windows CI run
-[47790179177](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47790179177)
-compiled both applications and setup EXEs, but the Customer workspace launch check failed with an
-`OptionsValidationException`. The shipped licensing verification public key is still absent and the Production
-validator requires it. This branch does not disable that validation or invent a signing/verification key.
-Therefore no updated release has been published and full workspace startup is **not** claimed.
+## Customer plans and Owner management
 
-### Locked customer startup and licensing scope
+### Customer
 
-The Customer starts at **Login and plan**, not directly in the CAD workspace. A missing licensing
-verification public key no longer kills application startup: the verifier rejects entitlement verification
-when that key is absent. Supplied malformed keys still fail configuration validation. The shell supports
-sign-in/sign-out, device ID display, activation-key submission and a server-backed plan refresh. It constructs
-the CAD workspace only after a signed, account/device-bound usable entitlement is returned. While that
-workspace is open it rechecks online every 15 seconds and disables/hides the workspace and requests
-cancellation of pending operations on failed verification. This is a desktop UI gate, not proof of per-command
-Rhino enforcement or instantaneous revocation; backend authorization remains mandatory. In-flight IPC
-operations may already have reached Rhino and are not claimed to roll back.
+- Starts at **Login and plan**, without technical URL/key prompts or Owner controls.
+- Create a customer account (Supabase email confirmation policy applies), sign in/out, display stable PC ID,
+  refresh plan, request a first-time 1-day trial, or submit an activation key.
+- Trial is limited to once per registered device **and** account, and is not granted to an account with a
+  previous paid plan. Trial history survives plan removal and ordinary app reinstall.
+- Paid plans are 1, 3, 6 or 12 **calendar months**, calculated server-side. One row/plan per device prevents
+  overlapping plans. Customer activation rejects an already active plan; Owner can explicitly replace it.
+- Keys use 192 random bits, are stored only as SHA-256 hashes and are redeemed under row locks in the same
+  transaction as the plan grant. Consumed/disabled keys cannot activate another PC.
+- A signed account/device-bound plan is required before constructing the CAD workspace. P-256/SHA-256
+  signatures use IEEE-P1363 format. Online verification leases last at most 60 seconds; desktop refresh is
+  attempted every 15 seconds with local expiry checks every second, including while a refresh is pending.
+- Failed verification/expiry disables and hides the workspace and requests cancellation of pending desktop
+  operations. This is a desktop gate, not proven per-command Rhino enforcement or rollback of dispatched IPC.
+- Support: `yashdeep.sharma2@gmail.com`, phone/WhatsApp `+919509695161`.
 
-Owner revoke/suspend contracts and implementation now compile only into the Owner project, not the shared
-licensing library shipped with Customer. Signing into Customer with an Owner account does not expose Owner
-management controls. Support is `yashdeep.sharma2@gmail.com`, phone/WhatsApp `+919509695161`.
+PC IDs hash the Windows MachineGuid with an application namespace and are stable across app reinstalls
+and Windows accounts on the same installation. This is **not hardware attestation**: OS reinstall/cloning or
+an administrator spoofing the identifier can defeat a purely software PC identity. Older prototype random
+IDs are not silently treated as hardware IDs or imported as paid entitlements.
 
-Windows CI [47799637441](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47799637441)
-passed both installer builds, retained-empty-config migration, Customer locked login shell/Owner window
-launch, binary hash checks, reinstall and uninstall. Authenticated activation, positive licensed workspace
-entry, revocation/expiry transitions and Rhino actions have not been exercised end-to-end.
+### Owner EXE only
 
-**Not yet implemented/deployed as a complete management system:** first-device/account-only 1-day trial;
-1/3/6/12 calendar-month plan provisioning; transactionally single-use keys; one plan per PC; Owner list,
-assign/edit/remove/ban controls and audit history; server-side Owner startup-password bootstrap/change and
-attempt throttling. The requested initial Owner password is intentionally not embedded in source or EXEs.
-It must be provisioned as a server-side credential with authorized Owner identity and password hashing;
-a shared local password cannot grant Supabase privileges. No signing keys, backend license endpoints,
-Supabase policies or Owner credentials were created/changed in this increment. The missing license server
-configuration continues to deny licensed access, rather than granting a demo/implicit trial. A complete
-license-management deployment and its security/concurrency checks are still required.
+The initial password was provisioned **as a server-side bcrypt hash**, not committed or embedded in either
+EXE. Owner startup displays the password prompt; successful login receives a random 256-bit session token
+held only in memory, expiring after 15 minutes. Five failed logins lock password login for 15 minutes. The
+initial password must be changed before management is allowed. New passwords require 12–72 characters,
+at most 72 UTF-8 bytes (bcrypt's limit). Password change revokes all sessions. Owner data clears on lock,
+expiry or sign-out. The single shared Owner credential is distinct from customer Supabase Auth accounts;
+logging into Customer never creates an Owner session or unlocks management.
+
+The Owner console provides:
+
+- PC/user ID, plan, expiry, status, ban/trial flags and revision lists, paged in groups of 100.
+- Explicit audited plan grant/replacement, expiry edit, removal, ban and unban. Unban does not automatically
+  reactivate a plan. Stale revisions are rejected rather than overwriting another change.
+- Generate a one-use plan key, copy it once, list key metadata and disable unused keys. Plaintext keys cannot
+  be recovered later. Windows clipboard history is outside the application's control.
+- Password change, sign-out and recent audit history. Required reasons and confirmation protect destructive
+  UI actions; authorization is always checked again on the server.
+
+This is license-management control over Supabase data and Customer access, **not** arbitrary SQL execution,
+infrastructure administration, remote desktop control or a service-role key bundled into the Owner EXE.
+An authorized Supabase administrator can reset the Owner hash in `jj_owner_security` using bcrypt, set
+`must_change=true`, and increment `generation` to revoke all outstanding Owner sessions. Do not paste
+passwords/private keys into chat, source, logs or public deployment JSON.
+
+### Backend deployment and verification
+
+The connected JJ-JEWEL-CAD Supabase project now has six RLS-enabled, desktop-inaccessible licensing tables
+and the service-role-only `jj_license_dispatch` RPC. `supabase/functions/license-api/index.ts` is deployed as
+`license-api`. Gateway JWT validation is disabled deliberately: the function explicitly verifies Customer
+bearer tokens with Supabase Auth, while Owner requests require the separate server-issued Owner session.
+The function alone uses provider-managed service credentials. Anonymous/authenticated database roles
+cannot call the privileged RPC or read/write these tables directly. No pre-existing CAD/business tables or
+customer plans were deleted.
+
+`JJ_LICENSE_SIGNING_PKCS8` is stored only in Supabase function secrets. The matching public SPKI is bundled
+in `packaging/windows/public-deployment.json`; existing explicitly configured verification keys take
+precedence. The first JSON/JWK secret write failed; provisioning as Base64 PKCS8 then succeeded and the
+function was updated accordingly. Local temporary private-key files were deleted after a cryptographic
+format/matching-public-key check. No signing private key is present in source or either installer.
+
+SQL verification used clearly synthetic, transaction-rolled-back fixtures (not real customer sessions).
+Checks passed for RLS/private grants, initial-password gate, password/session revocation, trial reuse/device
+ownership rejection, key single-use, all four calendar-month durations, expiry edits, ban/unban/remove,
+stale revisions, paid-account trial rejection and Owner listing. One ambiguous SQL column found during
+these checks was corrected before the rerun passed. No synthetic users/devices/plans were retained and
+the initial Owner password-change requirement remains in force. These were sequential checks, not a
+concurrency/load or penetration test.
+
+Windows CI [47802456846](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47802456846)
+built both installers and passed Customer locked-shell/Owner password-window startup, retained blank
+configuration migration, binary hashes, reinstall/uninstall and deployed endpoint rejection of unauthenticated
+Customer status, Owner listing and password change. Later hardening is rechecked by subsequent CI runs.
+Authenticated desktop signup/email confirmation, trial/activation all the way through the edge signature
+and into the CAD workspace, live Owner UI edits/password change, concurrency, revocation during CAD work,
+and Rhino operations remain to be exercised end-to-end. These limits must not be represented as complete
+production/runtime certification. Branch changes are not new release assets until main publication succeeds.

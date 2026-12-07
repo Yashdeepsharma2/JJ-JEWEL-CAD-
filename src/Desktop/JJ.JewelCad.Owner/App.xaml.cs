@@ -33,8 +33,6 @@ public partial class App : System.Windows.Application
                 EnvironmentName = environment
             });
             builder.Services.AddJewelCadOwnerApplication(builder.Configuration, builder.Environment.EnvironmentName);
-            builder.Services.AddSingleton<JJ.JewelCad.Licensing.IOwnerLicensingService, JJ.JewelCad.Licensing.OwnerLicensingService>();
-            builder.Services.AddSingleton<OwnerMainViewModel>();
             builder.Services.AddSingleton<LicenseManagementWindow>();
             _host = builder.Build();
             await _host.StartAsync();

@@ -86,7 +86,7 @@ public sealed class LicenseManagementWindow : Window
         _management.Children.Add(_devices);
         Button(_management, "Refresh PCs, keys and audit", RefreshAsync);
         Button(_management, "Previous 100 PCs / keys", async () => { _pageOffset = Math.Max(0, _pageOffset - 100); await RefreshAsync(); });
-        Button(_management, "Next 100 PCs / keys", async () => { _pageOffset += 100; await RefreshAsync(); });
+        Button(_management, "Next 100 PCs / keys", async () => { _pageOffset = Math.Min(1000000, _pageOffset + 100); await RefreshAsync(); });
         Label(_management, "Plan duration in calendar months"); _management.Children.Add(_months);
         Label(_management, "Required audit reason"); _management.Children.Add(_reason);
         Button(_management, "Activate / replace selected PC plan", () => DeviceActionAsync("owner-grant"));
