@@ -195,15 +195,15 @@ format/matching-public-key check. No signing private key is present in source or
 SQL verification used clearly synthetic, transaction-rolled-back fixtures (not real customer sessions).
 Checks passed for RLS/private grants, initial-password gate, password/session revocation, trial reuse/device
 ownership rejection, key single-use, all four calendar-month durations, expiry edits, ban/unban/remove,
-stale revisions, paid-account trial rejection and Owner listing. One ambiguous SQL column found during
+stale revisions, paid-account trial rejection, Owner listing/pagination and five-failure login lockout. One ambiguous SQL column found during
 these checks was corrected before the rerun passed. No synthetic users/devices/plans were retained and
 the initial Owner password-change requirement remains in force. These were sequential checks, not a
 concurrency/load or penetration test.
 
-Windows CI [47802456846](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47802456846)
+Windows CI [47804242867](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47804242867)
 built both installers and passed Customer locked-shell/Owner password-window startup, retained blank
 configuration migration, binary hashes, reinstall/uninstall and deployed endpoint rejection of unauthenticated
-Customer status, Owner listing and password change. Later hardening is rechecked by subsequent CI runs.
+Customer status, Owner listing and password change. This successful run covers source commit `f9660092eec8f40cf4c44360dd2ea10cc5c94bee`, including the signed-lease timer, password bounds, pagination and bounded installer lifecycle waits.
 Authenticated desktop signup/email confirmation, trial/activation all the way through the edge signature
 and into the CAD workspace, live Owner UI edits/password change, concurrency, revocation during CAD work,
 and Rhino operations remain to be exercised end-to-end. These limits must not be represented as complete

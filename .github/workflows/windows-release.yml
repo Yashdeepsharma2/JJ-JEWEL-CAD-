@@ -126,7 +126,7 @@ jobs:
             $process = Invoke-InstallerProcess -File "$dir/unins000.exe" -Arguments @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Stage "$($app.Key) uninstall"
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
-            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, customer locked login/plan shell and owner window startup, same-version reinstall and uninstall passed. Workspace interactions, backend authorization and Rhino not tested."
+            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, customer locked login/plan shell and owner window startup, same-version reinstall and uninstall passed. Authenticated desktop activation, Owner edits and Rhino not tested end-to-end."
           }
       - name: Verify deployed licensing rejects unauthenticated customer and Owner access
         shell: pwsh
