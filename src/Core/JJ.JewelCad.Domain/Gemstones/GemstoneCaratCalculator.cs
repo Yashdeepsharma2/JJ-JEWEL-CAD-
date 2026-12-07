@@ -158,7 +158,7 @@ public static class GemstoneCaratCalculator
         {
             if (!Guard.IsFiniteValue(d) || d <= 0d || d > 25d)
                 throw new DomainValidationException("A user-supplied density must be finite and within (0, 25] g/cm³.", nameof(userDensity));
-            if (string.IsNullOrWhiteSpace(userSource))
+            if ((userSource is null || string.IsNullOrWhiteSpace(userSource)))
                 throw new DomainValidationException("A user-supplied density requires its source to be recorded.", nameof(userSource));
             return (d, userSource.Trim(), IsEstimate: false);
         }

@@ -65,7 +65,7 @@ public static class WristwearPersistence
     /// <summary>Parses a design. Returns null for anything malformed rather than throwing.</summary>
     public static WristwearDesign? Deserialize(string? payload)
     {
-        if (string.IsNullOrWhiteSpace(payload) || payload.Length > MaximumPayloadLength) return null;
+        if (payload is null || string.IsNullOrWhiteSpace(payload) || payload.Length > MaximumPayloadLength) return null;
         var lines = payload.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
         if (lines.Length < 2 || !string.Equals(lines[0], Header, StringComparison.Ordinal)) return null;
 

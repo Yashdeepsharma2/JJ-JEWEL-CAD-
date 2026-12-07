@@ -19,11 +19,12 @@ public sealed class DomainValidationException : ArgumentException
     }
 }
 
-internal static class Guard
+/// <summary>Shared domain input validation for domain construction and application boundaries.</summary>
+public static class Guard
 {
-    public static string Required(string value, string parameterName, int maximumLength = 256)
+    public static string Required(string? value, string parameterName, int maximumLength = 256)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if (value is null || string.IsNullOrWhiteSpace(value))
         {
             throw new DomainValidationException("A value is required.", parameterName);
         }

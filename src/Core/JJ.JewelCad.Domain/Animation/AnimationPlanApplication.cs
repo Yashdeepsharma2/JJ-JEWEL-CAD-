@@ -54,7 +54,7 @@ public sealed record AnimationPlanContext
 /// <summary>What applying a plan produced, including what it could not do and why.</summary>
 public sealed record AnimationPlanOutcome
 {
-    private AnimationPlanOutcome(AnimationTimeline? timeline, IReadOnlyList<string> refusals, IReadOnlyList<string> notes)
+    internal AnimationPlanOutcome(AnimationTimeline? timeline, IReadOnlyList<string> refusals, IReadOnlyList<string> notes)
     {
         Timeline = timeline;
         Refusals = refusals;

@@ -54,7 +54,7 @@ public sealed class DrawingIssue
     {
         if (!Enum.IsDefined(typeof(DrawingIssueKind), kind))
             throw new DomainValidationException("The drawing issue kind is unsupported.", nameof(kind));
-        if (string.IsNullOrWhiteSpace(message))
+        if ((message is null || string.IsNullOrWhiteSpace(message)))
             throw new DomainValidationException("A drawing issue must explain itself.", nameof(message));
 
         Kind = kind;
@@ -103,9 +103,9 @@ public sealed class TechnicalDrawing
         SheetMargins margins,
         TitleBlock titleBlock)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("A drawing must have an id.", nameof(id));
-        if (string.IsNullOrWhiteSpace(name))
+        if ((name is null || string.IsNullOrWhiteSpace(name)))
             throw new DomainValidationException("A drawing must be named.", nameof(name));
 
         Id = id;
@@ -266,7 +266,7 @@ public sealed class TechnicalDrawing
     /// </summary>
     public TechnicalDrawing MarkViewsOutdatedAt(string documentRevision)
     {
-        if (string.IsNullOrWhiteSpace(documentRevision)) return this;
+        if ((documentRevision is null || string.IsNullOrWhiteSpace(documentRevision))) return this;
 
         var copy = Clone();
         for (var i = 0; i < copy._views.Count; i++)
@@ -297,7 +297,7 @@ public sealed class TechnicalDrawing
         ValidateTextOverlaps(issues);
         ValidateReferencedViews(issues);
 
-        if (string.IsNullOrWhiteSpace(TitleBlock.DrawingNumber) || string.IsNullOrWhiteSpace(TitleBlock.Revision))
+        if ((TitleBlock.DrawingNumber is null || string.IsNullOrWhiteSpace(TitleBlock.DrawingNumber)) || string.IsNullOrWhiteSpace(TitleBlock.Revision))
         {
             issues.Add(new DrawingIssue(
                 DrawingIssueKind.MissingTitleBlock, DrawingIssueSeverity.Error,

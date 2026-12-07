@@ -11,7 +11,7 @@ public static class SmartComponentDiscovery
         if(query is null || query.Text is null || query.Text.Length>500 || query.RequiredValues is null || query.RequiredValues.Count>32 ||
             query.RequiredDependencyIds is null || query.RequiredDependencyIds.Length>32 || query.RequiredDependencyIds.Any(string.IsNullOrWhiteSpace))
             throw new DomainValidationException("Invalid discovery query.");
-        if(query.RequiredValues.Any(v=>string.IsNullOrWhiteSpace(v.Key)||double.IsNaN(v.Value)||double.IsInfinity(v.Value)))throw new DomainValidationException("Invalid discovery parameter.");
+        if(query.RequiredValues.Any(v=>(v.Key is null || string.IsNullOrWhiteSpace(v.Key))||double.IsNaN(v.Value)||double.IsInfinity(v.Value)))throw new DomainValidationException("Invalid discovery parameter.");
         var results=new List<SmartComponentCandidate>();
         var terms=query.Text.Split(new[]{' ','\t','\r','\n'},StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         foreach(var c in catalogue.Components)

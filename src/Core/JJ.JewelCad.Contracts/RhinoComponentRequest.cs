@@ -17,8 +17,8 @@ public sealed record RhinoAssemblyNode(
 {
     public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(NodeId)) return "An assembly node needs an id.";
-        if (string.IsNullOrWhiteSpace(ComponentId)) return $"Assembly node '{NodeId}' needs a component id.";
+        if ((NodeId is null || string.IsNullOrWhiteSpace(NodeId))) return "An assembly node needs an id.";
+        if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId))) return $"Assembly node '{NodeId}' needs a component id.";
         if (ComponentVersion < 1) return $"Assembly node '{NodeId}' has an invalid component version.";
         if (!Finite(OffsetXMillimeters) || !Finite(OffsetYMillimeters) || !Finite(OffsetZMillimeters))
             return $"Assembly node '{NodeId}' has a non-finite offset.";
@@ -78,22 +78,22 @@ public sealed record RhinoComponentRequest(
             return "The component operation is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoComponentPlacement), Placement))
             return "The component placement mode is unsupported.";
-        if (string.IsNullOrWhiteSpace(DesignId) || DesignId.Length > 80)
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId)) || DesignId.Length > 80)
             return "A design id of at most 80 characters is required.";
-        if (string.IsNullOrWhiteSpace(ComponentId) || ComponentId.Length > 80)
+        if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId)) || ComponentId.Length > 80)
             return "A component id of at most 80 characters is required.";
         if (ComponentVersion < 1 || ComponentVersion > 100_000)
             return "The component version is out of range.";
 
         if (RequiresApproval(Operation))
         {
-            if (string.IsNullOrWhiteSpace(ApprovalId) || ApprovalId.Length != 64)
+            if ((ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)) || ApprovalId.Length != 64)
                 return "A 64-character approval id is required for a component mutation.";
             foreach (var character in ApprovalId)
                 if (!Uri.IsHexDigit(character))
                     return "The approval id must be hexadecimal.";
         }
-        else if (!string.IsNullOrWhiteSpace(ApprovalId))
+        else if (!(ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)))
         {
             // The mirror of the mutation rule. An inspection that carries an approval is either a bug or an attempt to
             // get a rejection approved, and both are worth refusing explicitly.
@@ -106,7 +106,7 @@ public sealed record RhinoComponentRequest(
         {
             foreach (var pair in ParameterValues)
             {
-                if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 100)
+                if ((pair.Key is null || string.IsNullOrWhiteSpace(pair.Key)) || pair.Key.Length > 100)
                     return "A component parameter name is invalid.";
                 if (double.IsNaN(pair.Value) || double.IsInfinity(pair.Value))
                     return $"Parameter '{pair.Key}' is not a finite number.";
@@ -158,10 +158,10 @@ public sealed record RhinoComponentRequest(
         }
 
         if (Operation == RhinoComponentOperationKind.RegenerateComponent &&
-            string.IsNullOrWhiteSpace(InstanceId))
+            (InstanceId is null || string.IsNullOrWhiteSpace(InstanceId)))
             return "A regeneration requires the instance id of the component to rebuild.";
 
-        if (Operation == RhinoComponentOperationKind.RemoveComponent && string.IsNullOrWhiteSpace(InstanceId))
+        if (Operation == RhinoComponentOperationKind.RemoveComponent && (InstanceId is null || string.IsNullOrWhiteSpace(InstanceId)))
             return "A removal requires the instance id of the component to remove.";
 
         return null;

@@ -1,2 +1,0 @@
-PASS: Phase30 canonical smart adapters, exact schema/version and JSON/manifest guards, real host preparation/review, conservative identity/dependency edits, browser and closed AI ID resolution source wiring.
-NOT VERIFIED: .NET builds/tests, actual domain mesh outcomes, Eto thumbnails/UI, Rhino insertion/edit/undo/material/save/reopen, provider output or complete Phase30 coverage.

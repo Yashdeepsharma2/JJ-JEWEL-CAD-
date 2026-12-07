@@ -1,3 +1,4 @@
+using JJ.JewelCad.Infrastructure.Logging;
 using System.Text.Json;
 using System.Security.Cryptography;
 using JJ.JewelCad.Application.Abstractions;

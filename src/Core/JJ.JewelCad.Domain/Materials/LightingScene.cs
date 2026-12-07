@@ -274,7 +274,7 @@ public sealed record LightingRig
         if (!Guard.IsFiniteValue(groundPlaneHeightMillimeters))
             throw new DomainValidationException("The ground plane height must be finite.", nameof(groundPlaneHeightMillimeters));
 
-        if (background == BackgroundKind.EnvironmentImage && string.IsNullOrWhiteSpace(environmentPath))
+        if (background == BackgroundKind.EnvironmentImage && (environmentPath is null || string.IsNullOrWhiteSpace(environmentPath)))
             throw new DomainValidationException(
                 "An environment background needs an image path. Without one the render falls back to black, which is not " +
                 "what the user chose.",

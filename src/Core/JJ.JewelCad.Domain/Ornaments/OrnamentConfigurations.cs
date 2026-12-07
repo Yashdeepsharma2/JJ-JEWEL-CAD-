@@ -1,3 +1,5 @@
+using static JJ.JewelCad.Domain.OrnamentIssues;
+
 namespace JJ.JewelCad.Domain;
 
 /// <summary>
@@ -54,9 +56,9 @@ public sealed record OrnamentDimensions
 /// <summary>Base contract for every ornament configuration so the engine can validate uniformly.</summary>
 public interface IOrnamentConfiguration
 {
-    OrnamentCategory Category { get; }
-    OrnamentDimensions Dimensions { get; }
-    IReadOnlyList<GeometryValidationIssue> Validate();
+    public OrnamentCategory Category { get; }
+    public OrnamentDimensions Dimensions { get; }
+    public IReadOnlyList<GeometryValidationIssue> Validate();
 }
 
 /// <summary>Earring configuration. A pair is one configuration rendered twice with a side flag.</summary>
@@ -176,7 +178,7 @@ public sealed record PendantConfiguration(
                 "The bail inner diameter must be at least twice the wire diameter and at most 20 mm."));
         if (Style is PendantStyle.Initial or PendantStyle.Name)
         {
-            if (string.IsNullOrWhiteSpace(InitialText))
+            if ((InitialText is null || string.IsNullOrWhiteSpace(InitialText)))
                 issues.Add(Error("ornament.pendant.text_missing", "An initial or name pendant requires text."));
             else if (InitialText.Trim().Length > MaximumFeatureCharacters)
                 issues.Add(Error("ornament.pendant.text_long",
@@ -341,7 +343,7 @@ public sealed record ConnectorConfiguration(
         style, 0.9d, 6d, 1.2d, style is ClaspStyle.SpringRing or ClaspStyle.Box, null);
 }
 
-internal static class OrnamentIssues
+public static class OrnamentIssues
 {
     public static GeometryValidationIssue Error(string code, string message) =>
         new(code, message, GeometryValidationSeverity.Error);

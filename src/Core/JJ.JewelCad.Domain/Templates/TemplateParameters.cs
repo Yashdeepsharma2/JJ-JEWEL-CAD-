@@ -14,10 +14,10 @@ public static class TemplateParameters
         string name, string label, TemplateParameterGroup group, double defaultValue,
         double minimum, double maximum, int order = 0, string? description = null, bool isAdvanced = false) =>
         new(name, label, ParametricParameterKind.Length, group,
-            ParametricParameterValue.FromLength(Length.From(defaultValue, LengthUnit.Millimeters)),
+            ParametricParameterValue.FromLength(JJ.JewelCad.Domain.Length.From(defaultValue, LengthUnit.Millimeters)),
             order,
-            ParametricParameterValue.FromLength(Length.From(minimum, LengthUnit.Millimeters)),
-            ParametricParameterValue.FromLength(Length.From(maximum, LengthUnit.Millimeters)),
+            ParametricParameterValue.FromLength(JJ.JewelCad.Domain.Length.From(minimum, LengthUnit.Millimeters)),
+            ParametricParameterValue.FromLength(JJ.JewelCad.Domain.Length.From(maximum, LengthUnit.Millimeters)),
             description: description,
             isAdvanced: isAdvanced);
 

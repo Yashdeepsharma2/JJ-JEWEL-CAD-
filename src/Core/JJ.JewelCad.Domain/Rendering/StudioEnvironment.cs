@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Rendering;
 
 /// <summary>What a studio's backdrop is.</summary>
@@ -292,7 +294,7 @@ public sealed record EnvironmentLighting
     /// </summary>
     public string? EnvironmentImagePath { get; }
 
-    public bool UsesImage => !string.IsNullOrWhiteSpace(EnvironmentImagePath);
+    public bool UsesImage => !(EnvironmentImagePath is null || string.IsNullOrWhiteSpace(EnvironmentImagePath));
 
     public static EnvironmentLighting Create(
         double intensity = 0.4d,

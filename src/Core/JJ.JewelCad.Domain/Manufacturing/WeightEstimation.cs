@@ -40,7 +40,7 @@ public sealed record MassEstimate
         if (!Enum.IsDefined(typeof(WeightBasis), basis))
             throw new DomainValidationException("The weight basis is unsupported.", nameof(basis));
         if (basis is WeightBasis.ModelGeometry or WeightBasis.ProductionEstimate or WeightBasis.EstimatedFromDimensions
-            && string.IsNullOrWhiteSpace(materialId))
+            && (materialId is null || string.IsNullOrWhiteSpace(materialId)))
             // A mass with no material cannot be reproduced: 8 g of what?
             throw new DomainValidationException("A computed mass must record the material it was computed for.", nameof(materialId));
 

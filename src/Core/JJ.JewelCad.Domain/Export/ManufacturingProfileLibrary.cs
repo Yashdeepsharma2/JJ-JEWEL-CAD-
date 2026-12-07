@@ -12,7 +12,7 @@ public sealed record ManufacturingProfileVersion
     public ManufacturingProfileVersion(ManufacturingProfile profile, string? note = null)
     {
         Profile = profile ?? throw new DomainValidationException("A profile version needs a profile.", nameof(profile));
-        Note = string.IsNullOrWhiteSpace(note) ? string.Empty : note.Trim();
+        Note = (note is null || string.IsNullOrWhiteSpace(note)) ? string.Empty : note.Trim();
     }
 }
 
@@ -38,7 +38,7 @@ public sealed class ManufacturingProfileLibrary
         _activeProfileId is null ? null : Current(_activeProfileId);
 
     public IReadOnlyList<ManufacturingProfile> All =>
-        _history.Values.Select(versions => versions[^1].Profile).ToArray();
+        _history.Values.Select(versions => versions[versions.Count - 1].Profile).ToArray();
 
     public int Count => _history.Count;
 
@@ -58,7 +58,7 @@ public sealed class ManufacturingProfileLibrary
             return profile;
         }
 
-        var current = versions[^1].Profile;
+        var current = versions[versions.Count - 1].Profile;
 
         // A save must advance the version by exactly one, or the history loses the state in between. Same rule the scene library uses, for the
         // same reason: a gap in a version history is indistinguishable from a lost edit.
@@ -76,7 +76,7 @@ public sealed class ManufacturingProfileLibrary
     }
 
     public ManufacturingProfile? Current(string profileId) =>
-        _history.TryGetValue(profileId, out var versions) ? versions[^1].Profile : null;
+        _history.TryGetValue(profileId, out var versions) ? versions[versions.Count - 1].Profile : null;
 
     public IReadOnlyList<ManufacturingProfileVersion> History(string profileId) =>
         _history.TryGetValue(profileId, out var versions)

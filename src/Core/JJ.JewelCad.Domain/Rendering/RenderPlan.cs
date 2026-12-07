@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Rendering;
 
 /// <summary>
@@ -116,7 +118,7 @@ public sealed record RenderPlanStep
             case RenderPlanOperation.SetMaterial:
                 // The material catalogue lives in the Materials domain and is injected at apply time; this checks the shape only, and the
                 // application reports a missing material against the real catalogue before applying.
-                if (string.IsNullOrWhiteSpace(MaterialId)) problems.Add("It names no material.");
+                if ((MaterialId is null || string.IsNullOrWhiteSpace(MaterialId))) problems.Add("It names no material.");
                 break;
 
             case RenderPlanOperation.SetOutput:
@@ -155,7 +157,7 @@ public sealed record RenderPlanStep
             throw new DomainValidationException("A step's order cannot be negative.", nameof(order));
 
         var targets = (targetComponentIds ?? Array.Empty<string>())
-            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Where(id => !(id is null || string.IsNullOrWhiteSpace(id)))
             .Select(id => id.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -292,7 +294,7 @@ public sealed record RenderPlan
             ValidationFinding.Require(summary, nameof(summary), 2000),
             Array.AsReadOnly(clean),
             Array.AsReadOnly((warnings ?? Array.Empty<string>())
-                .Where(warning => !string.IsNullOrWhiteSpace(warning))
+                .Where(warning => !(warning is null || string.IsNullOrWhiteSpace(warning)))
                 .Select(warning => warning.Trim())
                 .ToArray()),
             Array.AsReadOnly((unimplemented ?? Array.Empty<RenderPlanOperation>()).Distinct().ToArray()));

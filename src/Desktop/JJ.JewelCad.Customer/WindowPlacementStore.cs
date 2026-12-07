@@ -33,8 +33,8 @@ public sealed record WindowPlacementState(
 
 public interface IWindowPlacementStore
 {
-    Task<WindowPlacementState> LoadAsync(CancellationToken cancellationToken);
-    Task SaveAsync(WindowPlacementState placement, CancellationToken cancellationToken);
+    public Task<WindowPlacementState> LoadAsync(CancellationToken cancellationToken);
+    public Task SaveAsync(WindowPlacementState placement, CancellationToken cancellationToken);
 }
 
 public sealed class JsonWindowPlacementStore : IWindowPlacementStore

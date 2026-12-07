@@ -72,7 +72,7 @@ public sealed record PlatformItem
         string? objectId = null,
         double spacingMm = 1d)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("A placed model needs an id.", nameof(id));
 
         RequirePositive(sizeXmm, nameof(sizeXmm), "a model's X size");
@@ -81,13 +81,13 @@ public sealed record PlatformItem
         RequirePositiveSpacing(spacingMm);
 
         Id = id.Trim();
-        Name = string.IsNullOrWhiteSpace(name) ? Id : name.Trim();
+        Name = (name is null || string.IsNullOrWhiteSpace(name)) ? Id : name.Trim();
         SizeXmm = sizeXmm;
         SizeYmm = sizeYmm;
         SizeZmm = sizeZmm;
         Position = position;
         Orientation = orientation ?? new BuildOrientation();
-        ObjectId = string.IsNullOrWhiteSpace(objectId) ? string.Empty : objectId.Trim();
+        ObjectId = (objectId is null || string.IsNullOrWhiteSpace(objectId)) ? string.Empty : objectId.Trim();
         SpacingMm = spacingMm;
     }
 
@@ -141,7 +141,7 @@ public sealed record PlatformItem
     private static void RequirePositive(double value, string name, string what)
     {
         if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0d)
-            throw new DomainValidationException($"{char.ToUpperInvariant(what[0])}{what[1..]} must be greater than zero.", name);
+            throw new DomainValidationException($"{char.ToUpperInvariant(what[0])}{what.Substring(1)} must be greater than zero.", name);
     }
 
     private static void RequirePositiveSpacing(double spacing)
@@ -187,14 +187,14 @@ public sealed record BuildPlatformLayout
         RequirePlatformSide(platformYmm, nameof(platformYmm));
         RequirePlatformSide(platformZmm, nameof(platformZmm));
 
-        Name = string.IsNullOrWhiteSpace(name) ? "Build platform" : name.Trim();
+        Name = (name is null || string.IsNullOrWhiteSpace(name)) ? "Build platform" : name.Trim();
         PlatformXmm = platformXmm;
         PlatformYmm = platformYmm;
         PlatformZmm = platformZmm;
 
         var placed = (items ?? Array.Empty<PlatformItem>()).ToArray();
 
-        if (placed.Count > MaximumItems)
+        if (placed.Length > MaximumItems)
             throw new DomainValidationException(
                 $"A layout holds at most {MaximumItems} models. Beyond that a platform check stops being useful and starts costing more than it saves.",
                 nameof(items));

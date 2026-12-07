@@ -1,2 +1,0 @@
-PASS: selected-stone native prong/bezel source contracts, verified recipe guard, mm gating, shared mapper, explicit approval/stale checks and owned Brep disposal.
-NOT VERIFIED: C# compile/tests, UI, Rhino output/clearance, transforms, undo, cancellation or connected ring assembly.

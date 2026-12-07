@@ -1,63 +1,93 @@
 # JJ-JEWEL-CAD
 
-AI-assisted jewellery CAD for Windows, built around genuine Rhino 8 geometry and a separate owner application.
+AI-assisted jewellery CAD for Windows with a genuine Rhino 8 workspace and a separate owner application.
 
-## Product boundaries
+## Windows setup EXEs
 
-- **Primary CAD window:** Rhino 8 owns the real document, viewport, and geometry operations.
-- **Customer companion:** `JJ-JEWEL-CAD.exe` is a separate C# WPF application for settings, account sign-in, consent-gated typed design plans, explicit plan approval, and Rhino controls. It does not simulate or embed a CAD viewport.
-- **Owner application:** `JJ-JEWEL-OWNER.exe` is a separate WPF process for owner sign-in and audited licensing actions through server-side functions. The server—not this UI—must authorize owner roles.
-- **Rhino integration:** `JJ.JewelCad.RhinoPlugin` is a RhinoCommon plugin boundary. The current source allow-list creates Rhino points, spheres, and lines and creates/regenerates/inspects a typed managed ring-band component (a genuine revolved Rhino solid) through a versioned same-user named pipe; it does not accept scripts or arbitrary model-generated code. These operations are not runtime-verified.
-- **Backend:** desktop Supabase adapters use a public project key plus the signed-in user's JWT. Service-role and entitlement-signing secrets remain server-side.
+The CI workflow now builds **two separate Windows x64 installers**, not product ZIP bundles:
 
-## Implementation status
+| Installer | Installs | Permanent release download (pending publication) |
+| --- | --- | --- |
+| `JJ-JEWEL-CAD-Setup.exe` | Customer application (`JJ-JEWEL-CAD.exe`) | [Customer Setup EXE](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases/latest/download/JJ-JEWEL-CAD-Setup.exe) |
+| `JJ-JEWEL-OWNER-Setup.exe` | Owner application (`JJ-JEWEL-OWNER.exe`) | [Owner Setup EXE](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases/latest/download/JJ-JEWEL-OWNER-Setup.exe) |
 
-Phase 02 implementation is **in progress and unverified**. The solution, layered C# projects, two WPF applications, Windows DPAPI adapters, Supabase REST adapters, typed AI-plan orchestration, signed entitlement verification, local IPC contracts, and Rhino 8 plugin source are present. Their existence does not prove compilation or runtime behavior.
+**Both setup EXEs were built and installation-checked successfully on Windows CI:** [successful installer build 47758621102](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47758621102), source commit `1f36e066680cb9a97af6d0b5dd0834066f62ae61`.
 
-The requested **Phase 03 customer UI work is in progress** under the user's explicit override of the earlier Phase 01/02 gate. The customer app now has a broader MVVM workspace, searchable tool categories, menu/toolbar/keyboard routing, theme and window-layout preference plumbing, a session-only typed-plan workspace, text attachments with consent disclosure, and additional customer UI tests. Request-specific Phase 01 is **in progress with external verification pending**, Phase 02 remains **in progress**, and Phase 03 is **not complete**. The user separately authorized request-specific **Phase 04 — Rhino 8 Integration Engine & CAD Communication Bridge**, which is now in progress, and separately authorized request-specific **Phase 05 — Jewellery Domain Model & Ring Band Studio**, which is also in progress; neither authorization completes Phases 01–03 or any PDF-derived phase. The user separately authorized request-specific **Phase 06 — Advanced Ring Designing & Ring Creation Tools**, which is likewise in progress, and request-specific **Phase 07 — Gemstone Database & Advanced Stone Modelling Engine**, which is also in progress; none of these authorizations completes Phases 01–06, any PDF-derived phase, or authorizes Phase 08. Phase 04 source adds versioned/session-bound named-pipe IPC, a Rhino-side allow-listed dispatcher and revision tracker, and typed document/object/selection/change and point/sphere/line operations. Phase 05 source adds the unit-normalized jewellery domain foundation, protocol minor 2 typed `jewellery.operation.execute` requests (create/regenerate/inspect), a genuine RhinoCommon brep engine (revolved validated cross-section, closed-solid validation), guarded staged replacement that preserves the last valid solid on failure, versioned parameter persistence inside managed components, and a ring band studio in the customer app with explicit confirmation before every mutation and honest uncertainty reporting after lost IPC responses. Phase 06 source adds protocol minor 3 typed `ringdesign.operation.execute` requests (create/regenerate/inspect), a 10-style advanced ring design domain aggregate with deterministic stone-layout/collision feasibility checks, a genuine advanced-ring RhinoCommon geometry engine (lofted band sections, revolved heads, Boolean-unioned closed solid), guarded staged replacement preserving the last valid solid, a local JSON ring design template library (save/rename/duplicate/apply, versioning, corruption-tolerant load), and an advanced ring design workspace in the customer app. Phase 07 source adds protocol minor 4 typed `gemstone.operation.execute` requests (create/regenerate/inspect), a host-independent gemstone domain and faceted topology engine (14 shapes, 6 cut families, closed-manifold/volume gates), carat mathematics that always flags estimates and records density provenance, a bounded local gemstone catalogue with atomic JSON persistence and duplicate detection, a RhinoCommon mesh-to-solid bridge with measured-volume carat estimates, and a gemstone studio in the customer app. Verification is authorized, but this Debian 12 sandbox has no .NET SDK/MSBuild, Windows/WPF host, Rhino 8, or RhinoCommon. Product build, C# tests, WPF launch, Rhino load, IPC, and geometry evidence remain unavailable. User-selected targets remain WPF `net10.0-windows` and Rhino plugin `net8.0`; Microsoft support for .NET 8 ended on 2026-11-10, the user accepted that lifecycle risk, and compatibility remains unverified (see ADR-0002 and `docs/development/RhinoCompatibilityReport.md`).
+- Customer setup: **55,587,895 bytes**.
+- Owner setup: **55,414,751 bytes**.
+- Both passed silent install, installed-EXE SHA-256 comparison, configuration-preserving same-version reinstall, and uninstall checks. The app GUIs and Rhino were not launched.
+- The run's `JJ-JEWEL-Windows-Installers-x64` artifact contains just the two setup EXEs plus their checksum file (not per-app ZIP packages). GitHub sign-in is required and artifact retention limits apply.
 
-The Supabase development project exists, but this repository work has not deployed database migrations, RLS policies, storage buckets, Edge Functions, or server keys. Configure and deploy these separately before backend workflows can be used in a real environment.
+**Permanent direct EXE release downloads remain pending:** the integration previously returned HTTP 403 for workflow dispatch. No release was created, and the reserved release links above are not active. A repository owner must run the release workflow with a `release_tag` using an authorized identity, or reconnect the Arena GitHub integration with the necessary Actions access. No passwords or tokens should be shared in chat.
 
-## Repository layout
+[Windows installer workflow](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/workflows/windows-release.yml) · [All releases](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases)
 
-- `JJ-JEWEL-CAD.sln` — customer, owner, Rhino plugin, shared libraries, and test projects.
-- `src/Core` — domain, application ports/use cases, and versioned IPC contracts.
-- `src/Infrastructure` — configuration, HTTP, redacted diagnostics, settings/files/audit, DPAPI, and Supabase adapters.
-- `src/Desktop` — shared WPF presentation primitives and separate customer/owner executables.
-- `src/Rhino` — RhinoCommon plugin, document revision tracking, typed dispatcher, and allow-listed operations.
-- `src/AI`, `src/Licensing`, `src/Hosting` — provider planning, signed entitlement workflows, and independent composition roots.
-- `tests` — domain, application, infrastructure-redaction, project-boundary, Windows customer-UI model, and Rhino IPC protocol tests (not yet executed).
-- `docs/architecture` — system, dependency, communication, and Rhino plugin notes.
+- Run a setup EXE directly on Windows x64. It installs for the current user under `%LOCALAPPDATA%\Programs`, with a Start menu shortcut, optional desktop shortcut and its own uninstaller. Customer and Owner use distinct installation identities and folders.
+- Each setup includes its app, self-contained .NET runtime, default `appsettings.json` and legal notices. Development settings are excluded. Existing configuration is preserved on upgrade and intentionally retained after uninstall; remove it manually if desired.
+- The owner installer does **not** grant server-side owner privileges. Backend authorization and configuration remain required.
+- **Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are not included.**
+- Setups are unsigned development builds, not production-certified installers. Windows may show an unknown-publisher warning. No signing certificate/private key is embedded.
+- CI uploads only the two setup EXEs and `SHA256SUMS.txt` as the product artifact. GitHub Actions itself wraps artifact downloads in a ZIP; that is a GitHub transport limitation, not a product ZIP installer. Published GitHub Release assets will download directly as `.exe` files.
 
-## Prerequisites and configuration
+## Build and publish
 
-A qualified product build requires Windows x64, the .NET 10 SDK and Windows Desktop targeting pack, Rhino 8, and the official RhinoCommon assembly installed with that Rhino host. Set `RhinoSystemDir` to Rhino 8's `System` directory when building the plugin. The plugin project intentionally does not package or redistribute `RhinoCommon.dll`.
+The Windows workflow publishes both desktop projects, compiles two Inno Setup installers, checks silent install/same-version upgrade/uninstall, and uploads the setup EXEs on pushes and pull requests. The Windows runner must have Inno Setup 6 or 7 installed. It does **not** require Rhino to build these two desktop applications and does **not** build the Rhino plugin.
 
-Configure public/backend settings through environment variables or deployment configuration; do not put credentials in Git:
+To publish actual GitHub release downloads, run **Windows EXE installers and release** manually from the intended branch/ref with a new `release_tag`, for example `v0.1.0-dev.1`. Leave the field empty to build artifacts without creating a release. A release is created only after both applications publish and both installers pass the CI checks; it is explicitly labelled an experimental development build and set as the latest release so the stable download URLs above resolve. Do not interpret the absence of a prerelease flag as production certification.
 
-- `JJ_Supabase__ProjectUrl` and `JJ_Supabase__PublicKey` — public Supabase project configuration.
-- `JJ_Licensing__EntitlementVerificationPublicKeySpki` — public ECDSA verification key (never a signing key).
-- `JJ_AiProviders__Providers__0__Id`, `...__DisplayName`, `...__Endpoint`, `...__Model`, `...__SecretReference`, and `...__Enabled` — provider metadata. Enter the provider credential in the customer app's password field; it is stored using Windows CurrentUser DPAPI under the configured secret reference.
-
-Service-role, database-password, and signing-private-key material must be configured only as server-side secrets. Production options validation rejects missing or unsafe client configuration.
-
-## Build and test instructions
-
-Verification is authorized, but this Debian 12 sandbox lacks the .NET SDK/MSBuild, Windows Desktop host, Rhino 8, and RhinoCommon. Product build/test commands cannot run here; see the current evidence in `docs/development/Phase-03-Report.md`, `docs/development/Phase-04-Report.md`, and `docs/development/Phase-05-Report.md`.
-
-On a qualified Windows host with Rhino 8 installed:
+For a local desktop build, use Windows x64 and the .NET 10 SDK:
 
 ```powershell
-dotnet build .\JJ-JEWEL-CAD.sln -p:RhinoSystemDir="C:\Program Files\Rhino 8\System"
-dotnet test .\JJ-JEWEL-CAD.sln
+dotnet publish .\src\Desktop\JJ.JewelCad.Customer\JJ.JewelCad.Customer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -o .\out\Customer
+dotnet publish .\src\Desktop\JJ.JewelCad.Owner\JJ.JewelCad.Owner.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -o .\out\Owner
 ```
 
-The Rhino plugin emits `JJ.JewelCad.RhinoPlugin.rhp` alongside its managed dependencies. Install it into Rhino 8 and use the `JJCADDESKSTATUS` command to identify the plugin. Real Rhino document/geometry behavior still requires a qualified Rhino 8 runtime test; unit tests do not replace that test. Do not interpret source presence or the command list as a successful build/load.
+After local publishing, copy `LICENSE` and `LICENSES-AND-THIRD-PARTY-NOTICES.md` into both output folders, install Inno Setup 6 or 7, then run:
 
-Run `python3 tools/validate_repository.py` for the Phase 01–05 and project-foundation static checks. These repository checks inspect schemas, fixtures, and source inventory; they do not build C#, run C# tests, launch WPF, load Rhino, or verify runtime behavior. See `docs/development/Build-Instructions.md`, `docs/development/Environment-Setup.md`, `docs/development/Phase-03-Report.md`, `docs/development/Phase-04-Report.md`, `docs/development/Phase-05-Report.md`, and `docs/architecture/Rhino-Plugin-Development.md` for current status and limitations.
+```powershell
+./packaging/windows/Build-Installers.ps1
+```
 
-## Planning and requirements
+Installer output goes to `artifacts/`. The CI smoke checks validate file installation and hashes, configuration preservation during a same-version reinstall, and removal of binaries by the uninstaller. They do not launch the application GUI or Rhino, and do not establish cross-version upgrade or production readiness.
 
-The master plan is `JJ-JEWEL-CAD_100_Phases_10-15_Tasks_Each.pdf`, with the 1,000-task tracker at `docs/plan/phase-tracker.md`. Request-specific Phase 01–06 trackers/reports are in `docs/development/`. PDF-plan P001 discovery remains gated; request-specific Phase 01 is In Progress with external verification pending, and Phases 02 and 03 remain in progress. Request-specific Phases 04 and 05 are separately authorized and in progress; request-specific Phase 06 is separately authorized and in progress. They do not change PDF-plan P004 (Shared domain and contracts foundation), P009 (Rhino SDK feasibility/plugin lifecycle), P021/P022 (jewellery domain and ring library), mark earlier phases complete, or authorize Phase 07.
+Build the Rhino plugin separately on a qualified Rhino 8 development machine:
 
-See `CONTRIBUTING.md` for naming, security, and review rules, `LICENSES-AND-THIRD-PARTY-NOTICES.md` for dependency notices, and `docs/decisions/ADR-0002-dotnet-rhinocommon-target.md` for the user-approved target choice and remaining runtime validation.
+```powershell
+dotnet build .\src\Rhino\JJ.JewelCad.RhinoPlugin\JJ.JewelCad.RhinoPlugin.csproj -c Release -p:RhinoSystemDir="C:\Program Files\Rhino 8\System"
+```
+
+Install the resulting `.rhp` with its managed dependencies into Rhino. Do not redistribute RhinoCommon/Eto assemblies from the host. Actual compatibility and document operations still require live Rhino testing.
+
+## Configuration and security
+
+Desktop startup validates configuration. Configure these using environment variables or the bundle's deployment configuration; a downloaded EXE alone does not connect a backend automatically:
+
+- `JJ_Supabase__ProjectUrl` and `JJ_Supabase__PublicKey`: public project configuration.
+- `JJ_Licensing__EntitlementVerificationPublicKeySpki`: public ECDSA verification key.
+- AI provider settings under `JJ_AiProviders__Providers__0__...`; enter provider credentials through the app's secure credential controls.
+
+Never put Supabase service-role keys, database passwords, entitlement-signing private keys or AI provider secrets in source or release assets. Owner authorization must be enforced by the server, not the owner EXE. Supabase migrations/functions require separate deployment. AI proposals remain subject to typed allowlists, consent and local approval; the Rhino command reference does not permit arbitrary command/script execution.
+
+## Source layout and current status
+
+- `src/Desktop`: customer and owner WPF applications.
+- `src/Core`: jewellery domain, application services and typed contracts.
+- `src/Rhino`: Rhino plugin and real-document tools.
+- `src/AI`, `src/Hosting`, `src/Infrastructure`, `src/Licensing`, `src/Shared`: supporting modules.
+- `supabase`: backend source and migrations.
+- `docs/contracts`: retained interface schemas and example messages.
+- `tools/generate_jj_rui.py`: Rhino toolbar resource generator.
+
+Source increments extend through Phase 68, but many advanced workflows remain partial. Full constraint solving, dependent regeneration, recovery and real-time multi-user geometry synchronization are not complete. No production-readiness claim is made.
+
+At the user's request, test projects, historical phase validators/mirror checks, Markdown reports and generated audit outputs were removed. The solution no longer includes the five removed test projects. This cleanup **reduces regression coverage; it does not resolve defects or count as passing tests**. Product source, contract schemas, backend files, toolbar resources and legal notices are retained. Deleted material remains recoverable from Git history.
+
+The local development sandbox still has no .NET SDK or Rhino, but the Windows GitHub Actions build now **succeeds for both desktop applications**: [run 47752322461](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47752322461). Customer EXE: 146,246,875 bytes; Owner EXE: 145,620,244 bytes. Project references, portable API compatibility, invalid/duplicate members, immutable updates, IPC mapping and WPF compilation errors were repaired iteratively using actual Windows compiler results. This verifies Release compilation and self-contained publishing, not interactive GUI startup or CAD behaviour. No C# test suite was run (the test sources were removed at the user's request), and the Rhino plugin was not built in this workflow.
+
+Release compiler, nullability and security diagnostics retain their warning-as-error policy. Only cosmetic `IDE0008` (explicit type versus `var`) and `IDE0011` (braces) remain nonblocking warnings, not suppressed diagnostics. Full publish logs are retained in the `Windows-publish-logs` Actions artifact. The workflow attempts both desktop projects even if one fails, but the combined binary artifact/release stage requires both to succeed.
+
+**Next verification needs:** a Windows x64 desktop to launch both bundles, approved public backend/entitlement configuration for connected workflows, and a licensed Rhino 8 installation plus a separately built/installed plugin for actual CAD scenarios. No privileged backend keys are required or requested for compilation. The new installer build and install/reinstall/uninstall checks also passed in run 47758621102. Release publication remains blocked by the integration's workflow-dispatch permission, not by compilation or installer creation.
+
+## License
+
+See [LICENSE](LICENSE) and [third-party notices](LICENSES-AND-THIRD-PARTY-NOTICES.md). Distribute the notices with binaries.

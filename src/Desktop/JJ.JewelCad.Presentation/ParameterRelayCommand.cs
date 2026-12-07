@@ -19,7 +19,7 @@ public sealed class ParameterRelayCommand : ICommand
 
     public void Execute(object? parameter)
     {
-        if (CanExecute(parameter)) _execute(parameter);
+        if (CanExecute(parameter)) { _execute(parameter); }
     }
 
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);

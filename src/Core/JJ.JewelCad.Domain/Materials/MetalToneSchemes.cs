@@ -40,11 +40,11 @@ public sealed record ToneAssignment
 
         Region = region;
 
-        if (string.IsNullOrWhiteSpace(appearanceId))
+        if ((appearanceId is null || string.IsNullOrWhiteSpace(appearanceId)))
             throw new DomainValidationException("A tone assignment needs an appearance id.", nameof(appearanceId));
 
         AppearanceId = appearanceId.Trim();
-        Name = string.IsNullOrWhiteSpace(name) ? AppearanceId.Trim() : name.Trim();
+        Name = (name is null || string.IsNullOrWhiteSpace(name)) ? AppearanceId.Trim() : name.Trim();
     }
 
     /// <summary>
@@ -55,7 +55,7 @@ public sealed record ToneAssignment
     /// </summary>
     public MaterialAppearance ResolveAppearance()
     {
-        var appearance = MaterialAppearanceCatalogue.For(AppearanceId)
+        var appearance = MaterialAppearanceCatalogue.CreateDefault().LatestVersionOf(AppearanceId)
             ?? throw new DomainValidationException(
                 $"No appearance has the id '{AppearanceId}', so the tone scheme cannot be applied.",
                 nameof(AppearanceId));
@@ -114,11 +114,11 @@ public sealed record MetalToneScheme
 
     private MetalToneScheme(string id, string name, IReadOnlyList<ToneAssignment> assignments, string? notes)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("A tone scheme needs an id.", nameof(id));
 
         Id = id.Trim();
-        Name = string.IsNullOrWhiteSpace(name) ? Id : name.Trim();
+        Name = (name is null || string.IsNullOrWhiteSpace(name)) ? Id : name.Trim();
 
         if (assignments.Count < MinimumAssignments || assignments.Count > MaximumAssignments)
             throw new DomainValidationException(
@@ -133,7 +133,7 @@ public sealed record MetalToneScheme
 
         _assignments = Array.AsReadOnly(assignments.ToArray());
 
-        Notes = string.IsNullOrWhiteSpace(notes)
+        Notes = (notes is null || string.IsNullOrWhiteSpace(notes))
             ? "Tone assignments describe which metal each region is made from and how it is shaded. The rendering is not a specification of " +
               "alloy, plating thickness or finish, and a two-tone picture does not establish that a piece can be manufactured in that combination."
             : notes.Trim();
@@ -159,7 +159,7 @@ public sealed record MetalToneScheme
 
     /// <summary>Every physical material id the scheme names, for a manufacturing list. Distinct, because two regions may share an alloy.</summary>
     public IReadOnlyList<string> PhysicalMaterialIds =>
-        _assignments.Select(item => item.ResolveAppearance().PhysicalMaterialId).Distinct(StringComparer.Ordinal).ToArray();
+        _assignments.Select(item => item.ResolveAppearance().PhysicalMaterialId).OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
 
     public MetalToneScheme WithAssignment(ToneAssignment assignment)
     {
@@ -181,7 +181,7 @@ public sealed record MetalToneScheme
     };
 
     private static string AppearanceName(string appearanceId) =>
-        MaterialAppearanceCatalogue.For(appearanceId)?.Name ?? appearanceId;
+        MaterialAppearanceCatalogue.CreateDefault().LatestVersionOf(appearanceId)?.Name ?? appearanceId;
 }
 
 /// <summary>

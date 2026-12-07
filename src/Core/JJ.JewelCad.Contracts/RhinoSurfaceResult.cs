@@ -133,21 +133,21 @@ public sealed class RhinoSurfaceResult
     /// </summary>
     public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(DesignId))
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId)))
             return "A surface result requires a design id.";
         if (_parts.Length > MaximumParts)
             return $"A surface result holds at most {MaximumParts} parts.";
 
         if (Succeeded)
         {
-            if (!string.IsNullOrWhiteSpace(ErrorCode) || !string.IsNullOrWhiteSpace(ErrorMessage))
+            if (!(ErrorCode is null || string.IsNullOrWhiteSpace(ErrorCode)) || !(ErrorMessage is null || string.IsNullOrWhiteSpace(ErrorMessage)))
                 return "A successful result must not carry an error.";
-            if (IsShowingPreviousGeometry && string.IsNullOrWhiteSpace(RecoveredFromVersion))
+            if (IsShowingPreviousGeometry && (RecoveredFromVersion is null || string.IsNullOrWhiteSpace(RecoveredFromVersion)))
                 return "A result showing previous geometry must state the version it recovered from.";
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(ErrorCode) || string.IsNullOrWhiteSpace(ErrorMessage))
+            if ((ErrorCode is null || string.IsNullOrWhiteSpace(ErrorCode)) || string.IsNullOrWhiteSpace(ErrorMessage))
                 return "A failed result must carry an error code and message.";
         }
 

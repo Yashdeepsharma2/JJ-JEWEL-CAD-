@@ -33,7 +33,7 @@ public sealed class JewelleryModellingResult
         if (succeeded && (!outcomeKnown || !validation.IsValid || string.IsNullOrWhiteSpace(documentRevision) ||
                           (geometryChanged && _geometryReferences.Length == 0)))
             throw new DomainValidationException("A successful modelling result requires valid validation, a document revision, a known outcome, and geometry when geometry changed.", nameof(succeeded));
-        if (!succeeded && (string.IsNullOrWhiteSpace(errorCode) || string.IsNullOrWhiteSpace(message)))
+        if (!succeeded && ((errorCode is null || string.IsNullOrWhiteSpace(errorCode)) || string.IsNullOrWhiteSpace(message)))
             throw new DomainValidationException("A failed modelling result requires an error code and message.", nameof(errorCode));
     }
 

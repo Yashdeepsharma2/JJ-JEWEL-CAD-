@@ -1,0 +1,134 @@
+name: Windows EXE installers and release
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'New release tag (e.g. v0.1.0-dev.1). Leave empty for build artifacts only.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish customer and owner applications
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force artifacts,out | Out-Null
+          $apps = @(
+            @{ Project='Customer'; Exe='JJ-JEWEL-CAD' },
+            @{ Project='Owner'; Exe='JJ-JEWEL-OWNER' }
+          )
+          $failed = @()
+          foreach ($app in $apps) {
+            $out = "out/$($app.Project)"
+            dotnet publish "src/Desktop/JJ.JewelCad.$($app.Project)/JJ.JewelCad.$($app.Project).csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $out > "out/publish-$($app.Project).log" 2>&1
+            if ($LASTEXITCODE -ne 0) {
+              $errors = @(Get-Content "out/publish-$($app.Project).log" | Where-Object { $_ -match ': error ' } | ForEach-Object {
+                $_.Replace("$env:GITHUB_WORKSPACE\", '').Replace('\', '/') -replace ' \[.*$', '' -replace '\([0-9]+,[0-9]+\)', ''
+              } | Select-Object -Unique -First 60)
+              for ($i = 0; $i -lt $errors.Count; $i += 6) {
+                $chunk = ($errors[$i..([Math]::Min($i + 5, $errors.Count - 1))] -join "`n").Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+                Write-Output "::notice title=Publish compiler diagnostics ${i}::$chunk"
+              }
+              $failed += $app.Project
+              continue
+            }
+            $exe = "$out/$($app.Exe).exe"
+            if (!(Test-Path $exe) -or (Get-Item $exe).Length -lt 1MB) { throw "Missing/invalid executable: $exe" }
+            Write-Output "::notice title=Published $($app.Project) executable::$exe ($((Get-Item $exe).Length) bytes); compile/publish only, not runtime verification."
+            Copy-Item LICENSE,LICENSES-AND-THIRD-PARTY-NOTICES.md,README.md $out/
+          }
+          if ($failed.Count -gt 0) { throw "Publish failed for: $($failed -join ', ')" }
+      - name: Compile two Windows setup EXEs with Inno Setup
+        shell: pwsh
+        run: ./packaging/windows/Build-Installers.ps1
+      - name: Verify silent install, configuration-preserving upgrade and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($app in @(
+            @{ Key='Customer'; Exe='JJ-JEWEL-CAD' },
+            @{ Key='Owner'; Exe='JJ-JEWEL-OWNER' }
+          )) {
+            $setup = (Resolve-Path "artifacts/$($app.Exe)-Setup.exe").Path
+            $dir = Join-Path $env:RUNNER_TEMP "JJ-Installer-$($app.Key)"
+            $log = Join-Path $env:GITHUB_WORKSPACE "out/install-$($app.Key).log"
+            $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$dir`"", "/LOG=`"$log`"")
+            $process = Start-Process $setup -ArgumentList $arguments -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Installation failed: $($app.Key) ($($process.ExitCode))" }
+            foreach ($name in @("$($app.Exe).exe", 'appsettings.json', 'LICENSE', 'LICENSES-AND-THIRD-PARTY-NOTICES.md', 'unins000.exe')) {
+              if (!(Test-Path (Join-Path $dir $name))) { throw "Installed file missing: $name" }
+            }
+            $expected = (Get-FileHash "out/$($app.Key)/$($app.Exe).exe" -Algorithm SHA256).Hash
+            if ((Get-FileHash "$dir/$($app.Exe).exe" -Algorithm SHA256).Hash -ne $expected) { throw 'Installed EXE differs from publish output' }
+            if (Test-Path "$dir/appsettings.Development.json") { throw 'Development configuration must not be installed' }
+            # A valid JSON whitespace change stands in for deployment edits; upgrades must preserve it.
+            Add-Content "$dir/appsettings.json" "`n "
+            $configHash = (Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash
+            $process = Start-Process $setup -ArgumentList $arguments -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw 'Upgrade install failed' }
+            if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Upgrade overwrote user configuration' }
+            $process = Start-Process "$dir/unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+            if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
+            if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
+            Write-Output "::notice title=Verified $($app.Key) setup::Silent install, same-version upgrade and uninstall passed. GUI launch and Rhino not tested."
+          }
+      - name: Compute installer download checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts -Filter '*-Setup.exe' | ForEach-Object {
+            $hash = Get-FileHash $_.FullName -Algorithm SHA256
+            "$($hash.Hash.ToLower())  $($_.Name)"
+          } | Set-Content artifacts/SHA256SUMS.txt
+      - name: Retain full publish logs including warnings
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Windows-publish-logs
+          path: |
+            out/publish-*.log
+            out/install-*.log
+          if-no-files-found: ignore
+      - name: Upload downloadable build artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: JJ-JEWEL-Windows-Installers-x64
+          path: artifacts/*
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: JJ-JEWEL-Windows-Installers-x64
+          path: artifacts
+      - name: Publish explicitly requested development release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
+          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/same-version upgrade/uninstall checks passed; GUI launch is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests or live WPF/Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."

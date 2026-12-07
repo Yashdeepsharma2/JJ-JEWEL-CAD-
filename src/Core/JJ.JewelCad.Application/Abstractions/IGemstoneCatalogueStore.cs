@@ -22,14 +22,14 @@ public sealed record GemstoneCatalogueImportResult(
 public interface IGemstoneCatalogueStore
 {
     /// <summary>Loads every stored entry. Valid entries are returned; corrupted entries are reported through diagnostics.</summary>
-    IReadOnlyList<GemstoneCatalogueEntry> LoadAll(out IReadOnlyList<string> loadDiagnostics);
+    public IReadOnlyList<GemstoneCatalogueEntry> LoadAll(out IReadOnlyList<string> loadDiagnostics);
 
     /// <summary>Atomically replaces the stored catalogue with the supplied entries.</summary>
-    void SaveAll(IReadOnlyList<GemstoneCatalogueEntry> entries);
+    public void SaveAll(IReadOnlyList<GemstoneCatalogueEntry> entries);
 
     /// <summary>Writes the supplied entries to an external file (validated, bounded, atomic).</summary>
-    void ExportToFile(string path, IReadOnlyList<GemstoneCatalogueEntry> entries);
+    public void ExportToFile(string path, IReadOnlyList<GemstoneCatalogueEntry> entries);
 
     /// <summary>Reads, validates, and merges/replaces catalogue entries from an external file. Never throws for data problems; problems are reported.</summary>
-    GemstoneCatalogueImportResult ImportFromFile(string path, GemstoneCatalogueImportMode mode);
+    public GemstoneCatalogueImportResult ImportFromFile(string path, GemstoneCatalogueImportMode mode);
 }

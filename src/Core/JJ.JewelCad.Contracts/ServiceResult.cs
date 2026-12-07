@@ -7,7 +7,7 @@ public sealed class ServiceError
         Code = Require(code, nameof(code), 128);
         Message = Require(message, nameof(message), 512);
         IsTransient = isTransient;
-        CorrelationId = string.IsNullOrWhiteSpace(correlationId) ? null : Require(correlationId, nameof(correlationId), 160);
+        CorrelationId = (correlationId is null || string.IsNullOrWhiteSpace(correlationId)) ? null : Require(correlationId, nameof(correlationId), 160);
     }
 
     public string Code { get; }
@@ -26,7 +26,7 @@ public sealed class ServiceError
         IsBounded(value, maximumLength) ? value.Trim() : throw new ArgumentException("Value is missing or outside its allowed length.", name);
 
     private static bool IsBounded(string? value, int maximumLength) =>
-        !string.IsNullOrWhiteSpace(value) && value.Length <= maximumLength && !value.Any(char.IsControl);
+        !(value is null || string.IsNullOrWhiteSpace(value)) && value.Length <= maximumLength && !value.Any(char.IsControl);
 }
 
 public sealed class ServiceResult<T>

@@ -110,7 +110,7 @@ public sealed class OrnamentCommandPlan
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var pair in source)
         {
-            if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 40)
+            if ((pair.Key is null || string.IsNullOrWhiteSpace(pair.Key)) || pair.Key.Length > 40)
                 throw new DomainValidationException($"A {name} key must be 1-40 characters.", name);
             if (pair.Value is null || pair.Value.Length > 120)
                 throw new DomainValidationException($"The {name} value for '{pair.Key}' must be 1-120 characters.", name);
@@ -128,7 +128,7 @@ public sealed class OrnamentCommandPlan
         var result = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var pair in source)
         {
-            if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 40)
+            if ((pair.Key is null || string.IsNullOrWhiteSpace(pair.Key)) || pair.Key.Length > 40)
                 throw new DomainValidationException("A count key must be 1-40 characters.", "counts");
             if (pair.Value is < 0 or > 100_000)
                 throw new DomainValidationException($"The count '{pair.Key}' must be within [0, 100000].", "counts");
@@ -146,7 +146,7 @@ public sealed class OrnamentCommandPlan
         var result = new Dictionary<string, bool>(StringComparer.Ordinal);
         foreach (var pair in source)
         {
-            if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 40)
+            if ((pair.Key is null || string.IsNullOrWhiteSpace(pair.Key)) || pair.Key.Length > 40)
                 throw new DomainValidationException("A flag key must be 1-40 characters.", "flags");
             if (!result.TryAdd(pair.Key, pair.Value))
                 throw new DomainValidationException($"The flag key '{pair.Key}' is duplicated.", "flags");

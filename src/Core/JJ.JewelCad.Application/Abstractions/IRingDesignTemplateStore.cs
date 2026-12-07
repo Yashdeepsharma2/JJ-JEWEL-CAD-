@@ -13,8 +13,8 @@ public interface IRingDesignTemplateStore
     /// through the returned diagnostics instead of failing the load. Implementations must not
     /// throw for a single bad entry.
     /// </summary>
-    IReadOnlyList<RingDesignTemplate> LoadAll(out IReadOnlyList<string> loadDiagnostics);
+    public IReadOnlyList<RingDesignTemplate> LoadAll(out IReadOnlyList<string> loadDiagnostics);
 
     /// <summary>Atomically replaces the stored template set with the supplied list.</summary>
-    void SaveAll(IReadOnlyList<RingDesignTemplate> templates);
+    public void SaveAll(IReadOnlyList<RingDesignTemplate> templates);
 }

@@ -61,9 +61,9 @@ public sealed record ComponentAnchor(
 
     public double AxisLength => Math.Sqrt(AxisX * AxisX + AxisY * AxisY + AxisZ * AxisZ);
 
-    public string Validate()
+    public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(Name)) return "An anchor needs a name.";
+        if ((Name is null || string.IsNullOrWhiteSpace(Name))) return "An anchor needs a name.";
         if (!Enum.IsDefined(typeof(ComponentAnchorKind), Kind)) return $"Anchor '{Name}' has an unsupported kind.";
         if (!IsFinite(XMillimeters) || !IsFinite(YMillimeters) || !IsFinite(ZMillimeters))
             return $"Anchor '{Name}' has a non-finite position.";
@@ -158,7 +158,7 @@ public sealed class JewelleryComponentDefinition
             throw new DomainValidationException(
                 $"A component may declare at most {MaximumDimensions} dimensions.", nameof(dimensions));
         if (_dimensions.Any(dimension =>
-                dimension is null || string.IsNullOrWhiteSpace(dimension.Name) ||
+                dimension is null || (dimension.Name is null || string.IsNullOrWhiteSpace(dimension.Name)) ||
                 double.IsNaN(dimension.Millimeters) || double.IsInfinity(dimension.Millimeters) ||
                 !Enum.IsDefined(typeof(ComponentDimensionRole), dimension.Role)))
             throw new DomainValidationException("A component dimension is invalid.", nameof(dimensions));
@@ -193,17 +193,17 @@ public sealed class JewelleryComponentDefinition
         DefaultValues = defaultValues is null
             ? null
             : new ReadOnlyDictionary<string, ParametricParameterValue>(
-                new Dictionary<string, ParametricParameterValue>(defaultValues, StringComparer.Ordinal));
+                defaultValues.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal));
 
         Dependencies = (dependencies ?? Array.Empty<string>())
-            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Where(id => !(id is null || string.IsNullOrWhiteSpace(id)))
             .Select(id => id.Trim().ToLowerInvariant())
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         if (Dependencies.Any(id => string.Equals(id, metadata.ComponentId, StringComparison.Ordinal)))
             throw new DomainValidationException(
                 "A component cannot depend on itself.", nameof(dependencies));
-        AssemblySummary = string.IsNullOrWhiteSpace(assemblySummary)
+        AssemblySummary = (assemblySummary is null || string.IsNullOrWhiteSpace(assemblySummary))
             ? null
             : Guard.Required(assemblySummary, nameof(assemblySummary), 2000);
 

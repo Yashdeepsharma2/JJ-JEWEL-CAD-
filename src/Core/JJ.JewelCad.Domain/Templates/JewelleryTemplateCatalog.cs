@@ -144,7 +144,7 @@ public sealed class JewelleryTemplateCatalog
     /// <summary>A specific version, or null.</summary>
     public JewelleryTemplate? Find(string templateId, int? version = null)
     {
-        if (string.IsNullOrWhiteSpace(templateId)) return null;
+        if ((templateId is null || string.IsNullOrWhiteSpace(templateId))) return null;
         lock (_gate)
         {
             if (!_byId.TryGetValue(templateId, out var versions) || versions.Count == 0) return null;
@@ -157,7 +157,7 @@ public sealed class JewelleryTemplateCatalog
     /// <summary>Every version of a template, oldest first. Used by the version-history view and by migration.</summary>
     public IReadOnlyList<JewelleryTemplate> Versions(string templateId)
     {
-        if (string.IsNullOrWhiteSpace(templateId)) return Array.Empty<JewelleryTemplate>();
+        if ((templateId is null || string.IsNullOrWhiteSpace(templateId))) return Array.Empty<JewelleryTemplate>();
         lock (_gate)
             return _byId.TryGetValue(templateId, out var versions) ? versions.Values.ToArray() : Array.Empty<JewelleryTemplate>();
     }
@@ -179,7 +179,7 @@ public sealed class JewelleryTemplateCatalog
     /// </summary>
     public TemplateResolution Resolve(string templateId, int? recordedVersion)
     {
-        if (string.IsNullOrWhiteSpace(templateId))
+        if ((templateId is null || string.IsNullOrWhiteSpace(templateId)))
             return new TemplateResolution(null, false, false, "No template id was recorded.");
         lock (_gate)
         {
@@ -206,7 +206,7 @@ public sealed class JewelleryTemplateCatalog
     /// </summary>
     public bool Remove(string templateId, bool force = false)
     {
-        if (string.IsNullOrWhiteSpace(templateId)) return false;
+        if ((templateId is null || string.IsNullOrWhiteSpace(templateId))) return false;
         lock (_gate)
         {
             if (!_byId.ContainsKey(templateId)) return false;
@@ -229,10 +229,10 @@ public sealed class JewelleryTemplateCatalog
         TemplateSortOrder sort = TemplateSortOrder.Name, bool descending = false)
     {
         query ??= TemplateSearchQuery.All;
-        var text = string.IsNullOrWhiteSpace(query.Text) ? null : Fold(query.Text.Trim());
+        var text = (query.Text is null || string.IsNullOrWhiteSpace(query.Text)) ? null : Fold(query.Text.Trim());
         var tags = query.Tags is null
             ? Array.Empty<string>()
-            : query.Tags.Where(tag => !string.IsNullOrWhiteSpace(tag))
+            : query.Tags.Where(tag => !(tag is null || string.IsNullOrWhiteSpace(tag)))
                 .Select(tag => tag.Trim().ToLowerInvariant()).ToArray();
 
         List<TemplateSearchHit> hits = new();
@@ -299,13 +299,13 @@ public sealed class JewelleryTemplateCatalog
                 .ThenBy(hit => hit.Metadata.TemplateId, StringComparer.Ordinal)
         };
 
-        return (descending ? ordered.Reverse() : ordered).ToArray().AsReadOnly();
+        return Array.AsReadOnly((descending ? ordered.Reverse() : ordered).ToArray());
     }
 
     /// <summary>Lower-case accent folding, matching the component catalogue's behaviour so both searches feel the same.</summary>
     public static string Fold(string text)
     {
-        if (string.IsNullOrEmpty(text)) return string.Empty;
+        if ((text is null || string.IsNullOrEmpty(text))) return string.Empty;
         var builder = new System.Text.StringBuilder(text.Length);
         foreach (var character in text)
         {

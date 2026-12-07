@@ -141,9 +141,9 @@ public sealed class RhinoSettingStoneSnapshot
 
     public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(GemstoneId) || GemstoneId.Length > 80 || GemstoneId.Any(char.IsControl))
+        if ((GemstoneId is null || string.IsNullOrWhiteSpace(GemstoneId)) || GemstoneId.Length > 80 || GemstoneId.Any(char.IsControl))
             return "A setting stone requires a bounded gemstone id.";
-        if (string.IsNullOrWhiteSpace(DisplayName) || DisplayName.Length > 160 || DisplayName.Any(char.IsControl))
+        if ((DisplayName is null || string.IsNullOrWhiteSpace(DisplayName)) || DisplayName.Length > 160 || DisplayName.Any(char.IsControl))
             return "A setting stone requires a display name of at most 160 characters.";
         if (!IsMillimetres(LengthMillimeters, 0.2d, 80d)) return "Stone length must be finite and within [0.2, 80] mm.";
         if (!IsMillimetres(WidthMillimeters, 0.2d, 80d)) return "Stone width must be finite and within [0.2, 80] mm.";
@@ -159,7 +159,7 @@ public sealed class RhinoSettingStoneSnapshot
             if (!IsBounded(OutlineX[index], -100d, 100d) || !IsBounded(OutlineY[index], -100d, 100d))
                 return "The stone outline contains a non-finite or out-of-range coordinate (±100 mm max).";
         }
-        if (string.IsNullOrWhiteSpace(StoneSignature) || StoneSignature.Length > 200)
+        if ((StoneSignature is null || string.IsNullOrWhiteSpace(StoneSignature)) || StoneSignature.Length > 200)
             return "A setting stone requires a signature of at most 200 characters.";
         if (WidthMillimeters > LengthMillimeters + 1e-6d)
             return "Stone width must not exceed its length.";

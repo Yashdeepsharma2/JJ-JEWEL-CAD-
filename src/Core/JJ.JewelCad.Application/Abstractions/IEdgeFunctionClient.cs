@@ -2,5 +2,5 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface IEdgeFunctionClient
 {
-    Task<TResponse> InvokeAsync<TRequest, TResponse>(string functionName, TRequest request, string idempotencyKey, CancellationToken cancellationToken);
+    public Task<TResponse> InvokeAsync<TRequest, TResponse>(string functionName, TRequest request, string idempotencyKey, CancellationToken cancellationToken);
 }

@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Rendering;
 
 /// <summary>Where a queued render is.</summary>
@@ -59,25 +61,25 @@ public sealed record RenderQueueItem
         FinishedAt = finishedAt;
     }
 
-    public string Id { get; }
-    public string SceneId { get; }
-    public int SceneVersion { get; }
-    public string SceneName { get; }
-    public RenderOutput Output { get; }
-    public RenderQueueItemState State { get; }
+    public string Id { get; private init; }
+    public string SceneId { get; private init; }
+    public int SceneVersion { get; private init; }
+    public string SceneName { get; private init; }
+    public RenderOutput Output { get; private init; }
+    public RenderQueueItemState State { get; private init; }
 
     /// <summary>0 to 1. Only meaningful while the item is running; a completed item reports 1.</summary>
-    public double ProgressFraction { get; }
+    public double ProgressFraction { get; private init; }
 
     /// <summary>The file written, set only when the state is <see cref="RenderQueueItemState.Completed"/>.</summary>
-    public string? FilePath { get; }
+    public string? FilePath { get; private init; }
 
     /// <summary>Why the item failed, set only when the state is <see cref="RenderQueueItemState.Failed"/> or Rejected.</summary>
-    public string? Error { get; }
+    public string? Error { get; private init; }
 
-    public DateTimeOffset QueuedAt { get; }
-    public DateTimeOffset? StartedAt { get; }
-    public DateTimeOffset? FinishedAt { get; }
+    public DateTimeOffset QueuedAt { get; private init; }
+    public DateTimeOffset? StartedAt { get; private init; }
+    public DateTimeOffset? FinishedAt { get; private init; }
 
     public bool IsFinished =>
         State is RenderQueueItemState.Completed or RenderQueueItemState.Cancelled
@@ -117,13 +119,13 @@ public sealed record RenderQueueItem
     /// </summary>
     internal RenderQueueItem Finished(RenderQueueItemState state, string? filePath, string? error, DateTimeOffset at)
     {
-        if (state == RenderQueueItemState.Completed && string.IsNullOrWhiteSpace(filePath))
+        if (state == RenderQueueItemState.Completed && (filePath is null || string.IsNullOrWhiteSpace(filePath)))
             throw new DomainValidationException(
                 "A completed render must name the file it wrote. A render reported as complete with no file is a success message " +
                 "with nothing behind it.",
                 nameof(filePath));
 
-        if (state is RenderQueueItemState.Failed or RenderQueueItemState.Rejected && string.IsNullOrWhiteSpace(error))
+        if (state is RenderQueueItemState.Failed or RenderQueueItemState.Rejected && (error is null || string.IsNullOrWhiteSpace(error)))
             throw new DomainValidationException(
                 "A failed render must record why. A failure with no reason cannot be acted on.",
                 nameof(error));
@@ -148,10 +150,10 @@ public sealed record RenderQueueItem
         if (output is null) throw new ArgumentNullException(nameof(output));
 
         var problems = new List<string>();
-        if (!string.IsNullOrWhiteSpace(validationProblem)) problems.Add(validationProblem);
+        if (!(validationProblem is null || string.IsNullOrWhiteSpace(validationProblem))) problems.Add(validationProblem);
         problems.AddRange(scene.ReadinessProblems());
 
-        if (string.IsNullOrWhiteSpace(output.OutputDirectory))
+        if ((output.OutputDirectory is null || string.IsNullOrWhiteSpace(output.OutputDirectory)))
             problems.Add("No output directory was chosen, so there is nowhere to write the file.");
 
         if (output.TransparentBackground && !scene.Backdrop.IsTransparent)

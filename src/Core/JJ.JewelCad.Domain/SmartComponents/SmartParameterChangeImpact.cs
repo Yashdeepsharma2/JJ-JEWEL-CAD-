@@ -12,7 +12,7 @@ public static class SmartParameterChangeImpact
         var index=new SmartComponentDependencyIndex(states,catalogue);
         var source=states.SingleOrDefault(s=>s.InstanceId==sourceId)??throw new DomainValidationException("Source instance missing.");
         var definition=source.Validate(catalogue);
-        if(string.IsNullOrWhiteSpace(parameter)||parameter.Length>100||!definition.SupportsNumericEditing||!source.Values.TryGetValue(parameter,out var previous)||double.IsNaN(proposed)||double.IsInfinity(proposed))
+        if((parameter is null || string.IsNullOrWhiteSpace(parameter))||parameter.Length>100||!definition.SupportsNumericEditing||!source.Values.TryGetValue(parameter,out var previous)||double.IsNaN(proposed)||double.IsInfinity(proposed))
             throw new DomainValidationException("One existing editable finite numeric parameter is required.");
         if(previous==proposed)throw new DomainValidationException("Proposed value is unchanged; no regeneration needed.");
         // Clone pose, dependency arrays and parameter map; source DTO never modified by preview.

@@ -60,7 +60,7 @@ public sealed class RhinoGemstoneDefinitionParameters
             return "Gemstone shape is unsupported.";
         if (!Enum.IsDefined(typeof(RhinoGemstoneCutKind), Cut))
             return "Gemstone cut is unsupported.";
-        if (string.IsNullOrWhiteSpace(DisplayName) || DisplayName.Length > 160 || DisplayName.Any(char.IsControl))
+        if ((DisplayName is null || string.IsNullOrWhiteSpace(DisplayName)) || DisplayName.Length > 160 || DisplayName.Any(char.IsControl))
             return "Gemstone display name must be 1 to 160 characters without control characters.";
         if (!IsDimension(LengthMillimeters) || !IsDimension(WidthMillimeters) || !IsDimension(HeightMillimeters))
             return "Gemstone dimensions must be finite and within (0, 80] mm.";

@@ -53,7 +53,7 @@ public sealed class ManufacturingReport
 
         Parameters = parameters is null
             ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            : new Dictionary<string, string>(parameters, StringComparer.OrdinalIgnoreCase);
+            : parameters.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
     }
 
     public const int MaximumFindings = 5000;

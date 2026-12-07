@@ -9,7 +9,7 @@ public sealed record CadReviewDocumentAccess(string Revision,IReadOnlyCollection
 /// <summary>Trusted server adapter MUST authorize subject/document against current ACL and resolve current authoritative references.</summary>
 public interface ICadReviewDocumentAuthority
 {
-    Task<CadReviewDocumentAccess> ReadAuthorizedAsync(string subject,string documentId,CancellationToken token);
+    public Task<CadReviewDocumentAccess> ReadAuthorizedAsync(string subject,string documentId,CancellationToken token);
 }
 public sealed record CadReviewNote(Guid Id,Guid ObjectId,string Author,DateTimeOffset CreatedUtc,string Text,CadReviewNoteStatus Status);
 public sealed record CadReviewProposal(Guid Id,Guid ObjectId,string Author,string BaselineRevision,string Parameter,double Previous,double Proposed,CadProposalStatus Status);
@@ -30,7 +30,7 @@ public sealed class CadReviewService
     public CadReviewService(IUserIdentityService identity,ICadReviewDocumentAuthority authority)
     {_identity=identity??throw new ArgumentNullException(nameof(identity));_authority=authority??throw new ArgumentNullException(nameof(authority));}
     private static void Text(string value,int length)
-    {if(string.IsNullOrWhiteSpace(value)||value.Length>length||value.Any(c=>char.IsControl(c)&&c!='\n'))throw new DomainValidationException("Bounded review text required.");}
+    {if((value is null || string.IsNullOrWhiteSpace(value))||value.Length>length||value.Any(c=>char.IsControl(c)&&c!='\n'))throw new DomainValidationException("Bounded review text required.");}
     private async Task<(string Actor,CadReviewDocumentAccess Access)> Authorize(string document,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();var user=await _identity.GetCurrentAsync(token).ConfigureAwait(false);

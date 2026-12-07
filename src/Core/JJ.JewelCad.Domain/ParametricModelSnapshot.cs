@@ -15,7 +15,7 @@ public sealed class ParametricModelSnapshot
         Revision = revision;
         UpdatedAt = updatedAt.ToUniversalTime();
         var state = new Dictionary<string, ParametricParameterValue>(values ?? throw new ArgumentNullException(nameof(values)), StringComparer.Ordinal);
-        if (state.Count > 256 || state.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null))
+        if (state.Count > 256 || state.Any(pair => (pair.Key is null || string.IsNullOrWhiteSpace(pair.Key)) || pair.Value is null))
             throw new DomainValidationException("Parameter snapshot contains invalid or excessive values.", nameof(values));
         Values = new ReadOnlyDictionary<string, ParametricParameterValue>(state);
     }

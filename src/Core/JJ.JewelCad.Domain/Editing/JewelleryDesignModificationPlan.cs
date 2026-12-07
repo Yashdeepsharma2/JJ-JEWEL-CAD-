@@ -13,7 +13,7 @@ public sealed class JewelleryEditingContext
         Document=Guard.Required(document,nameof(document),80);Revision=Guard.Required(revision,nameof(revision),256);
         if(objectId==Guid.Empty)throw new DomainValidationException("Target object identity required.");
         ObjectId=objectId;ComponentId=Guard.Required(componentId,nameof(componentId),100);Category=Guard.Required(category,nameof(category),80);
-        if(values is null||values.Count is <1 or >32||values.Any(p=>string.IsNullOrWhiteSpace(p.Key)||p.Key.Length>80||!Guard.IsFiniteValue(p.Value)))throw new DomainValidationException("Bounded explicit editable parameters required.");
+        if(values is null||values.Count is <1 or >32||values.Any(p=>(p.Key is null || string.IsNullOrWhiteSpace(p.Key))||p.Key.Length>80||!Guard.IsFiniteValue(p.Value)))throw new DomainValidationException("Bounded explicit editable parameters required.");
         Values=new ReadOnlyDictionary<string,double>(values.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal));
         var other=unaffected?.Take(4097).ToArray()??throw new DomainValidationException("Unaffected boundary required.");
         var deps=dependencies?.Take(33).ToArray()??throw new DomainValidationException("Dependency boundary required.");

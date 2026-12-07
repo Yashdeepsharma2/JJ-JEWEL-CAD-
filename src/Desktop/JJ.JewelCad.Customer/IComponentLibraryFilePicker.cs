@@ -13,8 +13,8 @@ namespace JJ.JewelCad.Customer;
 public interface IComponentLibraryFilePicker
 {
     /// <summary>Asks where to write a package. Returns null when the user cancels.</summary>
-    Task<string?> ChooseSavePathAsync(string title, string suggestedFileName, CancellationToken cancellationToken);
+    public Task<string?> ChooseSavePathAsync(string title, string suggestedFileName, CancellationToken cancellationToken);
 
     /// <summary>Asks which package to read. Returns null when the user cancels.</summary>
-    Task<string?> ChooseOpenPathAsync(string title, CancellationToken cancellationToken);
+    public Task<string?> ChooseOpenPathAsync(string title, CancellationToken cancellationToken);
 }

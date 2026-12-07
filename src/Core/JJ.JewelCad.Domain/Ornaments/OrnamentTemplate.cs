@@ -23,7 +23,7 @@ public sealed class OrnamentTemplate
         bool isBuiltIn = false,
         DateTimeOffset? createdUtc = null)
     {
-        if (string.IsNullOrWhiteSpace(templateId) || templateId.Length > 80 || !OrnamentComponent.IsStableId(templateId))
+        if ((templateId is null || string.IsNullOrWhiteSpace(templateId)) || templateId.Length > 80 || !OrnamentComponent.IsStableId(templateId))
             throw new DomainValidationException("A template id must be a stable 32-hex or GUID identifier.", nameof(templateId));
         TemplateId = templateId;
         Name = Guard.Required(name, nameof(name), MaximumNameLength);
@@ -38,8 +38,8 @@ public sealed class OrnamentTemplate
             throw new DomainValidationException($"A template supports at most {MaximumComponents} components.", nameof(components));
         Components = Array.AsReadOnly(components.ToArray());
         SchemaVersion = schemaVersion;
-        Notes = string.IsNullOrWhiteSpace(notes) ? null : Guard.Required(notes, nameof(notes), MaximumNotesLength);
-        ThumbnailNote = string.IsNullOrWhiteSpace(thumbnailNote) ? null : Guard.Required(thumbnailNote, nameof(thumbnailNote), 256);
+        Notes = (notes is null || string.IsNullOrWhiteSpace(notes)) ? null : Guard.Required(notes, nameof(notes), MaximumNotesLength);
+        ThumbnailNote = (thumbnailNote is null || string.IsNullOrWhiteSpace(thumbnailNote)) ? null : Guard.Required(thumbnailNote, nameof(thumbnailNote), 256);
         IsBuiltIn = isBuiltIn;
         CreatedUtc = createdUtc ?? DateTimeOffset.UtcNow;
     }
@@ -268,7 +268,7 @@ public sealed class OrnamentComponentBlueprint
     {
         _ = designId;
         var configuration = BuildConfiguration();
-        var suffix = string.IsNullOrWhiteSpace(nameSuffix) ? string.Empty : $" - {nameSuffix.Trim()}";
+        var suffix = (nameSuffix is null || string.IsNullOrWhiteSpace(nameSuffix)) ? string.Empty : $" - {nameSuffix.Trim()}";
         return new OrnamentComponent(Guid.NewGuid().ToString("N"), $"{DisplayName}{suffix}", Role, Side, configuration,
             Array.Empty<AttachmentPoint>());
     }
@@ -333,7 +333,7 @@ public sealed class OrnamentComponentBlueprint
         if (source is null) return copy;
         foreach (var pair in source)
         {
-            if (string.IsNullOrWhiteSpace(pair.Key) || pair.Key.Length > 60)
+            if ((pair.Key is null || string.IsNullOrWhiteSpace(pair.Key)) || pair.Key.Length > 60)
                 throw new DomainValidationException("A blueprint parameter name must be 1-60 characters.", nameof(source));
             copy[pair.Key] = pair.Value;
         }

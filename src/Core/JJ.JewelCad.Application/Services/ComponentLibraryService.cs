@@ -135,7 +135,7 @@ public sealed class ComponentBuilderRegistry
 
     private static JewelleryComponentDefinition BuildUserPrimitive(ComponentLibraryEntry entry)
     {
-        var kind = entry.BuilderKind!["user:".Length..];
+        var kind = entry.BuilderKind!.Substring("user:".Length);
         if (!UserBuilderKinds.Contains(kind, StringComparer.Ordinal))
             throw new DomainValidationException(
                 $"Component '{entry.ComponentId}' names user primitive '{kind}', which does not exist.");

@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Rendering;
 
 /// <summary>
@@ -58,7 +60,7 @@ public sealed class RenderSceneLibrary
 
     public IReadOnlyList<RenderScene> Scenes =>
         Array.AsReadOnly(_history.Values
-            .Select(versions => versions[^1].Scene)
+            .Select(versions => versions[versions.Count - 1].Scene)
             .OrderBy(scene => scene.Name, StringComparer.OrdinalIgnoreCase)
             .ToArray());
 
@@ -66,7 +68,7 @@ public sealed class RenderSceneLibrary
 
     /// <summary>The current version of a scene, or null.</summary>
     public RenderScene? Current(string sceneId) =>
-        _history.TryGetValue(sceneId, out var versions) ? versions[^1].Scene : null;
+        _history.TryGetValue(sceneId, out var versions) ? versions[versions.Count - 1].Scene : null;
 
     /// <summary>Every recorded version of a scene, oldest first.</summary>
     public IReadOnlyList<RenderSceneVersion> History(string sceneId) =>
@@ -93,7 +95,7 @@ public sealed class RenderSceneLibrary
             return scene;
         }
 
-        var current = versions[^1].Scene;
+        var current = versions[versions.Count - 1].Scene;
 
         if (scene.Version != current.Version + 1)
             throw new DomainValidationException(
@@ -124,7 +126,7 @@ public sealed class RenderSceneLibrary
         var target = versions.FirstOrDefault(item => item.Version == version);
         if (target is null) return null;
 
-        var current = versions[^1].Scene;
+        var current = versions[versions.Count - 1].Scene;
 
         // Reconstruct through the public edit paths so the object invariants hold, then stamp the restored configuration at the next
         // version. Building the record directly would bypass the validation those paths perform.

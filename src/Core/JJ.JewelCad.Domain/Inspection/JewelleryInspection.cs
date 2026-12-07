@@ -33,7 +33,7 @@ public sealed record JewelleryProportionPreference(string Numerator,string Denom
     /// <summary>Only already measured quantities are accepted. Preference violations are NEVER manufacturing errors.</summary>
     public JewelleryInspectionFinding Evaluate(Guid target,IReadOnlyDictionary<string,double> measured)
     {
-        if(string.IsNullOrWhiteSpace(Numerator)||string.IsNullOrWhiteSpace(Denominator)||!Guard.IsFiniteValue(Minimum)||!Guard.IsFiniteValue(Maximum)||Minimum<0||Maximum<Minimum)throw new DomainValidationException("Invalid preferred ratio.");
+        if((Numerator is null || string.IsNullOrWhiteSpace(Numerator))||(Denominator is null || string.IsNullOrWhiteSpace(Denominator))||!Guard.IsFiniteValue(Minimum)||!Guard.IsFiniteValue(Maximum)||Minimum<0||Maximum<Minimum)throw new DomainValidationException("Invalid preferred ratio.");
         if(!measured.TryGetValue(Numerator,out var n)||!measured.TryGetValue(Denominator,out var d)||!Guard.IsFiniteValue(n)||!Guard.IsFiniteValue(d)||n<0||d<=0)
             return new("preference.ratio.unavailable",GeometryValidationSeverity.Information,JewelleryInspectionEvidence.NotEvaluated,new[]{target},"Required measured ratio inputs unavailable; no preferred proportion assessed.","User-configured measured ratio, no substituted dimensions");
         var ratio=n/d;

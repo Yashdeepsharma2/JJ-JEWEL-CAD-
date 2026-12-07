@@ -123,7 +123,7 @@ public sealed class SettingDesignService
     {
         if (definition is null) throw new ArgumentNullException(nameof(definition));
         if (host is null) throw new ArgumentNullException(nameof(host));
-        if (string.IsNullOrWhiteSpace(approvalId))
+        if ((approvalId is null || string.IsNullOrWhiteSpace(approvalId)))
             return new SettingDesignOutcome(false, definition, null, null, new[]
             {
                 new GeometryValidationIssue("setting.approval.missing", "Generating in Rhino requires an approval id.", GeometryValidationSeverity.Error)

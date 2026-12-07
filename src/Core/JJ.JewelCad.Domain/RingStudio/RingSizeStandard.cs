@@ -6,10 +6,10 @@ public sealed class RingSizeStandard
     private readonly IReadOnlyDictionary<string,double> _diameters;
     public RingSizeStandard(string id,string source,IReadOnlyDictionary<string,double> diametersMillimeters)
     {
-        if(string.IsNullOrWhiteSpace(id)||id.Length>100||id.Any(char.IsControl)||string.IsNullOrWhiteSpace(source)||source.Length>500||source.Any(char.IsControl))
+        if((id is null || string.IsNullOrWhiteSpace(id))||id.Length>100||id.Any(char.IsControl)||(source is null || string.IsNullOrWhiteSpace(source))||source.Length>500||source.Any(char.IsControl))
             throw new DomainValidationException("Standard identity and provenance required.");
         if(diametersMillimeters is null||diametersMillimeters.Count==0||diametersMillimeters.Count>500||
-            diametersMillimeters.Any(p=>string.IsNullOrWhiteSpace(p.Key)||p.Key.Length>40||p.Key.Any(char.IsControl)||double.IsNaN(p.Value)||double.IsInfinity(p.Value)||p.Value<10||p.Value>45))
+            diametersMillimeters.Any(p=>(p.Key is null || string.IsNullOrWhiteSpace(p.Key))||p.Key.Length>40||p.Key.Any(char.IsControl)||double.IsNaN(p.Value)||double.IsInfinity(p.Value)||p.Value<10||p.Value>45))
             throw new DomainValidationException("Standard needs bounded size labels with diameters in [10,45] mm.");
         Id=id;Source=source;_diameters=new System.Collections.ObjectModel.ReadOnlyDictionary<string,double>(diametersMillimeters.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal));
     }

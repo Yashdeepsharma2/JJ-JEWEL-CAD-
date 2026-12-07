@@ -1,3 +1,4 @@
+using JJ.JewelCad.Domain;
 using System.Collections.ObjectModel;
 using JJ.JewelCad.Contracts;
 using JJ.JewelCad.Domain.Rendering;

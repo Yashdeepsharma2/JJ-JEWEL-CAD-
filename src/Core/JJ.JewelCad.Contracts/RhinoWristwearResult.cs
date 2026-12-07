@@ -123,7 +123,7 @@ public sealed class RhinoWristwearResult
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(FailureCode))
+            if ((FailureCode is null || string.IsNullOrWhiteSpace(FailureCode)))
                 return "A failed wristwear result must carry a failure code.";
         }
         if (RecoveredFromVersion is not null && RecoveredFromVersion.Length > 80)

@@ -9,6 +9,9 @@ namespace JJ.JewelCad.Domain;
 /// </summary>
 public sealed class PendantGenerator : IOrnamentGenerator
 {
+    /// <summary>Optional caller-supplied real glyph source; no lettering is fabricated when absent.</summary>
+    public IFontOutlineSource? FontSource { get; init; }
+
     public OrnamentCategory Category => OrnamentCategory.Pendant;
     public string VariantKey => "pendant";
 

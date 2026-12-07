@@ -87,7 +87,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         RingDesignTemplateLibrary ringDesignTemplates,
         IGemstoneModellingService gemstone,
         GemstoneCatalogue gemstoneCatalogue,
-        ISettingModellingService settings,
+        ISettingModellingService settingModelling,
         IOrnamentModellingService ornaments,
         OrnamentDesignService ornamentDesign,
         OrnamentTemplateLibrary ornamentTemplates,
@@ -120,7 +120,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InitializeRingBand(ringBand, auditLog);
         InitializeRingDesign(ringDesign, ringDesignTemplates, auditLog);
         InitializeGemstone(gemstone, gemstoneCatalogue, auditLog);
-        InitializeSetting(settings, auditLog);
+        InitializeSetting(settingModelling, auditLog);
         InitializeOrnament(ornaments, ornamentDesign, ornamentTemplates, auditLog);
         InitializeWristwear(wristwear, auditLog);
         InitializeSurface(advancedGeometry);

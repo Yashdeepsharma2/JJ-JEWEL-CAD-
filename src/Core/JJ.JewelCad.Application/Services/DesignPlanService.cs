@@ -43,7 +43,7 @@ public sealed class DesignPlanService : IDesignPlanService
         CancellationToken cancellationToken)
     {
         if (plan is null) throw new ArgumentNullException(nameof(plan));
-        if (string.IsNullOrWhiteSpace(approvalId) || approvalId.Length > 200)
+        if ((approvalId is null || string.IsNullOrWhiteSpace(approvalId)) || approvalId.Length > 200)
             throw new ArgumentException("A bounded user approval ID is required.", nameof(approvalId));
         if (!string.Equals(plan.DocumentRevision, currentDocumentRevision, StringComparison.Ordinal))
         {

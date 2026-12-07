@@ -17,7 +17,7 @@ public sealed record TemplateDependency(
     {
         if (!Enum.IsDefined(typeof(TemplateDependencyKind), Kind))
             return "A template dependency has an unsupported kind.";
-        if (string.IsNullOrWhiteSpace(Reference))
+        if ((Reference is null || string.IsNullOrWhiteSpace(Reference)))
             return "A template dependency requires a reference.";
         return null;
     }
@@ -54,9 +54,9 @@ public sealed record TemplateWorkflowStep(
 {
     public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(StepId)) return "A workflow step requires an id.";
-        if (string.IsNullOrWhiteSpace(Title)) return "A workflow step requires a title.";
-        if (string.IsNullOrWhiteSpace(Instruction)) return "A workflow step requires an instruction.";
+        if ((StepId is null || string.IsNullOrWhiteSpace(StepId))) return "A workflow step requires an id.";
+        if ((Title is null || string.IsNullOrWhiteSpace(Title))) return "A workflow step requires a title.";
+        if ((Instruction is null || string.IsNullOrWhiteSpace(Instruction))) return "A workflow step requires an instruction.";
         return null;
     }
 }
@@ -128,8 +128,8 @@ public sealed class JewelleryTemplate
             throw new DomainValidationException(
                 "Only a component-assembly template may carry component recipes.", nameof(componentRecipes));
 
-        RequiredUnit = string.IsNullOrWhiteSpace(requiredUnit) ? "millimeter" : Guard.Required(requiredUnit, nameof(requiredUnit), 40);
-        Notes = string.IsNullOrWhiteSpace(notes) ? null : Guard.Required(notes, nameof(notes), 2000);
+        RequiredUnit = (requiredUnit is null || string.IsNullOrWhiteSpace(requiredUnit)) ? "millimeter" : Guard.Required(requiredUnit, nameof(requiredUnit), 40);
+        Notes = (notes is null || string.IsNullOrWhiteSpace(notes)) ? null : Guard.Required(notes, nameof(notes), 2000);
     }
 
     public TemplateMetadata Metadata { get; }
@@ -271,9 +271,9 @@ public sealed record ComponentTemplateRecipe(
 {
     public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(InstanceId)) return "A component recipe requires an instance id.";
+        if ((InstanceId is null || string.IsNullOrWhiteSpace(InstanceId))) return "A component recipe requires an instance id.";
         if (InstanceId.Length > 80) return "A component instance id cannot exceed 80 characters.";
-        if (string.IsNullOrWhiteSpace(ComponentId)) return $"Component recipe '{InstanceId}' has no component id.";
+        if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId))) return $"Component recipe '{InstanceId}' has no component id.";
         if (ComponentVersion < 1) return $"Component recipe '{InstanceId}' needs a version of at least 1.";
         if (double.IsNaN(Scale) || Scale is <= 0d or > 100d)
             return $"Component recipe '{InstanceId}' has an unsupported scale.";

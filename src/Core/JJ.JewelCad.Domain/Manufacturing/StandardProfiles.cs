@@ -54,8 +54,7 @@ public static class StandardProfiles
         ProfileAuthority.ApplicationDefault,
         ManufacturingWorkflow.Casting,
         "ring",
-        new[]
-        {
+        [
             Wall(WallMinimumId, "Minimum wall thickness", 0.8d,
                 "A cast wall thinner than 0.8 mm is prone to short-running at the far side of the mould. Increase the wall, " +
                 "or discuss a different casting technique with your caster."),
@@ -71,10 +70,10 @@ public static class StandardProfiles
                 "Metal between a stone and the nearest surface below 0.15 mm is at risk of being cut through when the seat " +
                 "is opened. Move the stone or thicken the metal behind it."),
             Prong(ProngDiameterId, 0.65d),
-            Seat(SeatBearingId, 0.05d, SeatCoverageId, 0.05d),
-            Shank(ShankWidthId, 1.8d, ShankThicknessId, 1.2d),
-            Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
-        },
+            ..Seat(SeatBearingId, 0.05d, SeatCoverageId, 0.05d),
+            ..Shank(ShankWidthId, 1.8d, ShankThicknessId, 1.2d),
+            ..Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
+        ],
         "JJ-JEWEL-CAD",
         EffectiveFrom,
         isReadOnly: true,
@@ -88,8 +87,7 @@ public static class StandardProfiles
         ProfileAuthority.ApplicationDefault,
         ManufacturingWorkflow.Casting,
         "pendant",
-        new[]
-        {
+        [
             Wall(WallMinimumId, "Minimum wall thickness", 0.7d,
                 "A pendant is not subject to the wear a shank is, so a thinner wall can be acceptable, but below 0.7 mm a " +
                 "cast wall reliably gives trouble. Thicken it, or confirm the technique with your caster."),
@@ -98,9 +96,9 @@ public static class StandardProfiles
             Clearance(StoneClearanceId, 0.15d,
                 "Increase the metal behind the stone, or move the stone away from the nearest surface."),
             Prong(ProngDiameterId, 0.6d),
-            Seat(SeatBearingId, 0.05d, SeatCoverageId, 0.05d),
-            Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
-        },
+            ..Seat(SeatBearingId, 0.05d, SeatCoverageId, 0.05d),
+            ..Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
+        ],
         "JJ-JEWEL-CAD",
         EffectiveFrom,
         isReadOnly: true,
@@ -114,8 +112,7 @@ public static class StandardProfiles
         ProfileAuthority.ApplicationDefault,
         ManufacturingWorkflow.Casting,
         "setting",
-        new[]
-        {
+        [
             Wall(WallMinimumId, "Minimum wall thickness", 0.5d,
                 "A setting head is small and cools quickly, so a thinner wall can cast than on a shank, but below 0.5 mm the " +
                 "prongs and bezel tend to be fragile in the finished piece."),
@@ -124,14 +121,14 @@ public static class StandardProfiles
                 "stone's spread."),
             Prong(ProngDiameterId, 0.5d),
             Bezel(BezelWallId, 0.35d),
-            Seat(SeatBearingId, 0.03d, SeatCoverageId, 0.05d),
+            ..Seat(SeatBearingId, 0.03d, SeatCoverageId, 0.05d),
             new(ProngCountId, 1, "Minimum prong count", "setting.prongCount", 3d, null,
                 ValidationSeverity.Warning, ValidationCategory.StoneSetting,
                 "A prong setting with fewer than three prongs cannot hold a stone flat and will rock. Add prongs, or use a " +
                 "bezel if the design cannot carry them.", unit: "count", source: DefaultSource,
                 appliesTo: new[] { "setting" }),
-            Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
-        },
+            ..Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
+        ],
         "JJ-JEWEL-CAD",
         EffectiveFrom,
         isReadOnly: true,
@@ -147,8 +144,7 @@ public static class StandardProfiles
         ProfileAuthority.ApplicationDefault,
         ManufacturingWorkflow.Cnc,
         "ring",
-        new[]
-        {
+        [
             Wall(WallMinimumId, "Minimum wall thickness", 0.6d,
                 "Clamping and cutting forces on a machined ring need enough section to resist deflection. A thinner wall can " +
                 "be machined but will chatter; expect to need a support or a different order of operations."),
@@ -160,9 +156,9 @@ public static class StandardProfiles
                 "Machining leaves a tool mark in tight corners, so the clearance a caster needs is not enough for a cutter to " +
                 "reach. Increase the gap."),
             Prong(ProngDiameterId, 0.7d),
-            Shank(ShankWidthId, 1.8d, ShankThicknessId, 1.2d),
-            Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
-        },
+            ..Shank(ShankWidthId, 1.8d, ShankThicknessId, 1.2d),
+            ..Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
+        ],
         "JJ-JEWEL-CAD",
         EffectiveFrom,
         isReadOnly: true,
@@ -176,8 +172,7 @@ public static class StandardProfiles
         ProfileAuthority.ApplicationDefault,
         ManufacturingWorkflow.Casting,
         "bangle",
-        new[]
-        {
+        [
             Wall(WallMinimumId, "Minimum wall thickness", 0.9d,
                 "A bangle's wall carries the whole hoop load. Below 0.9 mm the piece deforms in wear even if it casts " +
                 "cleanly. Thicken the section or reduce the diameter."),
@@ -186,9 +181,9 @@ public static class StandardProfiles
             Clearance(StoneClearanceId, 0.15d,
                 "Increase the metal behind the stone or move the stone."),
             Prong(ProngDiameterId, 0.65d),
-            Seat(SeatBearingId, 0.05d, SeatCoverageId, 0.05d),
-            Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
-        },
+            ..Seat(SeatBearingId, 0.05d, SeatCoverageId, 0.05d),
+            ..Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId)
+        ],
         "JJ-JEWEL-CAD",
         EffectiveFrom,
         isReadOnly: true,
@@ -207,15 +202,14 @@ public static class StandardProfiles
         ProfileAuthority.ApplicationDefault,
         ManufacturingWorkflow.General,
         "any",
-        new[]
-        {
-            Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId),
+        [
+            ..Geometry(OpenEdgeId, SelfIntersectionId, NonManifoldId),
             new(WeightToleranceId, 1, "Measured weight against model estimate", "weight.measuredDeltaFraction", null, 0.05d,
                 ValidationSeverity.Warning, ValidationCategory.WeightProduction,
                 "A measured weight outside 5 % of the model estimate is worth investigating before the design is repeated. " +
                 "A single weighing is not proof of an error either; check the material and the casting first.",
                 unit: "fraction", source: DefaultSource)
-        },
+        ],
         "JJ-JEWEL-CAD",
         EffectiveFrom,
         isReadOnly: true,
@@ -235,7 +229,7 @@ public static class StandardProfiles
     /// <summary>The shipped profile written for a category and workflow, or null when there is none.</summary>
     public static ManufacturingProfile? ForCategory(string? category, ManufacturingWorkflow? workflow = null)
     {
-        if (string.IsNullOrWhiteSpace(category)) return null;
+        if ((category is null || string.IsNullOrWhiteSpace(category))) return null;
         foreach (var profile in All)
         {
             if (!string.Equals(profile.Category, category.Trim(), StringComparison.OrdinalIgnoreCase)) continue;
@@ -269,8 +263,7 @@ public static class StandardProfiles
             "prong setting.", source: DefaultSource);
 
     private static ManufacturingRule[] Seat(string bearingId, double bearingMinimum, string coverageId, double coverageMinimum) =>
-        new[]
-        {
+        [
             new(bearingId, 1, "Minimum seat bearing area", "setting.seatBearingSquareMillimeters", bearingMinimum, null,
                 ValidationSeverity.Warning, ValidationCategory.StoneSetting,
                 "The stone rests on too little metal. Open the seat more carefully or reduce the stone; a small bearing " +
@@ -279,11 +272,10 @@ public static class StandardProfiles
                 ValidationSeverity.Information, ValidationCategory.StoneSetting,
                 "The seat touches only a small part of the stone's girdle. A caster can still make the piece, but seating the " +
                 "stone will require care.", unit: "fraction", source: DefaultSource)
-        };
+        ];
 
-    private static ManufacturingRule Shank(string widthId, double widthMinimum, string thicknessId, double thicknessMinimum) =>
-        new[]
-        {
+    private static ManufacturingRule[] Shank(string widthId, double widthMinimum, string thicknessId, double thicknessMinimum) =>
+        [
             new(widthId, 1, "Minimum shank width", "dimension.shankWidthMillimeters", widthMinimum, null,
                 ValidationSeverity.Warning, ValidationCategory.Dimensions,
                 "A shank narrower than this wears through quickly and cannot be sized reliably. Widen the shank or accept a " +
@@ -291,11 +283,10 @@ public static class StandardProfiles
             new(thicknessId, 1, "Minimum shank thickness", "dimension.shankThicknessMillimeters", thicknessMinimum, null,
                 ValidationSeverity.Warning, ValidationCategory.Dimensions,
                 "A shank thinner than this deforms under normal wear. Increase the radial thickness.", source: DefaultSource)
-        };
+        ];
 
     private static ManufacturingRule[] Geometry(string openEdgeId, string selfIntersectionId, string nonManifoldId) =>
-        new[]
-        {
+        [
             new(openEdgeId, 1, "No open edges", "geometry.openEdgeCount", null, 0d,
                 ValidationSeverity.Error, ValidationCategory.GeometryIntegrity,
                 "An open body cannot be cast or machined as a solid. Close the surface, or rebuild the body as a solid.",
@@ -308,5 +299,5 @@ public static class StandardProfiles
                 ValidationSeverity.Error, ValidationCategory.GeometryIntegrity,
                 "An edge shared by more than two faces has no inside and no outside. Repair the topology before manufacturing.",
                 unit: "count", source: DefaultSource)
-        };
+        ];
 }

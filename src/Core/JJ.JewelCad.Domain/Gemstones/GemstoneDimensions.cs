@@ -19,7 +19,7 @@ public sealed record GemstoneDimensions(double LengthMillimeters, double WidthMi
 
     private static void Guard(double value, string parameterName)
     {
-        if (!Guard.IsFiniteValue(value) || value <= 0d || value > 80d)
+        if (!JJ.JewelCad.Domain.Guard.IsFiniteValue(value) || value <= 0d || value > 80d)
             throw new DomainValidationException("A gemstone dimension must be finite and within (0, 80] mm.", parameterName);
     }
 }

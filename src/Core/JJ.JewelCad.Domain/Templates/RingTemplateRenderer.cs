@@ -195,8 +195,8 @@ public sealed class RingTemplateRenderer : ITemplateRenderer
             for (var index = 0; index < SectionSegments; index++)
             {
                 var phi = 2d * Math.PI * index / SectionSegments;
-                var radial = halfThickness * SuperellipseComponent(Math.Cos(phi), SectionExponent);
-                var across = halfWidthAt * SuperellipseComponent(Math.Sin(phi), SectionExponent);
+                var radial = halfThickness * SuperellipseComponent(Math.Cos(phi), sectionExponent);
+                var across = halfWidthAt * SuperellipseComponent(Math.Sin(phi), sectionExponent);
                 var radius = centreRadius + radial;
                 section[index] = builder.Add(new SettingMesh.Vertex(radius * cos, radius * sin, across));
             }

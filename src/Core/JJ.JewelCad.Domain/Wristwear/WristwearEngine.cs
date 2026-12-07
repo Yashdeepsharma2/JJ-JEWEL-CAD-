@@ -103,7 +103,7 @@ public sealed class WristwearEngine
     public IReadOnlyList<string> SupportedCategories => new[]
     {
         nameof(WristwearCategory.Bangle), nameof(WristwearCategory.Kada),
-        nameof(WristwearCategory.Bracelet), nameof(WristwearCategory.Cuff)
+        nameof(WristwearCategory.Bracelet)
     };
 
     /// <summary>Generates every component of a design.</summary>
@@ -148,7 +148,7 @@ public sealed class WristwearEngine
         var results = new List<WristwearGenerationResult>();
         if (previous is not null)
         {
-            foreach (var existing in previous.Result.Components)
+            foreach (var existing in previous.Components)
             {
                 if (string.Equals(existing.ComponentId, componentId, StringComparison.Ordinal)) continue;
                 if (design.Find(existing.ComponentId) is null) continue;
@@ -270,12 +270,12 @@ public sealed class WristwearEngine
         }
 
         issues.Add(OrnamentIssues.Warning("wristwear.engine.recovered",
-            $"Generation failed; the geometry from version {_snapshots[designId][^1].Version} is kept so the " +
+            $"Generation failed; the geometry from version {_snapshots[designId][_snapshots[designId].Count - 1].Version} is kept so the " +
             "viewport does not change. Fix the reported problem and regenerate."));
         // The recovered result carries the previous components but the NEW issues, so the caller can show the
         // failure next to the geometry the user is still looking at.
         return new WristwearEngineResult(designId, false, previous.Components, issues.AsReadOnly(),
-            _snapshots[designId][^1].Version);
+            _snapshots[designId][_snapshots[designId].Count - 1].Version);
     }
 
     private void Remember(string designId, WristwearEngineResult result)

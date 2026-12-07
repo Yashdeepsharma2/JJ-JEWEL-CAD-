@@ -19,7 +19,7 @@ public sealed record GemstoneMaterialPreset(
 {
     public static string NormaliseColourHex(string colourHex)
     {
-        if (string.IsNullOrWhiteSpace(colourHex))
+        if ((colourHex is null || string.IsNullOrWhiteSpace(colourHex)))
             throw new DomainValidationException("A colour hex value is required.", nameof(colourHex));
         var trimmed = colourHex.Trim();
         if (trimmed.Length > 0 && trimmed[0] == '#') trimmed = trimmed.Substring(1);
@@ -41,9 +41,9 @@ public sealed record GemstoneMaterialPreset(
             throw new DomainValidationException("Metallic must be within [0, 1].", nameof(Metallic));
         if (RefractiveIndex is { } ri && (!Guard.IsFiniteValue(ri) || ri <= 1d || ri > 4d))
             throw new DomainValidationException("Refractive index must be finite and within (1, 4].", nameof(RefractiveIndex));
-        if (string.IsNullOrWhiteSpace(Id) || Id.Length > 80)
+        if ((Id is null || string.IsNullOrWhiteSpace(Id)) || Id.Length > 80)
             throw new DomainValidationException("A material preset requires a bounded identifier.", nameof(Id));
-        if (string.IsNullOrWhiteSpace(Name) || Name.Length > 80)
+        if ((Name is null || string.IsNullOrWhiteSpace(Name)) || Name.Length > 80)
             throw new DomainValidationException("A material preset requires a bounded name.", nameof(Name));
         return this with { BaseColourHex = NormaliseColourHex(BaseColourHex) };
     }
@@ -75,7 +75,7 @@ public static class GemstoneMaterialPresets
         new GemstoneMaterialPreset(AquamarineId, "Aquamarine (illustrative)", GemstoneCategory.Aquamarine, "#7FFFD4", 0.72d, 1.580d, "GIA reference — aquamarine RI 1.567–1.590 (midpoint ~1.580).", 0.84d, 0.0d, "Sea-green illustrative tint."),
         new GemstoneMaterialPreset(TourmalineId, "Tourmaline (illustrative)", GemstoneCategory.Tourmaline, "#39FF14", 0.55d, 1.632d, "GIA reference — tourmaline RI 1.610–1.671 (midpoint ~1.632–1.640).", 0.78d, 0.0d, "Verdelite illustrative tint; tourmaline occurs in near-every hue."),
         new GemstoneMaterialPreset(OtherId, "Other / user-entered", GemstoneCategory.Other, "#C8C8C8", 0.50d, null, null, 0.75d, 0.0d, "Neutral placeholder. Replace colour with the supplier's or gemologist's data for your species.")
-    }.Select(preset => preset.Validated()).ToList().AsReadOnly());
+    }.Select(preset => preset.Validated()).ToArray());
 
     public static IReadOnlyList<GemstoneMaterialPreset> All => _all;
 

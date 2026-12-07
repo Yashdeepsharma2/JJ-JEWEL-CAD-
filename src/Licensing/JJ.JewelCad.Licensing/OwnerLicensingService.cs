@@ -4,8 +4,8 @@ namespace JJ.JewelCad.Licensing;
 
 public interface IOwnerLicensingService
 {
-    Task<OwnerLicenseResult> RevokeAsync(string entitlementId, string reason, string idempotencyKey, CancellationToken cancellationToken);
-    Task<OwnerLicenseResult> SuspendAsync(string entitlementId, string reason, string idempotencyKey, CancellationToken cancellationToken);
+    public Task<OwnerLicenseResult> RevokeAsync(string entitlementId, string reason, string idempotencyKey, CancellationToken cancellationToken);
+    public Task<OwnerLicenseResult> SuspendAsync(string entitlementId, string reason, string idempotencyKey, CancellationToken cancellationToken);
 }
 
 public sealed record OwnerLicenseResult(bool Accepted, string? AuditId, string? ErrorCode);

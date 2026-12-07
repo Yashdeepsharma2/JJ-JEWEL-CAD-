@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using JJ.JewelCad.Domain.Manufacturing;
+using JJ.JewelCad.Domain;
 
 namespace JJ.JewelCad.Infrastructure.Manufacturing;
 

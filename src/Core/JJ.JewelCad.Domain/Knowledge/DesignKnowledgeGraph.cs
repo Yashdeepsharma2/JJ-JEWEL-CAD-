@@ -20,7 +20,7 @@ public sealed class DesignKnowledgeGraph
     private static string LayerKey(Guid id)=>"layer:"+id.ToString("N");
     public DesignKnowledgeGraph(string documentId,string revision,IEnumerable<KnowledgeObjectObservation> observations)
     {
-        if(string.IsNullOrWhiteSpace(documentId)||documentId.Length>100||string.IsNullOrWhiteSpace(revision)||revision.Length>256)throw new DomainValidationException("Bounded graph context required.");
+        if((documentId is null || string.IsNullOrWhiteSpace(documentId))||documentId.Length>100||(revision is null || string.IsNullOrWhiteSpace(revision))||revision.Length>256)throw new DomainValidationException("Bounded graph context required.");
         var rows=observations?.Take(1001).ToArray()??throw new ArgumentNullException(nameof(observations));
         if(rows.Length>1000||rows.Any(r=>r is null||r.ObjectId==Guid.Empty||r.LayerId==Guid.Empty||r.Name is null||r.Name.Length>200||r.Dependencies is null||r.Dependencies.Length>32||r.Dependencies.Any(d=>d==Guid.Empty)||r.Dependencies.Distinct().Count()!=r.Dependencies.Length||r.SmartInstanceId==Guid.Empty||!r.SmartInstanceId.HasValue&&r.Dependencies.Length>0)||rows.Select(r=>r.ObjectId).Distinct().Count()!=rows.Length)
             throw new DomainValidationException("Knowledge graph requires at most1000unique bounded object/layer references and explicit dependency evidence.");

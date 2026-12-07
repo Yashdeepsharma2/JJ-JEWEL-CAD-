@@ -211,7 +211,7 @@ public sealed record ManufacturingRule
     /// <summary>Whether this rule should run against a subject of the given category.</summary>
     public bool AppliesToCategory(string? category)
     {
-        if (string.IsNullOrWhiteSpace(category)) return AppliesTo.Contains("any", StringComparer.OrdinalIgnoreCase);
+        if ((category is null || string.IsNullOrWhiteSpace(category))) return AppliesTo.Contains("any", StringComparer.OrdinalIgnoreCase);
         foreach (var entry in AppliesTo)
         {
             if (string.Equals(entry, "any", StringComparison.OrdinalIgnoreCase)) return true;

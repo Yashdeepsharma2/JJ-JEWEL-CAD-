@@ -62,7 +62,7 @@ public sealed class RhinoValidationRequest
         if (!Enum.IsDefined(typeof(RhinoValidationScope), scope))
             throw new ArgumentException("The validation scope is unsupported.", nameof(scope));
 
-        if (profileId is not null && (string.IsNullOrWhiteSpace(profileId) || profileId.Length > MaximumProfileIdLength))
+        if (profileId is not null && ((profileId is null || string.IsNullOrWhiteSpace(profileId)) || profileId.Length > MaximumProfileIdLength))
             throw new ArgumentException(
                 $"A profile id must be non-blank and at most {MaximumProfileIdLength} characters.", nameof(profileId));
 
@@ -71,7 +71,7 @@ public sealed class RhinoValidationRequest
             throw new ArgumentException($"At most {MaximumTargets} targets may be named in one request.", nameof(targetObjectIds));
         foreach (var target in targets)
         {
-            if (string.IsNullOrWhiteSpace(target))
+            if ((target is null || string.IsNullOrWhiteSpace(target)))
                 throw new ArgumentException("A target object id cannot be blank.", nameof(targetObjectIds));
         }
 
@@ -100,9 +100,9 @@ public sealed class RhinoValidationRequest
         DocumentId = documentId;
         Operation = operation;
         Scope = scope;
-        ProfileId = string.IsNullOrWhiteSpace(profileId) ? null : profileId;
+        ProfileId = (profileId is null || string.IsNullOrWhiteSpace(profileId)) ? null : profileId;
         TargetObjectIds = targets.ToArray();
-        CategoryHint = string.IsNullOrWhiteSpace(categoryHint) ? null : categoryHint;
+        CategoryHint = (categoryHint is null || string.IsNullOrWhiteSpace(categoryHint)) ? null : categoryHint;
         ThinWallThresholdMillimeters = thinWallThresholdMillimeters;
         ModelToleranceFraction = modelToleranceFraction;
     }

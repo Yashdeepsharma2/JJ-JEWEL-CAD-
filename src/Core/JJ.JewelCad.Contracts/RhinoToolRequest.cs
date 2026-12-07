@@ -354,7 +354,7 @@ public sealed class RhinoToolRequest
                     return WrongPayload();
 
                 // An animation request validates itself on construction; this confirms the payload is well-formed for the wire.
-                return Animation is { } animation && animation.RequiresDocument && string.IsNullOrWhiteSpace(animation.DocumentId)
+                return Animation is { } animation && animation.RequiresDocument && (animation.DocumentId is null || string.IsNullOrWhiteSpace(animation.DocumentId))
                     ? new ServiceError("ipc.animation.document", "An animation operation needs a document id.")
                     : (ServiceError?)null;
 
@@ -366,7 +366,7 @@ public sealed class RhinoToolRequest
                     Measurement is not null || View is not null || Material is not null || Animation is not null)
                     return WrongPayload();
 
-                return Render is { } render && render.RequiresDocument && string.IsNullOrWhiteSpace(render.DocumentId)
+                return Render is { } render && render.RequiresDocument && (render.DocumentId is null || string.IsNullOrWhiteSpace(render.DocumentId))
                     ? new ServiceError("ipc.render.document", "A rendering operation needs a document id.")
                     : (ServiceError?)null;
 
@@ -407,5 +407,5 @@ public sealed class RhinoToolRequest
     private static bool IsCoordinate(double value) => IsFinite(value) && Math.Abs(value) <= 1_000_000;
     private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     private static bool IsBounded(string? value, int maximumLength) =>
-        !string.IsNullOrWhiteSpace(value) && value.Length <= maximumLength && !value.Any(char.IsControl);
+        !(value is null || string.IsNullOrWhiteSpace(value)) && value.Length <= maximumLength && !value.Any(char.IsControl);
 }

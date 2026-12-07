@@ -213,7 +213,7 @@ public sealed class ComponentParameterRow : ObservableObject
         _ => value.Boolean ? "true" : "false"
     };
 
-    private static bool TryParseNumber(string raw, out double value) =>
+    internal static bool TryParseNumber(string raw, out double value) =>
         double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out value) ||
         double.TryParse(raw, NumberStyles.Float, CultureInfo.CurrentCulture, out value);
 }
@@ -247,7 +247,7 @@ public sealed class ComponentListEntry : ObservableObject
 
     public string KindText => Component.Metadata.Kind switch
     {
-        ComponentKind.Static => "Static",
+        ComponentKind.StaticGeometry => "Static",
         ComponentKind.Parametric => "Parametric",
         ComponentKind.Assembly => "Assembly",
         ComponentKind.Template => "Template",
@@ -1205,7 +1205,7 @@ public sealed partial class CustomerMainViewModel
             return;
         }
 
-        if (!TryParseNumber(ComponentAssemblySpacingMm, out var spacing) || spacing <= 0d || spacing > 1000d)
+        if (!ComponentParameterRow.TryParseNumber(ComponentAssemblySpacingMm, out var spacing) || !double.IsFinite(spacing) || spacing <= 0d || spacing > 1000d)
         {
             ComponentLastResult = "The assembly spacing must be a positive number of millimetres, at most 1000.";
             Status = ComponentLastResult;

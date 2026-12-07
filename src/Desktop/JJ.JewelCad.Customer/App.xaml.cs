@@ -9,7 +9,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace JJ.JewelCad.Customer;
 
-public partial class App : Application
+public partial class App : System.Windows.Application
 {
     private IHost? _host;
     private string _themePreference = "System";

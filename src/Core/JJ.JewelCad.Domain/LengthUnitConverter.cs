@@ -6,7 +6,7 @@ public static class LengthUnitConverter
     public static bool TryFromDocumentUnits(string? documentUnits, out LengthUnit unit)
     {
         var normalized = documentUnits?.Trim();
-        if (string.IsNullOrEmpty(normalized))
+        if ((normalized is null || string.IsNullOrEmpty(normalized)))
         {
             unit = LengthUnit.Millimeters;
             return false;

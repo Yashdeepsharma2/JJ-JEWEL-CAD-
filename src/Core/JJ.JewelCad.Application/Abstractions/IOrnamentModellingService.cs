@@ -5,7 +5,7 @@ namespace JJ.JewelCad.Application.Abstractions;
 /// <summary>Executes validated, explicitly approved typed ornament operations against a live Rhino document.</summary>
 public interface IOrnamentModellingService
 {
-    Task<OrnamentModellingResult> ExecuteAsync(OrnamentModellingRequest request, CancellationToken cancellationToken);
+    public Task<OrnamentModellingResult> ExecuteAsync(OrnamentModellingRequest request, CancellationToken cancellationToken);
 }
 
 /// <summary>What the application asks the host to do with an ornament.</summary>
@@ -51,11 +51,11 @@ public sealed record OrnamentModellingRequest(
     public string? Validate()
     {
         if (!Enum.IsDefined(typeof(OrnamentModellingOperation), Operation)) return "The ornament operation is unsupported.";
-        if (string.IsNullOrWhiteSpace(ApprovalId) || ApprovalId.Length != 64) return "A 64-character approval id is required.";
+        if ((ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)) || ApprovalId.Length != 64) return "A 64-character approval id is required.";
         foreach (var character in ApprovalId)
             if (!Uri.IsHexDigit(character)) return "The approval id must be hexadecimal.";
-        if (string.IsNullOrWhiteSpace(DocumentId)) return "A document id is required.";
-        if (string.IsNullOrWhiteSpace(OrnamentId)) return "An ornament id is required.";
+        if ((DocumentId is null || string.IsNullOrWhiteSpace(DocumentId))) return "A document id is required.";
+        if ((OrnamentId is null || string.IsNullOrWhiteSpace(OrnamentId))) return "An ornament id is required.";
         if (Component is null) return "An ornament operation requires a component.";
         if (Operation != OrnamentModellingOperation.Remove && Component.Configuration is null)
             return "An ornament operation requires a configuration.";

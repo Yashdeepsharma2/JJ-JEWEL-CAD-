@@ -76,7 +76,7 @@ public sealed record ExportPlanStep
 
         Order = order;
         Operation = operation;
-        Description = string.IsNullOrWhiteSpace(description) ? operation.ToString() : description.Trim();
+        Description = (description is null || string.IsNullOrWhiteSpace(description)) ? operation.ToString() : description.Trim();
         FormatId = formatId;
         Scope = scope;
         Density = density;
@@ -84,7 +84,7 @@ public sealed record ExportPlanStep
         TargetObjectIds = Array.AsReadOnly((targetObjectIds ?? Array.Empty<string>()).ToArray());
 
         // A file name, not a path: the applier combines it with the directory the user chose. A model that supplied a path could write anywhere.
-        OutputFileName = string.IsNullOrWhiteSpace(outputFileName) ? null : ValidateFileName(outputFileName);
+        OutputFileName = (outputFileName is null || string.IsNullOrWhiteSpace(outputFileName)) ? null : ValidateFileName(outputFileName);
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public sealed record ExportPlan
         IEnumerable<string>? warnings = null,
         IEnumerable<ExportPlanOperation>? unimplemented = null)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("An export plan needs an id.", nameof(id));
 
         var cleanSteps = (steps ?? Array.Empty<ExportPlanStep>()).Where(step => step is not null).ToArray();
@@ -187,8 +187,8 @@ public sealed record ExportPlan
 
         return new ExportPlan(
             id.Trim(),
-            string.IsNullOrWhiteSpace(request) ? string.Empty : request.Trim(),
-            string.IsNullOrWhiteSpace(summary) ? "No change proposed." : summary.Trim(),
+            (request is null || string.IsNullOrWhiteSpace(request)) ? string.Empty : request.Trim(),
+            (summary is null || string.IsNullOrWhiteSpace(summary)) ? "No change proposed." : summary.Trim(),
             Array.AsReadOnly(cleanSteps),
             Array.AsReadOnly((warnings ?? Array.Empty<string>()).ToArray()),
             Array.AsReadOnly((unimplemented ?? Array.Empty<ExportPlanOperation>()).ToArray()));

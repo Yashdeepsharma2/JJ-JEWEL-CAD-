@@ -92,7 +92,7 @@ public sealed class RhinoOrnamentResult
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(FailureCode)) return "A failed ornament result must carry a failure code.";
+            if ((FailureCode is null || string.IsNullOrWhiteSpace(FailureCode))) return "A failed ornament result must carry a failure code.";
         }
         return null;
     }

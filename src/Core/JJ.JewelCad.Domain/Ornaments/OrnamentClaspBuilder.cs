@@ -211,7 +211,7 @@ public static class OrnamentClaspBuilder
         if (ringRadius <= wire)
         {
             issues.Add(OrnamentIssues.Error("ornament.clasp.jump_thin", "The jump ring wire closes the bore."));
-            return OrnamentMeshPrimitives.Annulus(Math.Max(outer, wire * 2d), Math.max(0.1d, wire),
+            return OrnamentMeshPrimitives.Annulus(Math.Max(outer, wire * 2d), Math.Max(0.1d, wire),
                 -wire, wire, 24);
         }
         const int samples = 56;
@@ -239,7 +239,7 @@ public static class OrnamentClaspBuilder
         if (outer <= wire * 1.4d)
         {
             issues.Add(OrnamentIssues.Error("ornament.clasp.bail_thin", "The bail wire closes its bore."));
-            return OrnamentMeshPrimitives.Annulus(Math.Max(outer, wire * 2d), Math.max(0.1d, wire), -wire, wire, 28);
+            return OrnamentMeshPrimitives.Annulus(Math.Max(outer, wire * 2d), Math.Max(0.1d, wire), -wire, wire, 28);
         }
         var span = Math.PI * 1.55d;
         const int samples = 56;

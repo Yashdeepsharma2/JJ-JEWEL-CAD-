@@ -141,7 +141,7 @@ public sealed class RhinoTextResult
     public string[] CurveObjectIds { get; }
 
     /// <summary>True when a font was substituted, which changes the design and must be shown to the user.</summary>
-    public bool WasFontSubstituted => !string.IsNullOrWhiteSpace(SubstitutedFont);
+    public bool WasFontSubstituted => !(SubstitutedFont is null || string.IsNullOrWhiteSpace(SubstitutedFont));
 
     public int ContourCount
     {
@@ -193,23 +193,23 @@ public sealed class RhinoTextResult
     /// </summary>
     public string? Validate()
     {
-        if (string.IsNullOrWhiteSpace(DesignId))
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId)))
             return "A text result requires a design id.";
-        if (string.IsNullOrWhiteSpace(Operation))
+        if ((Operation is null || string.IsNullOrWhiteSpace(Operation)))
             return "A text result must state the operation it came from.";
         if (_parts.Length > MaximumParts)
             return $"A text result holds at most {MaximumParts} parts.";
 
         if (Succeeded)
         {
-            if (!string.IsNullOrWhiteSpace(ErrorCode) || !string.IsNullOrWhiteSpace(ErrorMessage))
+            if (!(ErrorCode is null || string.IsNullOrWhiteSpace(ErrorCode)) || !(ErrorMessage is null || string.IsNullOrWhiteSpace(ErrorMessage)))
                 return "A successful result must not carry an error.";
             if (PreviousModelPreserved == false && _parts.Length > 0)
                 return "A successful result that changed the document cannot claim the previous model was preserved.";
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(ErrorCode) || string.IsNullOrWhiteSpace(ErrorMessage))
+            if ((ErrorCode is null || string.IsNullOrWhiteSpace(ErrorCode)) || string.IsNullOrWhiteSpace(ErrorMessage))
                 return "A failed result must carry an error code and message.";
             if (_parts.Length > 0)
                 return "A failed result cannot report parts; a partially created text is not a valid state.";
@@ -220,7 +220,7 @@ public sealed class RhinoTextResult
 
         foreach (var part in _parts)
         {
-            if (string.IsNullOrWhiteSpace(part.PartId))
+            if ((part.PartId is null || string.IsNullOrWhiteSpace(part.PartId)))
                 return "A text part requires an id.";
             if (part.CounterCount > part.ContourCount)
                 return "A text part cannot have more counters than contours.";

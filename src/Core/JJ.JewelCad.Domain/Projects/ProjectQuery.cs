@@ -24,9 +24,9 @@ public sealed class ProjectQuery
         var rows = projects.Where(p => string.Equals(p.OwnerId, OwnerId, StringComparison.Ordinal))
             .Where(p => IncludeArchived || !p.Archived)
             .Where(p => !Category.HasValue || p.Category == Category.Value)
-            .Where(p => string.IsNullOrWhiteSpace(Tag) || p.Tags.Contains(Tag!, StringComparer.OrdinalIgnoreCase))
+            .Where(p => (Tag is null || string.IsNullOrWhiteSpace(Tag)) || p.Tags.Contains(Tag!, StringComparer.OrdinalIgnoreCase))
             .Where(p => !ModifiedSince.HasValue || p.ModifiedAt >= ModifiedSince.Value)
-            .Where(p => string.IsNullOrWhiteSpace(text) || new[] { p.Name, p.Description, p.ClientReference, p.Collection }
+            .Where(p => (text is null || string.IsNullOrWhiteSpace(text)) || new[] { p.Name, p.Description, p.ClientReference, p.Collection }
                 .Concat(p.Tags).Any(value => value.IndexOf(text!, StringComparison.OrdinalIgnoreCase) >= 0));
         var ordered = Sort switch
         {

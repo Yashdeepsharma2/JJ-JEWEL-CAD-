@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Animation;
 
 /// <summary>What a track animates.</summary>
@@ -90,14 +92,13 @@ public sealed record AnimationTrack
 
         var position = Blend(from.Position, to.Position, eased);
 
-        return new AnimationSample(
-            position ?? AnimationVector.Zero,
+        return AnimationSample.Compose(
             position,
             Blend(from.RotationDegrees, to.RotationDegrees, eased),
             Blend(from.Scale, to.Scale, eased),
             // Step visibility: an object is either shown or it is not, and half-shown is not a state Rhino has.
             from.Interpolation == AnimationInterpolation.Step ? from.Visible : (eased < 1d ? from.Visible : to.Visible),
-            BlendScalar(from.JointAngleDegrees, to.JointAngleDegrees, eased));
+            AnimationSample.BlendScalar(from.JointAngleDegrees, to.JointAngleDegrees, eased));
     }
 
     /// <summary>
@@ -331,7 +332,7 @@ public sealed record AnimationSample
         new(position ?? AnimationVector.Zero, position, rotationDegrees, scale, visible, jointAngleDegrees);
 
     /// <summary>Blends a scalar channel, holding the animated end when only one side animates it.</summary>
-    private static double? BlendScalar(double? from, double? to, double t)
+    internal static double? BlendScalar(double? from, double? to, double t)
     {
         if (from is null && to is null) return null;
         return (from ?? to!.Value) + (((to ?? from!.Value) - (from ?? to!.Value)) * t);

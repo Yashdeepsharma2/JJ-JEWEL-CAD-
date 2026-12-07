@@ -32,7 +32,7 @@ public sealed class WpfComponentLibraryFilePicker : IComponentLibraryFilePicker
             DereferenceLinks = true
         };
 
-        var owner = Application.Current?.MainWindow;
+        var owner = System.Windows.Application.Current?.MainWindow;
         var accepted = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
         return Task.FromResult(accepted == true ? dialog.FileName : null);
     }
@@ -51,7 +51,7 @@ public sealed class WpfComponentLibraryFilePicker : IComponentLibraryFilePicker
             DereferenceLinks = true
         };
 
-        var owner = Application.Current?.MainWindow;
+        var owner = System.Windows.Application.Current?.MainWindow;
         var accepted = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
         return Task.FromResult(accepted == true ? dialog.FileName : null);
     }

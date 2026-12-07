@@ -5,7 +5,11 @@
     <RootNamespace>JJ.JewelCad.Application</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Memory" />
     <ProjectReference Include="../JJ.JewelCad.Domain/JJ.JewelCad.Domain.csproj" />
     <ProjectReference Include="../JJ.JewelCad.Contracts/JJ.JewelCad.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../JJ.JewelCad.Domain/IsExternalInit.cs" Link="Compatibility/IsExternalInit.cs" />
   </ItemGroup>
 </Project>

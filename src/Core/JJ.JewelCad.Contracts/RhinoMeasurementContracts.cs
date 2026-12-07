@@ -91,7 +91,7 @@ public sealed class RhinoMeasurementRequest
         FirstPoint = Point(firstPoint, nameof(firstPoint));
         SecondPoint = Point(secondPoint, nameof(secondPoint));
         RotationDegrees = Finite(rotationDegrees, nameof(rotationDegrees));
-        PositionLabel = string.IsNullOrWhiteSpace(positionLabel) ? null : positionLabel.Trim();
+        PositionLabel = (positionLabel is null || string.IsNullOrWhiteSpace(positionLabel)) ? null : positionLabel.Trim();
         DocumentToleranceMillimeters = documentToleranceMillimeters;
         DocumentId = documentId;
     }
@@ -242,7 +242,7 @@ public sealed class RhinoMeasurementDto
         double? modelY = null,
         double? modelZ = null)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new ArgumentException("A measurement must have an id.", nameof(id));
         if (!Enum.IsDefined(typeof(RhinoMeasurementKind), kind))
             throw new ArgumentException("The measurement kind is unsupported.", nameof(kind));
@@ -254,12 +254,12 @@ public sealed class RhinoMeasurementDto
         if (double.IsNaN(value) || double.IsInfinity(value))
             throw new ArgumentException("A measured value must be finite.", nameof(value));
 
-        if (string.IsNullOrWhiteSpace(unit))
+        if ((unit is null || string.IsNullOrWhiteSpace(unit)))
             throw new ArgumentException("A measurement must state its unit.", nameof(unit));
         if (unit.Length > 16)
             throw new ArgumentException("A unit symbol may be at most 16 characters.", nameof(unit));
 
-        if (string.IsNullOrWhiteSpace(method))
+        if ((method is null || string.IsNullOrWhiteSpace(method)))
             throw new ArgumentException("A measurement must name the method that produced it.", nameof(method));
         if (method.Length > MaximumMethodLength)
             throw new ArgumentException($"A method description may be at most {MaximumMethodLength} characters.", nameof(method));
@@ -351,9 +351,9 @@ public sealed class RhinoMeasurementResult
         DateTimeOffset generatedAt,
         long documentRevision = 0)
     {
-        if (string.IsNullOrWhiteSpace(documentId))
+        if ((documentId is null || string.IsNullOrWhiteSpace(documentId)))
             throw new ArgumentException("A result must name the document it measured.", nameof(documentId));
-        if (string.IsNullOrWhiteSpace(measurementMethod))
+        if ((measurementMethod is null || string.IsNullOrWhiteSpace(measurementMethod)))
             throw new ArgumentException("A result must name the method that produced its numbers.", nameof(measurementMethod));
 
         measurements ??= Array.Empty<RhinoMeasurementDto>();

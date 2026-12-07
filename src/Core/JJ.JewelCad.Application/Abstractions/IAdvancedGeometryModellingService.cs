@@ -50,7 +50,7 @@ public sealed record AdvancedGeometryModellingRequest(
     LoftConfiguration? Loft = null,
     RevolveConfiguration? Revolve = null,
     SubdConfiguration? Subd = null,
-    DecorationConfiguration? Decoration = null,
+    SurfaceDecorationBuilder.DecorationConfiguration? Decoration = null,
     string? BooleanLeftComponentId = null,
     string? BooleanRightComponentId = null,
     BooleanOperationKind BooleanOperation = BooleanOperationKind.Union,
@@ -86,20 +86,20 @@ public sealed record AdvancedGeometryModellingRequest(
             return "The surface operation is unsupported.";
         if (!Enum.IsDefined(typeof(AdvancedGeometryCategory), Category))
             return "The advanced geometry category is unsupported.";
-        if (string.IsNullOrWhiteSpace(DocumentId)) return "A document id is required.";
-        if (string.IsNullOrWhiteSpace(DesignId)) return "A design id is required.";
-        if (string.IsNullOrWhiteSpace(ComponentId)) return "A component id is required.";
+        if ((DocumentId is null || string.IsNullOrWhiteSpace(DocumentId))) return "A document id is required.";
+        if ((DesignId is null || string.IsNullOrWhiteSpace(DesignId))) return "A design id is required.";
+        if ((ComponentId is null || string.IsNullOrWhiteSpace(ComponentId))) return "A component id is required.";
         if (ComponentId.Length > 80) return "A component id must be at most 80 characters.";
-        if (string.IsNullOrWhiteSpace(DocumentRevision)) return "A document revision is required.";
+        if ((DocumentRevision is null || string.IsNullOrWhiteSpace(DocumentRevision))) return "A document revision is required.";
 
         if (RequiresApproval)
         {
-            if (string.IsNullOrWhiteSpace(ApprovalId) || ApprovalId.Length != 64)
+            if ((ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)) || ApprovalId.Length != 64)
                 return "A 64-character approval id is required.";
             foreach (var character in ApprovalId)
                 if (!Uri.IsHexDigit(character)) return "The approval id must be hexadecimal.";
         }
-        else if (!string.IsNullOrWhiteSpace(ApprovalId))
+        else if (!(ApprovalId is null || string.IsNullOrWhiteSpace(ApprovalId)))
         {
             return "An inspection must not carry an approval id.";
         }
@@ -119,16 +119,16 @@ public sealed record AdvancedGeometryModellingRequest(
             case SurfaceModellingOperation.Boolean:
                 if (!Enum.IsDefined(typeof(BooleanOperationKind), BooleanOperation))
                     return "The Boolean operation is unsupported.";
-                if (string.IsNullOrWhiteSpace(BooleanLeftComponentId) ||
-                    string.IsNullOrWhiteSpace(BooleanRightComponentId))
+                if ((BooleanLeftComponentId is null || string.IsNullOrWhiteSpace(BooleanLeftComponentId)) ||
+                    (BooleanRightComponentId is null || string.IsNullOrWhiteSpace(BooleanRightComponentId)))
                     return "A Boolean requires two component ids.";
                 if (string.Equals(BooleanLeftComponentId, BooleanRightComponentId, StringComparison.Ordinal))
                     return "A Boolean requires two different components.";
                 return HasDefinitionPart() ? "A Boolean must not carry a replacement definition." : null;
 
             case SurfaceModellingOperation.AnalyseContinuity:
-                if (string.IsNullOrWhiteSpace(ContinuityFirstComponentId) ||
-                    string.IsNullOrWhiteSpace(ContinuitySecondComponentId))
+                if ((ContinuityFirstComponentId is null || string.IsNullOrWhiteSpace(ContinuityFirstComponentId)) ||
+                    (ContinuitySecondComponentId is null || string.IsNullOrWhiteSpace(ContinuitySecondComponentId)))
                     return "A continuity analysis requires two component ids.";
                 if (string.Equals(ContinuityFirstComponentId, ContinuitySecondComponentId,
                         StringComparison.Ordinal))
@@ -267,6 +267,6 @@ public sealed record AdvancedGeometryHostObject(
 /// <summary>The transport the application uses to place advanced geometry in Rhino.</summary>
 public interface IAdvancedGeometryModellingService
 {
-    Task<AdvancedGeometryModellingResult> ExecuteAsync(AdvancedGeometryModellingRequest request,
+    public Task<AdvancedGeometryModellingResult> ExecuteAsync(AdvancedGeometryModellingRequest request,
         CancellationToken cancellationToken);
 }

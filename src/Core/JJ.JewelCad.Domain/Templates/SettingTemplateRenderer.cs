@@ -40,15 +40,13 @@ public sealed class SettingTemplateRenderer : ITemplateRenderer
         }
 
         var outcome = _engine.Generate(definition);
-        var issues = new List<GeometryValidationIssue>(outcome.Result.Issues);
+        var issues = new List<GeometryValidationIssue>(outcome.Issues);
 
-        if (!outcome.Succeeded)
+        if (!outcome.Succeeded || outcome.Result is null)
         {
             if (issues.All(issue => issue.Severity != GeometryValidationSeverity.Error))
                 issues.Add(new GeometryValidationIssue("template.setting.failed",
-                    outcome.FailureCode is { Length: > 0 } code
-                        ? $"The setting engine refused the design ({code})."
-                        : "The setting engine refused the design without reporting a cause.",
+                    "The setting engine refused the design without producing geometry.",
                     GeometryValidationSeverity.Error));
 
             return new TemplateRenderResult(template.TemplateId, template.Metadata.Version, Engine,
@@ -342,7 +340,7 @@ public sealed class SettingTemplateRenderer : ITemplateRenderer
 
     private static T ParseEnum<T>(string text, T fallback, string parameterName) where T : struct, Enum
     {
-        if (string.IsNullOrWhiteSpace(text)) return fallback;
+        if ((text is null || string.IsNullOrWhiteSpace(text))) return fallback;
         if (Enum.TryParse<T>(text, ignoreCase: true, out var parsed) && Enum.IsDefined(typeof(T), parsed))
             return parsed;
         throw new DomainValidationException(

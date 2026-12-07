@@ -57,34 +57,34 @@ public sealed record SettingDefinition
     }
 
     /// <summary>Stable identifier; survives regeneration, editing and component re-parenting.</summary>
-    public string Id { get; }
-    public string Name { get; }
-    public SettingCategory Category { get; }
+    public string Id { get; private init; }
+    public string Name { get; private init; }
+    public SettingCategory Category { get; private init; }
 
     /// <summary>Snapshot of the real gemstone this setting was built for (id + geometry signature).</summary>
-    public SettingStoneReference Stone { get; }
-    public ISettingConfiguration Configuration { get; }
-    public StoneSeatParameters Seat { get; }
-    public SettingDimensions Dimensions { get; }
+    public SettingStoneReference Stone { get; private init; }
+    public ISettingConfiguration Configuration { get; private init; }
+    public StoneSeatParameters Seat { get; private init; }
+    public SettingDimensions Dimensions { get; private init; }
 
     /// <summary>Parent jewellery component id (band, head, pendant body) — null until placed.</summary>
-    public string? ParentComponentId { get; }
-    public SettingComponentRole ComponentRole { get; }
+    public string? ParentComponentId { get; private init; }
+    public SettingComponentRole ComponentRole { get; private init; }
 
     /// <summary>True when this setting is a reusable template rather than a placed instance.</summary>
-    public bool IsTemplate { get; }
+    public bool IsTemplate { get; private init; }
 
     /// <summary>Id of the template this instance was created from, when applicable.</summary>
-    public string? TemplateId { get; }
+    public string? TemplateId { get; private init; }
 
     /// <summary>Parameter modification trail (bounded, newest last).</summary>
-    public IReadOnlyList<SettingParameterChange> History { get; }
+    public IReadOnlyList<SettingParameterChange> History { get; private init; }
 
     /// <summary>Increments on every successful parameter change; used to detect stale geometry.</summary>
-    public int Revision { get; }
+    public int Revision { get; private init; }
 
     /// <summary>Revision that the last successful generation recorded (set by the engine, never by the UI).</summary>
-    public int GeneratedRevision { get; }
+    public int GeneratedRevision { get; private init; }
 
     /// <summary>True when parameters changed after the last successful generation.</summary>
     public bool IsGeometryOutdated => Revision > GeneratedRevision;
@@ -117,7 +117,7 @@ public sealed record SettingDefinition
             configuration,
             resolvedSeat,
             resolvedDimensions,
-            string.IsNullOrWhiteSpace(parentComponentId) ? null : parentComponentId.Trim(),
+            (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
             componentRole,
             isTemplate: false,
             templateId: null,
@@ -135,7 +135,7 @@ public sealed record SettingDefinition
         StoneSeatParameters seat, SettingDimensions dimensions, string? parentComponentId,
         SettingComponentRole componentRole, bool isTemplate, string? templateId, int revision, int generatedRevision)
     {
-        if (string.IsNullOrWhiteSpace(id)) throw new DomainValidationException("A restored setting requires an id.", nameof(id));
+        if ((id is null || string.IsNullOrWhiteSpace(id))) throw new DomainValidationException("A restored setting requires an id.", nameof(id));
         if (stone is null) throw new ArgumentNullException(nameof(stone));
         if (configuration is null) throw new ArgumentNullException(nameof(configuration));
         if (seat is null) throw new ArgumentNullException(nameof(seat));
@@ -150,10 +150,10 @@ public sealed record SettingDefinition
             configuration,
             seat,
             dimensions,
-            string.IsNullOrWhiteSpace(parentComponentId) ? null : parentComponentId.Trim(),
+            (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
             componentRole,
             isTemplate,
-            string.IsNullOrWhiteSpace(templateId) ? null : templateId,
+            (templateId is null || string.IsNullOrWhiteSpace(templateId)) ? null : templateId,
             Array.Empty<SettingParameterChange>(),
             revision,
             generatedRevision < 0 ? 0 : generatedRevision);
@@ -186,7 +186,7 @@ public sealed record SettingDefinition
             Id = Guid.NewGuid().ToString("N"),
             Name = ValidateName(name),
             Stone = stone,
-            ParentComponentId = string.IsNullOrWhiteSpace(parentComponentId) ? null : parentComponentId.Trim(),
+            ParentComponentId = (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
             ComponentRole = role,
             IsTemplate = false,
             TemplateId = IsTemplate ? Id : TemplateId,
@@ -235,7 +235,7 @@ public sealed record SettingDefinition
 
     public SettingDefinition WithParent(string? parentComponentId, SettingComponentRole role) => this with
     {
-        ParentComponentId = string.IsNullOrWhiteSpace(parentComponentId) ? null : parentComponentId.Trim(),
+        ParentComponentId = (parentComponentId is null || string.IsNullOrWhiteSpace(parentComponentId)) ? null : parentComponentId.Trim(),
         ComponentRole = role
     };
 
@@ -258,7 +258,7 @@ public sealed record SettingDefinition
     {
         var issues = new List<GeometryValidationIssue>(Configuration.Validate());
         foreach (var issue in Seat.ValidatedSafe()) issues.Add(issue);
-        if (string.IsNullOrWhiteSpace(ParentComponentId) && !IsTemplate)
+        if ((ParentComponentId is null || string.IsNullOrWhiteSpace(ParentComponentId)) && !IsTemplate)
             issues.Add(new GeometryValidationIssue("setting.parent.missing",
                 "A placed setting must belong to a parent jewellery component.", GeometryValidationSeverity.Warning));
         if (Revision < 1)
@@ -270,8 +270,8 @@ public sealed record SettingDefinition
     {
         var history = new List<SettingParameterChange>(History)
         {
-            new(Revision + 1, string.IsNullOrWhiteSpace(description) ? "parameter changed" : description.Trim(),
-                string.IsNullOrWhiteSpace(source) ? "user" : source.Trim(), DateTimeOffset.UtcNow)
+            new(Revision + 1, (description is null || string.IsNullOrWhiteSpace(description)) ? "parameter changed" : description.Trim(),
+                (source is null || string.IsNullOrWhiteSpace(source)) ? "user" : source.Trim(), DateTimeOffset.UtcNow)
         };
         if (history.Count > MaximumHistoryEntries) history.RemoveRange(0, history.Count - MaximumHistoryEntries);
         return history.AsReadOnly();
@@ -286,7 +286,7 @@ public sealed record SettingDefinition
 
     private static string ValidateName(string name)
     {
-        if (string.IsNullOrWhiteSpace(name)) throw new DomainValidationException("A setting requires a name.", nameof(name));
+        if ((name is null || string.IsNullOrWhiteSpace(name))) throw new DomainValidationException("A setting requires a name.", nameof(name));
         var trimmed = name.Trim();
         if (trimmed.Length > MaximumNameLength)
             throw new DomainValidationException($"A setting name may not exceed {MaximumNameLength} characters.", nameof(name));

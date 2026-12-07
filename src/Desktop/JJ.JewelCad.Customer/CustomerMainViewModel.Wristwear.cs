@@ -151,10 +151,10 @@ public sealed partial class CustomerMainViewModel
         {
             if (!Enum.TryParse<WristwearCategory>(value, out var parsed) || parsed == _wristwearCategory) return;
             _wristwearCategory = parsed;
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(WristwearIsBangle));
-            OnPropertyChanged(nameof(WristwearIsKada));
-            OnPropertyChanged(nameof(WristwearIsBracelet));
+            RaisePropertyChanged();
+            RaisePropertyChanged(nameof(WristwearIsBangle));
+            RaisePropertyChanged(nameof(WristwearIsKada));
+            RaisePropertyChanged(nameof(WristwearIsBracelet));
             WristwearApprovalConfirmed = false;
             RefreshWristwearPreview();
         }
@@ -192,15 +192,15 @@ public sealed partial class CustomerMainViewModel
             if (profile != _bangleProfile)
             {
                 _bangleProfile = profile;
-                OnPropertyChanged(nameof(BangleProfileValue));
+                RaisePropertyChanged(nameof(BangleProfileValue));
             }
             if (value == BangleStyle.OpenEnded && _bangleClosed)
             {
                 _bangleClosed = false;
-                OnPropertyChanged(nameof(BangleClosed));
+                RaisePropertyChanged(nameof(BangleClosed));
             }
-            OnPropertyChanged(nameof(BangleUsesOvalRatio));
-            OnPropertyChanged(nameof(BangleUsesTaperRatio));
+            RaisePropertyChanged(nameof(BangleUsesOvalRatio));
+            RaisePropertyChanged(nameof(BangleUsesTaperRatio));
             WristwearApprovalConfirmed = false;
             RefreshWristwearPreview();
         }
@@ -254,12 +254,12 @@ public sealed partial class CustomerMainViewModel
         set
         {
             if (!SetProperty(ref _kadaStyle, value)) return;
-            OnPropertyChanged(nameof(KadaIsHollow));
-            OnPropertyChanged(nameof(KadaCarriesStones));
+            RaisePropertyChanged(nameof(KadaIsHollow));
+            RaisePropertyChanged(nameof(KadaCarriesStones));
             if (value == KadaStyle.Gemstone && _kadaStoneCount == 0)
             {
                 _kadaStoneCount = 12;
-                OnPropertyChanged(nameof(KadaStoneCount));
+                RaisePropertyChanged(nameof(KadaStoneCount));
             }
             WristwearApprovalConfirmed = false;
             RefreshWristwearPreview();
@@ -297,7 +297,7 @@ public sealed partial class CustomerMainViewModel
     public int KadaStoneCount
     {
         get => _kadaStoneCount;
-        set { if (SetProperty(ref _kadaStoneCount, value)) { OnPropertyChanged(nameof(KadaCarriesStones)); WristwearApprovalConfirmed = false; RefreshWristwearPreview(); } }
+        set { if (SetProperty(ref _kadaStoneCount, value)) { RaisePropertyChanged(nameof(KadaCarriesStones)); WristwearApprovalConfirmed = false; RefreshWristwearPreview(); } }
     }
     public string KadaStoneDiameter
     {
@@ -323,18 +323,18 @@ public sealed partial class CustomerMainViewModel
         set
         {
             if (!SetProperty(ref _braceletStyle, value)) return;
-            OnPropertyChanged(nameof(BraceletUsesLinks));
-            OnPropertyChanged(nameof(BraceletUsesBeads));
-            OnPropertyChanged(nameof(BraceletUsesRows));
+            RaisePropertyChanged(nameof(BraceletUsesLinks));
+            RaisePropertyChanged(nameof(BraceletUsesBeads));
+            RaisePropertyChanged(nameof(BraceletUsesRows));
             if (value == BraceletStyle.MultiRow && _braceletRows == 1)
             {
                 _braceletRows = 3;
-                OnPropertyChanged(nameof(BraceletRows));
+                RaisePropertyChanged(nameof(BraceletRows));
             }
             if (value is BraceletStyle.Tennis or BraceletStyle.Gemstone && _braceletStoneCount == 0)
             {
                 _braceletStoneCount = 30;
-                OnPropertyChanged(nameof(BraceletStoneCount));
+                RaisePropertyChanged(nameof(BraceletStoneCount));
             }
             WristwearApprovalConfirmed = false;
             RefreshWristwearPreview();
@@ -408,7 +408,7 @@ public sealed partial class CustomerMainViewModel
             if (value && _wristwearCategory == WristwearCategory.Bangle && _bangleClosed)
             {
                 _bangleClosed = false;
-                OnPropertyChanged(nameof(BangleClosed));
+                RaisePropertyChanged(nameof(BangleClosed));
             }
             WristwearApprovalConfirmed = false;
             RefreshWristwearPreview();
@@ -531,7 +531,7 @@ public sealed partial class CustomerMainViewModel
             WristwearReadout = "Set valid parameters to preview the wristwear geometry.";
             WristwearValidation = error ?? "The wristwear parameters are invalid.";
             WristwearFitReadout = string.Empty;
-            OnPropertyChanged(nameof(WristwearPreviewParts));
+            RaisePropertyChanged(nameof(WristwearPreviewParts));
             GenerateWristwearCommand.RaiseCanExecuteChanged();
             return;
         }
@@ -544,7 +544,7 @@ public sealed partial class CustomerMainViewModel
         WristwearValidation = BuildWristwearValidation(_wristwearPreview, _wristwearSizingReport, error);
         WristwearFitReadout = BuildWristwearFitLine(component);
         WristwearStaging = BuildWristwearStaging(component, _wristwearPreview);
-        OnPropertyChanged(nameof(WristwearPreviewParts));
+        RaisePropertyChanged(nameof(WristwearPreviewParts));
         GenerateWristwearCommand.RaiseCanExecuteChanged();
     }
 
@@ -656,7 +656,7 @@ public sealed partial class CustomerMainViewModel
         _wristwearPreview = null;
         WristwearReadout = "Correct the highlighted parameter to preview the wristwear.";
         WristwearValidation = $"The {field} is not a number.";
-        OnPropertyChanged(nameof(WristwearPreviewParts));
+        RaisePropertyChanged(nameof(WristwearPreviewParts));
         GenerateWristwearCommand.RaiseCanExecuteChanged();
         return false;
     }

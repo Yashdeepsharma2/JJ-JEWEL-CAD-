@@ -4,7 +4,7 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface IUserSessionService
 {
-    Task<UserIdentity> SignInAsync(string email, string password, CancellationToken cancellationToken);
-    Task<UserIdentity?> RefreshAsync(CancellationToken cancellationToken);
-    Task SignOutAsync(CancellationToken cancellationToken);
+    public Task<UserIdentity> SignInAsync(string email, string password, CancellationToken cancellationToken);
+    public Task<UserIdentity?> RefreshAsync(CancellationToken cancellationToken);
+    public Task SignOutAsync(CancellationToken cancellationToken);
 }

@@ -8,7 +8,10 @@ public enum WristwearCategory
 {
     Bangle = 0,
     Kada = 1,
-    Bracelet = 2
+    Bracelet = 2,
+
+    /// <summary>A hinge, clasp or decoration component; not a complete wristwear family.</summary>
+    Accessory = 3
 }
 
 /// <summary>

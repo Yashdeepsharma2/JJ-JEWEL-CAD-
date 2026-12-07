@@ -288,11 +288,11 @@ public static class SweepBuilders
             foreach (var point in profile)
             {
                 var relative = point - configuration.AxisStart;
-                var along = relative.Dot(axisUnit.Value);
-                var radial = relative - axisUnit.Value * along;
-                var rotated = radial * cos + axisUnit.Value.Cross(radial) * sin
-                              + axisUnit.Value * (axisUnit.Value.Dot(radial)) * (1d - cos);
-                var position = configuration.AxisStart + axisUnit.Value * along + rotated;
+                var along = relative.Dot(axisUnit);
+                var radial = relative - axisUnit * along;
+                var rotated = radial * cos + axisUnit.Cross(radial) * sin
+                              + axisUnit * (axisUnit.Dot(radial)) * (1d - cos);
+                var position = configuration.AxisStart + axisUnit * along + rotated;
                 vertices.Add(new SettingMesh.Vertex(position.X, position.Y, position.Z));
             }
         }
@@ -300,9 +300,9 @@ public static class SweepBuilders
         // The revolve advances the profile around the axis, and the profile runs in its own (radial, axial) order.
         // The handedness of (axis, radial, axial) decides whether the natural winding faces out.
         var firstRelative = profile[0] - configuration.AxisStart;
-        var firstAlong = firstRelative.Dot(axisUnit.Value);
-        var firstRadial = firstRelative - axisUnit.Value * firstAlong;
-        var radialUnit = firstRadial.Normalized() ?? axisUnit.Value.Cross(new SurfacePoint3(0d, 0d, 1d)).Normalized()
+        var firstAlong = firstRelative.Dot(axisUnit);
+        var firstRadial = firstRelative - axisUnit * firstAlong;
+        var radialUnit = firstRadial.Normalized() ?? axisUnit.Cross(new SurfacePoint3(0d, 0d, 1d)).Normalized()
             ?? new SurfacePoint3(1d, 0d, 0d);
 
         var triangles = new List<int>();

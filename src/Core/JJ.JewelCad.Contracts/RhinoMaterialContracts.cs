@@ -124,11 +124,11 @@ public sealed class RhinoMaterialApplication
     public string DiffuseHex => $"#{DiffuseRed:X2}{DiffuseGreen:X2}{DiffuseBlue:X2}";
 
     /// <summary>Whether this assignment claims a physical composition. Used by the round-trip check.</summary>
-    public bool HasPhysicalLink => !string.IsNullOrWhiteSpace(PhysicalMaterialId);
+    public bool HasPhysicalLink => !(PhysicalMaterialId is null || string.IsNullOrWhiteSpace(PhysicalMaterialId));
 
     private static string Required(string value, string parameter, int maximum)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if ((value is null || string.IsNullOrWhiteSpace(value)))
             throw new ArgumentException("A value is required.", parameter);
         var trimmed = value.Trim();
         return trimmed.Length <= maximum
@@ -302,7 +302,7 @@ public sealed class RhinoMaterialState
     /// A material with no appearance id was not applied by this application — it is a layer or default material — and a UI that
     /// showed it as "the assigned material" would be wrong about where it came from.
     /// </summary>
-    public bool HasApplicationProvenance => !string.IsNullOrWhiteSpace(AppearanceId);
+    public bool HasApplicationProvenance => !(AppearanceId is null || string.IsNullOrWhiteSpace(AppearanceId));
 
     public string DiffuseHex => $"#{DiffuseRed:X2}{DiffuseGreen:X2}{DiffuseBlue:X2}";
 }
@@ -320,7 +320,7 @@ public sealed class RhinoMaterialResult
         IReadOnlyList<string>? refusals = null,
         IReadOnlyList<string>? warnings = null)
     {
-        if (string.IsNullOrWhiteSpace(documentId))
+        if ((documentId is null || string.IsNullOrWhiteSpace(documentId)))
             throw new ArgumentException("A result must name the document it came from.", nameof(documentId));
 
         var stateList = states ?? Array.Empty<RhinoMaterialState>();

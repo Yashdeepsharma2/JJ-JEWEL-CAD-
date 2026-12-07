@@ -3,8 +3,8 @@ namespace JJ.JewelCad.Domain;
 /// <summary>Base contract so the engine can validate every wristwear family uniformly.</summary>
 public interface IWristwearConfiguration
 {
-    WristwearCategory Category { get; }
-    IReadOnlyList<GeometryValidationIssue> Validate();
+    public WristwearCategory Category { get; }
+    public IReadOnlyList<GeometryValidationIssue> Validate();
 }
 
 /// <summary>

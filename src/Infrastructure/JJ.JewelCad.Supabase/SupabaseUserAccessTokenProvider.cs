@@ -4,7 +4,7 @@ namespace JJ.JewelCad.Supabase;
 
 public interface IUserAccessTokenProvider
 {
-    Task<string> GetAccessTokenAsync(CancellationToken cancellationToken);
+    public Task<string> GetAccessTokenAsync(CancellationToken cancellationToken);
 }
 
 public sealed class SupabaseUserAccessTokenProvider : IUserAccessTokenProvider

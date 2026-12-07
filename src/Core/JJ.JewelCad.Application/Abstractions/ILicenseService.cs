@@ -5,7 +5,7 @@ namespace JJ.JewelCad.Application.Abstractions;
 
 public interface ILicenseService
 {
-    Task<LicenseEntitlement?> GetCurrentEntitlementAsync(string userId, string deviceId, CancellationToken cancellationToken);
-    Task<ServiceResult<LicenseEntitlement>> ActivateAsync(string activationCode, string deviceId, CancellationToken cancellationToken);
-    Task<ServiceResult<bool>> RequestRevocationAsync(string entitlementId, CancellationToken cancellationToken);
+    public Task<LicenseEntitlement?> GetCurrentEntitlementAsync(string userId, string deviceId, CancellationToken cancellationToken);
+    public Task<ServiceResult<LicenseEntitlement>> ActivateAsync(string activationCode, string deviceId, CancellationToken cancellationToken);
+    public Task<ServiceResult<bool>> RequestRevocationAsync(string entitlementId, CancellationToken cancellationToken);
 }

@@ -43,10 +43,10 @@ public sealed record PackageFile
 
     public static PackageFile Record(string relativePath, string formatId, long byteCount, PackageContent content)
     {
-        if (string.IsNullOrWhiteSpace(relativePath))
+        if ((relativePath is null || string.IsNullOrWhiteSpace(relativePath)))
             throw new DomainValidationException("A package file needs a path inside the package.", nameof(relativePath));
 
-        if (string.IsNullOrWhiteSpace(formatId))
+        if ((formatId is null || string.IsNullOrWhiteSpace(formatId)))
             throw new DomainValidationException("A package file needs a format id.", nameof(formatId));
 
         if (byteCount <= 0)
@@ -57,7 +57,7 @@ public sealed record PackageFile
         var cleaned = relativePath.Trim().Replace('\\', '/');
 
         // A package is assembled in one folder. A path that climbs out of it would write outside the user's chosen output.
-        if (cleaned.StartsWith('/') || cleaned.Contains("..") || cleaned.Contains(':'))
+        if (cleaned.StartsWith("/", StringComparison.Ordinal) || cleaned.Contains("..") || cleaned.Contains(':'))
             throw new DomainValidationException(
                 $"'{relativePath}' is not a path inside the package. Package contents stay in the folder the user chose.",
                 nameof(relativePath));
@@ -117,7 +117,7 @@ public sealed record ProductionPackage
         string? archivePath = null,
         IEnumerable<string>? integrityProblems = null)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if ((name is null || string.IsNullOrWhiteSpace(name)))
             throw new DomainValidationException("A production package needs a name.", nameof(name));
 
         var cleanFiles = (files ?? Array.Empty<PackageFile>()).ToArray();
@@ -141,10 +141,10 @@ public sealed record ProductionPackage
 
         Name = name.Trim();
         Files = Array.AsReadOnly(cleanFiles);
-        ManifestJson = string.IsNullOrWhiteSpace(manifestJson) ? "{}" : manifestJson;
+        ManifestJson = (manifestJson is null || string.IsNullOrWhiteSpace(manifestJson)) ? "{}" : manifestJson;
         CreatedAt = DateTimeOffset.UtcNow;
         Archived = archived;
-        ArchivePath = string.IsNullOrWhiteSpace(archivePath) ? null : archivePath.Trim();
+        ArchivePath = (archivePath is null || string.IsNullOrWhiteSpace(archivePath)) ? null : archivePath.Trim();
         IntegrityProblems = Array.AsReadOnly((integrityProblems ?? Array.Empty<string>()).ToArray());
     }
 
@@ -159,7 +159,7 @@ public sealed record ProductionPackage
     /// <summary>Whether a file name may be packaged at all.</summary>
     public static bool IsAllowedFileName(string fileName)
     {
-        if (string.IsNullOrWhiteSpace(fileName)) return false;
+        if ((fileName is null || string.IsNullOrWhiteSpace(fileName))) return false;
 
         var lowered = fileName.ToLowerInvariant();
 
@@ -213,7 +213,7 @@ public static class PackageManifest
             $"  \"package\": {Quote(package.Name)},",
             $"  \"created\": {Quote(package.CreatedAt.ToString("O"))},",
             $"  \"design\": {Quote(designName)},",
-            $"  \"units\": {Quote(string.IsNullOrWhiteSpace(units) ? "millimetres" : units)},",
+            $"  \"units\": {Quote((units is null || string.IsNullOrWhiteSpace(units)) ? "millimetres" : units)},",
             $"  \"archived\": {(package.Archived ? "true" : "false")},",
             "  \"files\": ["
         };

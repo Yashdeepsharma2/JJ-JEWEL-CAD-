@@ -134,7 +134,7 @@ public class GlyphContour
     /// </summary>
     public IReadOnlyList<(GlyphPoint Start, GlyphPoint Control, GlyphPoint End)> Segments()
     {
-        var segments = new List<(GlyphPoint, GlyphPoint, GlyphPoint)>(_points.Length);
+        var segments = new List<(GlyphPoint Start, GlyphPoint Control, GlyphPoint End)>(_points.Length);
         var count = _points.Length;
 
         // Find a starting on-curve point; if the contour is entirely off-curve, synthesise the midpoint between the last and
@@ -267,23 +267,23 @@ public sealed class FontMetrics
 public interface IFontOutlineSource
 {
     /// <summary>Vertical metrics for the face.</summary>
-    FontMetrics Metrics { get; }
+    public FontMetrics Metrics { get; }
 
     /// <summary>Human-readable identification of the decoded face, recorded in diagnostics.</summary>
-    string FaceName { get; }
+    public string FaceName { get; }
 
     /// <summary>
     /// The outline for one Unicode scalar, or null when the font has no glyph for it. Returning null rather than a
     /// substitute lets the caller decide whether to drop the character, warn, or fall back — substituting silently would
     /// turn a missing character into a wrong character.
     /// </summary>
-    GlyphOutline? GetGlyph(int codePoint);
+    public GlyphOutline? GetGlyph(int codePoint);
 
     /// <summary>Kerning adjustment between two glyphs in font units, or 0 when the font has none.</summary>
-    double GetKerning(int leftCodePoint, int rightCodePoint);
+    public double GetKerning(int leftCodePoint, int rightCodePoint);
 
     /// <summary>Whether the font contains a glyph for the scalar.</summary>
-    bool HasGlyph(int codePoint);
+    public bool HasGlyph(int codePoint);
 }
 
 /// <summary>
@@ -401,9 +401,9 @@ public sealed class TrueTypeFont : IFontOutlineSource
         var xHeight = ascent * 0.52d;
         if (_tables.TryGetValue("OS/2", out var os2) && os2.Length >= 90)
         {
-            var version = ReadUInt16(os2.Offset);
+            var os2Version = ReadUInt16(os2.Offset);
             // sCapHeight is at offset 88 and sxHeight at 86 in version 2 and later.
-            if (version >= 2)
+            if (os2Version >= 2)
             {
                 var declaredX = ReadInt16(os2.Offset + 86);
                 var declaredCap = ReadInt16(os2.Offset + 88);

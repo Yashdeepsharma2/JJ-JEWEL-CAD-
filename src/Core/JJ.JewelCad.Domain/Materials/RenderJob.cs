@@ -93,21 +93,21 @@ public sealed record RenderJob
         CreatedAt = createdAt;
     }
 
-    public string Id { get; }
-    public RenderQuality Quality { get; }
-    public int WidthPixels { get; }
-    public int HeightPixels { get; }
-    public int SampleCount { get; }
-    public RenderImageFormat Format { get; }
+    public string Id { get; private init; }
+    public RenderQuality Quality { get; private init; }
+    public int WidthPixels { get; private init; }
+    public int HeightPixels { get; private init; }
+    public int SampleCount { get; private init; }
+    public RenderImageFormat Format { get; private init; }
 
     /// <summary>Whether the background is written as transparent alpha rather than a colour.</summary>
-    public bool TransparentBackground { get; }
+    public bool TransparentBackground { get; private init; }
 
     /// <summary>The JPEG compression quality, 1–100. Ignored for PNG, which is lossless.</summary>
-    public int JpegQualityPercent { get; }
+    public int JpegQualityPercent { get; private init; }
 
     /// <summary>The presentation scene this job renders, which fixes camera, lighting and materials together.</summary>
-    public string SceneId { get; }
+    public string SceneId { get; private init; }
 
     /// <summary>
     /// The design version being rendered, so a produced image can be tied to the geometry that produced it.
@@ -115,17 +115,17 @@ public sealed record RenderJob
     /// A render with no design version cannot be used as evidence of anything, because there is no way to know which model
     /// it depicts.
     /// </summary>
-    public string? DesignVersion { get; }
+    public string? DesignVersion { get; private init; }
 
-    public RenderJobState State { get; }
+    public RenderJobState State { get; private init; }
 
     /// <summary>Why the job failed, when it did. Null for a successful or cancelled job.</summary>
-    public string? FailureReason { get; }
+    public string? FailureReason { get; private init; }
 
     /// <summary>Where the image was written, once it exists.</summary>
-    public string? OutputPath { get; }
+    public string? OutputPath { get; private init; }
 
-    public DateTimeOffset CreatedAt { get; }
+    public DateTimeOffset CreatedAt { get; private init; }
 
     /// <summary>Total pixels, used for the memory estimate and the engine's resolution ceiling.</summary>
     public long TotalPixels => (long)WidthPixels * HeightPixels;
@@ -133,7 +133,7 @@ public sealed record RenderJob
     public bool IsTerminal => State is RenderJobState.Succeeded or RenderJobState.Cancelled or RenderJobState.Failed;
 
     /// <summary>Whether the job produced an image that can be shown.</summary>
-    public bool HasImage => State == RenderJobState.Succeeded && !string.IsNullOrWhiteSpace(OutputPath);
+    public bool HasImage => State == RenderJobState.Succeeded && !(OutputPath is null || string.IsNullOrWhiteSpace(OutputPath));
 
     /// <summary>
     /// The samples per pixel implied by the quality preset and the image size.
@@ -245,7 +245,7 @@ public sealed record RenderJob
     /// <summary>Marks the job as completed with an image on disk.</summary>
     public RenderJob Completed(string outputPath)
     {
-        if (string.IsNullOrWhiteSpace(outputPath))
+        if ((outputPath is null || string.IsNullOrWhiteSpace(outputPath)))
             throw new DomainValidationException(
                 "A completed render must name the file it wrote. Claiming success without a file gives the UI nothing to show.",
                 nameof(outputPath));
@@ -264,7 +264,7 @@ public sealed record RenderJob
     /// <summary>Marks the job as failed with a reason the user can act on.</summary>
     public RenderJob FailedBecause(string reason)
     {
-        if (string.IsNullOrWhiteSpace(reason))
+        if ((reason is null || string.IsNullOrWhiteSpace(reason)))
             throw new DomainValidationException(
                 "A failed render must state why. A failure with no reason cannot be fixed and looks like a bug.", nameof(reason));
 
@@ -356,7 +356,7 @@ public sealed class RenderHistory
     /// <summary>Renders that produced an image for a specific design version, newest first.</summary>
     public IReadOnlyList<RenderJob> ForDesignVersion(string designVersion)
     {
-        if (string.IsNullOrWhiteSpace(designVersion)) return Array.Empty<RenderJob>();
+        if ((designVersion is null || string.IsNullOrWhiteSpace(designVersion))) return Array.Empty<RenderJob>();
 
         return Array.AsReadOnly(_jobs
             .Where(job => job.HasImage &&

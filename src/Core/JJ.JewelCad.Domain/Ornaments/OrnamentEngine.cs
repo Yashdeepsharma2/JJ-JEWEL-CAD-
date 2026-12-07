@@ -76,21 +76,21 @@ public sealed class OrnamentEngine : IOrnamentEngine
     }
 
     public bool HasValidModel(string componentId) =>
-        !string.IsNullOrWhiteSpace(componentId) && _lastValid.ContainsKey(componentId);
+        !(componentId is null || string.IsNullOrWhiteSpace(componentId)) && _lastValid.ContainsKey(componentId);
 
     public OrnamentGenerationResult? LastValid(string componentId) =>
-        !string.IsNullOrWhiteSpace(componentId) && _lastValid.TryGetValue(componentId, out var result) ? result : null;
+        !(componentId is null || string.IsNullOrWhiteSpace(componentId)) && _lastValid.TryGetValue(componentId, out var result) ? result : null;
 
     public IReadOnlyList<OrnamentGenerationResult> LastValidAll() => Array.AsReadOnly(_lastValid.Values.ToArray());
 
     /// <summary>The component that produced a retained model — the recovery point after a failed edit.</summary>
     public OrnamentComponent? LastValidComponent(string componentId) =>
-        !string.IsNullOrWhiteSpace(componentId) && _lastValidComponents.TryGetValue(componentId, out var component) ? component : null;
+        !(componentId is null || string.IsNullOrWhiteSpace(componentId)) && _lastValidComponents.TryGetValue(componentId, out var component) ? component : null;
 
     /// <summary>Drops retained state for one component (after a deliberate delete).</summary>
     public void Forget(string componentId)
     {
-        if (string.IsNullOrWhiteSpace(componentId)) return;
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId))) return;
         _lastValid.Remove(componentId);
         _lastValidComponents.Remove(componentId);
     }

@@ -153,6 +153,20 @@ public sealed class SettingMesh
         return new SettingMesh(vertices, _triangles);
     }
 
+    /// <summary>Rotates a copy about +Y using the right-hand convention.</summary>
+    public SettingMesh RotateAboutY(double radians)
+    {
+        if (!Guard.IsFiniteValue(radians)) { throw new DomainValidationException("Rotation angle must be finite.", nameof(radians)); }
+        var cos = Math.Cos(radians);
+        var sin = Math.Sin(radians);
+        var vertices = new List<Vertex>(_vertices.Length);
+        foreach (var vertex in _vertices)
+        {
+            vertices.Add(new Vertex(vertex.X * cos + vertex.Z * sin, vertex.Y, -vertex.X * sin + vertex.Z * cos));
+        }
+        return new SettingMesh(vertices, _triangles);
+    }
+
     /// <summary>
     /// Scales a copy about the origin by independent factors.
     ///
@@ -182,7 +196,7 @@ public sealed class SettingMesh
     {
         var low = first < second ? first : second;
         var high = first < second ? second : first;
-        var key = ((long)low << 32) | (uint)high;
+        var key = ((long)low, (long)high);
         edges[key] = edges.TryGetValue(key, out var count) ? count + 1 : 1;
     }
 

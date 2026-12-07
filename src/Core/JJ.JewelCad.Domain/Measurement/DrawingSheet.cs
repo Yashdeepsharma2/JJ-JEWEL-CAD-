@@ -26,7 +26,7 @@ public sealed class SheetFormat
 
     public SheetFormat(string name, double shortSideMillimeters, double longSideMillimeters)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if ((name is null || string.IsNullOrWhiteSpace(name)))
             throw new DomainValidationException("A sheet format must be named.", nameof(name));
 
         // The sides are stored as short and long, and the orientation decides which is width. Storing them as width/height
@@ -62,7 +62,7 @@ public sealed class SheetFormat
         new(name, Math.Min(widthMillimeters, heightMillimeters), Math.Max(widthMillimeters, heightMillimeters));
 
     /// <summary>Resolves a format by name, case-insensitively, or null.</summary>
-    public static SheetFormat? ByName(string? name) => string.IsNullOrWhiteSpace(name)
+    public static SheetFormat? ByName(string? name) => (name is null || string.IsNullOrWhiteSpace(name))
         ? null
         : Standard.FirstOrDefault(format => string.Equals(format.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
 
@@ -171,7 +171,7 @@ public sealed class DrawingView
         string? modelObjectId = null,
         string? sourceRevision = null)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if ((id is null || string.IsNullOrWhiteSpace(id)))
             throw new DomainValidationException("A view must have an id.", nameof(id));
         if (!Enum.IsDefined(typeof(DrawingViewDirection), direction))
             throw new DomainValidationException("The view direction is unsupported.", nameof(direction));
@@ -344,7 +344,7 @@ public sealed class TitleBlock
 
     private static string Required(string value, string name)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        if ((value is null || string.IsNullOrWhiteSpace(value)))
             throw new DomainValidationException("This title-block field is required.", name);
         var trimmed = value.Trim();
         if (trimmed.Length > MaximumFieldLength)
@@ -354,7 +354,7 @@ public sealed class TitleBlock
 
     private static string? Optional(string? value, string name, int maximum = MaximumFieldLength)
     {
-        if (string.IsNullOrWhiteSpace(value)) return null;
+        if ((value is null || string.IsNullOrWhiteSpace(value))) return null;
         var trimmed = value.Trim();
         if (trimmed.Length > maximum)
             throw new DomainValidationException($"A title-block field may be at most {maximum} characters.", name);

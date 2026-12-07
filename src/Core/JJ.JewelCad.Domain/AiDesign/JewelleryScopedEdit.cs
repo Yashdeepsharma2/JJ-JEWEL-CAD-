@@ -22,7 +22,7 @@ public static class JewelleryScopedEdit
         JewelleryDesignSpecification proposed, JewelleryEditTarget target, string expectedRevision, string actualRevision,
         bool assumptionsApproved)
     {
-        if (string.IsNullOrWhiteSpace(expectedRevision) || expectedRevision.Length > 256 || expectedRevision.Any(char.IsControl) ||
+        if ((expectedRevision is null || string.IsNullOrWhiteSpace(expectedRevision)) || expectedRevision.Length > 256 || expectedRevision.Any(char.IsControl) ||
             !string.Equals(expectedRevision, actualRevision, StringComparison.Ordinal))
             throw new DomainValidationException("Stale/missing host document revision; refresh and re-review.");
         var compilation = ValidateScope(before, proposed, target, assumptionsApproved);

@@ -2,6 +2,6 @@ namespace JJ.JewelCad.Domain;
 
 public interface IParametricComponent : IJewelleryComponent
 {
-    IReadOnlyDictionary<string, ParametricParameterValue> ParameterValues { get; }
-    string ParameterFingerprint { get; }
+    public IReadOnlyDictionary<string, ParametricParameterValue> ParameterValues { get; }
+    public string ParameterFingerprint { get; }
 }

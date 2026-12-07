@@ -54,9 +54,9 @@ public sealed class RhinoRingDesignParameters
         if (headError is not null) return headError;
         var stoneError = Stones?.Validate();
         if (stoneError is not null) return stoneError;
-        if (string.IsNullOrWhiteSpace(Material) || Material.Length > 80 || Material.Any(character => !(char.IsLetterOrDigit(character) || character is ' ' or '-' or '(' or ')' or '+' or '.' or '/')))
+        if ((Material is null || string.IsNullOrWhiteSpace(Material)) || Material.Length > 80 || Material.Any(character => !(char.IsLetterOrDigit(character) || character is ' ' or '-' or '(' or ')' or '+' or '.' or '/')))
             return "Material must be a bounded, plain text description.";
-        if (string.IsNullOrWhiteSpace(DisplayName) || DisplayName.Length > 160 || DisplayName.Any(char.IsControl))
+        if ((DisplayName is null || string.IsNullOrWhiteSpace(DisplayName)) || DisplayName.Length > 160 || DisplayName.Any(char.IsControl))
             return "Ring design display name must be 1 to 160 characters without control characters.";
         if (ParameterVersion < 1 || ParameterVersion > 1000)
             return "Ring design parameter version must be between 1 and 1000.";

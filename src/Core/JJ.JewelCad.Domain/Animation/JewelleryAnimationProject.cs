@@ -9,7 +9,7 @@ public sealed class JewelleryAnimationProject
         JewelleryCameraMotion motion,AnimationVector centre,double radiusMm,double lensMm,double elevationDegrees,
         JewelleryOrbitAxis axis=JewelleryOrbitAxis.Z,bool orthographic=false)
     {
-        if(id==Guid.Empty||string.IsNullOrWhiteSpace(documentId)||documentId.Length>120||string.IsNullOrWhiteSpace(revision)||revision.Length>256)throw new DomainValidationException("Animation needs identity and explicit document/revision binding.");
+        if(id==Guid.Empty||(documentId is null || string.IsNullOrWhiteSpace(documentId))||documentId.Length>120||(revision is null || string.IsNullOrWhiteSpace(revision))||revision.Length>256)throw new DomainValidationException("Animation needs identity and explicit document/revision binding.");
         var ids=objectIds?.Take(201).ToArray()??throw new DomainValidationException("Actual object identities required.");
         if(ids.Length is <1 or >200||ids.Any(i=>i==Guid.Empty)||ids.Distinct().Count()!=ids.Length)throw new DomainValidationException("Select 1–200 unique actual object identities.");
         if(timeline is null||timeline.Time.TotalFrames is <2 or >1800||timeline.Tracks.Count!=1||timeline.Tracks[0].Target!=AnimationTrackTarget.Camera||!timeline.Tracks[0].Enabled||timeline.Tracks[0].Keyframes.Count<2||timeline.Tracks[0].Keyframes.Any(k=>!timeline.Time.Contains(k.Frame)||k.Position is null||k.RotationDegrees is null||k.Scale is not null||k.Visible.HasValue||k.JointAngleDegrees.HasValue))throw new DomainValidationException("Supported studio projects require one enabled camera track, 2+ complete camera keys and 2–1800 frames. Object/visibility/material/joint tracks unavailable here.");

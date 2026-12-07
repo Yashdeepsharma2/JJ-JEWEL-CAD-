@@ -65,18 +65,18 @@ public sealed class GemstoneCatalogue
             entries.Add(entry);
         }
         _store.SaveAll(entries);
-        return new GemstoneCatalogueSaveResult(existingIndex >= 0 ? entries[existingIndex] : entries[^1], Array.Empty<GemstoneCatalogueEntry>(), null);
+        return new GemstoneCatalogueSaveResult(existingIndex >= 0 ? entries[existingIndex] : entries[entries.Count - 1], Array.Empty<GemstoneCatalogueEntry>(), null);
     }
 
     public GemstoneCatalogueEntry Rename(string entryId, string name, string? catalogueNotes = null)
     {
         var entry = Get(entryId);
-        if (string.IsNullOrWhiteSpace(name) || name.Length > 120)
+        if ((name is null || string.IsNullOrWhiteSpace(name)) || name.Length > 120)
             throw new DomainValidationException("A gemstone name must contain 1 to 120 characters.", nameof(name));
         var renamed = entry with
         {
             Definition = entry.Definition with { Name = name.Trim() },
-            CatalogueNotes = catalogueNotes is null ? entry.CatalogueNotes : (string.IsNullOrWhiteSpace(catalogueNotes) ? null : catalogueNotes.Trim()),
+            CatalogueNotes = catalogueNotes is null ? entry.CatalogueNotes : ((catalogueNotes is null || string.IsNullOrWhiteSpace(catalogueNotes)) ? null : catalogueNotes.Trim()),
             UpdatedUtc = DateTimeOffset.UtcNow
         };
         var result = Save(renamed, allowDuplicate: true);
@@ -140,14 +140,14 @@ public sealed class GemstoneCatalogue
 
     public void Export(string path, IReadOnlyList<GemstoneCatalogueEntry>? entries = null)
     {
-        if (string.IsNullOrWhiteSpace(path)) throw new DomainValidationException("An export path is required.", nameof(path));
+        if ((path is null || string.IsNullOrWhiteSpace(path))) throw new DomainValidationException("An export path is required.", nameof(path));
         var selection = entries ?? LoadAll(out _);
         _store.ExportToFile(path, selection);
     }
 
     public GemstoneCatalogueImportResult Import(string path, GemstoneCatalogueImportMode mode = GemstoneCatalogueImportMode.MergeSkipDuplicates)
     {
-        if (string.IsNullOrWhiteSpace(path)) throw new DomainValidationException("An import path is required.", nameof(path));
+        if ((path is null || string.IsNullOrWhiteSpace(path))) throw new DomainValidationException("An import path is required.", nameof(path));
         return _store.ImportFromFile(path, mode);
     }
 

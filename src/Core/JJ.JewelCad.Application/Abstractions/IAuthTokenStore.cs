@@ -16,12 +16,12 @@ public sealed class AuthTokenSet
     public string TokenType { get; }
 
     private static string Require(string value, string name) =>
-        string.IsNullOrWhiteSpace(value) ? throw new ArgumentException("Value is required.", name) : value.Trim();
+        (value is null || string.IsNullOrWhiteSpace(value)) ? throw new ArgumentException("Value is required.", name) : value.Trim();
 }
 
 public interface IAuthTokenStore
 {
-    Task<AuthTokenSet?> ReadAsync(CancellationToken cancellationToken);
-    Task SaveAsync(AuthTokenSet tokens, CancellationToken cancellationToken);
-    Task DeleteAsync(CancellationToken cancellationToken);
+    public Task<AuthTokenSet?> ReadAsync(CancellationToken cancellationToken);
+    public Task SaveAsync(AuthTokenSet tokens, CancellationToken cancellationToken);
+    public Task DeleteAsync(CancellationToken cancellationToken);
 }

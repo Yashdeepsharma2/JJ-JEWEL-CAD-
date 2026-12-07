@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Animation;
 
 /// <summary>The kind of movement a joint allows.</summary>

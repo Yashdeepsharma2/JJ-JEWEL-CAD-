@@ -22,13 +22,13 @@ public sealed class OrnamentGenerationResult
         IReadOnlyList<GeometryValidationIssue> issues,
         string engineVersion)
     {
-        if (string.IsNullOrWhiteSpace(componentId))
+        if ((componentId is null || string.IsNullOrWhiteSpace(componentId)))
             throw new DomainValidationException("A generation result requires a component id.", nameof(componentId));
         ComponentId = componentId;
         Succeeded = succeeded;
         _parts = parts?.ToArray() ?? Array.Empty<OrnamentPart>();
         _issues = issues?.ToArray() ?? Array.Empty<GeometryValidationIssue>();
-        EngineVersion = string.IsNullOrWhiteSpace(engineVersion) ? "ornament/1.0.0" : engineVersion;
+        EngineVersion = (engineVersion is null || string.IsNullOrWhiteSpace(engineVersion)) ? "ornament/1.0.0" : engineVersion;
         if (succeeded)
         {
             foreach (var part in _parts)
@@ -96,28 +96,28 @@ public sealed class OrnamentGenerationResult
 /// <summary>Builds the geometry for one configuration. Implementations are pure: no document, no I/O.</summary>
 public interface IOrnamentGenerator
 {
-    OrnamentCategory Category { get; }
+    public OrnamentCategory Category { get; }
 
     /// <summary>Optional narrower dispatch key (the style enum) so one family can hold many generators.</summary>
-    string VariantKey { get; }
+    public string VariantKey { get; }
 
-    OrnamentGenerationResult Generate(OrnamentComponent component);
+    public OrnamentGenerationResult Generate(OrnamentComponent component);
 }
 
 /// <summary>Dispatches to generators, keeps the last valid result per component, and exposes regeneration.</summary>
 public interface IOrnamentEngine
 {
-    IReadOnlyList<IOrnamentGenerator> Generators { get; }
+    public IReadOnlyList<IOrnamentGenerator> Generators { get; }
 
     /// <summary>Generates one component. On failure the previous valid geometry is returned via the outcome.</summary>
-    OrnamentRegenerationOutcome Generate(OrnamentComponent component);
+    public OrnamentRegenerationOutcome Generate(OrnamentComponent component);
 
     /// <summary>True when the component has a usable last-valid model that regeneration would preserve.</summary>
-    bool HasValidModel(string componentId);
+    public bool HasValidModel(string componentId);
 
-    OrnamentGenerationResult? LastValid(string componentId);
+    public OrnamentGenerationResult? LastValid(string componentId);
 
-    IReadOnlyList<OrnamentGenerationResult> LastValidAll();
+    public IReadOnlyList<OrnamentGenerationResult> LastValidAll();
 }
 
 /// <summary>

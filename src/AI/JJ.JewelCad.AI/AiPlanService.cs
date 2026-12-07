@@ -95,7 +95,7 @@ public sealed class AiPlanService : IAiProviderService
             "CreateSphere" => GeometryOperation.CreateSphere(step.X, step.Y, step.Z, step.Radius),
             _ => throw new InvalidDataException("AI plan requested an operation outside the allow-list.")
         };
-        return new DesignPlanStep(step.StepId, operation, step.DependsOn ?? Array.Empty<string>());
+        return new DesignPlanStep(step.StepId, operation, step.DependsOn is null ? Array.Empty<string>() : step.DependsOn);
     }
 
     private sealed record ChatRequest([property: JsonPropertyName("model")] string Model, [property: JsonPropertyName("messages")] IReadOnlyList<ChatMessage> Messages);

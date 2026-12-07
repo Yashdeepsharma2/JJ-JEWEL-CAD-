@@ -1,2 +1,0 @@
-PASS: typed tool JSON boundary, shared provider transport, endpoint/consent/cancel binding, local target capture, native executor and explicit emboss/nameplate source wiring.
-NOT VERIFIED: C# compile/tests; provider responses, installed fonts, Eto controls, actual geometry, undo/material rendering, full edit parity or manufacturing readiness.

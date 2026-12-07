@@ -191,7 +191,7 @@ public sealed class AnimationFrameRenderer
 /// </summary>
 public interface IRhinoAnimationGateway
 {
-    Task<RhinoAnimationCapabilities> GetCapabilitiesAsync(CancellationToken cancellationToken);
+    public Task<RhinoAnimationCapabilities> GetCapabilitiesAsync(CancellationToken cancellationToken);
 
-    Task<RhinoAnimationResult> CaptureFrameAsync(RhinoAnimationCapture capture, CancellationToken cancellationToken);
+    public Task<RhinoAnimationResult> CaptureFrameAsync(RhinoAnimationCapture capture, CancellationToken cancellationToken);
 }

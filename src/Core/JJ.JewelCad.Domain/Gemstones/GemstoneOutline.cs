@@ -64,7 +64,7 @@ public static class GemstoneOutline
             GemstoneShape.Hexagonal => RoundedRegularPolygon(lengthMillimeters, widthMillimeters, 6, cornerRadiusFraction: 0.10d, flatTop: false),
             GemstoneShape.Octagonal => RoundedRegularPolygon(lengthMillimeters, widthMillimeters, 8, cornerRadiusFraction: 0.08d, flatTop: true),
             GemstoneShape.Custom => ValidateCustom(customOutline ?? throw new DomainValidationException(
-                "A custom outline is required for the Custom shape.", nameof(customOutline))),
+                "A custom outline is required for the Custom shape.", nameof(customOutline))).ToList(),
             _ => throw new DomainValidationException("The gemstone shape is unsupported.", nameof(shape))
         };
 
@@ -90,11 +90,11 @@ public static class GemstoneOutline
         // Drop consecutive duplicates, then re-check.
         var cleaned = new List<OutlinePoint>(points.Count);
         foreach (var point in points)
-            if (cleaned.Count == 0 || Math.Abs(cleaned[^1].X - point.X) > 1e-9d || Math.Abs(cleaned[^1].Y - point.Y) > 1e-9d)
+            if (cleaned.Count == 0 || Math.Abs(cleaned[cleaned.Count - 1].X - point.X) > 1e-9d || Math.Abs(cleaned[cleaned.Count - 1].Y - point.Y) > 1e-9d)
                 cleaned.Add(point);
         if (cleaned.Count >= 2
-            && Math.Abs(cleaned[0].X - cleaned[^1].X) <= 1e-9d
-            && Math.Abs(cleaned[0].Y - cleaned[^1].Y) <= 1e-9d)
+            && Math.Abs(cleaned[0].X - cleaned[cleaned.Count - 1].X) <= 1e-9d
+            && Math.Abs(cleaned[0].Y - cleaned[cleaned.Count - 1].Y) <= 1e-9d)
             cleaned.RemoveAt(cleaned.Count - 1);
         if (cleaned.Count < 3)
             throw new DomainValidationException("A custom gemstone outline degenerates after removing duplicate points.", nameof(points));
@@ -229,7 +229,7 @@ public static class GemstoneOutline
         var leftSide = rightSide.Select(p => new OutlinePoint(-p.X, p.Y)).Reverse().ToList();
         var result = new List<OutlinePoint>(points.Count * 2);
         result.AddRange(rightSide);
-        result.AddRange(leftSide.Skip(1).SkipLast(1));
+        result.AddRange(leftSide.Skip(1).Take(Math.Max(0, leftSide.Count - 2)));
         return EnsureCounterClockwise(result);
     }
 

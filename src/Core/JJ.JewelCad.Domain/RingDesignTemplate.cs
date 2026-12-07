@@ -29,7 +29,7 @@ public sealed class RingDesignTemplate
         Version = version;
         CreatedUtc = createdUtc.ToUniversalTime();
         UpdatedUtc = updatedUtc.ToUniversalTime();
-        PreviewNote = string.IsNullOrWhiteSpace(previewNote) ? null : Guard.Required(previewNote, nameof(previewNote), 512);
+        PreviewNote = (previewNote is null || string.IsNullOrWhiteSpace(previewNote)) ? null : Guard.Required(previewNote, nameof(previewNote), 512);
         Parameters = parameters ?? throw new ArgumentNullException(nameof(parameters));
     }
 

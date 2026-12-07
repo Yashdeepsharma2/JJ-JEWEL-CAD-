@@ -102,7 +102,7 @@ public sealed record RhinoExportRequest
         FormatId = formatId ?? string.Empty;
         SelectionOnly = selectionOnly;
         ObjectIds = Array.AsReadOnly((objectIds ?? Array.Empty<string>()).ToArray());
-        MeshPreset = string.IsNullOrWhiteSpace(meshPreset) ? "Standard" : meshPreset.Trim();
+        MeshPreset = (meshPreset is null || string.IsNullOrWhiteSpace(meshPreset)) ? "Standard" : meshPreset.Trim();
         ChordHeightMm = chordHeightMm;
         AngleToleranceDegrees = angleToleranceDegrees;
         Profile = profile;
@@ -173,8 +173,8 @@ public sealed record RhinoManufacturingProfileDto
         Id = id ?? string.Empty;
         Name = name ?? string.Empty;
         Version = version;
-        Provenance = string.IsNullOrWhiteSpace(provenance) ? "Unspecified" : provenance.Trim();
-        Category = string.IsNullOrWhiteSpace(category) ? "Unspecified" : category.Trim();
+        Provenance = (provenance is null || string.IsNullOrWhiteSpace(provenance)) ? "Unspecified" : provenance.Trim();
+        Category = (category is null || string.IsNullOrWhiteSpace(category)) ? "Unspecified" : category.Trim();
         MachineName = machineName ?? string.Empty;
         Provider = provider ?? string.Empty;
         SourceNote = sourceNote ?? string.Empty;
@@ -388,7 +388,7 @@ public sealed record RhinoManufacturingValidationDto
         ProfileProvenance = profileProvenance ?? string.Empty;
         Findings = Array.AsReadOnly((findings ?? Array.Empty<RhinoManufacturingFindingDto>()).ToArray());
         ObjectCount = objectCount;
-        GuaranteeRefusal = string.IsNullOrWhiteSpace(guaranteeRefusal)
+        GuaranteeRefusal = (guaranteeRefusal is null || string.IsNullOrWhiteSpace(guaranteeRefusal))
             ? "This report describes geometry measured against limits you or a provider supplied. It is not a guarantee that a piece will " +
               "cast, print, hold a stone, or survive wear, and it is not a manufacturing approval or certification. Confirm every limit against " +
               "the actual process and provider before production."
@@ -481,7 +481,7 @@ public sealed record RhinoBuildFitDto
         PlatformHeightMm = platformHeightMm;
         Fits = fits;
         Detail = detail ?? string.Empty;
-        SlicingRefusal = string.IsNullOrWhiteSpace(slicingRefusal)
+        SlicingRefusal = (slicingRefusal is null || string.IsNullOrWhiteSpace(slicingRefusal))
             ? "This checks whether the design fits a build volume. It is not a sliced print job: no slicing was performed, and no printer " +
               "file was produced. Use your printer's own software to slice and to predict supports and print time."
             : slicingRefusal;
@@ -514,7 +514,7 @@ public sealed record RhinoFileVerificationDto
         SizeYmm = sizeYmm;
         SizeZmm = sizeZmm;
         Reopened = reopened;
-        Error = string.IsNullOrWhiteSpace(error) ? null : error.Trim();
+        Error = (error is null || string.IsNullOrWhiteSpace(error)) ? null : error.Trim();
     }
 }
 

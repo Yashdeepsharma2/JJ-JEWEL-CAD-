@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Manufacturing;
+
 namespace JJ.JewelCad.Domain.Animation;
 
 /// <summary>The direction an assembly comes apart in.</summary>
@@ -245,6 +247,6 @@ public sealed record ExplodedView
             direction,
             distanceMm,
             Array.AsReadOnly(placements.ToArray()),
-            Array.AsReadOnly((unclassified ?? Array.Empty<string>()).Where(item => !string.IsNullOrWhiteSpace(item)).Distinct().ToArray()),
-            Array.AsReadOnly((notes ?? Array.Empty<string>()).Where(item => !string.IsNullOrWhiteSpace(item)).Distinct().ToArray()));
+            Array.AsReadOnly((unclassified ?? Array.Empty<string>()).Where(item => !(item is null || string.IsNullOrWhiteSpace(item))).Distinct().ToArray()),
+            Array.AsReadOnly((notes ?? Array.Empty<string>()).Where(item => !(item is null || string.IsNullOrWhiteSpace(item))).Distinct().ToArray()));
 }

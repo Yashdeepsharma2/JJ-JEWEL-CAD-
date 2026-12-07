@@ -43,7 +43,7 @@ public sealed class OrnamentCommandCompiler
         if (plan is null) throw new ArgumentNullException(nameof(plan));
         var issues = new List<GeometryValidationIssue>();
         var steps = new List<OrnamentCompiledStep>(plan.Commands.Count);
-        var design = OrnamentDesign.Create($"Plan {plan.PlanId[..8]}", plan.Category, plan.DesignId);
+        var design = OrnamentDesign.Create($"Plan {plan.PlanId.Substring(0, 8)}", plan.Category, plan.DesignId);
 
         foreach (var command in plan.Commands)
         {
@@ -83,7 +83,7 @@ public sealed class OrnamentCommandCompiler
     /// </summary>
     public OrnamentCommandPlan Interpret(string requestText, string designId, string requestedBy, OrnamentCategory? expectedCategory = null)
     {
-        if (string.IsNullOrWhiteSpace(requestText))
+        if ((requestText is null || string.IsNullOrWhiteSpace(requestText)))
             throw new DomainValidationException("A request is required.", nameof(requestText));
         var text = requestText.ToLowerInvariant();
         var commands = new List<OrnamentCommand>();
@@ -185,10 +185,10 @@ public sealed class OrnamentCommandCompiler
             }
             var start = index;
             while (index < text.Length && (char.IsDigit(text[index]) || text[index] == '.')) index++;
-            var number = text[start..index];
+            var number = text.Substring(start, index - start);
             // Only accept a number that is immediately followed by a millimetre unit, so an address or a style
             // number is never mistaken for a dimension.
-            var rest = text[index..].TrimStart();
+            var rest = text.Substring(index).TrimStart();
             if (rest.StartsWith("mm", StringComparison.Ordinal) ||
                 rest.StartsWith("millimetre", StringComparison.Ordinal))
             {
@@ -315,5 +315,5 @@ public sealed class OrnamentCommandCompiler
         ParseStyle(name, StoneSeatShape.Round);
 
     private static T ParseStyle<T>(string? name, T fallback) where T : struct, Enum =>
-        !string.IsNullOrWhiteSpace(name) && Enum.TryParse<T>(name, ignoreCase: true, out var value) ? value : fallback;
+        !(name is null || string.IsNullOrWhiteSpace(name)) && Enum.TryParse<T>(name, ignoreCase: true, out var value) ? value : fallback;
 }

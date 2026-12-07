@@ -158,7 +158,7 @@ public sealed class OrnamentComponentManager
     {
         if (source is null) throw new ArgumentNullException(nameof(source));
         var issues = new List<GeometryValidationIssue>();
-        var baseName = string.IsNullOrWhiteSpace(displayName) ? source.DisplayName : displayName.Trim();
+        var baseName = (displayName is null || string.IsNullOrWhiteSpace(displayName)) ? source.DisplayName : displayName.Trim();
         var parentId = linkAsParent ? source.ComponentId : null;
 
         var left = new OrnamentComponent(
@@ -244,7 +244,7 @@ public sealed class OrnamentComponentManager
     /// <summary>Regenerates exactly the settings linked to one gemstone — a scoped, non-destructive update.</summary>
     public IReadOnlyList<OrnamentComponentOutcome> RegenerateForStone(string gemstoneId)
     {
-        if (string.IsNullOrWhiteSpace(gemstoneId)) return Array.Empty<OrnamentComponentOutcome>();
+        if ((gemstoneId is null || string.IsNullOrWhiteSpace(gemstoneId))) return Array.Empty<OrnamentComponentOutcome>();
         var outcomes = new List<OrnamentComponentOutcome>();
         foreach (var component in _design.Components)
         {
@@ -340,7 +340,7 @@ public sealed class OrnamentComponentManager
         var query = search?.Trim();
         return _templates
             .Where(template => category is null || string.Equals(template.Category, category, StringComparison.OrdinalIgnoreCase))
-            .Where(template => string.IsNullOrEmpty(query) ||
+            .Where(template => (query is null || string.IsNullOrEmpty(query)) ||
                                template.Name.IndexOf(query!, StringComparison.OrdinalIgnoreCase) >= 0 ||
                                template.Category.IndexOf(query!, StringComparison.OrdinalIgnoreCase) >= 0)
             .OrderBy(template => template.Name, StringComparer.OrdinalIgnoreCase)

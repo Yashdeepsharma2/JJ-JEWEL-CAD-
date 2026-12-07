@@ -102,7 +102,7 @@ public static class ComponentParameterBinder
             return ComponentRegenerationResult.Failed(component, previousMesh, issues);
         }
 
-        return ComponentRegenerationResult.Succeeded(component, rebuilt, ordered, issues);
+        return ComponentRegenerationResult.Success(component, rebuilt, ordered, issues);
     }
 
     /// <summary>
@@ -189,13 +189,13 @@ public sealed class ComponentRegenerationResult
 
     public int ErrorCount => Issues.Count(issue => issue.Severity == GeometryValidationSeverity.Error);
 
-    internal static ComponentRegenerationResult Succeeded(
+    internal static ComponentRegenerationResult Success(
         JewelleryComponentDefinition component,
         SettingMesh mesh,
         IReadOnlyDictionary<string, ParametricParameterValue> values,
         IReadOnlyList<GeometryValidationIssue> issues) =>
-        new(component, mesh, new ReadOnlyDictionary<string, ParametricParameterValue>(new Dictionary<string, ParametricParameterValue>(values, StringComparer.Ordinal)),
-            issues.AsReadOnly(), ComponentRegenerationStatus.Current);
+        new(component, mesh, new ReadOnlyDictionary<string, ParametricParameterValue>(values.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)),
+            Array.AsReadOnly(issues.ToArray()), ComponentRegenerationStatus.Current);
 
     internal static ComponentRegenerationResult Failed(
         JewelleryComponentDefinition component,
@@ -205,5 +205,5 @@ public sealed class ComponentRegenerationResult
             previousMesh ?? component.BuildMesh(),
             new ReadOnlyDictionary<string, ParametricParameterValue>(
                 new Dictionary<string, ParametricParameterValue>(StringComparer.Ordinal)),
-            issues.AsReadOnly(), ComponentRegenerationStatus.Failed);
+            Array.AsReadOnly(issues.ToArray()), ComponentRegenerationStatus.Failed);
 }

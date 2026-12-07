@@ -43,10 +43,10 @@ public sealed record SettingStoneReference
         string stoneSignature,
         bool computeSignature)
     {
-        if (string.IsNullOrWhiteSpace(gemstoneId))
+        if ((gemstoneId is null || string.IsNullOrWhiteSpace(gemstoneId)))
             throw new DomainValidationException("A setting must reference a gemstone id.", nameof(gemstoneId));
         GemstoneId = gemstoneId.Trim();
-        DisplayName = string.IsNullOrWhiteSpace(displayName) ? "Gemstone" : displayName.Trim();
+        DisplayName = (displayName is null || string.IsNullOrWhiteSpace(displayName)) ? "Gemstone" : displayName.Trim();
         Shape = shape;
         Cut = cut;
         ProngDimensions.GuardRange(lengthMillimeters, 0.2d, 80d, nameof(lengthMillimeters), "stone length");
@@ -98,7 +98,7 @@ public sealed record SettingStoneReference
     public double RadiusAt(double angleRadians) => OutlineGeometry.RadiusAt(Outline, angleRadians);
 
     /// <summary>Describes how this snapshot differs from a newer stone, or null when identical.</summary>
-    public string? DiffersFrom(SettingStoneReference other)
+    public string? DiffersFrom(SettingStoneReference? other)
     {
         if (other is null) return "the referenced gemstone is unavailable";
         if (!string.Equals(StoneSignature, other.StoneSignature, StringComparison.Ordinal) ||

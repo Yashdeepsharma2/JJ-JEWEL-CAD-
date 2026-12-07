@@ -63,7 +63,7 @@ public static class OrnamentPersistence
     /// <summary>Parses a design. Returns null for anything malformed rather than throwing.</summary>
     public static OrnamentDesign? Deserialize(string? payload)
     {
-        if (string.IsNullOrWhiteSpace(payload) || payload.Length > MaximumPayloadLength) return null;
+        if ((payload is null || string.IsNullOrWhiteSpace(payload)) || payload.Length > MaximumPayloadLength) return null;
         var lines = payload.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
         if (lines.Length < 2 || !string.Equals(lines[0], Header, StringComparison.Ordinal)) return null;
 
@@ -173,9 +173,9 @@ public static class OrnamentPersistence
         if (!TryBuildConfiguration(values, out var configuration)) return false;
         component = new OrnamentComponent(componentId, displayName, role.Value, side.Value, configuration!,
             attachments.ToArray(),
-            string.IsNullOrEmpty(gemstone) ? null : gemstone,
-            string.IsNullOrEmpty(setting) ? null : setting,
-            string.IsNullOrEmpty(parent) ? null : parent);
+            (gemstone is null || string.IsNullOrEmpty(gemstone)) ? null : gemstone,
+            (setting is null || string.IsNullOrEmpty(setting)) ? null : setting,
+            (parent is null || string.IsNullOrEmpty(parent)) ? null : parent);
         return true;
     }
 
@@ -264,7 +264,7 @@ public static class OrnamentPersistence
                 AppendFlag(builder, "hollow", pendant.HollowConstruction);
                 AppendFlag(builder, "raisedBezel", pendant.RaisedBezel);
                 AppendFlag(builder, "recessedCentre", pendant.RecessedCentre);
-                if (!string.IsNullOrEmpty(pendant.InitialText))
+                if (!(pendant.InitialText is null || string.IsNullOrEmpty(pendant.InitialText)))
                     builder.Append("text=").Append(Escape(pendant.InitialText)).Append('\n');
                 break;
             case NecklaceConfiguration necklace:

@@ -17,7 +17,6 @@ namespace JJ.JewelCad.Customer;
 public sealed partial class CustomerMainViewModel
 {
     private const int MaximumRingDesignDisplayNameCharacters = 160;
-    private const int MaximumRingDimensionCharacters = 32;
     private const int MaximumTemplateNameCharacters = 120;
     private const int MaximumTemplateCategoryCharacters = 80;
 
@@ -762,7 +761,7 @@ public sealed partial class CustomerMainViewModel
             RingDesignLastResult = Status;
             return;
         }
-        if (!TryBuildRingDesignParameters(out var parameters, out var parameterError))
+        if (!TryBuildRingDesignParameters(out var parameters, out var parameterError) || parameters is null)
         {
             Status = parameterError ?? "Ring design parameters are invalid.";
             RingDesignLastResult = Status;

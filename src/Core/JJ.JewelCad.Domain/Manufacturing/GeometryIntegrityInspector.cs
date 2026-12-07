@@ -330,7 +330,7 @@ public static class GeometryIntegrityInspector
                 "The body has open or non-manifold topology, so it has no defined inside and cannot be manufactured as a " +
                 "solid. Nothing else in this report can be relied on until this is repaired.",
                 "Close the shell, or rebuild the body as a solid. In Rhino, join the surfaces and check for naked edges " +
-                "before continuing.", target, "JJ-JEWEL-CAD inspection"));
+                "before continuing.", target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         if (integrity.OpenEdgeCount > 0)
@@ -341,7 +341,7 @@ public static class GeometryIntegrityInspector
                 $"{integrity.OpenEdgeCount} edge(s) are used by only one face, so the surface is not closed.",
                 "Locate the gaps and join or patch the surfaces. An open body will not cast or machine as a solid.",
                 new ValidationMeasurement("Open edges", integrity.OpenEdgeCount, null, 0d, "count"),
-                target, "JJ-JEWEL-CAD inspection"));
+                target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         if (integrity.NonManifoldEdgeCount > 0)
@@ -354,7 +354,7 @@ public static class GeometryIntegrityInspector
                 "Split the body at the non-manifold edge, or rebuild the junction. A non-manifold edge is where booleans " +
                 "and offsets produce unpredictable results.",
                 new ValidationMeasurement("Non-manifold edges", integrity.NonManifoldEdgeCount, null, 0d, "count"),
-                target, "JJ-JEWEL-CAD inspection"));
+                target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         if (integrity.DegenerateTriangleCount > 0)
@@ -365,7 +365,7 @@ public static class GeometryIntegrityInspector
                 $"{integrity.DegenerateTriangleCount} face(s) have zero area, which produces undefined normals.",
                 "Remove the degenerate faces. They do not change the shape but break offsets, shelling and meshing.",
                 new ValidationMeasurement("Degenerate faces", integrity.DegenerateTriangleCount, null, 0d, "count"),
-                target, "JJ-JEWEL-CAD inspection"));
+                target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         if (integrity.SelfIntersectionCount > 0)
@@ -377,7 +377,7 @@ public static class GeometryIntegrityInspector
                 "Split the intersecting region and rebuild it, or adjust the geometry so the surfaces no longer pass " +
                 "through one another. Self-intersecting geometry cannot be offset or booleaned reliably.",
                 new ValidationMeasurement("Self-intersecting face pairs", integrity.SelfIntersectionCount, null, 0d, "count"),
-                target, "JJ-JEWEL-CAD inspection"));
+                target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         if (integrity.SelfIntersectionCount < 0)
@@ -390,7 +390,7 @@ public static class GeometryIntegrityInspector
                 "The mesh has too many faces for a full pairwise intersection check within the time budget, so " +
                 "self-intersections were not evaluated. This is a coverage gap, not a pass.",
                 "Check the body for self-intersection in Rhino, or validate a smaller selection.",
-                target, "JJ-JEWEL-CAD inspection"));
+                target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         if (integrity.DuplicateFaceCount > 0)
@@ -401,7 +401,7 @@ public static class GeometryIntegrityInspector
                 $"{integrity.DuplicateFaceCount} face(s) occupy the same position with the same orientation as another face.",
                 "Delete the duplicates. They double-count volume and cause z-fighting in the viewport.",
                 new ValidationMeasurement("Duplicate faces", integrity.DuplicateFaceCount, null, 0d, "count"),
-                target, "JJ-JEWEL-CAD inspection"));
+                target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         if (!integrity.IsOutwardWound && integrity.TriangleCount > 0)
@@ -412,7 +412,7 @@ public static class GeometryIntegrityInspector
                 "The body's signed volume is negative, which means its faces point into the material. A boolean or an " +
                 "offset against this body would subtract where it should add.",
                 "Reverse the surface normals. In Rhino, use Dir to check and flip the direction.",
-                target, "JJ-JEWEL-CAD inspection"));
+                target: target, ruleSource: "JJ-JEWEL-CAD inspection"));
         }
 
         return findings.AsReadOnly();

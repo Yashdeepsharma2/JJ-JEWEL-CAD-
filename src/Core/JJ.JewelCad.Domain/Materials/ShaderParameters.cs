@@ -98,14 +98,14 @@ public sealed record AppearanceColour
         Blue = blue;
     }
 
-    public byte Red { get; }
-    public byte Green { get; }
-    public byte Blue { get; }
+    public byte Red { get; private init; }
+    public byte Green { get; private init; }
+    public byte Blue { get; private init; }
 
     /// <summary>Parses <c>#RRGGBB</c>. The leading hash is optional; the six digits are not.</summary>
     public static AppearanceColour FromHex(string? hex)
     {
-        if (string.IsNullOrWhiteSpace(hex))
+        if ((hex is null || string.IsNullOrWhiteSpace(hex)))
             throw new DomainValidationException("A colour is required.", nameof(hex));
 
         var trimmed = hex.Trim();
@@ -215,13 +215,13 @@ public sealed record ShaderParameters
     }
 
     /// <summary>The base body colour.</summary>
-    public AppearanceColour Diffuse { get; }
+    public AppearanceColour Diffuse { get; private init; }
 
     /// <summary>The colour of the specular highlight, when a preset wants it tinted separately. Null means "use the diffuse".</summary>
-    public AppearanceColour? Specular { get; }
+    public AppearanceColour? Specular { get; private init; }
 
     /// <summary>How much light the surface reflects, 0–1.</summary>
-    public double Reflectivity { get; }
+    public double Reflectivity { get; private init; }
 
     /// <summary>
     /// Surface roughness, 0 for mirror-smooth and 1 for fully diffuse.
@@ -229,7 +229,7 @@ public sealed record ShaderParameters
     /// This is the parameter a Material Editor exposes directly because it is the one a jeweller reasons about: polished,
     /// satin, matte. It is deliberately the complement of glossiness rather than a duplicate of it — see <see cref="Glossiness"/>.
     /// </summary>
-    public double Roughness { get; }
+    public double Roughness { get; private init; }
 
     /// <summary>
     /// How sharp reflections and transmitted images are, 0–1.
@@ -237,10 +237,10 @@ public sealed record ShaderParameters
     /// Derived as <c>1 - Roughness</c> and stored rather than recomputed, because Rhino's material model has separate
     /// reflection-glossiness and refraction-glossiness slots and a gemstone needs them set from one authoring choice.
     /// </summary>
-    public double Glossiness { get; }
+    public double Glossiness { get; private init; }
 
     /// <summary>Body transparency, 0 for opaque and 1 for fully clear.</summary>
-    public double Transparency { get; }
+    public double Transparency { get; private init; }
 
     /// <summary>
     /// Refractive index, or 1 for a surface that does not refract.
@@ -248,12 +248,12 @@ public sealed record ShaderParameters
     /// A metal has no meaningful refractive index and is given 1.0 rather than a plausible-looking 1.5, so that nothing
     /// downstream can mistake it for a transparent material.
     /// </summary>
-    public double IndexOfRefraction { get; }
+    public double IndexOfRefraction { get; private init; }
 
     /// <summary>Sharpness of the transmitted image through a transparent material, 0–1.</summary>
-    public double TransmissionRefraction { get; }
+    public double TransmissionRefraction { get; private init; }
 
-    public bool FresnelReflections { get; }
+    public bool FresnelReflections { get; private init; }
 
     /// <summary>
     /// The metallic response, 0 for dielectric and 1 for metal.
@@ -261,7 +261,7 @@ public sealed record ShaderParameters
     /// Kept because a PBR viewport uses it to decide whether the specular tint comes from the base colour, which is what makes
     /// gold look like gold rather than like yellow plastic.
     /// </summary>
-    public double Metallic { get; }
+    public double Metallic { get; private init; }
 
     /// <summary>
     /// Builds a set of parameters, refusing any value outside its range.

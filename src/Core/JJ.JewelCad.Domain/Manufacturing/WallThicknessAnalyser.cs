@@ -309,10 +309,10 @@ public static class WallThicknessAnalyser
 
         var best = double.MaxValue;
         var pairs = 0;
-        for (var a = 0; a < triangles.Count; a += 3)
+        for (var a = 0; a < triangles.Length; a += 3)
         {
             var (a0, a1, a2) = (triangles[a], triangles[a + 1], triangles[a + 2]);
-            for (var b = a + 3; b < triangles.Count; b += 3)
+            for (var b = a + 3; b < triangles.Length; b += 3)
             {
                 var (b0, b1, b2) = (triangles[b], triangles[b + 1], triangles[b + 2]);
                 // Neighbours share vertices and their distance is zero by construction, so they say nothing about wall.
@@ -630,6 +630,8 @@ public static class WallThicknessAnalyser
         public double X { get; }
         public double Y { get; }
         public double Z { get; }
+
+        public static implicit operator Vector3(Vertex value) => new(value.X, value.Y, value.Z);
 
         public static Vector3 operator -(Vertex left, Vertex right) =>
             new(left.X - right.X, left.Y - right.Y, left.Z - right.Z);
