@@ -133,3 +133,34 @@ compiled both applications and setup EXEs, but the Customer workspace launch che
 `OptionsValidationException`. The shipped licensing verification public key is still absent and the Production
 validator requires it. This branch does not disable that validation or invent a signing/verification key.
 Therefore no updated release has been published and full workspace startup is **not** claimed.
+
+### Locked customer startup and licensing scope
+
+The Customer starts at **Login and plan**, not directly in the CAD workspace. A missing licensing
+verification public key no longer kills application startup: the verifier rejects entitlement verification
+when that key is absent. Supplied malformed keys still fail configuration validation. The shell supports
+sign-in/sign-out, device ID display, activation-key submission and a server-backed plan refresh. It constructs
+the CAD workspace only after a signed, account/device-bound usable entitlement is returned. While that
+workspace is open it rechecks online every 15 seconds and disables/hides the workspace and requests
+cancellation of pending operations on failed verification. This is a desktop UI gate, not proof of per-command
+Rhino enforcement or instantaneous revocation; backend authorization remains mandatory. In-flight IPC
+operations may already have reached Rhino and are not claimed to roll back.
+
+Owner revoke/suspend contracts and implementation now compile only into the Owner project, not the shared
+licensing library shipped with Customer. Signing into Customer with an Owner account does not expose Owner
+management controls. Support is `yashdeep.sharma2@gmail.com`, phone/WhatsApp `+919509695161`.
+
+Windows CI [47799637441](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47799637441)
+passed both installer builds, retained-empty-config migration, Customer locked login shell/Owner window
+launch, binary hash checks, reinstall and uninstall. Authenticated activation, positive licensed workspace
+entry, revocation/expiry transitions and Rhino actions have not been exercised end-to-end.
+
+**Not yet implemented/deployed as a complete management system:** first-device/account-only 1-day trial;
+1/3/6/12 calendar-month plan provisioning; transactionally single-use keys; one plan per PC; Owner list,
+assign/edit/remove/ban controls and audit history; server-side Owner startup-password bootstrap/change and
+attempt throttling. The requested initial Owner password is intentionally not embedded in source or EXEs.
+It must be provisioned as a server-side credential with authorized Owner identity and password hashing;
+a shared local password cannot grant Supabase privileges. No signing keys, backend license endpoints,
+Supabase policies or Owner credentials were created/changed in this increment. The missing license server
+configuration continues to deny licensed access, rather than granting a demo/implicit trial. A complete
+license-management deployment and its security/concurrency checks are still required.

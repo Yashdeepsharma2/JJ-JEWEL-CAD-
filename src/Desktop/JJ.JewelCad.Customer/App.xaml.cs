@@ -118,6 +118,7 @@ public partial class App : System.Windows.Application
                 finally { checking = false; }
                 if (valid) return;
                 window.IsEnabled = false;
+                _host.Services.GetRequiredService<CustomerMainViewModel>().CancelPendingOperations();
                 window.Hide();
                 _licenseTimer?.Stop();
                 MainWindow = gate;
