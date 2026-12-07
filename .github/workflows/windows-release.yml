@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
       - name: Publish customer and owner applications
@@ -34,8 +34,13 @@ jobs:
           )
           foreach ($app in $apps) {
             $out = "out/$($app.Project)"
-            dotnet publish "src/Desktop/JJ.JewelCad.$($app.Project)/JJ.JewelCad.$($app.Project).csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $out
-            if ($LASTEXITCODE -ne 0) { throw "Publish failed for $($app.Project)" }
+            dotnet publish "src/Desktop/JJ.JewelCad.$($app.Project)/JJ.JewelCad.$($app.Project).csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $out 2>&1 | Tee-Object -FilePath "out/publish-$($app.Project).log"
+            if ($LASTEXITCODE -ne 0) {
+              $errors = (Get-Content "out/publish-$($app.Project).log" | Where-Object { $_ -match ': error ' } | Select-Object -Unique -First 100) -join "`n"
+              $errors = $errors.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error title=Publish compiler diagnostics::$errors"
+              throw "Publish failed for $($app.Project)"
+            }
             $exe = "$out/$($app.Exe).exe"
             if (!(Test-Path $exe) -or (Get-Item $exe).Length -lt 1MB) { throw "Missing/invalid executable: $exe" }
             Copy-Item $exe artifacts/

@@ -4,4 +4,8 @@
     <AssemblyName>JJ.JewelCad.Contracts</AssemblyName>
     <RootNamespace>JJ.JewelCad.Contracts</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../JJ.JewelCad.Domain/JJ.JewelCad.Domain.csproj" />
+    <Compile Include="../JJ.JewelCad.Domain/IsExternalInit.cs" Link="Compatibility/IsExternalInit.cs" />
+  </ItemGroup>
 </Project>
