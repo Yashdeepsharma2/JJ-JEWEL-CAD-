@@ -4,7 +4,15 @@ AI-assisted jewellery CAD for Windows with a genuine Rhino 8 workspace and a sep
 
 ## Windows downloads
 
-**No GitHub release assets have been published yet. The links below are reserved download endpoints, not currently working downloads.** They become active only after the Windows release workflow successfully builds and publishes a release containing these exact asset names. A source-code merge does not create EXEs.
+**Both Windows EXEs have now been successfully built and published as an Actions build artifact.**
+
+### Download the successful build now
+
+[Download Windows build ZIP — includes both EXEs and their configuration bundles](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47752322461/artifacts/16029974680)
+
+GitHub sign-in is required for Actions artifact downloads; artifacts are subject to repository retention limits. The ZIP contains `JJ-JEWEL-CAD.exe`, `JJ-JEWEL-OWNER.exe`, per-application ZIP bundles and `SHA256SUMS.txt`. Prefer the per-application ZIP for configuration and legal notices. [Successful Windows build](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47752322461) from source commit `47c12bce6327add88b20a861b9b7c91628067572`.
+
+**Permanent release downloads are still pending.** The connection used to request the release workflow returned HTTP 403 (`Resource not accessible by integration`). No GitHub release was created. The table below contains reserved release endpoints, not active release downloads. A repository owner must dispatch the release workflow with an appropriate GitHub identity/Actions permission, or reconnect the Arena GitHub integration with the necessary access. Never share a password or token in chat.
 
 | Application | Direct EXE download (pending first release) | Recommended bundle (pending first release) |
 | --- | --- | --- |
@@ -64,7 +72,11 @@ Source increments extend through Phase 68, but many advanced workflows remain pa
 
 At the user's request, test projects, historical phase validators/mirror checks, Markdown reports and generated audit outputs were removed. The solution no longer includes the five removed test projects. This cleanup **reduces regression coverage; it does not resolve defects or count as passing tests**. Product source, contract schemas, backend files, toolbar resources and legal notices are retained. Deleted material remains recoverable from Git history.
 
-The current development sandbox has no .NET SDK or Rhino. An actual Windows GitHub Actions publish was attempted: [build run 47743281504](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47743281504). It failed during Customer compilation, including missing Domain references in Contracts and missing `System.Runtime.CompilerServices.IsExternalInit` support. Owner publishing was not reached. No executable or release assets were produced, and neither application was runtime-verified. Resolve compile failures and rerun the Windows workflow before claiming working downloads.
+The local development sandbox still has no .NET SDK or Rhino, but the Windows GitHub Actions build now **succeeds for both desktop applications**: [run 47752322461](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/47752322461). Customer EXE: 146,246,875 bytes; Owner EXE: 145,620,244 bytes. Project references, portable API compatibility, invalid/duplicate members, immutable updates, IPC mapping and WPF compilation errors were repaired iteratively using actual Windows compiler results. This verifies Release compilation and self-contained publishing, not interactive GUI startup or CAD behaviour. No C# test suite was run (the test sources were removed at the user's request), and the Rhino plugin was not built in this workflow.
+
+Release compiler, nullability and security diagnostics retain their warning-as-error policy. Only cosmetic `IDE0008` (explicit type versus `var`) and `IDE0011` (braces) remain nonblocking warnings, not suppressed diagnostics. Full publish logs are retained in the `Windows-publish-logs` Actions artifact. The workflow attempts both desktop projects even if one fails, but the combined binary artifact/release stage requires both to succeed.
+
+**Next verification needs:** a Windows x64 desktop to launch both bundles, approved public backend/entitlement configuration for connected workflows, and a licensed Rhino 8 installation plus a separately built/installed plugin for actual CAD scenarios. No privileged backend keys are required or requested for compilation. Release publication remains blocked by the integration's workflow-dispatch permission, not by compilation.
 
 ## License
 
