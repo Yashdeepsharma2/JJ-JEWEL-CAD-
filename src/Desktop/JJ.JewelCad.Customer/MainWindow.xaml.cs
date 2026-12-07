@@ -70,7 +70,7 @@ public partial class MainWindow : Window
 
     private void ApplyTheme()
     {
-        if (Application.Current is App app) app.ApplyTheme(_viewModel.Theme);
+        if (System.Windows.Application.Current is App app) app.ApplyTheme(_viewModel.Theme);
     }
 
     private void ApplyPlacement(WindowPlacementState placement)

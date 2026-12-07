@@ -17,7 +17,7 @@ public sealed class WpfTextAttachmentPicker : ITextAttachmentPicker
             RestoreDirectory = true
         };
 
-        var owner = Application.Current?.MainWindow;
+        var owner = System.Windows.Application.Current?.MainWindow;
         var result = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
         return result == true ? dialog.FileNames.ToArray() : Array.Empty<string>();
     }
