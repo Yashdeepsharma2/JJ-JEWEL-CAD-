@@ -26,11 +26,7 @@ jobs:
       - name: Build ornament template regression checks
         timeout-minutes: 5
         shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force out | Out-Null
-          dotnet build tools/JJ.JewelCad.StartupChecks/JJ.JewelCad.StartupChecks.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false -v:minimal 2>&1 | Tee-Object -FilePath out/startup-check-build.log
-          if ($LASTEXITCODE -ne 0) { throw 'Template regression check build failed; see startup-check-build.log' }
+        run: ./tools/ci/Build-StartupChecks.ps1
       - name: Validate built-in ornament templates before publishing
         timeout-minutes: 1
         shell: pwsh
@@ -170,6 +166,7 @@ jobs:
           name: Windows-publish-logs
           path: |
             out/startup-check-*.log
+            out/startup-check-build.binlog
             out/publish-*.log
             out/install-*.log
           if-no-files-found: ignore
