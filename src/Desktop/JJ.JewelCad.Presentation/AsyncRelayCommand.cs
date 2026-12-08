@@ -13,6 +13,7 @@ public sealed class AsyncRelayCommand : ICommand
     private readonly Func<CancellationToken, Task> _execute;
     private readonly Func<bool>? _canExecute;
     private CancellationTokenSource? _running;
+    private bool _notifyingCanExecute;
 
     public AsyncRelayCommand(Func<CancellationToken, Task> execute, Func<bool>? canExecute = null)
     {
@@ -73,5 +74,13 @@ public sealed class AsyncRelayCommand : ICommand
         catch (ObjectDisposedException) { }
     }
 
-    public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+    public void RaiseCanExecuteChanged()
+    {
+        // Dependent command handlers may synchronously notify one another. A nested
+        // notification for this command is already covered by the current broadcast.
+        if (_notifyingCanExecute) return;
+        _notifyingCanExecute = true;
+        try { CanExecuteChanged?.Invoke(this, EventArgs.Empty); }
+        finally { _notifyingCanExecute = false; }
+    }
 }
