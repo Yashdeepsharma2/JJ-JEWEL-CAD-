@@ -15,6 +15,9 @@ public partial class MainWindow : Window
     private bool _allowClose;
     private bool _closeSaveInProgress;
     private bool _loaded;
+#if EXPERIMENTAL_RHINO_INSIDE
+    private IDisposable? _embeddedRhino;
+#endif
     private bool _placementRestored;
 
     public MainWindow(CustomerMainViewModel viewModel, IWindowPlacementStore placementStore)
@@ -56,7 +59,13 @@ public partial class MainWindow : Window
         await RestoreWindowPlacementAsync(CancellationToken.None);
         await _viewModel.InitializeAsync(CancellationToken.None);
         if (!Environment.GetCommandLineArgs().Contains("--startup-smoke", StringComparer.Ordinal))
+        {
+#if EXPERIMENTAL_RHINO_INSIDE
+            OpenExperimentalEmbeddedRhino();
+#else
             await LaunchRhinoAsync();
+#endif
+        }
         UpdatePanelColumns();
     }
 
@@ -69,6 +78,34 @@ public partial class MainWindow : Window
             or nameof(CustomerMainViewModel.AiPanelWidth))
             UpdatePanelColumns();
     }
+
+#if EXPERIMENTAL_RHINO_INSIDE
+    private void OpenExperimentalEmbeddedRhino()
+    {
+        // Explicit experimental launch consent: normal released builds do not start an unvalidated native runtime.
+        if (MessageBox.Show(this,
+            "Start experimental in-process Rhino? Requires licensed Rhino 8. Native crash recovery, picking, four views and CAD bridge integration are not validated. No automatic save/open or geometry is performed.",
+            "Experimental Rhino host", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try
+        {
+            var viewport = JJ.JewelCad.RhinoInside.Windows.EmbeddedRhinoBootstrap.Create(
+                new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            _embeddedRhino = viewport as IDisposable;
+            var studios = CenterDesignBorder.Child;
+            CenterDesignBorder.Child = null;
+            var tabs = new System.Windows.Controls.TabControl();
+            tabs.Items.Add(new System.Windows.Controls.TabItem { Header = "Rhino · experimental", Content = viewport });
+            tabs.Items.Add(new System.Windows.Controls.TabItem { Header = "Design studios", Content = studios });
+            CenterDesignBorder.Child = tabs;
+            Closed += (_, _) => { _embeddedRhino?.Dispose(); _embeddedRhino = null; };
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(this, "Embedded Rhino could not start (" + exception.GetType().Name + "). No simulated viewport substituted. Check the installed Rhino version/license and experimental build dependencies.",
+                "Rhino host unavailable", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+#endif
 
     private async Task LaunchRhinoAsync()
     {

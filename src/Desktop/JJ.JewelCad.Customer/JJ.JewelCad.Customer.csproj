@@ -9,6 +9,13 @@
     <RootNamespace>JJ.JewelCad.Customer</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(EnableExperimentalRhinoInside)' == 'true'">
+    <DefineConstants>$(DefineConstants);EXPERIMENTAL_RHINO_INSIDE</DefineConstants>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(EnableExperimentalRhinoInside)' == 'true'">
+    <ProjectReference Include="../JJ.JewelCad.RhinoInside.Windows/JJ.JewelCad.RhinoInside.Windows.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Hosting/JJ.JewelCad.Hosting/JJ.JewelCad.Hosting.csproj" />
     <ProjectReference Include="../JJ.JewelCad.Presentation/JJ.JewelCad.Presentation.csproj" />

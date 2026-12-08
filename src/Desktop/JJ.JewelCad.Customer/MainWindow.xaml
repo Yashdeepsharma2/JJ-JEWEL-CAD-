@@ -147,7 +147,7 @@
                           DragCompleted="ToolsGridSplitter_DragCompleted"
                           AutomationProperties.Name="Resize tool library panel" />
 
-            <Border Grid.Column="2" Margin="12,0" Style="{StaticResource PanelBorder}"
+            <Border x:Name="CenterDesignBorder" Grid.Column="2" Margin="12,0" Style="{StaticResource PanelBorder}"
                     Background="{DynamicResource AppBackgroundBrush}" Padding="26">
                 <Grid>
                     <Grid.RowDefinitions>

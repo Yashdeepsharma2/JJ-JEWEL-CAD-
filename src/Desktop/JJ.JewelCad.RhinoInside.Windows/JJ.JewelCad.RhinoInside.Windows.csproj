@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <RhinoSystemDir Condition="'$(RhinoSystemDir)' == ''">C:\Program Files\Rhino 8\System</RhinoSystemDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Rhino.Inside" />
+    <Reference Include="RhinoCommon"><HintPath>$(RhinoSystemDir)\RhinoCommon.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="RhinoWindows"><HintPath>$(RhinoSystemDir)\RhinoWindows.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="RequireInstalledRhinoSdk" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(RhinoSystemDir)\RhinoCommon.dll') Or !Exists('$(RhinoSystemDir)\RhinoWindows.dll')" Text="Experimental embedded host requires an installed Rhino 8 SDK (RhinoCommon.dll and RhinoWindows.dll). Set RhinoSystemDir to its System folder. No simulated viewport fallback is provided." />
+  </Target>
+</Project>

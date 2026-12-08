@@ -268,3 +268,22 @@ Reviewed the 12 ZIPs uploaded to the GitHub `matrix` directory as reference data
 | tr.zip | 172 localization/dependency/image/object-action entries; not imported. |
 
 Archive filenames are not reliable package identities. Public availability of an upload is not a redistribution license. If a third-party library is needed, obtain a maintained official release and verify its license/version independently. Screenshots and common CAD concepts can inform independently authored UI/workflows; proprietary presets, graphs, embedded images, templates, binaries and branding remain excluded absent appropriate permission. The ribbon's category glyphs are original vector paths authored in this repository, not extracted icons. This review does **not** establish complete MatrixGold feature parity, embedded Rhino hosting, a functioning importer, or a tested Windows preview. Future Library/Collection uploads are not required for these archive findings and have not been inspected.
+
+### Experimental Customer in-process Rhino host (not a release feature)
+
+An opt-in adapter project, `src/Desktop/JJ.JewelCad.RhinoInside.Windows`, starts Rhino.Inside and places a **native RhinoWindows ViewportControl** in a WPF WindowsFormsHost in the Customer's center panel. Existing studios are retained in a second tab. The adapter lists real document layers read-only and can apply an installed display mode to its own viewport. It does not run uploaded binaries, reparent another process's HWND, create demonstration geometry, clear the document's Modified flag, or silently replace a failed native viewport with a simulation.
+
+Build on a Windows x64 development machine with installed, licensed Rhino 8 and its `RhinoCommon.dll`/`RhinoWindows.dll`:
+
+```powershell
+dotnet build src/Desktop/JJ.JewelCad.Customer/JJ.JewelCad.Customer.csproj -c Debug -p:EnableExperimentalRhinoInside=true '-p:RhinoSystemDir=C:\Program Files\Rhino 8\System'
+```
+
+The optional dependency is pinned to `Rhino.Inside` 8.0.6-beta, matching the version used by McNeel's Rhino 8 .NET example. Official API references consulted:
+- https://github.com/mcneel/rhino-developer-samples/tree/8/rhino.inside/dotnet/SampleWinFormsApp
+- https://github.com/mcneel/rhino-developer-samples/tree/8/rhino.inside/dotnet-netcore/HelloWorld
+- https://github.com/mcneel/rhino.inside
+
+This is **uncompiled experimental source**, not a downloadable embedded-CAD build. Default Customer builds and `--startup-smoke` do not start it. It requires explicit launch consent in an opt-in build. The adapter targets .NET 8 while the Customer currently runs .NET 10; in-process native/runtime compatibility must be established before enabling release builds. Installed assembly location, resolver behavior and actual license startup must also be tested. The CI runners do not have the Rhino SDK/runtime and default installer CI does not validate this adapter.
+
+Outstanding before enabling: Rhino SDK compilation; approved runtime alignment; startup/failure/restart/teardown and modified-document close handling; native input/focus/picking; four correctly oriented views; .3dm open/save with unsaved-change protection; supported plugin loading and same-document IPC/license integration; layer modifications with revision/undo safeguards; and repeated interaction tests on licensed Windows/Rhino. No complete CAD-readiness or MatrixGold parity claim is made. Do not distribute an experimental installer with this option enabled yet.
