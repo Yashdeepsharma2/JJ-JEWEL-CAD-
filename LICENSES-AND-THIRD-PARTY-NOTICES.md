@@ -57,3 +57,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Experimental Rhino.Inside adapter (excluded from default Customer builds)
+
+The opt-in `JJ.JewelCad.RhinoInside.Windows` project references the official `Rhino.Inside` NuGet package, version 8.0.6-beta. Upstream: https://github.com/mcneel/rhino.inside (repository license: MIT). Exact pinned-package contents and transitive notices still require verification before distribution. The adapter references locally installed proprietary RhinoCommon/RhinoWindows SDK assemblies with `Private=false`; no redistribution grant is implied and those assemblies are not copied from the uploaded MatrixGold archives. Rhino runtime use remains subject to the applicable McNeel license. This entry is not a completed dependency/license audit or authorization to ship the experimental host.

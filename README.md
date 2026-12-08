@@ -247,3 +247,43 @@ The Customer workspace includes an original category-based CAD ribbon with exist
 With the JJ Rhino plugin built and installed in Rhino 8, run `JJVIEWPORTLAYERS` to open the dockable **JJ Viewport & Layers** panel, or `JJWORKSPACE` to open it alongside AI Workshop and Jewellery Properties. The panel reads the real active document's LayerTable (full paths/current/visible/locked state) and installed display modes. Explicit buttons make an editable visible layer current or apply a display mode to the captured active viewport. Document/view changes invalidate actions until Refresh; no geometry is copied, created or deleted. Layer visibility/lock editing is not added in this increment. Dock positions remain controlled by Rhino docking.
 
 This is a **Rhino-hosted native panel**, not Rhino embedded in the Customer WPF EXE. The existing Windows desktop installer CI does not compile/test the Rhino plugin or include it in the Customer installer. Rhino SDK compilation and real Rhino interaction are still required to validate this increment. No automatic four-view replacement or HWND reparenting is attempted.
+
+### Uploaded `matrix` archive review
+
+Reviewed the 12 ZIPs uploaded to the GitHub `matrix` directory as reference data, not dependencies: 693 file entries, 218,441,141 expanded bytes, and 99 duplicate-content entries across archives. Archive reads/CRC, entry path and encryption checks passed under bounded inspection; this is not malware certification. No supplied EXE, DLL or plugin was run, decompiled, loaded into Rhino, or bundled into JJ installers.
+
+| Archive | Findings / reuse decision |
+| --- | --- |
+| Accord.Video.zip | 6 entries, including Accord and commercial Actipro assemblies; no blanket reuse permission established. |
+| Animation Presets.zip | 5 JSON presets with camera/animation data; not imported. |
+| GalaSoft.MvvmLight.Platform.zip | 27 mixed dependency entries, not a single verified upstream package; not imported. |
+| MatrixGold.zip | Compiled MatrixGold EXE; not source and not imported. |
+| MatrixGoldPlugin.zip | 135 plugin/dependency/resource entries; not imported. |
+| Microsoft.Bcl.AsyncInterfaces.zip | 11 mixed entries, including application configuration and multimedia dependencies; not imported. |
+| Resources.zip | 40 display-mode, binary animation, template, render-plugin and dependency entries; not imported. |
+| StyleSheets.zip | 225 JSON presets with application graph data and embedded preview payloads, not WPF ResourceDictionaries; not imported. |
+| System.IO.Pipelines.zip | 37 mixed binary/data entries, not a single verified upstream package; not imported. |
+| avcodec-57.zip | One native codec DLL; exact build/license configuration not established; not imported. |
+| fr.zip | 33 localization/layout/EULA entries. Included MatrixGold EULA restricts component separation and copying/modification/distribution except as permitted; no general redistribution grant established. |
+| tr.zip | 172 localization/dependency/image/object-action entries; not imported. |
+
+Archive filenames are not reliable package identities. Public availability of an upload is not a redistribution license. If a third-party library is needed, obtain a maintained official release and verify its license/version independently. Screenshots and common CAD concepts can inform independently authored UI/workflows; proprietary presets, graphs, embedded images, templates, binaries and branding remain excluded absent appropriate permission. The ribbon's category glyphs are original vector paths authored in this repository, not extracted icons. This review does **not** establish complete MatrixGold feature parity, embedded Rhino hosting, a functioning importer, or a tested Windows preview. Future Library/Collection uploads are not required for these archive findings and have not been inspected.
+
+### Experimental Customer in-process Rhino host (not a release feature)
+
+An opt-in adapter project, `src/Desktop/JJ.JewelCad.RhinoInside.Windows`, starts Rhino.Inside and places a **native RhinoWindows ViewportControl** in a WPF WindowsFormsHost in the Customer's center panel. Existing studios are retained in a second tab. The adapter lists real document layers read-only and can apply an installed display mode to its own viewport. It does not run uploaded binaries, reparent another process's HWND, create demonstration geometry, clear the document's Modified flag, or silently replace a failed native viewport with a simulation.
+
+Build on a Windows x64 development machine with installed, licensed Rhino 8 and its `RhinoCommon.dll`/`RhinoWindows.dll`:
+
+```powershell
+dotnet build src/Desktop/JJ.JewelCad.Customer/JJ.JewelCad.Customer.csproj -c Debug -p:EnableExperimentalRhinoInside=true '-p:RhinoSystemDir=C:\Program Files\Rhino 8\System'
+```
+
+The optional dependency is pinned to `Rhino.Inside` 8.0.6-beta, matching the version used by McNeel's Rhino 8 .NET example. Official API references consulted:
+- https://github.com/mcneel/rhino-developer-samples/tree/8/rhino.inside/dotnet/SampleWinFormsApp
+- https://github.com/mcneel/rhino-developer-samples/tree/8/rhino.inside/dotnet-netcore/HelloWorld
+- https://github.com/mcneel/rhino.inside
+
+This is **uncompiled experimental source**, not a downloadable embedded-CAD build. Default Customer builds and `--startup-smoke` do not start it. It requires explicit launch consent in an opt-in build. The adapter targets .NET 8 while the Customer currently runs .NET 10; in-process native/runtime compatibility must be established before enabling release builds. Installed assembly location, resolver behavior and actual license startup must also be tested. The CI runners do not have the Rhino SDK/runtime and default installer CI does not validate this adapter.
+
+Outstanding before enabling: Rhino SDK compilation; approved runtime alignment; startup/failure/restart/teardown and modified-document close handling; native input/focus/picking; four correctly oriented views; .3dm open/save with unsaved-change protection; supported plugin loading and same-document IPC/license integration; layer modifications with revision/undo safeguards; and repeated interaction tests on licensed Windows/Rhino. No complete CAD-readiness or MatrixGold parity claim is made. Do not distribute an experimental installer with this option enabled yet.

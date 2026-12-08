@@ -1,0 +1,385 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+using JJ.JewelCad.RhinoInside.Windows.Policy;
+using Microsoft.Win32;
+using Rhino;
+using Rhino.Display;
+using Rhino.Input.Custom;
+using Rhino.Runtime.InProcess;
+
+namespace JJ.JewelCad.RhinoInside.Windows;
+
+/// <summary>
+/// Experimental four-view native Rhino host. Views share RhinoDoc.ActiveDoc; this does not
+/// certify plugin loading, .NET runtime compatibility, geometric accuracy or file integrity.
+/// </summary>
+internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
+{
+    private readonly RhinoCore _core;
+    private readonly NativeWorkspaceBackend _backend;
+    private readonly WorkspaceCoordinator _coordinator;
+    private readonly Func<bool> _mayEdit;
+    private readonly List<EmbeddedViewportTile> _tiles = new();
+    private readonly Grid _viewGrid = new();
+    private readonly ListBox _layers = new() { MinWidth = 170, DisplayMemberPath = "StateLabel" };
+    private readonly TextBox _search = new() { MaxLength = 160, Margin = new Thickness(4), ToolTip = "Filter layer full paths locally" };
+    private readonly ComboBox _modes = new() { MinWidth = 140, DisplayMemberPath = "EnglishName" };
+    private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) };
+    private readonly TextBlock _documentLabel = new() { Margin = new Thickness(8), TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _activeLabel = new() { Margin = new Thickness(8) };
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private WorkspaceSnapshot? _snapshot;
+    private WorkspaceContext? _closeApproved;
+    private EmbeddedViewportTile? _active;
+    private readonly ViewportLayoutPolicy _layout = new();
+    private readonly Action _onDisposed;
+    private bool _disposed;
+    private bool _refreshing;
+
+    public EmbeddedRhinoView(IntPtr owner, Func<bool> mayEdit, Action onDisposed)
+    {
+        Dispatcher.VerifyAccess();
+        _mayEdit = mayEdit ?? throw new ArgumentNullException(nameof(mayEdit));
+        _onDisposed = onDisposed;
+        _core = new RhinoCore(null, WindowStyle.Hidden, owner);
+        _backend = new NativeWorkspaceBackend();
+        _coordinator = new WorkspaceCoordinator(_backend, new NativeWorkspacePrompts(this), _mayEdit);
+        try
+        {
+            if (RhinoApp.Version.Major != 8)
+                throw new NotSupportedException("Experimental host targets Rhino 8 only.");
+            Content = BuildLayout();
+            CreateViews();
+            RefreshNativeState();
+            _timer.Tick += OnTick;
+            _timer.Start();
+        }
+        catch
+        {
+            foreach (var tile in _tiles) tile.Dispose();
+            _backend.Dispose();
+            _core.Dispose();
+            throw;
+        }
+    }
+
+    private UIElement BuildLayout()
+    {
+        var root = new DockPanel();
+        var toolbar = new WrapPanel { Margin = new Thickness(4) };
+        AddButton(toolbar, "Open .3dm", OpenDocument);
+        AddButton(toolbar, "Save", () => Show(_coordinator.Save()));
+        AddButton(toolbar, "Save as", () => Show(_coordinator.Save(true)));
+        AddButton(toolbar, "Refresh", RefreshNativeState);
+        AddButton(toolbar, "Four / single view", ToggleLayout);
+        AddButton(toolbar, "Zoom active", () => _active?.ZoomExtents());
+        AddButton(toolbar, "Zoom all", () => { foreach (var tile in _tiles) tile.ZoomExtents(); });
+        DockPanel.SetDock(toolbar, Dock.Top);
+        root.Children.Add(toolbar);
+        DockPanel.SetDock(_documentLabel, Dock.Top);
+        root.Children.Add(_documentLabel);
+        DockPanel.SetDock(_status, Dock.Bottom);
+        root.Children.Add(_status);
+        var sidebar = BuildSidebar();
+        DockPanel.SetDock(sidebar, Dock.Right);
+        root.Children.Add(sidebar);
+        _viewGrid.RowDefinitions.Add(new RowDefinition());
+        _viewGrid.RowDefinitions.Add(new RowDefinition());
+        _viewGrid.ColumnDefinitions.Add(new ColumnDefinition());
+        _viewGrid.ColumnDefinitions.Add(new ColumnDefinition());
+        root.Children.Add(_viewGrid);
+        return root;
+    }
+
+    private UIElement BuildSidebar()
+    {
+        var side = new DockPanel { Width = 220, Margin = new Thickness(4) };
+        var top = new StackPanel();
+        top.Children.Add(new TextBlock { Text = "NATIVE LAYERS", Margin = new Thickness(6), FontWeight = FontWeights.Bold });
+        top.Children.Add(_search);
+        _search.TextChanged += (_, _) => Guard(FilterLayers);
+        var actions = new WrapPanel();
+        AddButton(actions, "Current", () => EditLayer(LayerChange.MakeCurrent));
+        AddButton(actions, "Show", () => EditLayer(LayerChange.Show));
+        AddButton(actions, "Hide", () => EditLayer(LayerChange.Hide));
+        AddButton(actions, "Lock", () => EditLayer(LayerChange.Lock));
+        AddButton(actions, "Unlock", () => EditLayer(LayerChange.Unlock));
+        top.Children.Add(actions);
+        DockPanel.SetDock(top, Dock.Top);
+        side.Children.Add(top);
+        var bottom = new StackPanel();
+        bottom.Children.Add(new TextBlock { Text = "DISPLAY MODE", Margin = new Thickness(6), FontWeight = FontWeights.Bold });
+        bottom.Children.Add(_activeLabel);
+        bottom.Children.Add(_modes);
+        AddButton(bottom, "Apply to active tile", ApplyMode);
+        bottom.Children.Add(new TextBlock
+        {
+            Text = "Native document, no copied geometry. Layer edits require a verified plan and approval. Viewport navigation does not change geometry.\n\nExperimental: same-document plugin bridge and runtime compatibility remain unverified.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(6)
+        });
+        DockPanel.SetDock(bottom, Dock.Bottom);
+        side.Children.Add(bottom);
+        side.Children.Add(_layers);
+        return side;
+    }
+
+    private void AddButton(Panel panel, string caption, Action action)
+    {
+        var button = new Button { Content = caption, Margin = new Thickness(3), Padding = new Thickness(7, 4, 7, 4) };
+        button.Click += (_, _) => Guard(action);
+        panel.Children.Add(button);
+    }
+
+    private void Guard(Action action)
+    {
+        Dispatcher.VerifyAccess();
+        if (_disposed) return;
+        try { action(); }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            _status.Text = "Native workspace operation failed/refused (" + exception.GetType().Name + "). Inspect document state; no success or rollback assumed.";
+        }
+    }
+
+    private void CreateViews()
+    {
+        var order = _layout.Views;
+        foreach (var kind in order)
+        {
+            var tile = new EmbeddedViewportTile(kind);
+            tile.Activated += TileActivated;
+            tile.Native.MouseDown += (_, e) => Pick(tile, e);
+            _tiles.Add(tile);
+            Grid.SetRow(tile, (_tiles.Count - 1) / 2);
+            Grid.SetColumn(tile, (_tiles.Count - 1) % 2);
+            _viewGrid.Children.Add(tile);
+        }
+        Activate(_tiles[1]);
+    }
+
+    private void TileActivated(object? sender, EventArgs e)
+    {
+        if (sender is EmbeddedViewportTile tile) Guard(() => Activate(tile));
+    }
+
+    private void Activate(EmbeddedViewportTile tile)
+    {
+        _layout.Activate(tile.Kind);
+        _active = tile;
+        _activeLabel.Text = tile.Kind + " tile";
+        foreach (var item in _tiles)
+            item.SetResourceReference(Border.BorderBrushProperty, ReferenceEquals(item, tile) ? "AccentBrush" : "BorderBrush");
+        var modes = DisplayModeDescription.GetDisplayModes();
+        _modes.ItemsSource = modes;
+        _modes.SelectedItem = modes.FirstOrDefault(mode => mode.Id == tile.Native.Viewport.DisplayMode.Id);
+        if (_layout.IsSingleView) ArrangeViews();
+    }
+
+    private void ToggleLayout()
+    {
+        _layout.Toggle();
+        ArrangeViews();
+    }
+
+    private void ArrangeViews()
+    {
+        foreach (var placement in _layout.Capture())
+        {
+            var tile = _tiles.Single(item => item.Kind == placement.View);
+            tile.Visibility = placement.Visible ? Visibility.Visible : Visibility.Collapsed;
+            Grid.SetRow(tile, placement.Row);
+            Grid.SetColumn(tile, placement.Column);
+            Grid.SetRowSpan(tile, placement.RowSpan);
+            Grid.SetColumnSpan(tile, placement.ColumnSpan);
+        }
+    }
+
+    private void Pick(EmbeddedViewportTile tile, System.Windows.Forms.MouseEventArgs mouse)
+    {
+        if (mouse.Button != System.Windows.Forms.MouseButtons.Left || _disposed) return;
+        Guard(() =>
+        {
+            var before = _backend.Capture();
+            var doc = RhinoDoc.ActiveDoc ?? throw new InvalidOperationException("No document to select from.");
+            using var pick = new PickContext();
+            pick.PickStyle = PickStyle.PointPick;
+            pick.SetPickTransform(tile.Native.Viewport.GetPickTransform(mouse.Location));
+            var found = doc.Objects.PickObjects(pick).ToArray();
+            if (!before.Context.Matches(_backend.Capture().Context))
+                throw new InvalidOperationException("Document changed during selection.");
+            var selected = found.Where(reference => reference.Object() is { IsLocked: false, IsHidden: false, IsReference: false }).ToArray();
+            var extend = (System.Windows.Forms.Control.ModifierKeys & System.Windows.Forms.Keys.Shift) != 0;
+            if (!extend) doc.Objects.UnselectAll();
+            doc.Objects.Select(selected);
+            RefreshViews();
+            _status.Text = selected.Length + " native object reference(s) selected. Geometry unchanged.";
+        });
+    }
+
+    private void OnTick(object? sender, EventArgs e)
+    {
+        if (_disposed || _refreshing || _coordinator.IsBusy) return;
+        // Detect stale panels without mutating native state or auto-adopting a new document.
+        Guard(() =>
+        {
+            if (RhinoDoc.ActiveDoc is null)
+            {
+                _snapshot = null;
+                _layers.ItemsSource = null;
+                _documentLabel.Text = "No active Rhino document.";
+                return;
+            }
+            var current = _backend.Capture();
+            _documentLabel.Text = DocumentLabel(current);
+            if (_snapshot is not null && !_snapshot.Context.Matches(current.Context))
+            {
+                _snapshot = null;
+                _layers.ItemsSource = null;
+                _status.Text = "Native document/layers changed. Refresh before applying edits.";
+            }
+        });
+    }
+
+    private static string DocumentLabel(WorkspaceSnapshot snapshot) =>
+        "Rhino document " + snapshot.Context.Document + " · " +
+        (string.IsNullOrWhiteSpace(snapshot.FilePath) ? "Untitled" : System.IO.Path.GetFileName(snapshot.FilePath)) +
+        (snapshot.Modified ? " · UNSAVED CHANGES" : " · native document reports saved") +
+        " · " + snapshot.Layers.Count + " layers";
+
+    private void RefreshNativeState()
+    {
+        if (_refreshing) return;
+        _refreshing = true;
+        try
+        {
+            _snapshot = null;
+            _layers.ItemsSource = null;
+            if (RhinoDoc.ActiveDoc is null)
+            {
+                _documentLabel.Text = "Rhino loaded; no active document. Open a .3dm to continue.";
+                return;
+            }
+            var current = _backend.Capture();
+            _snapshot = current;
+            _documentLabel.Text = DocumentLabel(current);
+            FilterLayers();
+            if (_active is not null) Activate(_active);
+            RefreshViews();
+        }
+        finally { _refreshing = false; }
+    }
+
+    private void FilterLayers()
+    {
+        var selected = (_layers.SelectedItem as WorkspaceLayer)?.Id;
+        var rows = _snapshot is null ? null : ViewportLayoutPolicy.FilterLayers(_snapshot.Layers, _search.Text);
+        _layers.ItemsSource = rows;
+        _layers.SelectedItem = rows?.FirstOrDefault(layer => layer.Id == selected);
+    }
+
+    private void EditLayer(LayerChange change)
+    {
+        if (_snapshot is null || _layers.SelectedItem is not WorkspaceLayer layer)
+        {
+            _status.Text = "Refresh and select a native layer first.";
+            return;
+        }
+        Show(_coordinator.ChangeLayer(_snapshot, layer.Id, change));
+    }
+
+    private void OpenDocument()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Open native Rhino document",
+            Filter = "Rhino model (*.3dm)|*.3dm",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+        if (RhinoDoc.ActiveDoc is null)
+        {
+            var succeeded = _backend.OpenInitial(dialog.FileName);
+            Show(succeeded ? WorkspaceResult.Success("Initial native document open confirmed.") :
+                WorkspaceResult.Failure("Initial open not confirmed. Inspect native document state."));
+        }
+        else Show(_coordinator.Open(dialog.FileName));
+    }
+
+    private void Show(WorkspaceResult result)
+    {
+        // Refresh does not erase the operation result, including uncertain failure outcomes.
+        RefreshNativeState();
+        _status.Text = result.Message;
+        if (!result.Succeeded) _closeApproved = null;
+    }
+
+    private void ApplyMode()
+    {
+        if (_active is null || _modes.SelectedItem is not DisplayModeDescription selected) return;
+        if (_snapshot is null || !_snapshot.Context.Matches(_backend.Capture().Context))
+        {
+            _status.Text = "Document changed. Refresh before applying the display mode.";
+            return;
+        }
+        var mode = DisplayModeDescription.GetDisplayModes().FirstOrDefault(item => item.Id == selected.Id)
+            ?? throw new InvalidOperationException("Display mode was removed.");
+        _active.Native.Viewport.DisplayMode = mode;
+        _active.Native.Refresh();
+        _status.Text = "Display mode applied to " + _active.Kind + ". Geometry unchanged.";
+    }
+
+    private void RefreshViews()
+    {
+        foreach (var tile in _tiles) tile.Native.Refresh();
+    }
+
+    public bool RequestClose()
+    {
+        Dispatcher.VerifyAccess();
+        if (_disposed || RhinoDoc.ActiveDoc is null) return true;
+        try
+        {
+            var current = _backend.Capture();
+            if (_closeApproved?.Matches(current.Context) == true) return true;
+            var result = _coordinator.PrepareClose();
+            _status.Text = result.Message;
+            if (!result.Succeeded) return false;
+            _closeApproved = _backend.Capture().Context;
+            return true;
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+        {
+            _status.Text = "Cannot confirm safe close (" + exception.GetType().Name + "). Inspect/save the native document first.";
+            return false;
+        }
+    }
+
+    public void Dispose()
+    {
+        Dispatcher.VerifyAccess();
+        if (_disposed) return;
+        _disposed = true;
+        _timer.Stop();
+        _timer.Tick -= OnTick;
+        _backend.Dispose();
+        // Best-effort release of every native handle even if one control's teardown fails.
+        var failures = new List<Exception>();
+        foreach (var tile in _tiles)
+        {
+            try { tile.Dispose(); }
+            catch (Exception exception) { failures.Add(exception); }
+        }
+        _tiles.Clear();
+        try { _core.Dispose(); }
+        catch (Exception exception) { failures.Add(exception); }
+        _onDisposed();
+        if (failures.Count > 0)
+            System.Diagnostics.Debug.WriteLine("Native host teardown failures: " + string.Join(", ", failures.Select(error => error.GetType().Name)));
+    }
+}

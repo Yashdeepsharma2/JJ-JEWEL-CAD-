@@ -64,3 +64,6 @@ throwing.CanExecuteChanged += (_, _) => recovered = true;
 throwing.RaiseCanExecuteChanged();
 if (!recovered) throw new InvalidOperationException("Notification guard was not reset after subscriber failure.");
 Console.WriteLine("PASS: cyclic command notifications terminate, later/execution notifications work, and guards reset after subscriber failure.");
+
+WorkspacePolicyChecks.Run();
+ViewportLifecycleChecks.Run();
