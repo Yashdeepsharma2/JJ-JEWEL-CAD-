@@ -976,24 +976,32 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         })
     };
 
+    private bool _updatingAsyncCommandState;
+
     private void OnAsyncCommandStateChanged(object? sender, EventArgs e)
     {
-        RaisePropertyChanged(nameof(IsAiBusy));
-        RaisePropertyChanged(nameof(HasRunningOperation));
-        RaisePropertyChanged(nameof(IsPlanningInputEnabled));
-        RaisePropertyChanged(nameof(CanEditProviderCredentials));
-        RaisePropertyChanged(nameof(CanClearProviderCredential));
-        NewConversationCommand.RaiseCanExecuteChanged();
-        DraftPointBriefCommand.RaiseCanExecuteChanged();
-        DraftSphereBriefCommand.RaiseCanExecuteChanged();
-        if (!ReferenceEquals(sender, AttachTextFilesCommand)) AttachTextFilesCommand.RaiseCanExecuteChanged();
-        if (!ReferenceEquals(sender, ExecuteApprovedCommand)) ExecuteApprovedCommand.RaiseCanExecuteChanged();
-        CreateRingBandCommand.RaiseCanExecuteChanged();
-        RegenerateRingBandCommand.RaiseCanExecuteChanged();
-        InspectRingBandCommand.RaiseCanExecuteChanged();
-        CreateRingDesignCommand.RaiseCanExecuteChanged();
-        RegenerateRingDesignCommand.RaiseCanExecuteChanged();
-        InspectRingDesignCommand.RaiseCanExecuteChanged();
+        if (_updatingAsyncCommandState) return;
+        _updatingAsyncCommandState = true;
+        try
+        {
+            RaisePropertyChanged(nameof(IsAiBusy));
+            RaisePropertyChanged(nameof(HasRunningOperation));
+            RaisePropertyChanged(nameof(IsPlanningInputEnabled));
+            RaisePropertyChanged(nameof(CanEditProviderCredentials));
+            RaisePropertyChanged(nameof(CanClearProviderCredential));
+            NewConversationCommand.RaiseCanExecuteChanged();
+            DraftPointBriefCommand.RaiseCanExecuteChanged();
+            DraftSphereBriefCommand.RaiseCanExecuteChanged();
+            if (!ReferenceEquals(sender, AttachTextFilesCommand)) AttachTextFilesCommand.RaiseCanExecuteChanged();
+            if (!ReferenceEquals(sender, ExecuteApprovedCommand)) ExecuteApprovedCommand.RaiseCanExecuteChanged();
+            CreateRingBandCommand.RaiseCanExecuteChanged();
+            RegenerateRingBandCommand.RaiseCanExecuteChanged();
+            InspectRingBandCommand.RaiseCanExecuteChanged();
+            CreateRingDesignCommand.RaiseCanExecuteChanged();
+            RegenerateRingDesignCommand.RaiseCanExecuteChanged();
+            InspectRingDesignCommand.RaiseCanExecuteChanged();
+        }
+        finally { _updatingAsyncCommandState = false; }
     }
 
     private static string BuildPlanPreview(DesignPlan plan)

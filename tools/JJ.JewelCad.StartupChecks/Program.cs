@@ -30,3 +30,37 @@ try
 }
 catch (DomainValidationException) { }
 Console.WriteLine("PASS: 17 built-in templates construct, validate and retain unique stable IDs; malformed IDs remain rejected.");
+
+// Exercise production command notification code with the same mutual dependency
+// pattern as the workspace. Fail before overflowing the test process's stack.
+var commandA = new JJ.JewelCad.Presentation.AsyncRelayCommand(_ => Task.CompletedTask);
+var commandB = new JJ.JewelCad.Presentation.AsyncRelayCommand(_ => Task.CompletedTask);
+var notifications = 0;
+commandA.CanExecuteChanged += (_, _) =>
+{
+    if (++notifications > 10) throw new InvalidOperationException("Recursive command notification cycle.");
+    commandB.RaiseCanExecuteChanged();
+};
+commandB.CanExecuteChanged += (_, _) =>
+{
+    if (++notifications > 10) throw new InvalidOperationException("Recursive command notification cycle.");
+    commandA.RaiseCanExecuteChanged();
+};
+commandA.RaiseCanExecuteChanged();
+if (notifications != 2) throw new InvalidOperationException("Expected one broadcast per command in the cycle.");
+commandA.RaiseCanExecuteChanged();
+if (notifications != 4) throw new InvalidOperationException("Later notifications must not be suppressed.");
+await commandA.ExecuteAsync();
+if (notifications != 8 || commandA.IsRunning)
+    throw new InvalidOperationException("Command execution must still notify start/finish and clear running state.");
+var throwing = new JJ.JewelCad.Presentation.AsyncRelayCommand(_ => Task.CompletedTask);
+EventHandler failure = (_, _) => throw new InvalidOperationException("Expected subscriber failure");
+throwing.CanExecuteChanged += failure;
+try { throwing.RaiseCanExecuteChanged(); }
+catch (InvalidOperationException) { }
+throwing.CanExecuteChanged -= failure;
+var recovered = false;
+throwing.CanExecuteChanged += (_, _) => recovered = true;
+throwing.RaiseCanExecuteChanged();
+if (!recovered) throw new InvalidOperationException("Notification guard was not reset after subscriber failure.");
+Console.WriteLine("PASS: cyclic command notifications terminate, later/execution notifications work, and guards reset after subscriber failure.");

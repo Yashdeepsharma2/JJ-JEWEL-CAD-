@@ -237,3 +237,13 @@ real Owner UI recovery, concurrency, revocation during CAD work and Rhino operat
 verification. Branch changes are not updated release downloads until main publication succeeds.
 
 Startup UX update: installed Rhino 8 is launched (unless already running) from its standard Program Files path, and the bridge connection is retried. Rhino remains a separate real window; an embedded viewport is not implemented. Startup smoke does not launch Rhino or enroll a machine.
+
+### CAD ribbon layout increment
+
+The Customer workspace includes an original category-based CAD ribbon with existing view-model commands and clearly disabled `NOT IMPLEMENTED` entries for future tools. Category names do not imply MatrixGold feature parity. Existing command guards, current studio parameters and confirmation/approval requirements still apply. The charcoal dark palette and category markers are original UI styling; no third-party icons, code or branding are bundled. The real Rhino viewport still runs in Rhino 8 through the plugin bridge, not inside this WPF window. Integrated viewport, native layers/display-mode editing and the disabled modelling operations remain unimplemented. Reference screenshots are layout guidance, not evidence of implemented functionality or permission to redistribute proprietary assets.
+
+### Native Rhino viewport/layer controls (source increment)
+
+With the JJ Rhino plugin built and installed in Rhino 8, run `JJVIEWPORTLAYERS` to open the dockable **JJ Viewport & Layers** panel, or `JJWORKSPACE` to open it alongside AI Workshop and Jewellery Properties. The panel reads the real active document's LayerTable (full paths/current/visible/locked state) and installed display modes. Explicit buttons make an editable visible layer current or apply a display mode to the captured active viewport. Document/view changes invalidate actions until Refresh; no geometry is copied, created or deleted. Layer visibility/lock editing is not added in this increment. Dock positions remain controlled by Rhino docking.
+
+This is a **Rhino-hosted native panel**, not Rhino embedded in the Customer WPF EXE. The existing Windows desktop installer CI does not compile/test the Rhino plugin or include it in the Customer installer. Rhino SDK compilation and real Rhino interaction are still required to validate this increment. No automatic four-view replacement or HWND reparenting is attempted.
