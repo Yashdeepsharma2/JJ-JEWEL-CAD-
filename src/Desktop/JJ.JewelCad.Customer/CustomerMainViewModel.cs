@@ -541,6 +541,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         RaisePropertyChanged(nameof(HasRunningOperation));
     }
 
+    public bool HasCurrentVerifiedMachinePlan => _machineLicensing.HasVerifiedPlan;
+
     public void UpdateLicenseState()
     {
         var wasLicensed = IsMachineLicensed;

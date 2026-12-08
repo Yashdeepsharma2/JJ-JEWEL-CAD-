@@ -16,7 +16,7 @@ public partial class MainWindow : Window
     private bool _closeSaveInProgress;
     private bool _loaded;
 #if EXPERIMENTAL_RHINO_INSIDE
-    private IDisposable? _embeddedRhino;
+    private JJ.JewelCad.RhinoInside.Windows.IEmbeddedRhinoSession? _embeddedRhino;
 #endif
     private bool _placementRestored;
 
@@ -84,13 +84,13 @@ public partial class MainWindow : Window
     {
         // Explicit experimental launch consent: normal released builds do not start an unvalidated native runtime.
         if (MessageBox.Show(this,
-            "Start experimental in-process Rhino? Requires licensed Rhino 8. Native crash recovery, picking, four views and CAD bridge integration are not validated. No automatic save/open or geometry is performed.",
+            "Start experimental in-process Rhino? Requires licensed Rhino 8. Four-view input, document persistence, native teardown and CAD bridge integration require validation. No automatic document replacement or geometry generation is performed.",
             "Experimental Rhino host", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try
         {
             var viewport = JJ.JewelCad.RhinoInside.Windows.EmbeddedRhinoBootstrap.Create(
-                new System.Windows.Interop.WindowInteropHelper(this).Handle);
-            _embeddedRhino = viewport as IDisposable;
+                new System.Windows.Interop.WindowInteropHelper(this).Handle, () => _viewModel.HasCurrentVerifiedMachinePlan);
+            _embeddedRhino = viewport as JJ.JewelCad.RhinoInside.Windows.IEmbeddedRhinoSession;
             var studios = CenterDesignBorder.Child;
             CenterDesignBorder.Child = null;
             var tabs = new System.Windows.Controls.TabControl();
@@ -244,6 +244,16 @@ public partial class MainWindow : Window
 
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
+#if EXPERIMENTAL_RHINO_INSIDE
+        if (_closeSaveInProgress && !_allowClose) { e.Cancel = true; return; }
+        if (_embeddedRhino is not null && !_embeddedRhino.RequestClose())
+        {
+            e.Cancel = true;
+            _allowClose = false;
+            _closeSaveInProgress = false;
+            return;
+        }
+#endif
         if (_allowClose) return;
         e.Cancel = true;
         if (_closeSaveInProgress) return;
