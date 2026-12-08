@@ -237,3 +237,7 @@ real Owner UI recovery, concurrency, revocation during CAD work and Rhino operat
 verification. Branch changes are not updated release downloads until main publication succeeds.
 
 Startup UX update: installed Rhino 8 is launched (unless already running) from its standard Program Files path, and the bridge connection is retried. Rhino remains a separate real window; an embedded viewport is not implemented. Startup smoke does not launch Rhino or enroll a machine.
+
+### CAD ribbon layout increment
+
+The Customer workspace includes an original category-based CAD ribbon with existing view-model commands and clearly disabled `NOT IMPLEMENTED` entries for future tools. Category names do not imply MatrixGold feature parity. Existing command guards, current studio parameters and confirmation/approval requirements still apply. The charcoal dark palette and category markers are original UI styling; no third-party icons, code or branding are bundled. The real Rhino viewport still runs in Rhino 8 through the plugin bridge, not inside this WPF window. Integrated viewport, native layers/display-mode editing and the disabled modelling operations remain unimplemented. Reference screenshots are layout guidance, not evidence of implemented functionality or permission to redistribute proprietary assets.
