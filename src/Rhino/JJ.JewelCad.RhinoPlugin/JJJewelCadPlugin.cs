@@ -209,6 +209,7 @@ public sealed class JJJewelCadPlugin : PlugIn
             Panels.RegisterPanel(this, typeof(DocumentObjectSearchPanel), "JJ Object Search", null);
             Panels.RegisterPanel(this, typeof(DesignKnowledgePanel), "JJ Design Knowledge", null);
             Panels.RegisterPanel(this, typeof(OperationHistoryPanel), "JJ Operation History", null);
+            Panels.RegisterPanel(this, typeof(ViewportLayersPanel), "JJ Viewport & Layers", null);
             Panels.RegisterPanel(this, typeof(AiWorkshopPanel), "JJ AI Workshop", null);
             Panels.RegisterPanel(this, typeof(SmartComponentLibraryPanel), "JJ Smart Components", null);
             Panels.RegisterPanel(this, typeof(JewelleryPropertiesPanel), "JJ Jewellery Properties", null);
