@@ -680,3 +680,33 @@ output preservation; unsupported/hidden/nested/unitless refusal; vertex-budget
 refusal. The existing eight inspector tests also passed. CI now runs both suites.
 These are not independent glTF-validator, browser-viewer, Windows/Rhino or desktop
 integration evidence.
+
+#### Independent local GLB validation
+
+The optional Khronos `gltf-validator` dependency is pinned to
+`2.0.0-dev.3.10` with npm lockfile integrity under `tools/glb-validation`.
+It is a development/offline tool, not a desktop dependency or viewer.
+
+```sh
+npm ci --prefix tools/glb-validation --ignore-scripts --no-audit --no-fund
+node tools/glb-validation/validate.cjs NEW-preview.glb
+python tools/ci/Check-GlbValidation.py
+```
+
+The wrapper reads at most 32 MiB of a regular non-symlink `.glb`, checks file
+identity/change during read, and runs the validator in a 15-second worker with a
+128 MiB old-generation heap limit. These are resource guards, **not a sandbox or
+hard total-process memory cap**. External-resource requests are always rejected;
+there is no HTTP or external-file loader. Reports include issue codes/severities
+and counts, not validator issue messages that might contain asset names/URIs.
+Errors/external-resource requests yield nonzero exit; warnings remain visible
+and do not mean full visual/physical correctness. The report describes captured
+bytes, not the ongoing state of the file.
+
+Local independent validation accepted a real generated mesh preview with **zero
+errors and zero warnings**. Regression checks also rejected truncated GLB,
+out-of-range indices, an external buffer reference and a leaf symlink, and
+confirmed the original preview bytes were unchanged. This does not certify a
+browser view, CAD dimensional fidelity, manufacturing or Windows/Rhino integration.
+CI runs the same checks. The exporter does not automatically invoke this optional
+validator; run it explicitly before handing off a preview.

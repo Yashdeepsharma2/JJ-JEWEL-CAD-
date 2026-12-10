@@ -7,6 +7,8 @@ on:
       - 'tools/inspect_3dm.py'
       - 'tools/export_mesh_preview.py'
       - 'tools/ci/Check-MeshPreview.py'
+      - 'tools/ci/Check-GlbValidation.py'
+      - 'tools/glb-validation/**'
       - 'tools/requirements-rhino3dm.txt'
       - 'tools/ci/Check-3dmInspector.py'
       - '.github/workflows/offline-3dm-inspection.yml'
@@ -15,6 +17,8 @@ on:
       - 'tools/inspect_3dm.py'
       - 'tools/export_mesh_preview.py'
       - 'tools/ci/Check-MeshPreview.py'
+      - 'tools/ci/Check-GlbValidation.py'
+      - 'tools/glb-validation/**'
       - 'tools/requirements-rhino3dm.txt'
       - 'tools/ci/Check-3dmInspector.py'
       - '.github/workflows/offline-3dm-inspection.yml'
@@ -39,3 +43,10 @@ jobs:
         run: python tools/ci/Check-3dmInspector.py -v
       - name: Validate mesh-only GLB preview with real synthetic archives
         run: python tools/ci/Check-MeshPreview.py -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked independent validator (no lifecycle scripts)
+        run: npm ci --prefix tools/glb-validation --ignore-scripts --no-audit --no-fund
+      - name: Independent GLB structural and fail-closed regression checks
+        run: python tools/ci/Check-GlbValidation.py
