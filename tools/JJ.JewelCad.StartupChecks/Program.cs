@@ -71,3 +71,5 @@ DeploymentConfigurationChecks.Run();
 LocalAiContextChecks.Run();
 
 ViewportContextGestureChecks.Run();
+
+ViewportInputHintChecks.Run();

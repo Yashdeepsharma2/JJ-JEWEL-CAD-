@@ -13,6 +13,7 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
 {
     private readonly WindowsFormsHost _host;
     private bool _disposed;
+    private readonly TextBlock _inputHint = new() { Padding = new Thickness(8, 2, 8, 4), TextWrapping = TextWrapping.Wrap };
     private readonly ViewportContextGesture _contextGesture = new();
     public ViewportControl Native { get; }
     public WorkspaceView Kind { get; }
@@ -43,10 +44,17 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
             caption.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
             DockPanel.SetDock(caption, Dock.Top);
             dock.Children.Add(caption);
+            ResetInputHint();
+            DockPanel.SetDock(_inputHint, Dock.Bottom);
+            dock.Children.Add(_inputHint);
             dock.Children.Add(_host);
             Child = dock;
             Native.MouseDown += OnMouseDown;
             Native.Enter += OnEnter;
+            Native.KeyDown += OnModifierChanged;
+            Native.KeyUp += OnModifierChanged;
+            Native.Leave += OnInputLeave;
+            Native.MouseLeave += OnInputLeave;
             Native.MouseMove += OnMouseMove;
             Native.MouseUp += OnMouseUp;
             Native.MouseCaptureChanged += OnCaptureChanged;
@@ -66,12 +74,34 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
         if (e.Button == System.Windows.Forms.MouseButtons.Right &&
             System.Windows.Forms.Control.ModifierKeys == System.Windows.Forms.Keys.None)
             _contextGesture.Begin(e.X, e.Y);
+        UpdateInputHint();
         Activated?.Invoke(this, EventArgs.Empty);
     }
 
-    private void OnMouseMove(object? sender, System.Windows.Forms.MouseEventArgs e) =>
+    private void OnMouseMove(object? sender, System.Windows.Forms.MouseEventArgs e)
+    {
+        UpdateInputHint();
         _contextGesture.Move(e.X, e.Y, e.Button == System.Windows.Forms.MouseButtons.Right &&
             System.Windows.Forms.Control.ModifierKeys == System.Windows.Forms.Keys.None);
+    }
+
+    private void UpdateInputHint()
+    {
+        if (_disposed) return;
+        var keys = System.Windows.Forms.Control.ModifierKeys;
+        _inputHint.Text = ViewportSelectionPolicy.DescribeModifiers(
+            (keys & System.Windows.Forms.Keys.Shift) != 0,
+            (keys & System.Windows.Forms.Keys.Control) != 0,
+            (keys & System.Windows.Forms.Keys.Alt) != 0);
+    }
+
+    private void ResetInputHint() => _inputHint.Text = "Input guide — hover/click tile for modifier intent";
+    private void OnModifierChanged(object? sender, System.Windows.Forms.KeyEventArgs e) => UpdateInputHint();
+    private void OnInputLeave(object? sender, EventArgs e)
+    {
+        ResetInputHint();
+        _contextGesture.Cancel();
+    }
 
     private void OnMouseUp(object? sender, System.Windows.Forms.MouseEventArgs e)
     {
@@ -81,7 +111,11 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
     }
 
     private void OnCaptureChanged(object? sender, EventArgs e) => _contextGesture.Cancel();
-    private void OnEnter(object? sender, EventArgs e) => Activated?.Invoke(this, EventArgs.Empty);
+    private void OnEnter(object? sender, EventArgs e)
+    {
+        UpdateInputHint();
+        Activated?.Invoke(this, EventArgs.Empty);
+    }
 
     public void ZoomExtents()
     {
@@ -95,6 +129,10 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
         _disposed = true;
         Native.MouseDown -= OnMouseDown;
         Native.Enter -= OnEnter;
+        Native.KeyDown -= OnModifierChanged;
+        Native.KeyUp -= OnModifierChanged;
+        Native.Leave -= OnInputLeave;
+        Native.MouseLeave -= OnInputLeave;
         Native.MouseMove -= OnMouseMove;
         Native.MouseUp -= OnMouseUp;
         Native.MouseCaptureChanged -= OnCaptureChanged;

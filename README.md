@@ -580,3 +580,27 @@ command is imported. Four-view WPF layout remains authoritative. Source regressi
 cases cover one-shot clicks, origin, exact threshold, drag-out-and-back, modifier/
 capture cancellation and extreme coordinates. Local static checks only: no local
 .NET toolchain or Windows/Rhino runtime was available to compile/run this batch.
+
+### InputOverlay feedback concept — repository adoption batch 8
+
+Reviewed `mcneel/InputOverlay` at
+`948678dfa0d39ecb7875903b2bf9849b829dbad4`. Its modifier-feedback concept is
+adapted as a **tile-local input guide**, not a separate overlay executable.
+Each experimental embedded native tile shows selection intent: Shift extends,
+Ctrl requests sub-objects, Shift+Ctrl extends sub-object selection, and Alt leaves
+navigation to Rhino with JJ picking paused. Text derives from the same
+`ViewportSelectionPolicy` used for picking; it is not proof of a successful hit,
+a selection change, geometry edit, or native camera action.
+
+Only native control mouse movement/down, focus and key events refresh the hint.
+Pointer/focus leave clears the hint and pending context click. No character data
+is inspected or retained, and no input log, settings file, network call, global
+keyboard/mouse hook, background polling timer, process-name gate or topmost window
+is added. The WPF caption area avoids overlaying the native viewport's airspace.
+This is event-time intent, not continuous system-wide key state; native key-event
+availability, focus, DPI, layout and WPF/WinForms timing require Windows/Rhino QA.
+
+StartupChecks adds all eight Shift/Ctrl/Alt combinations against the actual pick
+policy, plus bounded hint assertions. These test sources have not run locally:
+.NET/Windows/Rhino are unavailable here. Static handler-cleanup and diff checks
+passed; no local native compilation/runtime success is claimed.
