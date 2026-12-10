@@ -639,3 +639,44 @@ Priority from this batch: typed RhinoCommon modelling patterns first, bounded
 preview export second, renderer materials later. No build/runtime test is claimed
 for these external repositories. Existing consent, target identity, revision,
 licensing and execution-approval guards remain unchanged.
+
+### Offline mesh-only GLB preview (batch 9 implementation)
+
+The glTF-IO review's explicit document-unit conversion and coordinate-system
+boundary inform `tools/export_mesh_preview.py`, an independently authored,
+optional offline preview exporter using the already pinned rhino3dm dependency.
+No upstream glTF importer/plugin, old framework project, network client or script
+executor is imported. This is a command-line tool, **not wired into desktop UI**.
+
+```sh
+# In the isolated Python environment described for the offline inspector:
+python tools/export_mesh_preview.py mesh-model.3dm NEW-preview.glb
+python tools/ci/Check-MeshPreview.py -v
+```
+
+It accepts real, valid mesh-only 3DM archives with explicit millimetre, centimetre,
+metre, inch or foot units. Converts coordinates to metres and Rhino Z-up to glTF
+Y-up, triangulates quads without changing source geometry, and writes one GLB
+triangle primitive. Source names, IDs, paths, user strings, textures, materials,
+normals and CAD history are not exported. Object boundaries are merged. A viewer
+may render one-sided/default-shaded surfaces; appearance fidelity is not claimed.
+Float32 coordinates can lose precision or collapse tiny features; no measurement,
+normal/topology repair, watertightness, CAD round-trip, weight or manufacturing
+readiness claim is made. Retain the original 3DM for editing.
+
+Fail-closed limits: 50 MiB source, 200 objects, 250,000 vertices, 500,000 triangles,
+32 MiB GLB and a 20-second native-parser/converter child timeout. Curves, Breps,
+instances, annotations, hidden meshes/layers, nested layers and unknown/unsupported
+units refuse the entire export rather than silently omitting or guessing. No
+automatic tessellation or asset download. Source bytes are compared again after
+conversion; output uses exclusive creation and never intentionally overwrites an
+existing destination. Output publication is not crash-atomic; a killed process
+can leave a partial new file. The native child is **not a security sandbox** or a
+hard memory limit; isolate untrusted inputs at OS level.
+
+Four local regression tests passed against actual synthetic 3DM files: GLB chunk/
+index structure and axis/unit conversion with source-byte preservation; existing
+output preservation; unsupported/hidden/nested/unitless refusal; vertex-budget
+refusal. The existing eight inspector tests also passed. CI now runs both suites.
+These are not independent glTF-validator, browser-viewer, Windows/Rhino or desktop
+integration evidence.

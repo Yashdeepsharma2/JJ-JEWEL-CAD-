@@ -5,12 +5,16 @@ on:
     branches: [main, 'arena/**']
     paths:
       - 'tools/inspect_3dm.py'
+      - 'tools/export_mesh_preview.py'
+      - 'tools/ci/Check-MeshPreview.py'
       - 'tools/requirements-rhino3dm.txt'
       - 'tools/ci/Check-3dmInspector.py'
       - '.github/workflows/offline-3dm-inspection.yml'
   pull_request:
     paths:
       - 'tools/inspect_3dm.py'
+      - 'tools/export_mesh_preview.py'
+      - 'tools/ci/Check-MeshPreview.py'
       - 'tools/requirements-rhino3dm.txt'
       - 'tools/ci/Check-3dmInspector.py'
       - '.github/workflows/offline-3dm-inspection.yml'
@@ -33,3 +37,5 @@ jobs:
           python -m pip install --only-binary=:all: -r tools/requirements-rhino3dm.txt
       - name: Inspect real synthetic files and fail-closed inputs
         run: python tools/ci/Check-3dmInspector.py -v
+      - name: Validate mesh-only GLB preview with real synthetic archives
+        run: python tools/ci/Check-MeshPreview.py -v
