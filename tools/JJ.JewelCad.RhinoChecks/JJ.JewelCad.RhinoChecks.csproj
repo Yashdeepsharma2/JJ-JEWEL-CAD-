@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>x64</PlatformTarget>
+    <RhinoSystemDir Condition="'$(RhinoSystemDir)' == ''">C:\Program Files\Rhino 8\System</RhinoSystemDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" PrivateAssets="all" />
+    <PackageReference Include="NUnit" PrivateAssets="all" />
+    <PackageReference Include="NUnit3TestAdapter" PrivateAssets="all" />
+    <PackageReference Include="Rhino.Testing" PrivateAssets="all" />
+    <!-- Also compile the actual optional adapter, rather than a test copy of its source. -->
+    <ProjectReference Include="../../src/Desktop/JJ.JewelCad.RhinoInside.Windows/JJ.JewelCad.RhinoInside.Windows.csproj" />
+    <Reference Include="RhinoCommon">
+      <HintPath>$(RhinoSystemDir)\RhinoCommon.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <None Update="Rhino.Testing.Configs.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ConfigureNativeTestRuntime" AfterTargets="Build">
+    <XmlPoke XmlInputPath="$(TargetDir)Rhino.Testing.Configs.xml"
+             Query="/Settings/RhinoSystemDirectory" Value="$(RhinoSystemDir)" />
+  </Target>
+</Project>

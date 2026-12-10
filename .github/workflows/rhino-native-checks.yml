@@ -1,0 +1,134 @@
+name: Opt-in Rhino 8 SDK and native checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_api_compatibility:
+        description: 'Run an explicitly provisioned Compat tool against the compiled adapter (requires RHINO_COMPAT_PATH environment variable).'
+        required: true
+        default: false
+        type: boolean
+      run_native_tests:
+        description: 'Start the Rhino runtime and run synthetic native tests (may incur license billing).'
+        required: true
+        default: false
+        type: boolean
+      acknowledge_metered_billing:
+        description: 'I authorize runtime/license usage and any applicable billing for this run.'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rhino-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-checks:
+    runs-on: windows-latest
+    # Configure environment reviewers/secrets in GitHub before allowing runtime tests.
+    environment: rhino-native-validation
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate explicit scope and secret availability
+        shell: pwsh
+        env:
+          DOWNLOAD_EMAIL: ${{ secrets.RHINO_DOWNLOAD_EMAIL }}
+          RUN_API_COMPATIBILITY: ${{ inputs.run_api_compatibility }}
+          COMPAT_PATH: ${{ vars.RHINO_COMPAT_PATH }}
+          HAS_RUNTIME_TOKEN: ${{ secrets.RHINO_TOKEN != '' }}
+          RUN_NATIVE_TESTS: ${{ inputs.run_native_tests }}
+          BILLING_APPROVED: ${{ inputs.acknowledge_metered_billing }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Upstream places email in a URL query without encoding it. Refuse query metacharacters.
+          if ($env:DOWNLOAD_EMAIL -notmatch '^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$') {
+            throw 'Set RHINO_DOWNLOAD_EMAIL to a simple valid download email in the protected environment. Value is not logged.'
+          }
+          if ($env:RUN_NATIVE_TESTS -eq 'true') {
+            if ($env:BILLING_APPROVED -ne 'true') { throw 'Runtime tests require explicit billing authorization.' }
+            if ($env:HAS_RUNTIME_TOKEN -ne 'true') { throw 'Runtime tests require the authorized RHINO_TOKEN environment secret.' }
+          }
+          if ($env:RUN_API_COMPATIBILITY -eq 'true' -and [string]::IsNullOrWhiteSpace($env:COMPAT_PATH)) {
+            throw 'Requested API check requires RHINO_COMPAT_PATH. No installation or check has started.'
+          }
+          New-Item -ItemType Directory -Force C:\temp | Out-Null
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Rhino 8 SDK/runtime without starting or licensing it
+        # Reviewed upstream action.yml, src/main.js and src/utilities.js at this exact revision.
+        uses: mcneel/setup-rhino3d@095a5ff63cdb7dc8383e229fc40ffa779915b0af
+        with:
+          email-address: ${{ secrets.RHINO_DOWNLOAD_EMAIL }}
+          major-version: '8'
+          release-version: latest
+      - name: Compile optional adapter and native test harness only
+        shell: pwsh
+        run: ./tools/ci/Run-RhinoChecks.ps1 -CompileOnly
+      - name: Check selected direct managed Rhino APIs
+        if: inputs.run_api_compatibility
+        timeout-minutes: 4
+        shell: pwsh
+        env:
+          COMPAT_PATH: ${{ vars.RHINO_COMPAT_PATH }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:COMPAT_PATH)) {
+            throw 'Provision an approved managed Compat tool on this runner and set RHINO_COMPAT_PATH in the protected environment. No tool is downloaded automatically.'
+          }
+          ./tools/ci/Check-RhinoApiCompatibility.ps1 -CompatPath $env:COMPAT_PATH
+      - name: Record installed SDK provenance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $system = 'C:\Program Files\Rhino 8\System'
+          $records = foreach ($file in @('RhinoCommon.dll', 'RhinoWindows.dll', 'RhinoLibrary.dll')) {
+            $path = Join-Path $system $file
+            $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($path)
+            [ordered]@{ file = $file; version = $version.FileVersion; sha256 = (Get-FileHash $path -Algorithm SHA256).Hash }
+          }
+          [ordered]@{ actionRevision = '095a5ff63cdb7dc8383e229fc40ffa779915b0af'; channel = 'Rhino 8 latest service release'; assemblies = @($records) } |
+            ConvertTo-Json -Depth 6 | Set-Content out/rhino-checks/sdk-provenance.json
+      - name: Run explicitly authorized synthetic native tests
+        if: inputs.run_native_tests && inputs.acknowledge_metered_billing
+        timeout-minutes: 10
+        shell: pwsh
+        # Token is deliberately absent from install, build and upload steps.
+        env:
+          RHINO_TOKEN: ${{ secrets.RHINO_TOKEN }}
+        run: ./tools/ci/Run-RhinoChecks.ps1 -AcknowledgeLicensedRuntime
+      - name: Record scope without claiming unrun tests passed
+        if: always()
+        shell: pwsh
+        env:
+          RUN_NATIVE_TESTS: ${{ inputs.run_native_tests }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_API_COMPATIBILITY: ${{ inputs.run_api_compatibility }}
+        run: |
+          "## Rhino 8 opt-in validation" >> $env:GITHUB_STEP_SUMMARY
+          "Job status: $env:JOB_STATUS" >> $env:GITHUB_STEP_SUMMARY
+          "Selected managed API check requested: $env:RUN_API_COMPATIBILITY. Inspect the checker step/report; absence or failure is not a pass." >> $env:GITHUB_STEP_SUMMARY
+          if ($env:RUN_NATIVE_TESTS -eq 'true') {
+            'Native tests requested. Inspect the test step and TRX; skipped/failed tests are not a pass.' >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            'Compile-only request: Rhino runtime tests were NOT run.' >> $env:GITHUB_STEP_SUMMARY
+          }
+          'Neither mode verifies interactive WPF input/focus, Customer .NET 10 hosting, IPC or manufacturing readiness.' >> $env:GITHUB_STEP_SUMMARY
+      - name: Retain synthetic results and SDK provenance only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Rhino8-native-check-results
+          path: |
+            out/rhino-checks/sdk-provenance.json
+            out/rhino-checks/*.trx
+            out/rhino-compat/compatibility.json
+            out/rhino-compat/compat-stdout.log
+            out/rhino-compat/compat-stderr.log
+          if-no-files-found: ignore
+          retention-days: 7
+          # Never upload installed Rhino binaries, license state, dumps or the downloaded installer.

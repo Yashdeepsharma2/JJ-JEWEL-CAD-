@@ -98,19 +98,19 @@ public sealed class WorkspaceSnapshot
 /// <summary>Explicit native boundary. Implementations must never clear Modified to suppress prompts.</summary>
 public interface IWorkspaceBackend
 {
-    WorkspaceSnapshot Capture();
-    bool FileExists(string path);
-    bool Save(string path, WorkspaceContext expected);
-    bool Open(string path, WorkspaceContext expected);
-    bool ChangeLayer(Guid layerId, LayerChange change, WorkspaceContext expected);
+    public WorkspaceSnapshot Capture();
+    public bool FileExists(string path);
+    public bool Save(string path, WorkspaceContext expected);
+    public bool Open(string path, WorkspaceContext expected);
+    public bool ChangeLayer(Guid layerId, LayerChange change, WorkspaceContext expected);
 }
 
 public interface IWorkspacePrompts
 {
-    UnsavedDecision DecideUnsaved(string operation, WorkspaceSnapshot snapshot);
-    string? ChooseSavePath(string? existingPath);
-    bool ConfirmOverwrite(string path);
-    bool ConfirmLayerChange(WorkspaceLayer layer, LayerChange change);
+    public UnsavedDecision DecideUnsaved(string operation, WorkspaceSnapshot snapshot);
+    public string? ChooseSavePath(string? existingPath);
+    public bool ConfirmOverwrite(string path);
+    public bool ConfirmLayerChange(WorkspaceLayer layer, LayerChange change);
 }
 
 public sealed class WorkspaceResult

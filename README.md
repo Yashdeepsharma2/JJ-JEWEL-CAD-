@@ -287,3 +287,190 @@ The optional dependency is pinned to `Rhino.Inside` 8.0.6-beta, matching the ver
 This is **uncompiled experimental source**, not a downloadable embedded-CAD build. Default Customer builds and `--startup-smoke` do not start it. It requires explicit launch consent in an opt-in build. The adapter targets .NET 8 while the Customer currently runs .NET 10; in-process native/runtime compatibility must be established before enabling release builds. Installed assembly location, resolver behavior and actual license startup must also be tested. The CI runners do not have the Rhino SDK/runtime and default installer CI does not validate this adapter.
 
 Outstanding before enabling: Rhino SDK compilation; approved runtime alignment; startup/failure/restart/teardown and modified-document close handling; native input/focus/picking; four correctly oriented views; .3dm open/save with unsaved-change protection; supported plugin loading and same-document IPC/license integration; layer modifications with revision/undo safeguards; and repeated interaction tests on licensed Windows/Rhino. No complete CAD-readiness or MatrixGold parity claim is made. Do not distribute an experimental installer with this option enabled yet.
+
+### Current Supabase project and reproducible source
+
+Project: **JJ-JEWEL-CAD**, ref `bowmmzebrshmqzqopjgb`, region `ap-south-1`.
+Only this project's public URL/key/verifier are bundled. Fresh installations use
+these defaults; there is no retired-project detection, fallback or migration.
+Custom administrator configurations and environment overrides are not changed.
+ExamMocks is unrelated and must not be modified.
+
+Authoritative source copies live in Git:
+- `supabase/migrations/`: ordered database schema, SQL functions and RLS migrations.
+- `supabase/functions/`: Edge Function source; executable copies must also be deployed to Supabase.
+- `supabase/config.toml`: explicit function gateway JWT settings.
+- `tools/ci/Deploy-Supabase.ps1`: target-allowlisted migration preview / deployment.
+
+**Deployment status:** six migrations applied; all 14 public tables
+have RLS enabled. `license-api` is ACTIVE with gateway JWT checking disabled
+(machine proof / Owner-session RPC authorization remains required).
+`publish-component` is ACTIVE with gateway JWT checking enabled. A fresh P-256
+signer was provisioned as a Supabase secret; the matching public verifier, new
+project URL and public publishable key are in `packaging/windows/public-deployment.json`.
+No private signing key or service-role key is committed or shipped.
+
+Rollback-only database checks passed for Owner login/list/logout, device proof,
+duplicate hardware, one-day trials and repeat-trial denial, 60-second leases,
+1/3/6/12 IST calendar-month plans, nonreusable activation keys, stale revisions,
+revoke/ban, Owner-approved recovery/rebind, password/session revocation, and
+private component search/RLS isolation. Final state: zero synthetic devices,
+principals, credentials, keys, Owner sessions or Auth users retained.
+
+Actual `license-api` source also passed a **local, mocked-RPC** signing test:
+PKCS8 import, 64-byte P1363 signature verification with the shipped public key,
+and tamper rejection. This is not live Edge-to-database HTTP evidence.
+The manual hosted HTTP verification request was blocked by GitHub Actions
+`403 Resource not accessible by integration`; `tools/ci/Verify-Supabase.mjs`
+is available for an authorized runner (`verify_backend` workflow input).
+Live signed-entitlement HTTP verification and component-publishing workflow
+validation are not yet confirmed. Windows run 48506970266 passed application
+publishing, setup compilation, installation lifecycle/startup smoke checks and
+live denial checks for unauthorized licensing requests. This does not validate
+the experimental embedded Rhino runtime or every subsequent source revision.
+
+Deployment tooling defaults to migration preview. A trusted operator supplies
+`SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` from secure storage and runs
+`tools/ci/Deploy-Supabase.ps1 -ProjectRef bowmmzebrshmqzqopjgb`; `-Apply` executes
+migrations and deploys functions. Keep signing private keys and service-role keys
+in Supabase secrets, never Git or shipped desktop binaries. Provision a signing
+key and match the desktop public verifier before enabling customer licensing.
+Git source is a schema/code backup, **not a database-data or secrets backup**.
+Maintain separate encrypted data backups for recovery of customer records.
+
+Fresh schema replay also corrects two component migration issues: the stored
+search expression no longer uses PostgreSQL's non-immutable generic
+`array_to_string` (tags retain their dedicated GIN index and explicit tag filter),
+and search visibility is parenthesized so non-retired private rows cannot bypass
+authorization. The latter also has an explicit upgrade migration for existing
+deployments. Applied migration version IDs match the checked-in files so later
+CLI deploys do not attempt to recreate the provisioned tables.
+
+### McNeel repository adoption — first source-review batch
+
+| Repository | Reviewed source / decision | Result in JJ |
+|---|---|---|
+| `mcneel/rhino.inside` | Rhino 8 resolver implementation; latest development source is not assumed compatible with the pinned 8.0.6-beta package. | Retain official NuGet dependency and separate no-inline native factory; reject missing owner handle/invalid callback before attempting runtime initialization. No resolver fork vendored. |
+| `mcneel/rhino-developer-samples` | Rhino 8 `SampleWinFormsApp` and .NET Core HelloWorld. | Adapt native Ctrl sub-object picking; Shift extends selection; Alt/non-left input stays with navigation. Add hit budget/context checks and ObjRef cleanup. Preserve unsaved-document protection instead of copying `Modified=false`. |
+| `mcneel/Rhino.Testing` | Setup/test fixtures and runtime configuration reviewed at pinned upstream revision. | Opt-in `tools/JJ.JewelCad.RhinoChecks` harness added; tests are not yet compiled or executed here. |
+| `mcneel/setup-rhino3d` | Action and Windows download/install source reviewed at pinned commit. | Separate manual `rhino-native-checks.yml` added; compile-only by default, licensed tests require explicit authorization. No automatic license acquisition. |
+
+The first two source reviews have concrete host changes and license/provenance
+notices in `LICENSES-AND-THIRD-PARTY-NOTICES.md`. Selection-intent policy is linked
+into the existing platform-independent startup checks. It does not establish
+native focus, sub-object highlighting or input correctness: the optional adapter
+still requires installed Rhino 8 SDK compilation and licensed interactive testing.
+Other shortlisted repositories have not been imported or claimed adopted.
+
+### Opt-in native Rhino checks — repository adoption batch 2
+
+The Rhino.Testing integration is separate from the normal startup/installer checks
+and is intentionally not included in the default solution or Customer/Owner builds.
+It compiles the actual optional viewport adapter as a project reference, then runs
+Rhino 8 SDK checks in a dedicated test process. It neither launches the Customer
+application nor opens/replaces a user's active document.
+
+On a Windows x64 machine with .NET 8 SDK/runtime, PowerShell 7 and installed,
+properly licensed Rhino 8:
+
+```powershell
+./tools/ci/Run-RhinoChecks.ps1 -AcknowledgeLicensedRuntime
+# Nonstandard installation:
+./tools/ci/Run-RhinoChecks.ps1 -AcknowledgeLicensedRuntime -RhinoSystemDir 'D:\Rhino 8\System'
+```
+
+The runner validates installed files/major version, and does not acquire/activate
+licenses. It uses NUnit/Rhino.Testing's setup fixture to initialize the runtime;
+config disables automatic documents, views, Grasshopper and extra plugin loading.
+Each persistence check creates its own headless document and GUID-named temporary
+directory; no geometry is injected into customer files. Explicit synthetic checks:
+- loaded native runtime major is Rhino 8;
+- annular Boolean difference is one valid solid with the expected analytic volume;
+- native `.3dm` write/read retains object ID, layer ID/index, millimeter units,
+  tolerance, user-string metadata and solid volume.
+
+Results go under ignored `out/rhino-checks` with a three-minute test-host hang
+collector timeout. Test source/tooling and upstream attribution are checked in;
+Rhino SDK/runtime DLLs and generated models/results are not. **This harness remains
+uncompiled/unexecuted in this sandbox**. A passing run would not establish WPF
+focus/input/four-view behavior, the Customer's .NET 10 compatibility, bridge
+integration, actual Customer save/open workflow or manufacturing readiness.
+
+### Opt-in Rhino installation CI — repository adoption batch 3
+
+`.github/workflows/rhino-native-checks.yml` integrates McNeel's `setup-rhino3d`
+action at commit `095a5ff63cdb7dc8383e229fc40ffa779915b0af`. It explicitly requests
+**Rhino 8** (upstream defaults to 9) and installs the latest service release on a
+Windows runner. There is no push/PR trigger, arbitrary download-URL input, automatic
+activation, installer publishing or change to the regular Windows release job.
+
+Before manual use, a repository administrator must configure the
+`rhino-native-validation` environment and appropriate reviewers. Configure the
+`RHINO_DOWNLOAD_EMAIL` environment secret for the official download service. The
+email is sent to McNeel by the action, not recorded in our source/artifacts. The
+upstream URL interpolation is unescaped, so this workflow conservatively rejects
+email addresses with query metacharacters (including plus-tagged addresses).
+
+- Default dispatch: install Rhino 8 and **compile only** the actual optional
+  adapter and native test project; no Rhino test process is started.
+- Runtime dispatch: requires **both** `run_native_tests` and
+  `acknowledge_metered_billing`, plus an operator-authorized `RHINO_TOKEN`
+  environment secret. Billing/license suitability remains the operator's
+  responsibility. The token is supplied only to the test step, not to the action,
+  compilation or artifact upload. No secrets are provisioned automatically.
+- The runner also supports local `./tools/ci/Run-RhinoChecks.ps1 -CompileOnly`.
+  Native runs delete the previous TRX and require at least three executed tests,
+  all passed with none skipped; an empty/discovered-only suite is not success.
+- Artifacts retain installed SDK versions/hashes and synthetic TRX results for
+  seven days. Rhino binaries, installers, license state and hang dumps are excluded.
+
+This workflow is **added, not executed/validated here**. Manual Actions dispatch
+was previously denied for this integration; no retry or permission bypass was
+attempted. An authorized GitHub operator must make the workflow available and
+run it. Compile-only is not runtime validation; native tests do not certify WPF
+viewport input, the Customer's .NET 10 compatibility, bridge operation or CAD
+manufacturing accuracy. The current test harness targets .NET 8; runtime/support
+alignment still needs approval before enabling the embedded release feature.
+
+### Optional managed API checker — repository adoption batch 4
+
+McNeel `compat` was reviewed at commit `21d97b006a7e66b44597ed6b360d42c95062660d`.
+Its CLI checks managed API references with Mono.Cecil against the explicitly
+supplied reference set. It can **skip unspecified assembly scopes**, so a zero
+exit is not a transitive dependency or whole-plugin compatibility certificate.
+Its source project uses legacy targets and a Rhino-specific Cecil dependency;
+we have not copied its source/tests/binaries or silently replaced dependencies.
+
+The new wrapper accepts an **explicitly provisioned trusted tool**, not a download
+URL or PATH-based fallback, and reads the target/reference assembly identities:
+
+```powershell
+./tools/ci/Check-RhinoApiCompatibility.ps1 -CompatPath 'C:\ApprovedTools\Compat\Compat.dll'
+```
+
+Run this after compiling the optional native adapter. It checks that adapter by
+default, or accepts an explicit compiled `-AssemblyPath` for a managed plugin.
+The reference set is installed Rhino 8 `RhinoCommon.dll`, `RhinoWindows.dll` and
+`Eto.dll`; no installed binary is vendored or uploaded. The tool's own required
+runtime/dependencies must be present; there is no automatic roll-forward.
+
+The wrapper uses upstream's flag order (`--quiet --check-access`), a two-minute
+process deadline and strict nonzero-exit handling (warnings are not passes).
+Tool, target and reference hashes are checked before/after; stale/changed inputs
+are refused. A fresh `out/rhino-compat/compatibility.json` records selected scope,
+exit code, identities/hashes and explicit limitations. Stdout/stderr are retained
+separately. No selected-API pass is recorded for missing inputs or a timeout.
+
+The existing **manual-only** Rhino workflow has an optional
+`run_api_compatibility` input, default false. To enable it an authorized operator
+must provision the approved managed tool on the ephemeral runner (for example,
+if it is present in the installed Rhino distribution) and set the protected
+environment variable `RHINO_COMPAT_PATH` to its actual path. The integration does
+not assume Rhino includes it at any particular path. If absent, the requested
+check fails rather than downloading an unreviewed binary or reporting success.
+No new license token or billing permission is used by this step.
+
+**Not executed here:** no local PowerShell 7, .NET SDK, Compat binary or Rhino
+installation is available. This check does not validate native/PInvoke ABI,
+unspecified/transitive dependencies, actual Rhino plugin loading, WPF input,
+Customer .NET 10 runtime hosting, geometry correctness or manufacturing readiness.

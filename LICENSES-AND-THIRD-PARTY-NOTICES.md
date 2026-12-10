@@ -61,3 +61,182 @@ SOFTWARE.
 ### Experimental Rhino.Inside adapter (excluded from default Customer builds)
 
 The opt-in `JJ.JewelCad.RhinoInside.Windows` project references the official `Rhino.Inside` NuGet package, version 8.0.6-beta. Upstream: https://github.com/mcneel/rhino.inside (repository license: MIT). Exact pinned-package contents and transitive notices still require verification before distribution. The adapter references locally installed proprietary RhinoCommon/RhinoWindows SDK assemblies with `Private=false`; no redistribution grant is implied and those assemblies are not copied from the uploaded MatrixGold archives. Rhino runtime use remains subject to the applicable McNeel license. This entry is not a completed dependency/license audit or authorization to ship the experimental host.
+
+### McNeel source references and native picking adaptation
+
+The embedded host's resolver-before-JIT and owner-window lifecycle were reviewed
+against `mcneel/rhino.inside`, Rhino 8 branch commit
+`69c582bf7f10735b27ba07afd41e6a70b7a7534f`:
+https://github.com/mcneel/rhino.inside/tree/69c582bf7f10735b27ba07afd41e6a70b7a7534f .
+This review does not change the pinned NuGet version or establish binary equivalence
+between that package and the reviewed branch.
+
+License text from that source revision:
+
+```text
+MIT License
+
+Copyright (c) 2025 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+Native point/sub-object picking in `EmbeddedRhinoView.Pick` adapts the pattern in
+`rhino.inside/dotnet/SampleWinFormsApp/MainForm.cs`, from the Rhino 8 sample branch,
+commit `8462fc3487f8b7a58595ef73f6a5c09f92717f60`:
+https://github.com/mcneel/rhino-developer-samples/blob/8462fc3487f8b7a58595ef73f6a5c09f92717f60/rhino.inside/dotnet/SampleWinFormsApp/MainForm.cs .
+JJ modifications add input-intent filtering, additive selection, protected-object
+filtering, context checks, hit-count refusal and native reference disposal. The
+sample's `Modified=false` suppression and pre-Rhino-7.3 workaround are NOT adopted.
+No whole repository, sample assets or Rhino runtime binaries are vendored.
+
+Sample repository license text:
+
+```text
+Copyright (c) 1993-2018 Robert McNeel & Associates. All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software.
+
+THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT EXPRESS OR IMPLIED WARRANTY. ALL IMPLIED WARRANTIES OF FITNESS FOR ANY PARTICULAR PURPOSE AND OF MERCHANTABILITY ARE HEREBY DISCLAIMED.
+
+openNURBS and Rhinoceros are a registered trademarks of Robert McNeel & Associates.
+```
+
+These notices are included through the existing installer notices file. Proprietary
+Rhino runtime licensing and validation are separate from permission to reuse sample source.
+
+### Opt-in Rhino.Testing developer harness (not shipped in installers)
+
+`tools/JJ.JewelCad.RhinoChecks` adapts the setup-fixture/configuration pattern from
+https://github.com/mcneel/Rhino.Testing/tree/bb43d79bf29057bf2e2f4cb3a0748154ef29ea97 .
+The synthetic geometry/persistence assertions and runner are authored for JJ.
+No upstream binaries, sample geometry files, artwork or complete source tree are vendored.
+
+Test-only pinned packages: `Rhino.Testing` 8.0.27-beta, `NUnit` 3.14.0,
+`NUnit3TestAdapter` 4.6.0 and `Microsoft.NET.Test.Sdk` 17.9.0, following the
+reviewed upstream example. These are private tooling dependencies, not new
+Customer/Owner dependencies. Exact restored artifacts/transitive dependency and
+vulnerability/license review remain pending; the source revision above is not
+claimed identical to the pinned NuGet artifact. Local proprietary Rhino SDK/runtime
+assemblies remain installation prerequisites, not repository content.
+
+Upstream source license:
+
+```text
+MIT License
+
+Copyright (c) 2024 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Opt-in McNeel setup-rhino3d CI action
+
+The manual `rhino-native-checks.yml` workflow invokes, rather than vendors,
+https://github.com/mcneel/setup-rhino3d/tree/095a5ff63cdb7dc8383e229fc40ffa779915b0af .
+Reviewed files: `action.yml`, `README.md`, `src/main.js`, `src/utilities.js` and
+`LICENSE`. The action executes its upstream bundled `dist/index.js`; a full bundle,
+transitive dependency and security audit is not claimed. The exact action commit
+is pinned; the separately downloaded latest Rhino 8 installer is **not** pinned.
+Installed assembly versions and SHA-256 hashes are recorded for run provenance.
+
+The action is MIT-licensed; downloaded Rhino is proprietary and subject to its
+own terms. This integration does not grant runtime redistribution or license
+rights. No installer/runtime binaries are copied into this repository or its
+artifacts. The existing required notices are retained below for the CI dependency:
+
+```text
+MIT License
+
+Copyright (c) 2024 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Optional McNeel Compat interoperability tooling
+
+`tools/ci/Check-RhinoApiCompatibility.ps1` is an independently authored invocation
+and evidence wrapper for the CLI contract/selected-reference behavior reviewed at
+https://github.com/mcneel/compat/tree/21d97b006a7e66b44597ed6b360d42c95062660d .
+Reviewed `README.md`, `src/Compat/Compat.csproj`, `Program.cs` and
+`CustomAssemblyResolver.cs`. No upstream test DLLs, Rhino binaries, fixtures,
+source tree or Mono.Cecil fork are vendored. Source inspection showed old .NET
+7/Framework targets and a Rhino-specific `Mono.Cecil` package; we do not silently
+retarget/build that dependency tree or substitute a different Cecil package.
+
+A trusted operator must supply a suitable managed `Compat.dll` or managed
+`Compat.exe` and its dependencies. Recorded tool identity/hash does not prove it
+was built from the reviewed source revision. Runtime prerequisites and complete
+binary/transitive security/license validation remain the operator's responsibility.
+This utility is not shipped with Customer/Owner. Upstream license retained for
+provenance (no proprietary Rhino runtime license rights implied):
+
+```text
+Copyright (c) 2015 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
