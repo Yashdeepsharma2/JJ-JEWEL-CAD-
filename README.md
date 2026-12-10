@@ -1107,3 +1107,39 @@ components. Root metadata and available text for all 160 are now screened; full
 source/dependency analysis and actual integration of useful candidates remain
 separate work. Existing approval, revision, stable-target, secret-handling and
 licensing boundaries are unchanged.
+
+### Read-only native DLL architecture diagnostics
+
+The shortlist's `dumpbin_compare` at
+`4d01d00ed2dbd418cb5f16063a6886886869dae6` (README/license/Program.cs) and
+`since` at `bc41a1e387a652b18214c38c9215e12961ff5ef2`
+(README/license/cpp_versions/CppSince/Program.cs) were inspected beyond screening.
+The former compares native exports via external Visual Studio tools; the latter
+compares XML API signatures. Neither is a portable architecture preflight, so JJ
+adds its **own independent** `tools/inspect_pe.py` rather than copying either tool,
+launching dumpbin, enabling XML DTD parsing or vendoring historical SDK binaries.
+
+```sh
+python tools/inspect_pe.py 'C:/Program Files/Rhino 8/System/RhinoCommon.dll'
+python tools/inspect_pe.py 'path/to/JJ.JewelCad.RhinoPlugin.rhp'
+python tools/ci/Check-PeInspection.py -v
+```
+
+This optional standard-library-only tool reports PE machine/PE32+ metadata,
+DLL bit, CLI presence/IL-only/32-bit-required/32-bit-preferred flags and SHA-256.
+IL-only PE32 is **not** automatically labelled native x86 or loadable AnyCPU.
+No assembly is loaded, reflected, executed or downloaded; no names, paths or
+user strings are emitted in the JSON. Exit zero means metadata parsing succeeded,
+not that the architecture is suitable for JJ. Unknown/ARM machines remain explicit.
+It does not read assembly identity/version, dependency closure, native exports,
+API/ABI compatibility, signatures, licensing or Rhino loadability. Continue using
+the trusted Compat wrapper and licensed native tests for their separate scopes.
+
+Inputs must be regular non-symlink DLL/EXE/RHP files up to 64 MiB; source identity
+and timestamps are compared around a bounded read. PE headers/section counts,
+data directory bounds and unique file-backed CLI-header ranges are checked.
+The parser is not a complete PE verifier or security sandbox. Six local synthetic
+header regression tests pass: architecture distinctions, CLI flags, malformed/
+truncated data, hash/source preservation and leaf-symlink refusal, section budget/
+unknown machines, and invalid/ambiguous CLI mappings. These are synthetic parser
+tests, not installed Rhino or real plugin binary validation. CI includes them.

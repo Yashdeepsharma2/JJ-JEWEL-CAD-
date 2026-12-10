@@ -5,6 +5,8 @@ on:
     branches: [main, 'arena/**']
     paths:
       - 'tools/inspect_3dm.py'
+      - 'tools/inspect_pe.py'
+      - 'tools/ci/Check-PeInspection.py'
       - 'tools/export_mesh_preview.py'
       - 'tools/ci/Check-MeshPreview.py'
       - 'tools/ci/Check-GlbValidation.py'
@@ -15,6 +17,8 @@ on:
   pull_request:
     paths:
       - 'tools/inspect_3dm.py'
+      - 'tools/inspect_pe.py'
+      - 'tools/ci/Check-PeInspection.py'
       - 'tools/export_mesh_preview.py'
       - 'tools/ci/Check-MeshPreview.py'
       - 'tools/ci/Check-GlbValidation.py'
@@ -50,3 +54,5 @@ jobs:
         run: npm ci --prefix tools/glb-validation --ignore-scripts --no-audit --no-fund
       - name: Independent GLB structural and fail-closed regression checks
         run: python tools/ci/Check-GlbValidation.py
+      - name: Read-only PE header diagnostics regression checks
+        run: python tools/ci/Check-PeInspection.py -v

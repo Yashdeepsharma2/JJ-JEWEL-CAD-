@@ -1087,3 +1087,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Diagnostic source review: dumpbin_compare and since
+
+Reviewed McNeel `dumpbin_compare` revision
+`4d01d00ed2dbd418cb5f16063a6886886869dae6` and `since` revision
+`bc41a1e387a652b18214c38c9215e12961ff5ef2`; both reviewed root licenses are MIT
+(copyright Robert McNeel & Associates, 2023 and 2020 respectively).
+JJ's `tools/inspect_pe.py` is an independently authored header parser: no source,
+SDK assembly, binary, XML parser or export-comparison algorithm from these
+repositories is incorporated or redistributed. This note records review provenance,
+not adoption of either upstream tool or a compatibility endorsement.
