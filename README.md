@@ -345,3 +345,19 @@ and search visibility is parenthesized so non-retired private rows cannot bypass
 authorization. The latter also has an explicit upgrade migration for existing
 deployments. Applied migration version IDs match the checked-in files so later
 CLI deploys do not attempt to recreate the provisioned tables.
+
+### McNeel repository adoption — first source-review batch
+
+| Repository | Reviewed source / decision | Result in JJ |
+|---|---|---|
+| `mcneel/rhino.inside` | Rhino 8 resolver implementation; latest development source is not assumed compatible with the pinned 8.0.6-beta package. | Retain official NuGet dependency and separate no-inline native factory; reject missing owner handle/invalid callback before attempting runtime initialization. No resolver fork vendored. |
+| `mcneel/rhino-developer-samples` | Rhino 8 `SampleWinFormsApp` and .NET Core HelloWorld. | Adapt native Ctrl sub-object picking; Shift extends selection; Alt/non-left input stays with navigation. Add hit budget/context checks and ObjRef cleanup. Preserve unsaved-document protection instead of copying `Modified=false`. |
+| `mcneel/Rhino.Testing` | README/example fixture inspected. | Candidate for the next licensed-native test stage, not yet added as a dependency or claimed executed. |
+| `mcneel/setup-rhino3d` | README/action inputs inspected. | Installation-only action, not license activation. Not added to ordinary installer CI; no automatic license acquisition. |
+
+The first two source reviews have concrete host changes and license/provenance
+notices in `LICENSES-AND-THIRD-PARTY-NOTICES.md`. Selection-intent policy is linked
+into the existing platform-independent startup checks. It does not establish
+native focus, sub-object highlighting or input correctness: the optional adapter
+still requires installed Rhino 8 SDK compilation and licensed interactive testing.
+Other shortlisted repositories have not been imported or claimed adopted.

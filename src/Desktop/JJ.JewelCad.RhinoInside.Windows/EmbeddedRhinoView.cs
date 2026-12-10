@@ -46,10 +46,10 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         _mayEdit = mayEdit ?? throw new ArgumentNullException(nameof(mayEdit));
         _onDisposed = onDisposed;
         _core = new RhinoCore(null, WindowStyle.Hidden, owner);
-        _backend = new NativeWorkspaceBackend();
-        _coordinator = new WorkspaceCoordinator(_backend, new NativeWorkspacePrompts(this), _mayEdit);
         try
         {
+            _backend = new NativeWorkspaceBackend();
+            _coordinator = new WorkspaceCoordinator(_backend, new NativeWorkspacePrompts(this), _mayEdit);
             if (RhinoApp.Version.Major != 8)
                 throw new NotSupportedException("Experimental host targets Rhino 8 only.");
             Content = BuildLayout();
@@ -60,9 +60,16 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         }
         catch
         {
-            foreach (var tile in _tiles) tile.Dispose();
-            _backend.Dispose();
-            _core.Dispose();
+            // Preserve the startup exception while attempting every acquired resource's cleanup.
+            foreach (var tile in _tiles)
+            {
+                try { tile.Dispose(); }
+                catch (Exception failure) { System.Diagnostics.Debug.WriteLine(failure.GetType().Name); }
+            }
+            try { _backend?.Dispose(); }
+            catch (Exception failure) { System.Diagnostics.Debug.WriteLine(failure.GetType().Name); }
+            try { _core.Dispose(); }
+            catch (Exception failure) { System.Diagnostics.Debug.WriteLine(failure.GetType().Name); }
             throw;
         }
     }
@@ -201,23 +208,50 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
 
     private void Pick(EmbeddedViewportTile tile, System.Windows.Forms.MouseEventArgs mouse)
     {
-        if (mouse.Button != System.Windows.Forms.MouseButtons.Left || _disposed) return;
+        var modifiers = System.Windows.Forms.Control.ModifierKeys;
+        var intent = ViewportSelectionPolicy.FromInput(
+            mouse.Button == System.Windows.Forms.MouseButtons.Left,
+            (modifiers & System.Windows.Forms.Keys.Shift) != 0,
+            (modifiers & System.Windows.Forms.Keys.Control) != 0,
+            (modifiers & System.Windows.Forms.Keys.Alt) != 0);
+        if (!intent.ShouldPick || _disposed) return;
         Guard(() =>
         {
             var before = _backend.Capture();
             var doc = RhinoDoc.ActiveDoc ?? throw new InvalidOperationException("No document to select from.");
             using var pick = new PickContext();
             pick.PickStyle = PickStyle.PointPick;
+            // Adapted from McNeel's Rhino 8 SampleWinFormsApp; see third-party notices.
+            pick.SubObjectSelectionEnabled = intent.SubObjects;
             pick.SetPickTransform(tile.Native.Viewport.GetPickTransform(mouse.Location));
             var found = doc.Objects.PickObjects(pick).ToArray();
-            if (!before.Context.Matches(_backend.Capture().Context))
-                throw new InvalidOperationException("Document changed during selection.");
-            var selected = found.Where(reference => reference.Object() is { IsLocked: false, IsHidden: false, IsReference: false }).ToArray();
-            var extend = (System.Windows.Forms.Control.ModifierKeys & System.Windows.Forms.Keys.Shift) != 0;
-            if (!extend) doc.Objects.UnselectAll();
-            doc.Objects.Select(selected);
-            RefreshViews();
-            _status.Text = selected.Length + " native object reference(s) selected. Geometry unchanged.";
+            try
+            {
+                ViewportSelectionPolicy.ValidateHitCount(found.Length);
+                if (!before.Context.Matches(_backend.Capture().Context))
+                    throw new InvalidOperationException("Document changed during selection.");
+                var selected = found.Where(reference => reference.Object() is { IsLocked: false, IsHidden: false, IsReference: false }).ToArray();
+                if (!intent.Extend) doc.Objects.UnselectAll();
+                if (intent.SubObjects)
+                {
+                    foreach (var reference in selected)
+                    {
+                        if (reference.GeometryComponentIndex.Index >= 0)
+                            reference.Object().SelectSubObject(reference.GeometryComponentIndex, true, true);
+                    }
+                    _status.Text = "Native sub-object selection requested. Inspect viewport highlighting; geometry unchanged.";
+                }
+                else
+                {
+                    doc.Objects.Select(selected);
+                    _status.Text = selected.Length + " native object reference(s) selected. Geometry unchanged.";
+                }
+                RefreshViews();
+            }
+            finally
+            {
+                foreach (var reference in found) reference.Dispose();
+            }
         });
     }
 

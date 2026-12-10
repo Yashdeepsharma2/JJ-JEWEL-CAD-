@@ -61,3 +61,62 @@ SOFTWARE.
 ### Experimental Rhino.Inside adapter (excluded from default Customer builds)
 
 The opt-in `JJ.JewelCad.RhinoInside.Windows` project references the official `Rhino.Inside` NuGet package, version 8.0.6-beta. Upstream: https://github.com/mcneel/rhino.inside (repository license: MIT). Exact pinned-package contents and transitive notices still require verification before distribution. The adapter references locally installed proprietary RhinoCommon/RhinoWindows SDK assemblies with `Private=false`; no redistribution grant is implied and those assemblies are not copied from the uploaded MatrixGold archives. Rhino runtime use remains subject to the applicable McNeel license. This entry is not a completed dependency/license audit or authorization to ship the experimental host.
+
+### McNeel source references and native picking adaptation
+
+The embedded host's resolver-before-JIT and owner-window lifecycle were reviewed
+against `mcneel/rhino.inside`, Rhino 8 branch commit
+`69c582bf7f10735b27ba07afd41e6a70b7a7534f`:
+https://github.com/mcneel/rhino.inside/tree/69c582bf7f10735b27ba07afd41e6a70b7a7534f .
+This review does not change the pinned NuGet version or establish binary equivalence
+between that package and the reviewed branch.
+
+License text from that source revision:
+
+```text
+MIT License
+
+Copyright (c) 2025 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+Native point/sub-object picking in `EmbeddedRhinoView.Pick` adapts the pattern in
+`rhino.inside/dotnet/SampleWinFormsApp/MainForm.cs`, from the Rhino 8 sample branch,
+commit `8462fc3487f8b7a58595ef73f6a5c09f92717f60`:
+https://github.com/mcneel/rhino-developer-samples/blob/8462fc3487f8b7a58595ef73f6a5c09f92717f60/rhino.inside/dotnet/SampleWinFormsApp/MainForm.cs .
+JJ modifications add input-intent filtering, additive selection, protected-object
+filtering, context checks, hit-count refusal and native reference disposal. The
+sample's `Modified=false` suppression and pre-Rhino-7.3 workaround are NOT adopted.
+No whole repository, sample assets or Rhino runtime binaries are vendored.
+
+Sample repository license text:
+
+```text
+Copyright (c) 1993-2018 Robert McNeel & Associates. All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software.
+
+THIS SOFTWARE IS PROVIDED "AS IS" WITHOUT EXPRESS OR IMPLIED WARRANTY. ALL IMPLIED WARRANTIES OF FITNESS FOR ANY PARTICULAR PURPOSE AND OF MERCHANTABILITY ARE HEREBY DISCLAIMED.
+
+openNURBS and Rhinoceros are a registered trademarks of Robert McNeel & Associates.
+```
+
+These notices are included through the existing installer notices file. Proprietary
+Rhino runtime licensing and validation are separate from permission to reuse sample source.

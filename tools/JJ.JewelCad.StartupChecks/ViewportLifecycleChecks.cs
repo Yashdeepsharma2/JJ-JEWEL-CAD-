@@ -6,6 +6,7 @@ internal static class ViewportLifecycleChecks
 
     public static void Run()
     {
+        SelectionChecks();
         LayoutChecks();
         FilterChecks();
         LifecycleChecks();
@@ -36,6 +37,27 @@ internal static class ViewportLifecycleChecks
         catch (ArgumentException) { return; }
         catch (InvalidOperationException) { return; }
         throw new Exception("Invalid transition/input accepted.");
+    }
+
+    private static void SelectionChecks()
+    {
+        foreach (var left in new[] { false, true })
+        foreach (var shift in new[] { false, true })
+        foreach (var control in new[] { false, true })
+        foreach (var alt in new[] { false, true })
+        {
+            Case("selection modifier intent", () =>
+            {
+                var intent = ViewportSelectionPolicy.FromInput(left, shift, control, alt);
+                Expect(intent.ShouldPick == (left && !alt));
+                Expect(intent.Extend == (left && !alt && shift));
+                Expect(intent.SubObjects == (left && !alt && control));
+            });
+        }
+        Case("empty/native hit budget accepted", () => ViewportSelectionPolicy.ValidateHitCount(0));
+        Case("maximum/native hit budget accepted", () => ViewportSelectionPolicy.ValidateHitCount(ViewportSelectionPolicy.MaximumHits));
+        Case("negative native hit budget refused", () => Refuse(() => ViewportSelectionPolicy.ValidateHitCount(-1)));
+        Case("excess native hit budget refused", () => Refuse(() => ViewportSelectionPolicy.ValidateHitCount(ViewportSelectionPolicy.MaximumHits + 1)));
     }
 
     private static void LayoutChecks()
