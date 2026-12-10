@@ -13,26 +13,25 @@ public static class StartupConfiguration
         var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
         var json = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
             ?? throw new InvalidDataException("Expected an application configuration object.");
-        // Fill only a completely unconfigured deployment (including older retained configs).
-        // Never mix another project's existing URL/key with the bundled project's defaults.
-        var url = Environment.GetEnvironmentVariable("Supabase__ProjectUrl") ?? json["Supabase"]?["ProjectUrl"]?.GetValue<string>();
-        var key = Environment.GetEnvironmentVariable("Supabase__PublicKey") ?? json["Supabase"]?["PublicKey"]?.GetValue<string>();
-        if (string.IsNullOrWhiteSpace(url) && string.IsNullOrWhiteSpace(key))
+        var environmentUrl = Environment.GetEnvironmentVariable("Supabase__ProjectUrl");
+        var environmentKey = Environment.GetEnvironmentVariable("Supabase__PublicKey");
+        var environmentVerifier = Environment.GetEnvironmentVariable("Licensing__EntitlementVerificationPublicKeySpki");
+        var hasOverride = environmentUrl is not null || environmentKey is not null || environmentVerifier is not null;
+        if (!hasOverride)
         {
             var defaultsPath = Path.Combine(AppContext.BaseDirectory, "deployment-defaults.json");
-            var defaults = JsonNode.Parse(File.ReadAllText(defaultsPath));
-            var settings = defaults?["Supabase"] as JsonObject
-                ?? throw new InvalidDataException("Bundled public deployment configuration is missing.");
-            url = settings["ProjectUrl"]?.GetValue<string>();
-            key = settings["PublicKey"]?.GetValue<string>();
-            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
-                string.IsNullOrWhiteSpace(key) || !key.StartsWith("sb_publishable_", StringComparison.Ordinal))
-                throw new InvalidDataException("Bundled deployment must contain HTTPS and a publishable key only.");
-            json["Supabase"] = settings.DeepClone();
-            var temporary = path + ".tmp";
-            File.WriteAllText(temporary, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-            File.Move(temporary, path, true);
+            var defaults = JsonNode.Parse(File.ReadAllText(defaultsPath)) as JsonObject
+                ?? throw new InvalidDataException("Bundled deployment object is missing.");
+            if (PublicDeploymentUpgrade.Apply(json, defaults, false))
+            {
+                var temporary = path + ".tmp";
+                File.WriteAllText(temporary, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+                File.Move(temporary, path, true);
+            }
         }
+        // Environment overrides and other administrator deployments remain untouched.
+        var url = environmentUrl ?? json["Supabase"]?["ProjectUrl"]?.GetValue<string>();
+        var key = environmentKey ?? json["Supabase"]?["PublicKey"]?.GetValue<string>();
         if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(key))
             throw new InvalidDataException("Incomplete administrator deployment configuration.");
         return true;
