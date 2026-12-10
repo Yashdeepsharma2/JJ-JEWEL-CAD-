@@ -838,3 +838,42 @@ compile/execute them. Static checks only.
 All other inventoried repositories remain metadata-only/unreviewed unless an
 earlier section explicitly records their review. “All repos used” is not claimed;
 only useful and permitted components should proceed to integration.
+
+### Focused ten-repository review — batch 10
+
+Reviewed 2026-12-01, exactly ten candidates. Scope is pinned root documentation,
+license discovery, repository trees and selected implementation/project files,
+not full-source/security audit. No executables, submodules, artwork, dependencies
+or source are copied by this **review-only** batch. An unidentified root license
+means permission remains unverified, not that permission is necessarily absent.
+
+| Repository / revision | Decision |
+| --- | --- |
+| [`RhinoPbrMaterial`](https://github.com/mcneel/RhinoPbrMaterial/tree/af0347df16ee32fbdebc519b1caa4394c7d2a1b5) `af0347df16ee32fbdebc519b1caa4394c7d2a1b5` | Hold: no root license identified in reviewed tree/metadata. Legacy Rhino 6/.NET 4.5 PBR reference; inspect current public Rhino APIs independently rather than copying this plugin. |
+| [`RaytracedBlendMaterial`](https://github.com/mcneel/RaytracedBlendMaterial/tree/d6d2247e585106fdc42d0f594167731d6784cf12) `d6d2247e585106fdc42d0f594167731d6784cf12` | Defer: Apache-2.0, but material source depends on ccl/RhinoCyclesCore internals. Not a standalone material implementation or drop-in for JJ rendering. |
+| [`RhinoUserText`](https://github.com/mcneel/RhinoUserText/tree/5373b02f155227d4557134566393e305f375102c) `5373b02f155227d4557134566393e305f375102c` | Hold: no root license identified. Document/attribute-string panel concept only; no user-string upload or old Rhino 6/.NET 4.5 UI code copied. |
+| [`Plant-editor`](https://github.com/mcneel/Plant-editor/tree/ffc8fe91706f13f4fe36cef632b1ee1866fb8c4a) `ffc8fe91706f13f4fe36cef632b1ee1866fb8c4a` | Not adopted: plant rendering application is unrelated to jewellery modelling. Reviewed README/site build snippets do not establish reusable generator source or redistribution permission. |
+| [`ImagingComponents`](https://github.com/mcneel/ImagingComponents/tree/b014929f832fa9aaedd698485923896fb66120dd) `b014929f832fa9aaedd698485923896fb66120dd` | Hold: no root license identified. Grasshopper/Rhino 6 imaging/Yak test components; bitmap projection/GDI helpers are not needed for the WPF/native CAD engine. |
+| [`glTF-Rhino`](https://github.com/mcneel/glTF-Rhino/tree/ed5a8b67e27fd92aaab197b6230948aab47f6057) `ed5a8b67e27fd92aaab197b6230948aab47f6057` | Do not adopt as exporter: MPL-2.0 legacy scaffold. Inspected WriteFile serializes in memory then returns Success without writing filename; missing complete export evidence. Keep existing bounded exporter/validator instead. |
+| [`rview`](https://github.com/mcneel/rview/tree/aa4169c38a0efe00fc0bf88727b043bf27535c59) `aa4169c38a0efe00fc0bf88727b043bf27535c59` | Defer: MIT Quasar/Vue/Three browser viewer, not an editable CAD host. Source has file/layer/display drawers; no web stack, sample assets or query-URL loader imported into JJ. |
+| [`computeclient_py`](https://github.com/mcneel/computeclient_py/tree/7bd95bed576dd9cf523b0a456977e727d63bb109) `7bd95bed576dd9cf523b0a456977e727d63bb109` | Not adopted as-is: MIT generated remote geometry client; Util.py stores global credentials/URL, uses requests.post without explicit timeout and exposes PythonEvaluate. JJ typed execution/consent boundaries remain. |
+| [`computeclient_js`](https://github.com/mcneel/computeclient_js/tree/64f97e2553e7229328124001e2d709810a28b1cd) `64f97e2553e7229328124001e2d709810a28b1cd` | Not adopted as-is: MIT client with node-fetch ^2.3.0; source prompts for auth and stores token in localStorage, posts geometry remotely and exposes GH evaluation. No browser credential storage or remote execution route imported. |
+| [`RhinoVR`](https://github.com/mcneel/RhinoVR/tree/f34d85c82d542bb7cb83bfec208e3835789e6f28) `f34d85c82d542bb7cb83bfec208e3835789e6f28` | Hold/out of scope: no root license identified; Rhino 7/OpenVR/headset sample with Valve submodule and native runtime requirements. Not a replacement for required four-view desktop host. |
+
+Implementation scope: RhinoPbrMaterial PbrMaterial.cs/plugin/project;
+RaytracedBlendMaterial material/plugin/project; RhinoUserText DocumentText.cs/
+plugin/project; Plant-editor README and site Grunt/main scripts (not a generator
+audit); ImagingComponents BitmapProjection/CreateGdiEdge/CreateGdiSolidFill;
+glTF-Rhino ModelExporter/export-plugin/project; rview package/App.vue/MainLayout.vue;
+computeclient_py generated geometry wrappers plus Util.py; computeclient_js
+package and both client bundles; RhinoVR managed command/marshal/project plus
+OpenVR submodule declaration. Some large source excerpts were bounded to 24k
+characters; no claim that every generated method was inspected.
+
+Useful conclusions: renderer integration needs current Rhino/Cycles API and
+native-dependency verification; metadata UI must not leak document user strings;
+a browser viewer is not a CAD engine; export callbacks must not report success
+without file evidence; remote clients must not introduce token prompts/storage or
+arbitrary evaluation. Existing JJ guards are retained, not replaced. None of these
+ten is currently approved for wholesale import. No build/runtime checks were
+performed for the external projects, and no new JJ feature is claimed here.
