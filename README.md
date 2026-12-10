@@ -733,3 +733,23 @@ integration and native Rhino QA remain pending. The old-generation heap/timeout
 limits are not a total-memory cap or security sandbox. Existing crash/precision/
 manufacturing limitations still apply. Local npm dependency directories are ignored;
 only package metadata, lockfile and original wrapper source are tracked.
+
+#### Mesh preview geometry-loss guards
+
+The exporter now checks every emitted triangle using its **actual stored float32
+metre coordinates**, rejecting zero cross-product area after conversion. This
+catches coincident/collinear output and precision collapse without silently
+repairing geometry, dropping faces or inventing an engineering epsilon. Nonzero
+area does not prove usable feature size, acceptable error, orientation, absence
+of self-intersections or manufacturing suitability. Nonplanar/concave quad
+triangulation and global topology remain unverified; use previews accordingly.
+
+The local mesh-export suite now has **11 passing tests**, including all five
+supported unit systems, multiple actual mesh objects with combined index offsets,
+triangle/object/output byte budgets, output-symlink preservation, and a real valid
+synthetic mesh whose adjacent vertices collapse during mm-to-metre float32
+conversion. That archive is refused before publication and its bytes remain
+unchanged. Policy-level collinearity, precision-collapse and tiny nonzero-area
+cases are also covered. The independent Khronos suite still accepts the ordinary
+preview with zero errors/warnings. This is local offline test evidence, not native
+Rhino or desktop UI verification.

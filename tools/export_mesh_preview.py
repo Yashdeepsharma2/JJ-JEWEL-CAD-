@@ -20,6 +20,22 @@ MAX_OBJECTS = 200
 MAX_GLB = 32 * 1024 * 1024
 
 
+def checked_triangle(points):
+    """Reject zero-area output triangles using the actual float32-stored coordinates.
+
+    No epsilon/engineering tolerance is invented. Nonzero area is not quality evidence.
+    """
+    a, b, c = points
+    u = tuple(b[i] - a[i] for i in range(3))
+    v = tuple(c[i] - a[i] for i in range(3))
+    cross = (u[1] * v[2] - u[2] * v[1],
+             u[2] * v[0] - u[0] * v[2],
+             u[0] * v[1] - u[1] * v[0])
+    if not all(math.isfinite(x) for x in cross) or all(x == 0 for x in cross):
+        raise ValueError('Zero-area or collapsed output triangle; no preview published.')
+    return cross
+
+
 def build(path):
     if importlib.metadata.version('rhino3dm') != PINNED_VERSION:
         raise ValueError('Install the pinned tools/requirements-rhino3dm.txt dependency.')
@@ -72,6 +88,7 @@ def build(path):
             for triangle in triangles:
                 if len(set(triangle)) != 3:
                     raise ValueError('Degenerate face indices.')
+                checked_triangle([positions[offset + i] for i in triangle])
                 indices.extend(offset + i for i in triangle)
     if not positions or not indices:
         raise ValueError('Nonempty mesh geometry required.')
