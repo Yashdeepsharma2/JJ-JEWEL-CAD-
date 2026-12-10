@@ -120,3 +120,44 @@ openNURBS and Rhinoceros are a registered trademarks of Robert McNeel & Associat
 
 These notices are included through the existing installer notices file. Proprietary
 Rhino runtime licensing and validation are separate from permission to reuse sample source.
+
+### Opt-in Rhino.Testing developer harness (not shipped in installers)
+
+`tools/JJ.JewelCad.RhinoChecks` adapts the setup-fixture/configuration pattern from
+https://github.com/mcneel/Rhino.Testing/tree/bb43d79bf29057bf2e2f4cb3a0748154ef29ea97 .
+The synthetic geometry/persistence assertions and runner are authored for JJ.
+No upstream binaries, sample geometry files, artwork or complete source tree are vendored.
+
+Test-only pinned packages: `Rhino.Testing` 8.0.27-beta, `NUnit` 3.14.0,
+`NUnit3TestAdapter` 4.6.0 and `Microsoft.NET.Test.Sdk` 17.9.0, following the
+reviewed upstream example. These are private tooling dependencies, not new
+Customer/Owner dependencies. Exact restored artifacts/transitive dependency and
+vulnerability/license review remain pending; the source revision above is not
+claimed identical to the pinned NuGet artifact. Local proprietary Rhino SDK/runtime
+assemblies remain installation prerequisites, not repository content.
+
+Upstream source license:
+
+```text
+MIT License
+
+Copyright (c) 2024 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

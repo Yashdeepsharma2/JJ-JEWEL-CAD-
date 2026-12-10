@@ -3,6 +3,11 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Opt-in native verification tooling; not shipped with Customer/Owner. -->
+    <PackageVersion Include="Rhino.Testing" Version="8.0.27-beta" />
+    <PackageVersion Include="NUnit" Version="3.14.0" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
     <PackageVersion Include="Rhino.Inside" Version="8.0.6-beta" />
     <PackageVersion Include="System.Management" Version="10.0.0" />
     <PackageVersion Include="System.Memory" Version="4.6.3" />

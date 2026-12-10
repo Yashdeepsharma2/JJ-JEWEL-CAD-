@@ -352,7 +352,7 @@ CLI deploys do not attempt to recreate the provisioned tables.
 |---|---|---|
 | `mcneel/rhino.inside` | Rhino 8 resolver implementation; latest development source is not assumed compatible with the pinned 8.0.6-beta package. | Retain official NuGet dependency and separate no-inline native factory; reject missing owner handle/invalid callback before attempting runtime initialization. No resolver fork vendored. |
 | `mcneel/rhino-developer-samples` | Rhino 8 `SampleWinFormsApp` and .NET Core HelloWorld. | Adapt native Ctrl sub-object picking; Shift extends selection; Alt/non-left input stays with navigation. Add hit budget/context checks and ObjRef cleanup. Preserve unsaved-document protection instead of copying `Modified=false`. |
-| `mcneel/Rhino.Testing` | README/example fixture inspected. | Candidate for the next licensed-native test stage, not yet added as a dependency or claimed executed. |
+| `mcneel/Rhino.Testing` | Setup/test fixtures and runtime configuration reviewed at pinned upstream revision. | Opt-in `tools/JJ.JewelCad.RhinoChecks` harness added; tests are not yet compiled or executed here. |
 | `mcneel/setup-rhino3d` | README/action inputs inspected. | Installation-only action, not license activation. Not added to ordinary installer CI; no automatic license acquisition. |
 
 The first two source reviews have concrete host changes and license/provenance
@@ -361,3 +361,37 @@ into the existing platform-independent startup checks. It does not establish
 native focus, sub-object highlighting or input correctness: the optional adapter
 still requires installed Rhino 8 SDK compilation and licensed interactive testing.
 Other shortlisted repositories have not been imported or claimed adopted.
+
+### Opt-in native Rhino checks — repository adoption batch 2
+
+The Rhino.Testing integration is separate from the normal startup/installer checks
+and is intentionally not included in the default solution or Customer/Owner builds.
+It compiles the actual optional viewport adapter as a project reference, then runs
+Rhino 8 SDK checks in a dedicated test process. It neither launches the Customer
+application nor opens/replaces a user's active document.
+
+On a Windows x64 machine with .NET 8 SDK/runtime, PowerShell 7 and installed,
+properly licensed Rhino 8:
+
+```powershell
+./tools/ci/Run-RhinoChecks.ps1 -AcknowledgeLicensedRuntime
+# Nonstandard installation:
+./tools/ci/Run-RhinoChecks.ps1 -AcknowledgeLicensedRuntime -RhinoSystemDir 'D:\Rhino 8\System'
+```
+
+The runner validates installed files/major version, and does not acquire/activate
+licenses. It uses NUnit/Rhino.Testing's setup fixture to initialize the runtime;
+config disables automatic documents, views, Grasshopper and extra plugin loading.
+Each persistence check creates its own headless document and GUID-named temporary
+directory; no geometry is injected into customer files. Explicit synthetic checks:
+- loaded native runtime major is Rhino 8;
+- annular Boolean difference is one valid solid with the expected analytic volume;
+- native `.3dm` write/read retains object ID, layer ID/index, millimeter units,
+  tolerance, user-string metadata and solid volume.
+
+Results go under ignored `out/rhino-checks` with a three-minute test-host hang
+collector timeout. Test source/tooling and upstream attribution are checked in;
+Rhino SDK/runtime DLLs and generated models/results are not. **This harness remains
+uncompiled/unexecuted in this sandbox**. A passing run would not establish WPF
+focus/input/four-view behavior, the Customer's .NET 10 compatibility, bridge
+integration, actual Customer save/open workflow or manufacturing readiness.
