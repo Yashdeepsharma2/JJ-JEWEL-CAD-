@@ -240,3 +240,44 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Optional standalone rhino3dm file-inspection tool
+
+`tools/inspect_3dm.py` uses the separately installed Python package `rhino3dm`
+**8.35.0**, pinned in `tools/requirements-rhino3dm.txt`. Source revision/tag:
+https://github.com/mcneel/rhino3dm/tree/ba1663a0f5d3d435243007debf35fc62d583118b
+(`8.35.0`). The installed Linux CPython wheel was exercised with real generated
+synthetic files; this is not an audit of all platform wheels/transitive components,
+a vulnerability clearance or native-parser safety certification. No runtime/wheel,
+upstream repository, sample model or binary is vendored or shipped with desktop apps.
+
+The inspection/report/worker-budget code is authored for JJ using the public
+File3dm API. It is a standalone Python utility, not a replacement for the C# engine
+and not a RhinoCommon dependency loaded into the desktop host. Retain upstream
+package notices when distributing the optional installed dependency.
+
+Upstream source license:
+
+```text
+MIT License
+
+Copyright (c) 2023 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

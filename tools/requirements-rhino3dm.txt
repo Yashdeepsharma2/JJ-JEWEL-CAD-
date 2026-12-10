@@ -1,0 +1,2 @@
+# Optional standalone offline tooling only; never imported into the C#/RhinoCommon host.
+rhino3dm==8.35.0

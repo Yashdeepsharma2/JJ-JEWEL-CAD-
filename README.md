@@ -474,3 +474,42 @@ No new license token or billing permission is used by this step.
 installation is available. This check does not validate native/PInvoke ABI,
 unspecified/transitive dependencies, actual Rhino plugin loading, WPF input,
 Customer .NET 10 runtime hosting, geometry correctness or manufacturing readiness.
+
+### Standalone offline .3dm inventory — repository adoption batch 5
+
+`tools/inspect_3dm.py` uses pinned **rhino3dm 8.35.0** outside the desktop process.
+This avoids introducing a second overlapping Rhino geometry API into the C#/
+RhinoCommon host. It is an optional developer/file-inspection utility, **not** a
+Customer UI feature, interactive viewport, geometry engine replacement or importer.
+
+```bash
+python -m venv .venv
+# Activate .venv using the command appropriate to your OS, then:
+python -m pip install --only-binary=:all: -r tools/requirements-rhino3dm.txt
+python tools/inspect_3dm.py /path/to/model.3dm
+python tools/ci/Check-3dmInspector.py -v
+```
+
+Inspection produces JSON on stdout; it never writes the input model. It reports
+SHA-256 of the same byte snapshot parsed, archive version, stored units/tolerance,
+object-type counts, layer IDs/indices/parent IDs, validity flags, missing-layer
+counts and up to 200 explicitly sampled object records. Definition objects and
+instance references are counted, **not expanded into evaluated assemblies**.
+It does not export user strings, render/plugin data, textures or embedded payloads.
+Unknown/unitless models are not assigned a scale; no volume, density, weight,
+strength or manufacturing-readiness result is inferred.
+
+Safeguards: regular `.3dm` files only, leaf symlinks refused, a 50 MiB byte budget,
+file-identity/size/time checks around the read, 100,000-object/2,000-layer report
+budgets, a 20-second native-parser subprocess deadline and 2 MiB output limit.
+These are **not an OS security sandbox or native allocation limit**; untrusted
+models still require a suitably isolated environment. A failed parse/timeout does
+not produce a partial success report. Instance transforms/linked assets are not
+resolved. The wrapper requests no network access, Rhino startup, scripts or edits.
+
+Local regression checks exercise real rhino3dm-generated temporary files, source
+hash preservation, unitless input, explicit object sampling, malformed/truncated
+files, wrong extension/directory, size refusal and symlink refusal. Fixtures/models
+are generated temporarily rather than committed. The dedicated offline CI workflow
+has no secrets, paid runtime, Rhino installation or connection to the Customer build.
+Local Linux checks passed; Windows packaging/desktop integration is not claimed.
