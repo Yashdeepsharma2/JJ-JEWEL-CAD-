@@ -45,6 +45,16 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         Dispatcher.VerifyAccess();
         _mayEdit = mayEdit ?? throw new ArgumentNullException(nameof(mayEdit));
         _onDisposed = onDisposed;
+        // Inspect the resolved installed managed assembly before creating a native core.
+        // File version (not the stable assembly identity) carries the Rhino service release.
+        var rhinoAssemblyPath = typeof(RhinoApp).Assembly.Location;
+        if (string.IsNullOrWhiteSpace(rhinoAssemblyPath))
+            throw new NotSupportedException("Cannot establish the installed Rhino file version.");
+        var fileVersion = System.Diagnostics.FileVersionInfo.GetVersionInfo(rhinoAssemblyPath);
+        if (fileVersion.FileMajorPart <= 0 || fileVersion.FileMinorPart < 0)
+            throw new NotSupportedException("Installed Rhino file version is unavailable.");
+        NativeRuntimePolicy.Validate(Environment.Version,
+            new Version(fileVersion.FileMajorPart, fileVersion.FileMinorPart));
         _core = new RhinoCore(null, WindowStyle.Hidden, owner);
         try
         {

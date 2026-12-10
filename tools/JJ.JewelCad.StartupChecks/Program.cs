@@ -73,3 +73,5 @@ LocalAiContextChecks.Run();
 ViewportContextGestureChecks.Run();
 
 ViewportInputHintChecks.Run();
+
+NativeRuntimePolicyChecks.Run();

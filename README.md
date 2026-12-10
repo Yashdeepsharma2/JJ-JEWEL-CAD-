@@ -796,3 +796,45 @@ before/after inspection. These cases have **not** been compiled/run locally:
 Windows/.NET/Rhino are unavailable. Local source/XML/diff checks only; installed
 native execution remains necessary. Bounds are axis-aligned and do not certify
 object topology, plugin history, feature dimensions or finished weight.
+
+### Remaining McNeel inventory and second combined review
+
+2026-12-01 GitHub public-organization pagination returned **160 repositories**.
+This is metadata inventory coverage, **not 160 source audits or integrations**.
+Repositories are not automatically dependencies: unrelated examples, IDE/docs,
+Autodesk/mobile/Grasshopper hosts, interpreters, forks, archived projects and
+components without verified permissions cannot all be shipped into JJ.
+No automatic submodule checkout, package installation or asset copying was done.
+
+Twelve additional candidates had pinned trees, root README/license and available
+submodule declarations reviewed (not an all-source/security/license audit):
+
+| Repository / pinned revision | Decision |
+| --- | --- |
+| [`RhinoCycles`](https://github.com/mcneel/RhinoCycles/tree/0206678b0cd9e20ec41b9301be4ccb14dd731f3d) `0206678b0cd9e20ec41b9301be4ccb14dd731f3d` | Rendering integration candidate only; no GPU/native runtime binaries imported. |
+| [`cycles`](https://github.com/mcneel/cycles/tree/534bdc6c56811485a7372de0c676a637f7ef3607) `534bdc6c56811485a7372de0c676a637f7ef3607` | Standalone/native renderer dependency stack; do not vendor kernels or internal build instructions. |
+| [`rhino.inside-revit`](https://github.com/mcneel/rhino.inside-revit/tree/e41eb746f3cf8a5d282e3d0137b3c69713692b5f) `e41eb746f3cf8a5d282e3d0137b3c69713692b5f` | Revit-specific host; reference only, no Autodesk dependency in JJ. |
+| [`rhino.inside-autocad`](https://github.com/mcneel/rhino.inside-autocad/tree/35c4d3a1af35d9660de50d953434fa4d3f99737c) `35c4d3a1af35d9660de50d953434fa4d3f99737c` | Use documented runtime prerequisite insight: .NET 10 requires Rhino 8.32+. No AutoCAD host imported. |
+| [`pythonstubs`](https://github.com/mcneel/pythonstubs/tree/98299771c9ff68157d657596020ed0019f2f3d94) `98299771c9ff68157d657596020ed0019f2f3d94` | Editor typing/autocomplete only; not a geometry runtime or shipping requirement. |
+| [`rhino.inside-cpython`](https://github.com/mcneel/rhino.inside-cpython/tree/40ef6c10c783d902de79558de6ab607618873a12) `40ef6c10c783d902de79558de6ab607618873a12` | Separate Python embedding route; do not add competing native runtime or Python executor. |
+| [`ghgl`](https://github.com/mcneel/ghgl/tree/3d34efa6d51828241b6fdda2883b35cdfbf08f6a) `3d34efa6d51828241b6fdda2883b35cdfbf08f6a` | Grasshopper/OpenGL shader route; not needed for WPF native viewport integration. |
+| [`ThreeLib`](https://github.com/mcneel/ThreeLib/tree/1f595dcca429448cc4ef80e44edc8d15554bdb51) `1f595dcca429448cc4ef80e44edc8d15554bdb51` | Three.js JSON serialization route; do not duplicate the bounded GLB exporter dependency stack. |
+| [`rhino3dm-dotnet-core-example`](https://github.com/mcneel/rhino3dm-dotnet-core-example/tree/0b34a8c423ebc9d26a656a96e0ef0cb018cbf69e) `0b34a8c423ebc9d26a656a96e0ef0cb018cbf69e` | Read-only file example/reference; existing bounded inspector remains authoritative. |
+| [`cloudzoo-issuer`](https://github.com/mcneel/cloudzoo-issuer/tree/461a06c83b337bcde17bb6efe9211395d0801d51) `461a06c83b337bcde17bb6efe9211395d0801d51` | Third-party Rhino license issuer starter; not a replacement for JJ entitlements or a Rhino license grant. |
+| [`RhinoLisp`](https://github.com/mcneel/RhinoLisp/tree/8858e2d0e13a61d5839f3f67e56fb81be10d6df6) `8858e2d0e13a61d5839f3f67e56fb81be10d6df6` | Interpreter with nested XLISP dependency; not imported into typed execution surface. |
+| [`UISystem`](https://github.com/mcneel/UISystem/tree/a7ee3ef427e7a13e92b26e31d682e443a500081a) `a7ee3ef427e7a13e92b26e31d682e443a500081a` | Toolbar framework reference only. README itself flags RUI authorship review; do not copy toolbar/art assets. |
+
+**Implemented:** `NativeRuntimePolicy` now checks the resolved RhinoCommon file
+version before `RhinoCore` construction. JJ's conservative prerequisite set admits
+Rhino 8 with .NET 8, or Rhino 8.32+ with .NET 10; other Rhino majors/runtime majors
+are refused. The 8.32 boundary comes from the pinned AutoCAD README, not a local
+native compatibility test. File-version metadata is not a signature/provenance
+check. Passing this gate does not establish plugin compatibility, SDK availability,
+licensing, native startup, WPF rendering or geometry accuracy. Existing post-start
+Rhino-major check and one-attempt lifecycle policy remain. Pure policy cases were
+added to StartupChecks, but no local .NET/Windows/Rhino toolchain was available to
+compile/execute them. Static checks only.
+
+All other inventoried repositories remain metadata-only/unreviewed unless an
+earlier section explicitly records their review. “All repos used” is not claimed;
+only useful and permitted components should proceed to integration.
