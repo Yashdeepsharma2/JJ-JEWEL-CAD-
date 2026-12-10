@@ -161,3 +161,42 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Opt-in McNeel setup-rhino3d CI action
+
+The manual `rhino-native-checks.yml` workflow invokes, rather than vendors,
+https://github.com/mcneel/setup-rhino3d/tree/095a5ff63cdb7dc8383e229fc40ffa779915b0af .
+Reviewed files: `action.yml`, `README.md`, `src/main.js`, `src/utilities.js` and
+`LICENSE`. The action executes its upstream bundled `dist/index.js`; a full bundle,
+transitive dependency and security audit is not claimed. The exact action commit
+is pinned; the separately downloaded latest Rhino 8 installer is **not** pinned.
+Installed assembly versions and SHA-256 hashes are recorded for run provenance.
+
+The action is MIT-licensed; downloaded Rhino is proprietary and subject to its
+own terms. This integration does not grant runtime redistribution or license
+rights. No installer/runtime binaries are copied into this repository or its
+artifacts. The existing required notices are retained below for the CI dependency:
+
+```text
+MIT License
+
+Copyright (c) 2024 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

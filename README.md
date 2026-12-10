@@ -353,7 +353,7 @@ CLI deploys do not attempt to recreate the provisioned tables.
 | `mcneel/rhino.inside` | Rhino 8 resolver implementation; latest development source is not assumed compatible with the pinned 8.0.6-beta package. | Retain official NuGet dependency and separate no-inline native factory; reject missing owner handle/invalid callback before attempting runtime initialization. No resolver fork vendored. |
 | `mcneel/rhino-developer-samples` | Rhino 8 `SampleWinFormsApp` and .NET Core HelloWorld. | Adapt native Ctrl sub-object picking; Shift extends selection; Alt/non-left input stays with navigation. Add hit budget/context checks and ObjRef cleanup. Preserve unsaved-document protection instead of copying `Modified=false`. |
 | `mcneel/Rhino.Testing` | Setup/test fixtures and runtime configuration reviewed at pinned upstream revision. | Opt-in `tools/JJ.JewelCad.RhinoChecks` harness added; tests are not yet compiled or executed here. |
-| `mcneel/setup-rhino3d` | README/action inputs inspected. | Installation-only action, not license activation. Not added to ordinary installer CI; no automatic license acquisition. |
+| `mcneel/setup-rhino3d` | Action and Windows download/install source reviewed at pinned commit. | Separate manual `rhino-native-checks.yml` added; compile-only by default, licensed tests require explicit authorization. No automatic license acquisition. |
 
 The first two source reviews have concrete host changes and license/provenance
 notices in `LICENSES-AND-THIRD-PARTY-NOTICES.md`. Selection-intent policy is linked
@@ -395,3 +395,39 @@ Rhino SDK/runtime DLLs and generated models/results are not. **This harness rema
 uncompiled/unexecuted in this sandbox**. A passing run would not establish WPF
 focus/input/four-view behavior, the Customer's .NET 10 compatibility, bridge
 integration, actual Customer save/open workflow or manufacturing readiness.
+
+### Opt-in Rhino installation CI — repository adoption batch 3
+
+`.github/workflows/rhino-native-checks.yml` integrates McNeel's `setup-rhino3d`
+action at commit `095a5ff63cdb7dc8383e229fc40ffa779915b0af`. It explicitly requests
+**Rhino 8** (upstream defaults to 9) and installs the latest service release on a
+Windows runner. There is no push/PR trigger, arbitrary download-URL input, automatic
+activation, installer publishing or change to the regular Windows release job.
+
+Before manual use, a repository administrator must configure the
+`rhino-native-validation` environment and appropriate reviewers. Configure the
+`RHINO_DOWNLOAD_EMAIL` environment secret for the official download service. The
+email is sent to McNeel by the action, not recorded in our source/artifacts. The
+upstream URL interpolation is unescaped, so this workflow conservatively rejects
+email addresses with query metacharacters (including plus-tagged addresses).
+
+- Default dispatch: install Rhino 8 and **compile only** the actual optional
+  adapter and native test project; no Rhino test process is started.
+- Runtime dispatch: requires **both** `run_native_tests` and
+  `acknowledge_metered_billing`, plus an operator-authorized `RHINO_TOKEN`
+  environment secret. Billing/license suitability remains the operator's
+  responsibility. The token is supplied only to the test step, not to the action,
+  compilation or artifact upload. No secrets are provisioned automatically.
+- The runner also supports local `./tools/ci/Run-RhinoChecks.ps1 -CompileOnly`.
+  Native runs delete the previous TRX and require at least three executed tests,
+  all passed with none skipped; an empty/discovered-only suite is not success.
+- Artifacts retain installed SDK versions/hashes and synthetic TRX results for
+  seven days. Rhino binaries, installers, license state and hang dumps are excluded.
+
+This workflow is **added, not executed/validated here**. Manual Actions dispatch
+was previously denied for this integration; no retry or permission bypass was
+attempted. An authorized GitHub operator must make the workflow available and
+run it. Compile-only is not runtime validation; native tests do not certify WPF
+viewport input, the Customer's .NET 10 compatibility, bridge operation or CAD
+manufacturing accuracy. The current test harness targets .NET 8; runtime/support
+alignment still needs approval before enabling the embedded release feature.

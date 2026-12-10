@@ -1,12 +1,14 @@
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Runtime')]
 param(
-    [Parameter(Mandatory = $true)]
+    [Parameter(Mandatory = $true, ParameterSetName = 'Runtime')]
     [switch]$AcknowledgeLicensedRuntime,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Compile')]
+    [switch]$CompileOnly,
     [string]$RhinoSystemDir = 'C:\Program Files\Rhino 8\System'
 )
 $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Use PowerShell 7 on a licensed Windows x64 machine.' }
-if (!$AcknowledgeLicensedRuntime) { throw 'Explicit licensed-runtime acknowledgement is required.' }
+if (!$CompileOnly -and !$AcknowledgeLicensedRuntime) { throw 'Explicit licensed-runtime acknowledgement is required.' }
 foreach ($name in @('RhinoCommon.dll', 'RhinoWindows.dll', 'RhinoLibrary.dll')) {
     if (!(Test-Path (Join-Path $RhinoSystemDir $name) -PathType Leaf)) { throw "Installed Rhino SDK/runtime file missing: $name" }
 }
@@ -17,11 +19,29 @@ Push-Location $root
 try {
     $result = Join-Path $root 'out/rhino-checks'
     New-Item -ItemType Directory -Force $result | Out-Null
-    # The test host, runtime and license are managed by the operator, not downloaded/copied into Git.
+    # Build/discovery prerequisites are checked before any native test process is launched.
+    & dotnet build tools/JJ.JewelCad.RhinoChecks/JJ.JewelCad.RhinoChecks.csproj -c Release `
+        "-p:RhinoSystemDir=$RhinoSystemDir" --disable-build-servers -p:UseSharedCompilation=false
+    if ($LASTEXITCODE -ne 0) { throw 'Native adapter/test compilation failed; no tests started.' }
+    if ($CompileOnly) {
+        Write-Host 'Compile-only passed. Rhino runtime/license and native tests were NOT started by this script.'
+        return
+    }
+    $trx = Join-Path $result 'rhino-checks.trx'
+    if (Test-Path $trx) { Remove-Item -LiteralPath $trx -Force }
+    # Licensing remains the operator's responsibility. Do not retain stale results as evidence.
     & dotnet test tools/JJ.JewelCad.RhinoChecks/JJ.JewelCad.RhinoChecks.csproj -c Release `
-        "-p:RhinoSystemDir=$RhinoSystemDir" --logger 'trx;LogFileName=rhino-checks.trx' `
+        "-p:RhinoSystemDir=$RhinoSystemDir" --no-build --no-restore --logger 'trx;LogFileName=rhino-checks.trx' `
         --results-directory $result --blame-hang --blame-hang-timeout 3m
     if ($LASTEXITCODE -ne 0) { throw 'Native Rhino compilation/tests failed. Do not report the adapter as validated.' }
+    if (!(Test-Path $trx -PathType Leaf)) { throw 'Native test result file missing.' }
+    [xml]$report = Get-Content -LiteralPath $trx -Raw
+    $counters = $report.TestRun.ResultSummary.Counters
+    if (!$counters -or [int]$counters.executed -lt 3 -or
+        [int]$counters.total -ne [int]$counters.executed -or
+        [int]$counters.passed -ne [int]$counters.executed) {
+        throw 'Expected all three native checks to execute and pass; missing/skipped tests are not validation.'
+    }
     Write-Host 'Native checks passed. This is NOT interactive WPF, Customer .NET 10 runtime, bridge or manufacturing certification.'
 }
 finally {
