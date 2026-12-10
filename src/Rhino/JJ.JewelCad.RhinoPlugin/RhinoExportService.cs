@@ -251,6 +251,8 @@ internal sealed class RhinoExportService
     public (int ObjectCount, double SizeXmm, double SizeYmm, double SizeZmm, string? Error) ReopenThreeDm(string path)
     {
         if (string.IsNullOrWhiteSpace(path)) return (0, 0, 0, 0, "No path was given.");
+        if (!string.Equals(System.IO.Path.GetExtension(path), ".3dm", StringComparison.OrdinalIgnoreCase))
+            return (0, 0, 0, 0, "Only native .3dm archives can be reopened by this verifier.");
 
         try
         {
@@ -264,13 +266,31 @@ internal sealed class RhinoExportService
             var count = reopened.Objects.Count;
 
             if (count == 0)
-                return (0, 0, 0, 0, null);
+                return (0, 0, 0, 0, "The archive is empty; no geometry verified.");
+
+            // Unknown/custom unit scales cannot be relabelled as mm or guessed.
+            var scale = reopened.Settings.ModelUnitSystem switch
+            {
+                UnitSystem.Millimeters => 1.0,
+                UnitSystem.Centimeters => 10.0,
+                UnitSystem.Meters => 1000.0,
+                UnitSystem.Inches => 25.4,
+                UnitSystem.Feet => 304.8,
+                _ => double.NaN
+            };
+            if (double.IsNaN(scale))
+                return (count, 0, 0, 0, "Unsupported or unknown archive units; no millimetre dimensions claimed.");
 
             var box = reopened.Objects.GetBoundingBox();
 
-            return box.IsValid
-                ? (count, box.Max.X - box.Min.X, box.Max.Y - box.Min.Y, box.Max.Z - box.Min.Z, null)
-                : (count, 0, 0, 0, "The reopened file has objects but no valid bounding box.");
+            if (!box.IsValid)
+                return (count, 0, 0, 0, "The reopened file has objects but no valid bounding box.");
+            var x = (box.Max.X - box.Min.X) * scale;
+            var y = (box.Max.Y - box.Min.Y) * scale;
+            var z = (box.Max.Z - box.Min.Z) * scale;
+            if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z) || x < 0 || y < 0 || z < 0)
+                return (count, 0, 0, 0, "Invalid or overflowing bounding dimensions; no size verified.");
+            return (count, x, y, z, null);
         }
         catch (Exception exception)
         {

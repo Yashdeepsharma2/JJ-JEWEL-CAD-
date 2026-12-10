@@ -778,3 +778,21 @@ selection restoration, missing-target preflight preserving selection, and locked
 target refusal. These are pending Windows/.NET/Rhino compilation/runtime execution;
 local source/XML/diff checks are not native test passes. No change to licensing,
 provider consent, IPC authorization or execution approvals.
+
+### Native archive verification — unit-correct bounds
+
+`RhinoExportService.ReopenThreeDm` now converts actual stored archive coordinates
+to millimetres before populating the IPC `SizeXmm/SizeYmm/SizeZmm` fields. Supported
+units are mm/cm/m/inches/feet; unknown, custom and other unsupported systems refuse
+size verification instead of guessing. Empty archives, wrong extensions, invalid
+bounds and nonfinite/overflowing dimensions return errors. Zero extent on an axis
+is allowed for planar/linear content; no solid or manufacturing inference follows.
+The IPC warning distinguishes parsing/bounds from source-geometry equivalence.
+
+Seven native test cases (five explicit unit systems, unitless refusal, and
+empty/wrong-extension refusal) link the actual production service through the
+existing licensed native harness. Known-unit fixtures also compare source bytes
+before/after inspection. These cases have **not** been compiled/run locally:
+Windows/.NET/Rhino are unavailable. Local source/XML/diff checks only; installed
+native execution remains necessary. Bounds are axis-aligned and do not certify
+object topology, plugin history, feature dimensions or finished weight.
