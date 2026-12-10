@@ -12,9 +12,24 @@ public static class IntelligentCadCommandReview
     {
         static bool Text(string? s,int n)=>!string.IsNullOrWhiteSpace(s)&&s.Length<=n&&!s.Any(char.IsControl);
         if(context is null||!Text(context.DocumentId,100)||!Text(context.Revision,256)||!Text(context.Units,40)||!double.IsFinite(context.AbsoluteTolerance)||context.AbsoluteTolerance<=0||context.Selection is null||context.Selection.Length>64||
-            context.Selection.Any(o=>o is null||o.Id==Guid.Empty||!Text(o.Kind,100)||o.Name is null||o.Name.Length>200||o.Layer is null||o.Layer.Length>200)||context.Selection.Select(o=>o.Id).Distinct().Count()!=context.Selection.Length)
+            context.Selection.Any(o=>o is null||o.Id==Guid.Empty||!Text(o.Kind,100)||o.Name is null||o.Name.Length>200||o.Layer is null||o.Layer.Length>200||o.Name.Any(char.IsControl)||o.Layer.Any(char.IsControl))||context.Selection.Select(o=>o.Id).Distinct().Count()!=context.Selection.Length)
             throw new ArgumentException("Invalid or oversized local command context; recapture a bounded selection.");
     }
+    public static CadCommandContext Snapshot(CadCommandContext context)
+    {
+        ValidateContext(context);
+        return context with { Selection = context.Selection.ToArray() };
+    }
+
+    public static bool Matches(CadCommandContext captured, CadCommandContext current)
+    {
+        ValidateContext(captured);
+        ValidateContext(current);
+        return captured.DocumentId == current.DocumentId && captured.Revision == current.Revision &&
+            captured.Units == current.Units && captured.AbsoluteTolerance == current.AbsoluteTolerance &&
+            captured.Selection.OrderBy(o => o.Id).SequenceEqual(current.Selection.OrderBy(o => o.Id));
+    }
+
     public static IntelligentCommandReview Review(NativeToolProposal proposal,CadCommandContext captured,CadCommandContext current,bool targetConfirmed,CancellationToken token=default)
     {
         token.ThrowIfCancellationRequested();ValidateContext(captured);ValidateContext(current);

@@ -22,6 +22,7 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
     private readonly Button _approveTool = new() { Text = "Review typed tool & actual host output", Enabled = false };
     private NativeToolProposal? _toolProposal;
     private Guid[] _toolTargets = Array.Empty<Guid>();
+    private CadCommandContext? _toolContext;
     private readonly DropDown _provider = new();
     private readonly Label _destination = new();
     private readonly DropDown _model = new();
@@ -62,9 +63,11 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
         _generateTool.Click += async (_, _) => await GenerateToolAsync();
         _approveTool.Click += (_, _) => {
             var doc = RhinoDoc.ActiveDoc; var proposal = _toolProposal;
-            if (doc is null || proposal is null || _revision is null || doc.RuntimeSerialNumber != _document) return;
-            try { _status.Text = "Typed host result: " + NativeToolProposalExecutor.Review(doc, proposal, _revision, _toolTargets); }
-            finally { _toolProposal = null; UpdateAvailability(); }
+            if (doc is null || proposal is null || _toolContext is null || _revision is null || doc.RuntimeSerialNumber != _document) return;
+            try { _status.Text = "Typed host result: " + NativeToolProposalExecutor.Review(doc, proposal, _revision, _toolTargets, _toolContext); }
+            catch (Exception error) when (error is ArgumentException or InvalidOperationException or System.Text.Json.JsonException)
+            { _status.Text = "Typed proposal/context refused; capture a fresh proposal. No execution success claimed."; }
+            finally { _toolProposal = null; _toolContext = null; UpdateAvailability(); }
         };
         _configure.Click += async (_, _) => await ConfigureAsync();
         _generate.Click += async (_, _) => await GenerateAsync();
@@ -196,6 +199,12 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
     private void AdoptVisionProposal(NativeToolProposal proposal,uint serial,string revision)
     {
         if(_busy){_status.Text="Another proposal request is pending; image candidate not adopted.";return;}
+        _toolProposal = null; _toolContext = null;
+        var document = RhinoDoc.ActiveDoc;
+        if (document is null || document.RuntimeSerialNumber != serial || JJJewelCadPlugin.Instance?.WorkspaceRevision(document) != revision ||
+            document.Objects.GetSelectedObjects(false, false).Any())
+        { _status.Text = "Image candidate context changed or selection is not empty; recapture explicit create-only intent."; UpdateAvailability(); return; }
+        _toolContext = IntelligentCommandContext.Capture(document);
         _proposal=null;_proposalEditTarget=null;_toolProposal=proposal;_document=serial;_revision=revision;_toolTargets=Array.Empty<Guid>();_assumptions.Checked=false;
         _preview.Text="IMAGE-GUIDED APPROXIMATE PROPOSAL ONLY — dimensions user-reviewed, not independently verified.\n"+NativeToolProposal.Serialize(proposal);
         _status.Text="No CAD created. Use typed actual host review; explicit final geometry approval remains mandatory.";UpdateAvailability();
@@ -212,7 +221,8 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
             var revision=plugin.WorkspaceRevision(doc)??throw new ArgumentException("No current document revision.");
             var proposal=OriginalMotifHost.ProposeLocalEdit(doc,_prompt.Text??string.Empty,restore);
             _document=doc.RuntimeSerialNumber;_revision=revision;
-            _toolTargets=doc.Objects.GetSelectedObjects(false,false).Select(o=>o.Id).ToArray();_toolProposal=proposal;
+            _toolContext = IntelligentCommandContext.Capture(doc);
+            _toolTargets=_toolContext.Selection.Select(o=>o.Id).ToArray();_toolProposal=proposal;
             _preview.Text="LOCAL SCOPED PROPOSAL ONLY — no provider request, no geometry committed.\n"+NativeToolProposal.Serialize(proposal);
             _status.Text=restore?"Previous full recipe proposed. Review every restored parameter and actual geometry before approval.":"Review changed dimensions in actual host preview before approving. All other motif fields are preserved for this explicit one-field edit.";
             AddHistory("Local revision",restore?"Previous motif recipe proposed for review; not restored.":"Explicit one-field motif edit proposed; not executed.");
@@ -309,7 +319,9 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
             { _status.Text = "Typed finishing proposals do not send a stored assembly baseline. Disable scoped-ring consent for this separate proposal mode."; return; }
             var serial = doc.RuntimeSerialNumber; var revision = plugin.WorkspaceRevision(doc);
             if (revision is null) return;
-            var targets = doc.Objects.GetSelectedObjects(false, false).Select(o => o.Id).ToArray();
+            var requestContext = IntelligentCommandContext.Capture(doc);
+            if (requestContext.Revision != revision) throw new ArgumentException("Document changed before request capture.");
+            var targets = requestContext.Selection.Select(o => o.Id).ToArray();
             var provider = _providers[_provider.SelectedIndex]; var prompt = _prompt.Text ?? string.Empty;
             if (_commandReferenceConsent.Checked == true) prompt += "\n" + RhinoCommandReference.Capture();
             var preferenceContext = _designPreferences.RequestContext();
@@ -323,7 +335,14 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
             token.ThrowIfCancellationRequested();
             Ui(() => {
                 if (!ReferenceEquals(_request, activeRequest)) return;
-                _document = serial; _revision = revision; _toolTargets = targets; _toolProposal = proposal;
+                if (!ToolContextStillCurrent(requestContext, serial))
+                {
+                    _toolProposal = null; _toolContext = null;
+                    _status.Text = "Proposal context changed during request (selection/state/units/tolerance/revision); request a fresh proposal. No execution.";
+                    return;
+                }
+                _document = serial; _revision = revision; _toolTargets = targets;
+                _toolContext = IntelligentCadCommandReview.Snapshot(requestContext); _toolProposal = proposal;
                 _preview.Text = "PROPOSAL ONLY — no document geometry created.\n" +
                     (proposal.Tool == NativeProposalTool.OriginalMotif ? "CAPABILITY: original faceted polar-wave annular solid, world XY. No SubD, arbitrary surfaces, bail or fitted settings. Selected managed motif can be regenerated after baseline checks.\n" : "CAPABILITY: existing fixed typed adapter; final local native geometry review required.\n") + NativeToolProposal.Serialize(proposal);
                 _status.Text = "Typed tool proposal parsed, not executed. Unknowns block execution. Review all assumptions, then local native geometry/material approval.";
@@ -448,10 +467,22 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
         _scopedConsent.Enabled = !busy; _scope.Enabled = !busy;
         _generateTool.Enabled = !busy; _generate.Enabled = !busy; _reject.Enabled = !busy; _prompt.Enabled = !busy; _consent.Enabled = !busy; _cancel.Enabled = busy && _request is not null; UpdateAvailability();
     }
+    private static bool ToolContextStillCurrent(CadCommandContext context, uint serial)
+    {
+        try
+        {
+            var doc = RhinoDoc.ActiveDoc;
+            return doc is not null && doc.RuntimeSerialNumber == serial &&
+                IntelligentCadCommandReview.Matches(context, IntelligentCommandContext.Capture(doc));
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        { return false; }
+    }
+
     private void UpdateAvailability()
     {
         var doc = RhinoDoc.ActiveDoc;
-        _approveTool.Enabled = !_busy && _toolProposal is not null && _toolProposal.Unknowns.Length == 0 &&
+        _approveTool.Enabled = !_busy && _toolContext is not null && ToolContextStillCurrent(_toolContext, _document) && _toolProposal is not null && _toolProposal.Unknowns.Length == 0 &&
             (_toolProposal.Assumptions.Length == 0 || _assumptions.Checked == true) && doc is not null &&
             doc.RuntimeSerialNumber == _document && JJJewelCadPlugin.Instance?.WorkspaceRevision(doc) == _revision;
         _approve.Enabled = !_busy && _proposalEditTarget is null && _proposal is not null && _proposal.Unknowns.Count == 0 &&

@@ -1206,3 +1206,34 @@ Interactive acceptance still required on an authorized Windows/Rhino machine:
    and refusal to restart a disposed/failed native runtime within the same process.
 
 No interactive success or point-2 completion is claimed until those checks run.
+
+### Point 3 — request-time AI context binding
+
+Typed AI proposals now retain a defensive snapshot of local command context
+**before the provider request**, not just target IDs/revision. On response adoption
+and on entering/finalizing local review, compare document identity/revision,
+units/tolerance and selected object IDs/type/name/layer/editability. Selection
+order alone is irrelevant. Context drift invalidates/refuses the proposal instead
+of adopting a fresh context as its baseline. Provider request arguments are
+unchanged: this local context is not uploaded. Final host geometry/material
+preview and approval are still mandatory; matching context grants no permission.
+
+Local motif proposal capture and vision create-only adoption also bind context.
+Vision adoption refuses a changed document/revision or nonempty selection rather
+than silently assigning targets. Rejection/approval consumes the proposal; stale
+context keeps the approval action unavailable. Request-time capture is bounded by
+the existing 64-object limit, and malformed captures are treated as unavailable
+rather than silently truncating selection. Object/layer names with control
+characters now fail context validation. This snapshot is not a full geometry hash,
+sub-object intent model or cryptographic provenance; native revision tracking and
+all downstream stable-target/geometry/type/approval guards remain necessary.
+
+StartupChecks links actual production preflight and closed proposal-schema source
+(without provider dependencies) and adds synthetic cases for copied selection,
+order independence, changed identity/revision/units/tolerance/selection/state/type/
+layer, target confirmation, unresolved inputs, locked/missing material targets,
+invalid names/layers/tolerance, duplicate IDs and cancellation. No geometry is
+created and no network request is made by these checks. Windows CI compilation/
+execution is pending for this change; full plugin/Rhino and live-provider testing
+remain blocked/unverified separately. Core modelling coverage is not declared
+complete by this context-binding fix.

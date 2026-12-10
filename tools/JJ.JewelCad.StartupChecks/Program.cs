@@ -75,3 +75,5 @@ ViewportContextGestureChecks.Run();
 ViewportInputHintChecks.Run();
 
 NativeRuntimePolicyChecks.Run();
+
+IntelligentCommandContextChecks.Run();
