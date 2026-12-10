@@ -25,6 +25,15 @@ public sealed class ViewportSelectionPolicy
         return new ViewportSelectionPolicy(pick, pick && shift, pick && control);
     }
 
+    public static string DescribeModifiers(bool shift, bool control, bool alt)
+    {
+        var intent = FromInput(true, shift, control, alt);
+        if (!intent.ShouldPick) return "Alt: native navigation; JJ picking paused";
+        if (intent.SubObjects)
+            return intent.Extend ? "Shift+Ctrl: extend sub-object pick" : "Ctrl: replace with sub-object pick";
+        return intent.Extend ? "Shift: extend object pick" : "Left: object pick | Right click: view menu";
+    }
+
     public static void ValidateHitCount(int count)
     {
         if (count < 0 || count > MaximumHits)

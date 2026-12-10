@@ -68,3 +68,12 @@ Console.WriteLine("PASS: cyclic command notifications terminate, later/execution
 WorkspacePolicyChecks.Run();
 ViewportLifecycleChecks.Run();
 DeploymentConfigurationChecks.Run();
+LocalAiContextChecks.Run();
+
+ViewportContextGestureChecks.Run();
+
+ViewportInputHintChecks.Run();
+
+NativeRuntimePolicyChecks.Run();
+
+IntelligentCommandContextChecks.Run();

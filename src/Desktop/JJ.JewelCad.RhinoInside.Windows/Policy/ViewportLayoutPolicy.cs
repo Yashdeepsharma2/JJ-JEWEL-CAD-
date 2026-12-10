@@ -48,9 +48,12 @@ public sealed class ViewportLayoutPolicy
         Revision++;
     }
 
-    public void Toggle()
+    public void Toggle() => SetSingleView(!IsSingleView);
+
+    public void SetSingleView(bool single)
     {
-        IsSingleView = !IsSingleView;
+        if (IsSingleView == single) return;
+        IsSingleView = single;
         Revision++;
     }
 

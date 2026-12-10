@@ -39,12 +39,24 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
     private readonly Action _onDisposed;
     private bool _disposed;
     private bool _refreshing;
+    private DispatcherOperation? _pendingLayoutRefresh;
+    private System.Windows.Forms.ContextMenuStrip? _contextMenu;
 
     public EmbeddedRhinoView(IntPtr owner, Func<bool> mayEdit, Action onDisposed)
     {
         Dispatcher.VerifyAccess();
         _mayEdit = mayEdit ?? throw new ArgumentNullException(nameof(mayEdit));
         _onDisposed = onDisposed;
+        // Inspect the resolved installed managed assembly before creating a native core.
+        // File version (not the stable assembly identity) carries the Rhino service release.
+        var rhinoAssemblyPath = typeof(RhinoApp).Assembly.Location;
+        if (string.IsNullOrWhiteSpace(rhinoAssemblyPath))
+            throw new NotSupportedException("Cannot establish the installed Rhino file version.");
+        var fileVersion = System.Diagnostics.FileVersionInfo.GetVersionInfo(rhinoAssemblyPath);
+        if (fileVersion.FileMajorPart <= 0 || fileVersion.FileMinorPart < 0)
+            throw new NotSupportedException("Installed Rhino file version is unavailable.");
+        NativeRuntimePolicy.Validate(Environment.Version,
+            new Version(fileVersion.FileMajorPart, fileVersion.FileMinorPart));
         _core = new RhinoCore(null, WindowStyle.Hidden, owner);
         try
         {
@@ -82,7 +94,17 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         AddButton(toolbar, "Save", () => Show(_coordinator.Save()));
         AddButton(toolbar, "Save as", () => Show(_coordinator.Save(true)));
         AddButton(toolbar, "Refresh", RefreshNativeState);
-        AddButton(toolbar, "Four / single view", ToggleLayout);
+        AddButton(toolbar, "Four views", () => SetLayout(false));
+        AddButton(toolbar, "Single active view", () => SetLayout(true));
+        foreach (var role in _layout.Views)
+        {
+            var targetRole = role;
+            AddButton(toolbar, role.ToString(), () =>
+            {
+                Activate(_tiles.Single(tile => tile.Kind == targetRole));
+                QueueLayoutRefresh(true);
+            });
+        }
         AddButton(toolbar, "Zoom active", () => _active?.ZoomExtents());
         AddButton(toolbar, "Zoom all", () => { foreach (var tile in _tiles) tile.ZoomExtents(); });
         DockPanel.SetDock(toolbar, Dock.Top);
@@ -123,6 +145,7 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         bottom.Children.Add(_activeLabel);
         bottom.Children.Add(_modes);
         AddButton(bottom, "Apply to active tile", ApplyMode);
+        AddButton(bottom, "Local AI context preview", PreviewLocalAiContext);
         bottom.Children.Add(new TextBlock
         {
             Text = "Native document, no copied geometry. Layer edits require a verified plan and approval. Viewport navigation does not change geometry.\n\nExperimental: same-document plugin bridge and runtime compatibility remain unverified.",
@@ -160,6 +183,8 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         {
             var tile = new EmbeddedViewportTile(kind);
             tile.Activated += TileActivated;
+            tile.LayoutToggleRequested += TileLayoutToggleRequested;
+            tile.ContextRequested += TileContextRequested;
             tile.Native.MouseDown += (_, e) => Pick(tile, e);
             _tiles.Add(tile);
             Grid.SetRow(tile, (_tiles.Count - 1) / 2);
@@ -169,28 +194,85 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         Activate(_tiles[1]);
     }
 
+    private void TileContextRequested(object? sender, EventArgs e)
+    {
+        if (sender is not EmbeddedViewportTile tile) return;
+        Guard(() =>
+        {
+            Activate(tile);
+            // WinForms native surfaces need a native menu, not a WPF airspace overlay.
+            _contextMenu?.Dispose();
+            var menu = new System.Windows.Forms.ContextMenuStrip();
+            _contextMenu = menu;
+            menu.Items.Add("Zoom extents — " + tile.Kind, null, (_, _) => Guard(tile.ZoomExtents));
+            menu.Items.Add("Single / four views", null, (_, _) => Guard(ToggleLayout));
+            menu.Items.Add("Refresh views", null, (_, _) => Guard(RefreshViews));
+            menu.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_contextMenu, menu)) _contextMenu = null;
+                menu.Dispose();
+            };
+            try { menu.Show(tile.Native, tile.Native.PointToClient(System.Windows.Forms.Control.MousePosition)); }
+            catch { _contextMenu = null; menu.Dispose(); throw; }
+        });
+    }
+
+    private void TileLayoutToggleRequested(object? sender, EventArgs e)
+    {
+        if (sender is EmbeddedViewportTile tile) Guard(() => { Activate(tile); ToggleLayout(); });
+    }
+
     private void TileActivated(object? sender, EventArgs e)
     {
         if (sender is EmbeddedViewportTile tile) Guard(() => Activate(tile));
     }
 
-    private void Activate(EmbeddedViewportTile tile)
+    private void Activate(EmbeddedViewportTile tile, bool refreshModes = false)
     {
+        var changed = !ReferenceEquals(_active, tile);
         _layout.Activate(tile.Kind);
         _active = tile;
         _activeLabel.Text = tile.Kind + " tile";
         foreach (var item in _tiles)
             item.SetResourceReference(Border.BorderBrushProperty, ReferenceEquals(item, tile) ? "AccentBrush" : "BorderBrush");
-        var modes = DisplayModeDescription.GetDisplayModes();
-        _modes.ItemsSource = modes;
-        _modes.SelectedItem = modes.FirstOrDefault(mode => mode.Id == tile.Native.Viewport.DisplayMode.Id);
-        if (_layout.IsSingleView) ArrangeViews();
+        if (changed || refreshModes)
+        {
+            var modes = DisplayModeDescription.GetDisplayModes();
+            _modes.ItemsSource = modes;
+            _modes.SelectedItem = modes.FirstOrDefault(mode => mode.Id == tile.Native.Viewport.DisplayMode.Id);
+        }
+        if (_layout.IsSingleView && changed) ArrangeViews();
     }
 
     private void ToggleLayout()
     {
-        _layout.Toggle();
+        SetLayout(!_layout.IsSingleView);
+    }
+
+    private void SetLayout(bool single)
+    {
+        _layout.SetSingleView(single);
         ArrangeViews();
+        QueueLayoutRefresh(true);
+    }
+
+    private void QueueLayoutRefresh(bool focusActive)
+    {
+        _pendingLayoutRefresh?.Abort();
+        var target = _active;
+        _pendingLayoutRefresh = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            _pendingLayoutRefresh = null;
+            if (_disposed || !IsVisible) return;
+            Guard(() =>
+            {
+                foreach (var tile in _tiles.Where(item => item.Visibility == Visibility.Visible))
+                    tile.Native.Refresh();
+                // Only explicit view/layout actions request focus. Refresh/resize never steal text-entry focus.
+                if (focusActive && target is not null && ReferenceEquals(_active, target) && target.IsVisible)
+                    target.FocusNative();
+            });
+        }));
     }
 
     private void ArrangeViews()
@@ -204,6 +286,7 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
             Grid.SetRowSpan(tile, placement.RowSpan);
             Grid.SetColumnSpan(tile, placement.ColumnSpan);
         }
+        QueueLayoutRefresh(false);
     }
 
     private void Pick(EmbeddedViewportTile tile, System.Windows.Forms.MouseEventArgs mouse)
@@ -302,7 +385,7 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
             _snapshot = current;
             _documentLabel.Text = DocumentLabel(current);
             FilterLayers();
-            if (_active is not null) Activate(_active);
+            if (_active is not null) Activate(_active, refreshModes: true);
             RefreshViews();
         }
         finally { _refreshing = false; }
@@ -353,6 +436,59 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         if (!result.Succeeded) _closeApproved = null;
     }
 
+    private LocalAiContext CaptureLocalAiContext()
+    {
+        Dispatcher.VerifyAccess();
+        var before = _backend.Capture();
+        var document = RhinoDoc.ActiveDoc ?? throw new InvalidOperationException("No active document.");
+        var rows = document.Objects.GetSelectedObjects(false, false)
+            .Take(LocalAiContext.MaximumSelection + 1).Select(item =>
+            {
+                var layer = document.Layers[item.Attributes.LayerIndex];
+                if (layer is null || layer.IsDeleted)
+                    throw new InvalidOperationException("A selected object's layer changed; recapture context.");
+                return new LocalAiObject(item.Id, layer.Id, item.Geometry.ObjectType.ToString(),
+                    item.IsHidden, item.IsLocked, item.IsReference);
+            }).ToArray();
+        var result = new LocalAiContext(before.Context, document.ModelUnitSystem.ToString(),
+            document.ModelAbsoluteTolerance, before.Layers.Count,
+            _active?.Kind ?? throw new InvalidOperationException("No active native tile."), rows);
+        if (!before.Context.Matches(_backend.Capture().Context))
+            throw new InvalidOperationException("Native document changed during context capture.");
+        return result;
+    }
+
+    private void PreviewLocalAiContext()
+    {
+        // Explicit local pull only. No MCP listener, provider call, clipboard write or script engine.
+        var captured = CaptureLocalAiContext();
+        var json = captured.ToPreviewJson();
+        if (!captured.Matches(CaptureLocalAiContext()))
+            throw new InvalidOperationException("Selection/document changed; capture a fresh context.");
+        var content = new DockPanel { Margin = new Thickness(12) };
+        var warning = new TextBlock
+        {
+            Text = "LOCAL SNAPSHOT — not live state or execution approval. No upload. Names, paths, user strings, geometry and credentials are excluded. Whole-object references only; sub-object target intent is not captured.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        DockPanel.SetDock(warning, Dock.Top);
+        content.Children.Add(warning);
+        content.Children.Add(new TextBox
+        {
+            Text = json, IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
+        });
+        new Window
+        {
+            Title = "JJ local AI context — no upload", Owner = Window.GetWindow(this),
+            Width = 740, Height = 600, Content = content,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        }.ShowDialog();
+        _status.Text = "Local AI snapshot preview closed. No provider request or geometry operation was performed.";
+    }
+
     private void ApplyMode()
     {
         if (_active is null || _modes.SelectedItem is not DisplayModeDescription selected) return;
@@ -401,9 +537,15 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         _disposed = true;
         _timer.Stop();
         _timer.Tick -= OnTick;
-        _backend.Dispose();
-        // Best-effort release of every native handle even if one control's teardown fails.
+        _pendingLayoutRefresh?.Abort();
+        _pendingLayoutRefresh = null;
+        // A backend/menu failure must not prevent releasing native controls/core.
         var failures = new List<Exception>();
+        try { _contextMenu?.Dispose(); }
+        catch (Exception exception) { failures.Add(exception); }
+        _contextMenu = null;
+        try { _backend.Dispose(); }
+        catch (Exception exception) { failures.Add(exception); }
         foreach (var tile in _tiles)
         {
             try { tile.Dispose(); }
@@ -412,7 +554,8 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         _tiles.Clear();
         try { _core.Dispose(); }
         catch (Exception exception) { failures.Add(exception); }
-        _onDisposed();
+        try { _onDisposed(); }
+        catch (Exception exception) { failures.Add(exception); }
         if (failures.Count > 0)
             System.Diagnostics.Debug.WriteLine("Native host teardown failures: " + string.Join(", ", failures.Select(error => error.GetType().Name)));
     }

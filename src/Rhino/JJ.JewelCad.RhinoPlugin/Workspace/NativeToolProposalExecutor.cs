@@ -13,9 +13,10 @@ namespace JJ.JewelCad.RhinoPlugin.Workspace;
 /// <summary>Only fixed typed adapters. Provider data cannot choose targets, grant approval or execute command strings.</summary>
 internal static class NativeToolProposalExecutor
 {
-    internal static Result Review(RhinoDoc document, NativeToolProposal proposal, string expectedRevision, Guid[] capturedTargets)
+    internal static Result Review(RhinoDoc document, NativeToolProposal proposal, string expectedRevision, Guid[] capturedTargets, CadCommandContext proposalContext)
     {
         if(proposal.Tool==NativeProposalTool.ParameterEdit){RhinoApp.WriteLine("ParameterEdit requires a locally captured scoped modification plan. Use selected-design editing controls; generic proposal execution is forbidden.");return Result.Failure;}
+        var commandContext = IntelligentCadCommandReview.Snapshot(proposalContext);
         var plugin = JJJewelCadPlugin.Instance;
         bool ContextValid() => RhinoDoc.ActiveDoc?.RuntimeSerialNumber == document.RuntimeSerialNumber &&
             plugin?.WorkspaceRevision(document) == expectedRevision &&
@@ -34,8 +35,8 @@ internal static class NativeToolProposalExecutor
             NativeToolProposal.Serialize(proposal), Array.Empty<Guid>()) }, true, CancellationToken.None);
         if (!route.CanEnterLocalReview) { RhinoApp.WriteLine(string.Join("; ", route.Errors)); return Result.Failure; }
 
-        var commandContext = IntelligentCommandContext.Capture(document);
-        var contextPreflight = IntelligentCadCommandReview.Review(proposal, commandContext, commandContext, true);
+        // Use the context captured before the provider/local proposal, not a freshly adopted baseline.
+        var contextPreflight = IntelligentCadCommandReview.Review(proposal, commandContext, IntelligentCommandContext.Capture(document), true);
         if (!contextPreflight.CanReview) { RhinoApp.WriteLine(string.Join("; ", contextPreflight.Errors)); return Result.Failure; }
 
         using var review = new Dialog<bool> { Title = "JJ — typed AI tool proposal" };

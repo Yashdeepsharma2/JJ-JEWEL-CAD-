@@ -19,6 +19,9 @@ Push-Location $root
 try {
     $result = Join-Path $root 'out/rhino-checks'
     New-Item -ItemType Directory -Force $result | Out-Null
+    $trx = Join-Path $result 'rhino-checks.trx'
+    # Invalidate previous runtime evidence before compilation, including compile-only requests.
+    if (Test-Path $trx) { Remove-Item -LiteralPath $trx -Force }
     # Build/discovery prerequisites are checked before any native test process is launched.
     & dotnet build tools/JJ.JewelCad.RhinoChecks/JJ.JewelCad.RhinoChecks.csproj -c Release `
         "-p:RhinoSystemDir=$RhinoSystemDir" --disable-build-servers -p:UseSharedCompilation=false
@@ -27,21 +30,14 @@ try {
         Write-Host 'Compile-only passed. Rhino runtime/license and native tests were NOT started by this script.'
         return
     }
-    $trx = Join-Path $result 'rhino-checks.trx'
-    if (Test-Path $trx) { Remove-Item -LiteralPath $trx -Force }
     # Licensing remains the operator's responsibility. Do not retain stale results as evidence.
     & dotnet test tools/JJ.JewelCad.RhinoChecks/JJ.JewelCad.RhinoChecks.csproj -c Release `
         "-p:RhinoSystemDir=$RhinoSystemDir" --no-build --no-restore --logger 'trx;LogFileName=rhino-checks.trx' `
         --results-directory $result --blame-hang --blame-hang-timeout 3m
     if ($LASTEXITCODE -ne 0) { throw 'Native Rhino compilation/tests failed. Do not report the adapter as validated.' }
     if (!(Test-Path $trx -PathType Leaf)) { throw 'Native test result file missing.' }
-    [xml]$report = Get-Content -LiteralPath $trx -Raw
-    $counters = $report.TestRun.ResultSummary.Counters
-    if (!$counters -or [int]$counters.executed -lt 3 -or
-        [int]$counters.total -ne [int]$counters.executed -or
-        [int]$counters.passed -ne [int]$counters.executed) {
-        throw 'Expected all three native checks to execute and pass; missing/skipped tests are not validation.'
-    }
+    . (Join-Path $PSScriptRoot 'NativeResultPolicy.ps1')
+    Assert-JJNativeTestResults -Path $trx
     Write-Host 'Native checks passed. This is NOT interactive WPF, Customer .NET 10 runtime, bridge or manufacturing certification.'
 }
 finally {

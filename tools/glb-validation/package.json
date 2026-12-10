@@ -1,0 +1,9 @@
+{
+  "name": "jj-local-glb-validation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional offline structural validation of JJ mesh previews",
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10"
+  }
+}

@@ -141,7 +141,7 @@ internal sealed partial class RhinoIpcDispatcher
             if (missing.Count > 0)
             {
                 return RhinoExportResult.Failed(nameof(RhinoExportOperationKind.ExportFile),
-                    $"The document does not contain {missing.Count} of the objects the export named: {string.Join(", ", missing)}. " +
+                    $"The document is missing or cannot safely select {missing.Count} requested export target(s). " +
                     "Nothing was written, because a file with some of the requested bodies would look complete and be wrong.");
             }
 
@@ -166,7 +166,7 @@ internal sealed partial class RhinoIpcDispatcher
         }
         finally
         {
-            if (previousSelection.Length > 0)
+            if (domainRequest.ObjectIds.Count > 0)
                 _exports.RestoreSelection(document, previousSelection);
         }
     }
@@ -527,7 +527,7 @@ internal sealed partial class RhinoIpcDispatcher
 
         return error is null
             ? new RhinoExportResult(true, nameof(RhinoExportOperationKind.VerifyWritten), verification: dto,
-                warnings: new[] { "Only 3dm files can be reopened here. An STL or STEP is verified by its size on disk, not by reading it back." })
+                warnings: new[] { "3DM was parsed and its axis-aligned bounding dimensions converted from supported stored units to mm. This does not compare source geometry, metadata, topology or manufacturing suitability. Other formats cannot be reopened by this verifier." })
             : RhinoExportResult.Failed(nameof(RhinoExportOperationKind.VerifyWritten), error);
     }
 

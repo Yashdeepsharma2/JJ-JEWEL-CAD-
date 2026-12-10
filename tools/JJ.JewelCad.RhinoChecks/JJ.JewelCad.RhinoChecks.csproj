@@ -7,6 +7,9 @@
     <RhinoSystemDir Condition="'$(RhinoSystemDir)' == ''">C:\Program Files\Rhino 8\System</RhinoSystemDir>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/Core/JJ.JewelCad.Contracts/JJ.JewelCad.Contracts.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <Compile Include="../../src/Rhino/JJ.JewelCad.RhinoPlugin/RhinoExportService.cs" Link="Production/RhinoExportService.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" PrivateAssets="all" />
     <PackageReference Include="NUnit" PrivateAssets="all" />
     <PackageReference Include="NUnit3TestAdapter" PrivateAssets="all" />

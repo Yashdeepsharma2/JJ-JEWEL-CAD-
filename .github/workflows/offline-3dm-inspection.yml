@@ -1,0 +1,58 @@
+name: Offline 3dm inspector checks
+
+on:
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'tools/inspect_3dm.py'
+      - 'tools/inspect_pe.py'
+      - 'tools/ci/Check-PeInspection.py'
+      - 'tools/export_mesh_preview.py'
+      - 'tools/ci/Check-MeshPreview.py'
+      - 'tools/ci/Check-GlbValidation.py'
+      - 'tools/glb-validation/**'
+      - 'tools/requirements-rhino3dm.txt'
+      - 'tools/ci/Check-3dmInspector.py'
+      - '.github/workflows/offline-3dm-inspection.yml'
+  pull_request:
+    paths:
+      - 'tools/inspect_3dm.py'
+      - 'tools/inspect_pe.py'
+      - 'tools/ci/Check-PeInspection.py'
+      - 'tools/export_mesh_preview.py'
+      - 'tools/ci/Check-MeshPreview.py'
+      - 'tools/ci/Check-GlbValidation.py'
+      - 'tools/glb-validation/**'
+      - 'tools/requirements-rhino3dm.txt'
+      - 'tools/ci/Check-3dmInspector.py'
+      - '.github/workflows/offline-3dm-inspection.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-file-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install isolated pinned file library (no Rhino runtime)
+        run: |
+          python -m pip install --only-binary=:all: -r tools/requirements-rhino3dm.txt
+      - name: Inspect real synthetic files and fail-closed inputs
+        run: python tools/ci/Check-3dmInspector.py -v
+      - name: Validate mesh-only GLB preview with real synthetic archives
+        run: python tools/ci/Check-MeshPreview.py -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked independent validator (no lifecycle scripts)
+        run: npm ci --prefix tools/glb-validation --ignore-scripts --no-audit --no-fund
+      - name: Independent GLB structural and fail-closed regression checks
+        run: python tools/ci/Check-GlbValidation.py
+      - name: Read-only PE header diagnostics regression checks
+        run: python tools/ci/Check-PeInspection.py -v
