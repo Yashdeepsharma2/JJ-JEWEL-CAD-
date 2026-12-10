@@ -287,3 +287,31 @@ The optional dependency is pinned to `Rhino.Inside` 8.0.6-beta, matching the ver
 This is **uncompiled experimental source**, not a downloadable embedded-CAD build. Default Customer builds and `--startup-smoke` do not start it. It requires explicit launch consent in an opt-in build. The adapter targets .NET 8 while the Customer currently runs .NET 10; in-process native/runtime compatibility must be established before enabling release builds. Installed assembly location, resolver behavior and actual license startup must also be tested. The CI runners do not have the Rhino SDK/runtime and default installer CI does not validate this adapter.
 
 Outstanding before enabling: Rhino SDK compilation; approved runtime alignment; startup/failure/restart/teardown and modified-document close handling; native input/focus/picking; four correctly oriented views; .3dm open/save with unsaved-change protection; supported plugin loading and same-document IPC/license integration; layer modifications with revision/undo safeguards; and repeated interaction tests on licensed Windows/Rhino. No complete CAD-readiness or MatrixGold parity claim is made. Do not distribute an experimental installer with this option enabled yet.
+
+### Supabase replacement project and reproducible source
+
+Replacement project: **JJ-JEWEL-CAD**, ref `bowmmzebrshmqzqopjgb`, region
+`ap-south-1`. The empty replacement `JJ AI CAD` (`httzyljlcqtockgymnxq`)
+was deleted at the Owner's request. This is a fresh project, not recovery of
+`zyalizjipsisdohhktzk`; old customer, plan and license records are not restored.
+ExamMocks is unrelated and must not be modified.
+
+Authoritative source copies live in Git:
+- `supabase/migrations/`: ordered database schema, SQL functions and RLS migrations.
+- `supabase/functions/`: Edge Function source; executable copies must also be deployed to Supabase.
+- `supabase/config.toml`: explicit function gateway JWT settings.
+- `tools/ci/Deploy-Supabase.ps1`: target-allowlisted migration preview / deployment.
+
+**Replacement status:** project creation confirmed; schema/function deployment,
+license signing-secret provisioning, client public-configuration update and
+end-to-end verification are still pending. Existing installer configuration must
+not be assumed to point to this project. No new working installer is claimed.
+
+Deployment tooling defaults to migration preview. A trusted operator supplies
+`SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` from secure storage and runs
+`tools/ci/Deploy-Supabase.ps1 -ProjectRef bowmmzebrshmqzqopjgb`; `-Apply` executes
+migrations and deploys functions. Keep signing private keys and service-role keys
+in Supabase secrets, never Git or shipped desktop binaries. Provision a signing
+key and match the desktop public verifier before enabling customer licensing.
+Git source is a schema/code backup, **not a database-data or secrets backup**.
+Maintain separate encrypted data backups for recovery of customer records.

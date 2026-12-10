@@ -1,0 +1,9 @@
+# Local CLI configuration; production ref is deliberately supplied by deployment tooling.
+project_id = "jj-jewel-cad"
+
+[functions.license-api]
+# Accountless machine proof / Owner sessions are checked by service-only RPCs.
+verify_jwt = false
+
+[functions.publish-component]
+verify_jwt = true

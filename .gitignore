@@ -64,3 +64,7 @@ venv/
 *.orig
 .DS_Store
 Thumbs.db
+
+# Supabase CLI local links/cache (can contain deployment metadata).
+supabase/.temp/
+supabase/.branches/
