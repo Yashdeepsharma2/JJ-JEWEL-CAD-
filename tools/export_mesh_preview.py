@@ -5,6 +5,7 @@ import importlib.metadata
 import json
 import math
 import os
+import shutil
 from pathlib import Path
 import struct
 import subprocess
@@ -104,7 +105,32 @@ def build(path):
     return glb
 
 
-def export(source, output):
+def validate_preview(path):
+    node = shutil.which('node')
+    validator = Path(__file__).resolve().parent / 'glb-validation' / 'validate.cjs'
+    if node is None or not validator.is_file():
+        raise ValueError('Validation tooling unavailable; no output published.')
+    # Capture only a bounded summary; the checked-in wrapper caps issue counts and omits messages.
+    with tempfile.TemporaryFile() as report_file:
+        result = subprocess.run([node, str(validator), str(path)], stdout=report_file,
+                                stderr=subprocess.DEVNULL, timeout=20)
+        report_file.seek(0)
+        raw = report_file.read(65537)
+    if result.returncode != 0 or len(raw) > 65536:
+        raise ValueError('Independent GLB validation failed; no output published.')
+    try:
+        report = json.loads(raw)
+    except (ValueError, UnicodeError) as error:
+        raise ValueError('Invalid validator report; no output published.') from error
+    if (not isinstance(report, dict) or report.get('structurallyValid') is not True or
+            type(report.get('errors')) is not int or report['errors'] != 0 or
+            report.get('externalResourcesRefused') is not False or
+            type(report.get('warnings')) is not int or report['warnings'] < 0):
+        raise ValueError('Validator did not confirm structural success; no output published.')
+    return report['warnings']
+
+
+def export(source, output, validate=False):
     source, output = Path(source), Path(output)
     if output.suffix.lower() != '.glb' or output.exists() or output.is_symlink():
         raise ValueError('Choose a NEW .glb output file.')
@@ -118,6 +144,9 @@ def export(source, output):
         if not temporary.exists() or not 0 < temporary.stat().st_size <= MAX_GLB:
             raise ValueError('Worker output budget failed.')
         payload = temporary.read_bytes()
+        warnings = validate_preview(temporary) if validate else None
+        if validate and temporary.read_bytes() != payload:
+            raise ValueError('Preview changed during validation; no output published.')
         # Exclusive create prevents accidental replacement, including a destination race.
         created = False
         try:
@@ -130,11 +159,13 @@ def export(source, output):
             if created:
                 output.unlink(missing_ok=True)
             raise
+        return warnings
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--validate', action='store_true', help='Require offline Khronos structural validation before publication (Node and locked npm dependency required).')
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
@@ -142,7 +173,9 @@ if __name__ == '__main__':
         if args.worker:
             args.output.write_bytes(build(args.source))
         else:
-            export(args.source, args.output)
+            warnings = export(args.source, args.output, validate=args.validate)
+            if warnings is not None:
+                print('Independent structural validation passed; warnings: ' + str(warnings))
             print('GLB mesh preview written. Not editable CAD or manufacturing verification.')
     except (ValueError, OSError, OverflowError, subprocess.TimeoutExpired) as error:
         print(type(error).__name__ + ': ' + str(error), file=sys.stderr)

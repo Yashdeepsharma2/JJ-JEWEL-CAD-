@@ -68,3 +68,6 @@ Thumbs.db
 # Supabase CLI local links/cache (can contain deployment metadata).
 supabase/.temp/
 supabase/.branches/
+
+# Optional local GLB validator dependency (restore from lockfile)
+/tools/glb-validation/node_modules/

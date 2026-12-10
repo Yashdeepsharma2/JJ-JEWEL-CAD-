@@ -708,5 +708,28 @@ errors and zero warnings**. Regression checks also rejected truncated GLB,
 out-of-range indices, an external buffer reference and a leaf symlink, and
 confirmed the original preview bytes were unchanged. This does not certify a
 browser view, CAD dimensional fidelity, manufacturing or Windows/Rhino integration.
-CI runs the same checks. The exporter does not automatically invoke this optional
-validator; run it explicitly before handing off a preview.
+CI runs the same checks. By default the exporter does not invoke this optional validator.
+Use `--validate` to require it before publishing the final output (see below).
+
+#### Validate before publishing a preview
+
+```sh
+python tools/export_mesh_preview.py --validate mesh-model.3dm NEW-preview.glb
+```
+
+This mode converts to a private temporary file, invokes the checked-in offline
+validator, requires a well-formed successful report with zero errors and no
+external-resource requests, compares the temporary bytes again, then exclusively
+creates the NEW destination. Warning counts are printed, not hidden. The validator
+and pinned npm dependency must already be installed; there is no automatic install
+or fallback to unvalidated publication. Missing Node/dependency, timeout, validator
+failure, malformed/contradictory reports or changed preview bytes refuse publication.
+The default command without `--validate` remains explicitly unvalidated.
+
+Regression checks exercise the real validated export plus no-publication on
+validation failure, missing tooling and timeout, and rejection of malformed report
+shapes/boolean error counts. This only joins the existing offline tools: desktop
+integration and native Rhino QA remain pending. The old-generation heap/timeout
+limits are not a total-memory cap or security sandbox. Existing crash/precision/
+manufacturing limitations still apply. Local npm dependency directories are ignored;
+only package metadata, lockfile and original wrapper source are tracked.
