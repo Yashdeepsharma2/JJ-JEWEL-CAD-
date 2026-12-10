@@ -38,7 +38,7 @@ try {
         $valid.Replace('UnitlessArchiveDoesNotClaimMillimetreDimensions', 'ArchiveBoundsUseActualStoredUnits'),
         $valid.Replace("<UnitTestResult testId='case12' outcome='Passed'/>", ''),
         $valid.Replace("outcome='Completed'", "outcome='Failed'"),
-        '<!DOCTYPE x [<!ENTITY x "bad">]>' + $valid
+        ('<!DOCTYPE x [<!ENTITY x "bad">]>' + $valid)
     )
     foreach ($text in $invalid) {
         [IO.File]::WriteAllText($path, $text)
