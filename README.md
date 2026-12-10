@@ -302,10 +302,31 @@ Authoritative source copies live in Git:
 - `supabase/config.toml`: explicit function gateway JWT settings.
 - `tools/ci/Deploy-Supabase.ps1`: target-allowlisted migration preview / deployment.
 
-**Replacement status:** project creation confirmed; schema/function deployment,
-license signing-secret provisioning, client public-configuration update and
-end-to-end verification are still pending. Existing installer configuration must
-not be assumed to point to this project. No new working installer is claimed.
+**Replacement deployment status:** six migrations applied; all 14 public tables
+have RLS enabled. `license-api` is ACTIVE with gateway JWT checking disabled
+(machine proof / Owner-session RPC authorization remains required).
+`publish-component` is ACTIVE with gateway JWT checking enabled. A fresh P-256
+signer was provisioned as a Supabase secret; the matching public verifier, new
+project URL and public publishable key are in `packaging/windows/public-deployment.json`.
+No private signing key or service-role key is committed or shipped.
+
+Rollback-only database checks passed for Owner login/list/logout, device proof,
+duplicate hardware, one-day trials and repeat-trial denial, 60-second leases,
+1/3/6/12 IST calendar-month plans, nonreusable activation keys, stale revisions,
+revoke/ban, Owner-approved recovery/rebind, password/session revocation, and
+private component search/RLS isolation. Final state: zero synthetic devices,
+principals, credentials, keys, Owner sessions or Auth users retained.
+
+Actual `license-api` source also passed a **local, mocked-RPC** signing test:
+PKCS8 import, 64-byte P1363 signature verification with the shipped public key,
+and tamper rejection. This is not live Edge-to-database HTTP evidence.
+The manual hosted HTTP verification request was blocked by GitHub Actions
+`403 Resource not accessible by integration`; `tools/ci/Verify-Supabase.mjs`
+is available for an authorized runner (`verify_backend` workflow input).
+Live HTTP/signature verification, component-publishing workflow validation,
+and rebuilt installer/runtime verification are not yet confirmed.
+Previously downloaded installers still carry the old configuration; no new
+working installer is claimed by this backend change.
 
 Deployment tooling defaults to migration preview. A trusted operator supplies
 `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` from secure storage and runs
@@ -315,3 +336,11 @@ in Supabase secrets, never Git or shipped desktop binaries. Provision a signing
 key and match the desktop public verifier before enabling customer licensing.
 Git source is a schema/code backup, **not a database-data or secrets backup**.
 Maintain separate encrypted data backups for recovery of customer records.
+
+Fresh schema replay also corrects two component migration issues: the stored
+search expression no longer uses PostgreSQL's non-immutable generic
+`array_to_string` (tags retain their dedicated GIN index and explicit tag filter),
+and search visibility is parenthesized so non-retired private rows cannot bypass
+authorization. The latter also has an explicit upgrade migration for existing
+deployments. Applied migration version IDs match the checked-in files so later
+CLI deploys do not attempt to recreate the provisioned tables.
