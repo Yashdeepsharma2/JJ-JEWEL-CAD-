@@ -604,3 +604,38 @@ StartupChecks adds all eight Shift/Ctrl/Alt combinations against the actual pick
 policy, plus bounded hint assertions. These test sources have not run locally:
 .NET/Windows/Rhino are unavailable here. Static handler-cleanup and diff checks
 passed; no local native compilation/runtime success is claimed.
+
+### Combined source review — batch 9 (eight repositories)
+
+Reviewed 2026-12-01: pinned repository metadata, trees, top-level README/license,
+and selected source/dependency files, **not every file or a security audit**.
+No source/assets/binaries/dependencies are imported by this batch; these are
+integration decisions, not implemented features. Top-level license metadata is
+MIT for seven repositories; Compute reports NOASSERTION in GitHub metadata but
+its inspected LICENSE contains component-scoped MIT notices. Neither result
+replaces component/submodule and redistribution review before copying code.
+
+| Repository / reviewed revision | Decision and evidence |
+| --- | --- |
+| [`rhinoscriptsyntax`](https://github.com/mcneel/rhinoscriptsyntax/tree/848fe5387151dc54ac75e1ca25d97837bb102fdf) `848fe5387151dc54ac75e1ca25d97837bb102fdf` | Reference for typed modelling: curve/surface wrappers use document tolerances and mutate scriptcontext.doc. Do not import a Python execution route or copy immediate document mutations into preview/approval paths. |
+| [`procedural-textures`](https://github.com/mcneel/procedural-textures/tree/68da92775b1c5e0fcbe2e7ba98e0637c6a9392c6) `68da92775b1c5e0fcbe2e7ba98e0637c6a9392c6` | Defer to rendering work. Checker evaluation uses RDK mapping transforms/unit conversion; these are Rhino 7 C++ renderer excerpts, not a standalone WPF texture engine or jewellery manufacturing model. |
+| [`rhino-symbols-library`](https://github.com/mcneel/rhino-symbols-library/tree/58e36cff83796063fcac8d203ab691644c9938a4) `58e36cff83796063fcac8d203ab691644c9938a4` | Do not bulk import. README describes 3000+ generic 2D symbols, Rhino 7 format and unitless scale. Not a dimensioned jewellery library; insertion would need explicit scale and asset review. |
+| [`glTFLib`](https://github.com/mcneel/glTFLib/tree/a63270856b55c88e41c8f4bb24545063dbe49e0b) `a63270856b55c88e41c8f4bb24545063dbe49e0b` | Defer. Schema/codegen/submodule scaffold, with a .NET Framework 4.6.1 example. Separate Khronos submodule/license/dependency review is needed; not an editable NURBS engine. |
+| [`glTF-IO`](https://github.com/mcneel/glTF-IO/tree/8d066f24b1f74423490ab97c8931842a0478e642) `8d066f24b1f74423490ab97c8931842a0478e642` | Useful future preview/export candidate. Source explicitly converts document units to meters, maps coordinate axes and serializes float vertex buffers/materials. Audit resource limits, external resources, dependencies and precision before adoption. Not a CAD round-trip guarantee. |
+| [`compute.rhino3d`](https://github.com/mcneel/compute.rhino3d/tree/56f6899069ab838de24fa2432d85c3c463c6153c) `56f6899069ab838de24fa2432d85c3c463c6153c` | Not a replacement for required same-EXE host. README requires Rhino 8 on Windows; inspected server startup and reflected geometry endpoints. No network geometry service, script route or API-key deployment added. |
+| [`compute.rhino3d.clients`](https://github.com/mcneel/compute.rhino3d.clients/tree/dac0f1051f9b392b7a1a71d55d355c90c489efd9) `dac0f1051f9b392b7a1a71d55d355c90c489efd9` | Do not import as-is. README calls merge experimental; inspected Python Util posts serialized geometry, keeps global URL/key state and exposes PythonEvaluate; the inspected requests.post has no explicit timeout. Existing typed consent/secrets/transport boundaries stay authoritative. |
+| [`RhinoUSD`](https://github.com/mcneel/RhinoUSD/tree/4d9eaae6b8981c5fd7e334b729b20d2331774e7a) `4d9eaae6b8981c5fd7e334b729b20d2331774e7a` | Blocked for current build path. README says project cannot currently build/debug without Rhino source access. Inspected SDK-facing shared header and openNURBS submodule declaration; MIT top-level license does not supply private SDK/source access. |
+
+Selected source scope: `rhinoscriptsyntax` curve.py/surface.py;
+`procedural-textures` RhRdkCheckerTexture.cpp/RhRdkTextureUtilities.h;
+`glTFLib` .gitmodules/example Program.cs/project;
+`glTF-IO` RhinoGeometryGltfConverter.cs/RhinoDocGltfConverter.cs/importer GltfUtils.cs;
+`compute.rhino3d` Startup.cs/GeometryEndPoint.cs;
+`compute.rhino3d.clients` Python Util.py/.NET project;
+`RhinoUSD` .gitmodules/UsdShared.h. Symbols were evaluated from the README,
+license and file tree only; individual binary assets were not inspected.
+
+Priority from this batch: typed RhinoCommon modelling patterns first, bounded
+preview export second, renderer materials later. No build/runtime test is claimed
+for these external repositories. Existing consent, target identity, revision,
+licensing and execution-approval guards remain unchanged.
