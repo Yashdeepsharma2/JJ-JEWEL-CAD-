@@ -513,3 +513,45 @@ files, wrong extension/directory, size refusal and symlink refusal. Fixtures/mod
 are generated temporarily rather than committed. The dedicated offline CI workflow
 has no secrets, paid runtime, Rhino installation or connection to the Customer build.
 Local Linux checks passed; Windows packaging/desktop integration is not claimed.
+
+### RhinoAI grounding pattern — repository adoption batch 6
+
+The useful read-only portion of `mcneel/RhinoAI` was reviewed at revision
+`ed8a6aa4257363f90d38acc5f1dc244d53c64e48`: document/selection context,
+structured tool-result formatting and tool-registration/threading rules.
+We deliberately do not import its unrestricted scripting/project runners,
+reflection-discovered tool registry, assistant sign-in/config installers or MCP
+transport. Existing JJ provider-consent, credential storage and typed-execution
+approval boundaries are unchanged. No MCP server/listener is started.
+
+The optional embedded native host now has **Local AI context preview** in its
+sidebar. It explicitly captures a read-only whole-object selection snapshot on
+the owning UI thread and shows JSON in a local modal text viewer. No automatic
+provider call, clipboard write, file export, persistence or geometry operation
+is performed. It is a preparatory grounding preview, not an AI assistant feature
+or permission to execute an operation.
+
+JJ's own `LocalAiContext` envelope carries:
+- actual document serial and a SHA-256 token of its captured revision (the raw
+  backend revision may contain a local filename and is never serialized);
+- stored document units/tolerance, layer count and the selected native tile;
+- at most 64 unique real object IDs, actual layer IDs, native type and
+  hidden/locked/reference flags; over-budget selections fail rather than truncate;
+- explicit read-only/no-upload/no-execution declarations and limitations.
+
+Names, paths, geometry, images, user strings and credentials are intentionally
+excluded. Revision hashes are comparison tokens, not cryptographic attestation
+or anonymization guarantees. Capture checks the native revision before/after,
+then rechecks selection/state/units/tile before opening the viewer. The displayed
+JSON is a **snapshot, not live state**, and sub-object target intent is not captured.
+A future provider/execution route must obtain separate consent, explicitly bind
+targets, revalidate context/permissions and require preview/final approval; this
+preview grants none of that authority. Unknown units are reported, not rescaled.
+
+Policy regression cases link the actual production context envelope into the
+existing StartupChecks: copied/sorted selection, stale revision/selection/state,
+path exclusion, read-only flags, missing/duplicate identities, malformed type,
+nonfinite tolerance, empty selection and maximum/over-budget selections. They
+are source additions pending Windows CI; the native preview remains uncompiled/
+unexecuted here. This does not validate provider communication, MCP, native
+viewport behavior or manufacturing readiness.

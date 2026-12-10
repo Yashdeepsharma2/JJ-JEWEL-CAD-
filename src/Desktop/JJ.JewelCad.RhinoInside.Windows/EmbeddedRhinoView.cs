@@ -123,6 +123,7 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         bottom.Children.Add(_activeLabel);
         bottom.Children.Add(_modes);
         AddButton(bottom, "Apply to active tile", ApplyMode);
+        AddButton(bottom, "Local AI context preview", PreviewLocalAiContext);
         bottom.Children.Add(new TextBlock
         {
             Text = "Native document, no copied geometry. Layer edits require a verified plan and approval. Viewport navigation does not change geometry.\n\nExperimental: same-document plugin bridge and runtime compatibility remain unverified.",
@@ -351,6 +352,59 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         RefreshNativeState();
         _status.Text = result.Message;
         if (!result.Succeeded) _closeApproved = null;
+    }
+
+    private LocalAiContext CaptureLocalAiContext()
+    {
+        Dispatcher.VerifyAccess();
+        var before = _backend.Capture();
+        var document = RhinoDoc.ActiveDoc ?? throw new InvalidOperationException("No active document.");
+        var rows = document.Objects.GetSelectedObjects(false, false)
+            .Take(LocalAiContext.MaximumSelection + 1).Select(item =>
+            {
+                var layer = document.Layers[item.Attributes.LayerIndex];
+                if (layer is null || layer.IsDeleted)
+                    throw new InvalidOperationException("A selected object's layer changed; recapture context.");
+                return new LocalAiObject(item.Id, layer.Id, item.Geometry.ObjectType.ToString(),
+                    item.IsHidden, item.IsLocked, item.IsReference);
+            }).ToArray();
+        var result = new LocalAiContext(before.Context, document.ModelUnitSystem.ToString(),
+            document.ModelAbsoluteTolerance, before.Layers.Count,
+            _active?.Kind ?? throw new InvalidOperationException("No active native tile."), rows);
+        if (!before.Context.Matches(_backend.Capture().Context))
+            throw new InvalidOperationException("Native document changed during context capture.");
+        return result;
+    }
+
+    private void PreviewLocalAiContext()
+    {
+        // Explicit local pull only. No MCP listener, provider call, clipboard write or script engine.
+        var captured = CaptureLocalAiContext();
+        var json = captured.ToPreviewJson();
+        if (!captured.Matches(CaptureLocalAiContext()))
+            throw new InvalidOperationException("Selection/document changed; capture a fresh context.");
+        var content = new DockPanel { Margin = new Thickness(12) };
+        var warning = new TextBlock
+        {
+            Text = "LOCAL SNAPSHOT — not live state or execution approval. No upload. Names, paths, user strings, geometry and credentials are excluded. Whole-object references only; sub-object target intent is not captured.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        DockPanel.SetDock(warning, Dock.Top);
+        content.Children.Add(warning);
+        content.Children.Add(new TextBox
+        {
+            Text = json, IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.NoWrap,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
+        });
+        new Window
+        {
+            Title = "JJ local AI context — no upload", Owner = Window.GetWindow(this),
+            Width = 740, Height = 600, Content = content,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        }.ShowDialog();
+        _status.Text = "Local AI snapshot preview closed. No provider request or geometry operation was performed.";
     }
 
     private void ApplyMode()
