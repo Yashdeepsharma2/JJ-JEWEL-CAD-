@@ -3,6 +3,11 @@ name: Opt-in Rhino 8 SDK and native checks
 on:
   workflow_dispatch:
     inputs:
+      run_api_compatibility:
+        description: 'Run an explicitly provisioned Compat tool against the compiled adapter (requires RHINO_COMPAT_PATH environment variable).'
+        required: true
+        default: false
+        type: boolean
       run_native_tests:
         description: 'Start the Rhino runtime and run synthetic native tests (may incur license billing).'
         required: true
@@ -33,6 +38,8 @@ jobs:
         shell: pwsh
         env:
           DOWNLOAD_EMAIL: ${{ secrets.RHINO_DOWNLOAD_EMAIL }}
+          RUN_API_COMPATIBILITY: ${{ inputs.run_api_compatibility }}
+          COMPAT_PATH: ${{ vars.RHINO_COMPAT_PATH }}
           HAS_RUNTIME_TOKEN: ${{ secrets.RHINO_TOKEN != '' }}
           RUN_NATIVE_TESTS: ${{ inputs.run_native_tests }}
           BILLING_APPROVED: ${{ inputs.acknowledge_metered_billing }}
@@ -45,6 +52,9 @@ jobs:
           if ($env:RUN_NATIVE_TESTS -eq 'true') {
             if ($env:BILLING_APPROVED -ne 'true') { throw 'Runtime tests require explicit billing authorization.' }
             if ($env:HAS_RUNTIME_TOKEN -ne 'true') { throw 'Runtime tests require the authorized RHINO_TOKEN environment secret.' }
+          }
+          if ($env:RUN_API_COMPATIBILITY -eq 'true' -and [string]::IsNullOrWhiteSpace($env:COMPAT_PATH)) {
+            throw 'Requested API check requires RHINO_COMPAT_PATH. No installation or check has started.'
           }
           New-Item -ItemType Directory -Force C:\temp | Out-Null
       - uses: actions/setup-dotnet@v5
@@ -60,6 +70,17 @@ jobs:
       - name: Compile optional adapter and native test harness only
         shell: pwsh
         run: ./tools/ci/Run-RhinoChecks.ps1 -CompileOnly
+      - name: Check selected direct managed Rhino APIs
+        if: inputs.run_api_compatibility
+        timeout-minutes: 4
+        shell: pwsh
+        env:
+          COMPAT_PATH: ${{ vars.RHINO_COMPAT_PATH }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:COMPAT_PATH)) {
+            throw 'Provision an approved managed Compat tool on this runner and set RHINO_COMPAT_PATH in the protected environment. No tool is downloaded automatically.'
+          }
+          ./tools/ci/Check-RhinoApiCompatibility.ps1 -CompatPath $env:COMPAT_PATH
       - name: Record installed SDK provenance
         shell: pwsh
         run: |
@@ -86,9 +107,11 @@ jobs:
         env:
           RUN_NATIVE_TESTS: ${{ inputs.run_native_tests }}
           JOB_STATUS: ${{ job.status }}
+          RUN_API_COMPATIBILITY: ${{ inputs.run_api_compatibility }}
         run: |
           "## Rhino 8 opt-in validation" >> $env:GITHUB_STEP_SUMMARY
           "Job status: $env:JOB_STATUS" >> $env:GITHUB_STEP_SUMMARY
+          "Selected managed API check requested: $env:RUN_API_COMPATIBILITY. Inspect the checker step/report; absence or failure is not a pass." >> $env:GITHUB_STEP_SUMMARY
           if ($env:RUN_NATIVE_TESTS -eq 'true') {
             'Native tests requested. Inspect the test step and TRX; skipped/failed tests are not a pass.' >> $env:GITHUB_STEP_SUMMARY
           } else {
@@ -103,6 +126,9 @@ jobs:
           path: |
             out/rhino-checks/sdk-provenance.json
             out/rhino-checks/*.trx
+            out/rhino-compat/compatibility.json
+            out/rhino-compat/compat-stdout.log
+            out/rhino-compat/compat-stderr.log
           if-no-files-found: ignore
           retention-days: 7
           # Never upload installed Rhino binaries, license state, dumps or the downloaded installer.

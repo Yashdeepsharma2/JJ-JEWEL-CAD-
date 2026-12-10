@@ -200,3 +200,43 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### Optional McNeel Compat interoperability tooling
+
+`tools/ci/Check-RhinoApiCompatibility.ps1` is an independently authored invocation
+and evidence wrapper for the CLI contract/selected-reference behavior reviewed at
+https://github.com/mcneel/compat/tree/21d97b006a7e66b44597ed6b360d42c95062660d .
+Reviewed `README.md`, `src/Compat/Compat.csproj`, `Program.cs` and
+`CustomAssemblyResolver.cs`. No upstream test DLLs, Rhino binaries, fixtures,
+source tree or Mono.Cecil fork are vendored. Source inspection showed old .NET
+7/Framework targets and a Rhino-specific `Mono.Cecil` package; we do not silently
+retarget/build that dependency tree or substitute a different Cecil package.
+
+A trusted operator must supply a suitable managed `Compat.dll` or managed
+`Compat.exe` and its dependencies. Recorded tool identity/hash does not prove it
+was built from the reviewed source revision. Runtime prerequisites and complete
+binary/transitive security/license validation remain the operator's responsibility.
+This utility is not shipped with Customer/Owner. Upstream license retained for
+provenance (no proprietary Rhino runtime license rights implied):
+
+```text
+Copyright (c) 2015 Robert McNeel & Associates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
