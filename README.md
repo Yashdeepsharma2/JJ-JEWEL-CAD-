@@ -1143,3 +1143,24 @@ header regression tests pass: architecture distinctions, CLI flags, malformed/
 truncated data, hash/source preservation and leaf-symlink refusal, section budget/
 unknown machines, and invalid/ambiguous CLI mappings. These are synthetic parser
 tests, not installed Rhino or real plugin binary validation. CI includes them.
+
+### Exact native-test evidence gate
+
+The licensed runner no longer accepts an arbitrary three passing tests. The TRX
+must contain exactly **13 unique, individually passed cases** from the nine
+expected methods in NativeDocumentChecks, NativeExportSelectionChecks and
+NativeArchiveMeasurementChecks (five unit-system cases for the parameterized
+bounds method). Method/class identity is checked through test definitions/result
+IDs, not just summary counts. Missing, duplicate, foreign, skipped/failed cases,
+contradictory counters and XML DTDs refuse validation. XML input has a 4 MiB
+character budget and external resolution is disabled. This is trusted local test
+result evidence, not signed/cryptographic attestation or protection against a
+runner that fabricates TRX. Update the explicit manifest when adding native cases.
+
+Stale runtime TRX is removed before compilation, including compile-only attempts;
+compile-only never creates a runtime pass. The ordinary Windows build now runs
+`Check-NativeResultPolicy.ps1`: one complete synthetic report and nine deliberately
+invalid reports, without starting Rhino or using a license. These PowerShell cases
+were added but could not run locally (no pwsh); CI result remains pending. Local
+source checks confirm the expected 13-case manifest matches current test source.
+Actual licensed execution and interactive host verification remain separate.
