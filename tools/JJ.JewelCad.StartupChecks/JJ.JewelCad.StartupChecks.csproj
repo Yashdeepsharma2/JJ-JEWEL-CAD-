@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
-    <Compile Include="../../src/Desktop/JJ.JewelCad.Presentation/PublicDeploymentUpgrade.cs" Link="PublicDeploymentUpgrade.cs" />
+    <Compile Include="../../src/Desktop/JJ.JewelCad.Presentation/BundledDeploymentConfiguration.cs" Link="BundledDeploymentConfiguration.cs" />
     <None Include="../../packaging/windows/public-deployment.json" Link="public-deployment.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../src/Desktop/JJ.JewelCad.Presentation/AsyncRelayCommand.cs" Link="AsyncRelayCommand.cs" />
     <Compile Include="../../src/Desktop/JJ.JewelCad.RhinoInside.Windows/Policy/*.cs" Link="WorkspacePolicy/%(Filename)%(Extension)" />

@@ -22,7 +22,7 @@ public static class StartupConfiguration
             var defaultsPath = Path.Combine(AppContext.BaseDirectory, "deployment-defaults.json");
             var defaults = JsonNode.Parse(File.ReadAllText(defaultsPath)) as JsonObject
                 ?? throw new InvalidDataException("Bundled deployment object is missing.");
-            if (PublicDeploymentUpgrade.Apply(json, defaults, false))
+            if (BundledDeploymentConfiguration.Apply(json, defaults, false))
             {
                 var temporary = path + ".tmp";
                 File.WriteAllText(temporary, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));

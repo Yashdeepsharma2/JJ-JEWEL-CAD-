@@ -5,13 +5,9 @@ using System.Text.Json.Nodes;
 
 namespace JJ.JewelCad.Presentation;
 
-/// <summary>Move only the exact retired, shipped deployment to its approved replacement.</summary>
-public static class PublicDeploymentUpgrade
+/// <summary>Configure a blank installation using the current bundled public deployment only.</summary>
+public static class BundledDeploymentConfiguration
 {
-    private const string RetiredUrl = "https://zyalizjipsisdohhktzk.supabase.co";
-    private const string RetiredKey = "sb_publishable_USWWYO6WNu6LDtYUQ0zEMw_ED9-0lqP";
-    private const string RetiredVerifier = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPpTK4yBNENJQGYMvNSOxez5bfTcMYjXO3DuBcheOO+8MGikiebQOOIN4lVQPCRO0wxu5roV/5vEzfFnvgWfJtQ==";
-
     public static bool Apply(JsonObject configuration, JsonObject bundled, bool hasEnvironmentOverride)
     {
         ArgumentNullException.ThrowIfNull(configuration);
@@ -21,10 +17,7 @@ public static class PublicDeploymentUpgrade
         var key = configuration["Supabase"]?["PublicKey"]?.GetValue<string>();
         var verifier = configuration["Licensing"]?["EntitlementVerificationPublicKeySpki"]?.GetValue<string>();
         var blank = string.IsNullOrWhiteSpace(url) && string.IsNullOrWhiteSpace(key);
-        var retired = string.Equals(url, RetiredUrl, StringComparison.Ordinal) &&
-            string.Equals(key, RetiredKey, StringComparison.Ordinal) &&
-            (string.IsNullOrWhiteSpace(verifier) || string.Equals(verifier, RetiredVerifier, StringComparison.Ordinal));
-        if (!blank && !retired) return false;
+        if (!blank) return false;
         // Do not replace a custom administrator-supplied verifier even in an otherwise blank file.
         if (blank && !string.IsNullOrWhiteSpace(verifier)) return false;
         var settings = bundled["Supabase"] as JsonObject
@@ -35,7 +28,7 @@ public static class PublicDeploymentUpgrade
         if (!string.Equals(newUrl, "https://bowmmzebrshmqzqopjgb.supabase.co", StringComparison.Ordinal) ||
             string.IsNullOrWhiteSpace(newKey) || !newKey.StartsWith("sb_publishable_", StringComparison.Ordinal) ||
             string.IsNullOrWhiteSpace(newVerifier))
-            throw new InvalidDataException("Invalid approved replacement deployment.");
+            throw new InvalidDataException("Invalid bundled deployment.");
         using var algorithm = ECDsa.Create();
         algorithm.ImportSubjectPublicKeyInfo(Convert.FromBase64String(newVerifier), out var read);
         if (algorithm.KeySize != 256 || read != Convert.FromBase64String(newVerifier).Length)

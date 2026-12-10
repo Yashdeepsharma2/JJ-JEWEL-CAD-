@@ -288,12 +288,12 @@ This is **uncompiled experimental source**, not a downloadable embedded-CAD buil
 
 Outstanding before enabling: Rhino SDK compilation; approved runtime alignment; startup/failure/restart/teardown and modified-document close handling; native input/focus/picking; four correctly oriented views; .3dm open/save with unsaved-change protection; supported plugin loading and same-document IPC/license integration; layer modifications with revision/undo safeguards; and repeated interaction tests on licensed Windows/Rhino. No complete CAD-readiness or MatrixGold parity claim is made. Do not distribute an experimental installer with this option enabled yet.
 
-### Supabase replacement project and reproducible source
+### Current Supabase project and reproducible source
 
-Replacement project: **JJ-JEWEL-CAD**, ref `bowmmzebrshmqzqopjgb`, region
-`ap-south-1`. The empty replacement `JJ AI CAD` (`httzyljlcqtockgymnxq`)
-was deleted at the Owner's request. This is a fresh project, not recovery of
-`zyalizjipsisdohhktzk`; old customer, plan and license records are not restored.
+Project: **JJ-JEWEL-CAD**, ref `bowmmzebrshmqzqopjgb`, region `ap-south-1`.
+Only this project's public URL/key/verifier are bundled. Fresh installations use
+these defaults; there is no retired-project detection, fallback or migration.
+Custom administrator configurations and environment overrides are not changed.
 ExamMocks is unrelated and must not be modified.
 
 Authoritative source copies live in Git:
@@ -302,7 +302,7 @@ Authoritative source copies live in Git:
 - `supabase/config.toml`: explicit function gateway JWT settings.
 - `tools/ci/Deploy-Supabase.ps1`: target-allowlisted migration preview / deployment.
 
-**Replacement deployment status:** six migrations applied; all 14 public tables
+**Deployment status:** six migrations applied; all 14 public tables
 have RLS enabled. `license-api` is ACTIVE with gateway JWT checking disabled
 (machine proof / Owner-session RPC authorization remains required).
 `publish-component` is ACTIVE with gateway JWT checking enabled. A fresh P-256
@@ -323,10 +323,11 @@ and tamper rejection. This is not live Edge-to-database HTTP evidence.
 The manual hosted HTTP verification request was blocked by GitHub Actions
 `403 Resource not accessible by integration`; `tools/ci/Verify-Supabase.mjs`
 is available for an authorized runner (`verify_backend` workflow input).
-Live HTTP/signature verification, component-publishing workflow validation,
-and rebuilt installer/runtime verification are not yet confirmed.
-Previously downloaded installers still carry the old configuration; no new
-working installer is claimed by this backend change.
+Live signed-entitlement HTTP verification and component-publishing workflow
+validation are not yet confirmed. Windows run 48506970266 passed application
+publishing, setup compilation, installation lifecycle/startup smoke checks and
+live denial checks for unauthorized licensing requests. This does not validate
+the experimental embedded Rhino runtime or every subsequent source revision.
 
 Deployment tooling defaults to migration preview. A trusted operator supplies
 `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` from secure storage and runs
