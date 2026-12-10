@@ -62,6 +62,39 @@ internal static class ViewportLifecycleChecks
 
     private static void LayoutChecks()
     {
+        Case("explicit layout actions are idempotent", () =>
+        {
+            var layout = new ViewportLayoutPolicy();
+            layout.SetSingleView(false);
+            Expect(layout.Revision == 0);
+            layout.SetSingleView(true);
+            var revision = layout.Revision;
+            layout.SetSingleView(true);
+            Expect(layout.Revision == revision);
+            foreach (var role in layout.Views)
+            {
+                layout.Activate(role);
+                Expect(layout.Capture().Single(item => item.Visible).View == role);
+            }
+            layout.SetSingleView(false);
+            revision = layout.Revision;
+            layout.SetSingleView(false);
+            Expect(layout.Revision == revision && layout.Capture().All(item => item.Visible));
+        });
+        Case("repeated view switching preserves role placements", () =>
+        {
+            var layout = new ViewportLayoutPolicy();
+            var original = layout.Capture();
+            for (var index = 0; index < 200; index++)
+            {
+                layout.Activate(layout.Views[index % layout.Views.Count]);
+                layout.SetSingleView(true);
+                Expect(layout.Capture().Count(item => item.Visible) == 1);
+                layout.SetSingleView(false);
+                Expect(layout.Capture().Select(item => (item.View, item.Row, item.Column))
+                    .SequenceEqual(original.Select(item => (item.View, item.Row, item.Column))));
+            }
+        });
         Case("initial active perspective", () =>
         {
             var layout = new ViewportLayoutPolicy();

@@ -1164,3 +1164,45 @@ invalid reports, without starting Rhino or using a license. These PowerShell cas
 were added but could not run locally (no pwsh); CI result remains pending. Local
 source checks confirm the expected 13-case manifest matches current test source.
 Actual licensed execution and interactive host verification remain separate.
+
+### Point 2 — embedded workspace navigation and teardown
+
+The existing experimental same-process native host now exposes explicit **Four
+views**, **Single active view**, and **Top/Perspective/Front/Right** view buttons.
+A maximized view can therefore switch to another real camera without first
+restoring the grid. Caption click focuses that native control; caption double-click
+toggles single/four view. No projection is renamed or regenerated for switching.
+Layout policy actions are idempotent; repeated requests do not fabricate revisions.
+
+Visible controls refresh after layout via one coalesced dispatcher callback.
+Only explicit layout/view actions request native focus; ordinary refresh does not
+steal text-entry focus. A disposed/hidden host or changed active tile cannot receive
+that pending focus. Re-entering the same tile no longer resets the user's pending
+display-mode choice; explicit document refresh still updates the available modes.
+Open/save/unsaved-close remain on the guarded WorkspaceCoordinator path.
+
+Context menus are owned/disposed by the workspace, pending callbacks are aborted
+on teardown, and backend/menu disposal failure no longer prevents attempts to
+release every tile/core. Tile native control/WindowsFormsHost disposal uses nested
+finally blocks. This is best-effort resource release, not proof that Rhino teardown
+is safe or leak-free; failed native initialization still requires process restart.
+
+Startup policy regressions add explicit layout idempotence and 200 repeated view
+switches preserving all original role placements. These do not load Rhino or test
+WPF airspace, focus or native picking. Actual adapter compilation/native execution
+remains blocked on the separately authorized Windows/Rhino workflow.
+
+Interactive acceptance still required on an authorized Windows/Rhino machine:
+1. Confirm one customer process and four genuinely distinct projections of an
+   actual model; no separate Rhino process or simulated geometry.
+2. Switch all four roles while maximized, restore the grid, resize/minimize/restore
+   the window, and verify camera/projection state and redraw are preserved.
+3. Test caption/toolbar focus, native camera gestures, right-click drag suppression,
+   Shift/Ctrl sub-object picks and text entry without unintended focus stealing.
+4. Test display-mode choice across same-tile focus and explicit refresh.
+5. Open a real 3DM; test Save/Save As and unsaved-change cancel/save/discard for
+   open/close. Inspect file paths/revisions and document content after each action.
+6. Close with a menu open/layout callback queued; inspect native handles, shutdown
+   and refusal to restart a disposed/failed native runtime within the same process.
+
+No interactive success or point-2 completion is claimed until those checks run.

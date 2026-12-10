@@ -13,12 +13,14 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
 {
     private readonly WindowsFormsHost _host;
     private bool _disposed;
+    private readonly TextBlock _caption;
     private readonly TextBlock _inputHint = new() { Padding = new Thickness(8, 2, 8, 4), TextWrapping = TextWrapping.Wrap };
     private readonly ViewportContextGesture _contextGesture = new();
     public ViewportControl Native { get; }
     public WorkspaceView Kind { get; }
     public event EventHandler? Activated;
     public event EventHandler? ContextRequested;
+    public event EventHandler? LayoutToggleRequested;
 
     public EmbeddedViewportTile(WorkspaceView kind)
     {
@@ -40,10 +42,15 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
             if (!Native.Viewport.SetProjection(projection, kind.ToString(), true))
                 throw new InvalidOperationException("Rhino refused the requested viewport projection.");
             var dock = new DockPanel();
-            var caption = new TextBlock { Text = kind.ToString(), Padding = new Thickness(8, 4, 8, 4) };
-            caption.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
-            DockPanel.SetDock(caption, Dock.Top);
-            dock.Children.Add(caption);
+            _caption = new TextBlock
+            {
+                Text = kind.ToString(), Padding = new Thickness(8, 4, 8, 4),
+                ToolTip = "Click to focus this view; double-click for single/four views"
+            };
+            _caption.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+            _caption.MouseLeftButtonDown += OnCaptionMouseDown;
+            DockPanel.SetDock(_caption, Dock.Top);
+            dock.Children.Add(_caption);
             ResetInputHint();
             DockPanel.SetDock(_inputHint, Dock.Bottom);
             dock.Children.Add(_inputHint);
@@ -66,6 +73,22 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
             _host.Dispose();
             throw;
         }
+    }
+
+    private void OnCaptionMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_disposed) return;
+        Activated?.Invoke(this, EventArgs.Empty);
+        if (e.ClickCount == 2) LayoutToggleRequested?.Invoke(this, EventArgs.Empty);
+        else FocusNative();
+        e.Handled = true;
+    }
+
+    public void FocusNative()
+    {
+        Dispatcher.VerifyAccess();
+        if (_disposed || !IsVisible || Native.IsDisposed) return;
+        Native.Focus();
     }
 
     private void OnMouseDown(object? sender, System.Windows.Forms.MouseEventArgs e)
@@ -137,10 +160,15 @@ internal sealed class EmbeddedViewportTile : Border, IDisposable
         Native.MouseUp -= OnMouseUp;
         Native.MouseCaptureChanged -= OnCaptureChanged;
         _contextGesture.Cancel();
+        _caption.MouseLeftButtonDown -= OnCaptionMouseDown;
+        LayoutToggleRequested = null;
         ContextRequested = null;
         Activated = null;
-        _host.Child = null;
-        Native.Dispose();
-        _host.Dispose();
+        try { _host.Child = null; }
+        finally
+        {
+            try { Native.Dispose(); }
+            finally { _host.Dispose(); }
+        }
     }
 }
