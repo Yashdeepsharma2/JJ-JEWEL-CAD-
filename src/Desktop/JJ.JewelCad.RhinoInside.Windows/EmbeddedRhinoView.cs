@@ -161,6 +161,7 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         {
             var tile = new EmbeddedViewportTile(kind);
             tile.Activated += TileActivated;
+            tile.ContextRequested += TileContextRequested;
             tile.Native.MouseDown += (_, e) => Pick(tile, e);
             _tiles.Add(tile);
             Grid.SetRow(tile, (_tiles.Count - 1) / 2);
@@ -168,6 +169,23 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
             _viewGrid.Children.Add(tile);
         }
         Activate(_tiles[1]);
+    }
+
+    private void TileContextRequested(object? sender, EventArgs e)
+    {
+        if (sender is not EmbeddedViewportTile tile) return;
+        Guard(() =>
+        {
+            Activate(tile);
+            // WinForms native surfaces need a native menu, not a WPF airspace overlay.
+            var menu = new System.Windows.Forms.ContextMenuStrip();
+            menu.Items.Add("Zoom extents — " + tile.Kind, null, (_, _) => Guard(tile.ZoomExtents));
+            menu.Items.Add("Single / four views", null, (_, _) => Guard(ToggleLayout));
+            menu.Items.Add("Refresh views", null, (_, _) => Guard(RefreshViews));
+            menu.Closed += (_, _) => menu.Dispose();
+            try { menu.Show(tile.Native, tile.Native.PointToClient(System.Windows.Forms.Control.MousePosition)); }
+            catch { menu.Dispose(); throw; }
+        });
     }
 
     private void TileActivated(object? sender, EventArgs e)

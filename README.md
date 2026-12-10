@@ -555,3 +555,28 @@ nonfinite tolerance, empty selection and maximum/over-budget selections. They
 are source additions pending Windows CI; the native preview remains uncompiled/
 unexecuted here. This does not validate provider communication, MCP, native
 viewport behavior or manufacturing readiness.
+
+### GhCanvasViewport interaction pattern — repository adoption batch 7
+
+Reviewed `mcneel/GhCanvasViewport` at
+`14382809135fe793b09b869810859f554890424a`. Its embedded native viewport
+right-click/context-menu pattern informs JJ's independently authored integration:
+unmodified right-click in a native tile offers **Zoom extents**, **Single / four
+views**, and **Refresh views**. These reuse existing guarded view operations;
+no script, model edit or new entitlement is introduced. Zoom preserves JJ's
+existing camera behavior rather than forcing upstream's 50mm lens reset.
+
+`ViewportContextGesture` uses explicit pending state (origin is a valid click),
+a strict 10-native-pixel movement threshold, permanent cancellation after a drag,
+and cancellation on modifiers, another button or mouse capture change. Native
+navigation still receives its normal events; the policy does not consume them.
+The menu is disposed on close/show failure, and tile input handlers are detached
+on disposal. A native capture-change event can conservatively suppress a menu;
+Windows/Rhino interaction timing and DPI behavior require actual native testing.
+
+No Grasshopper dependency, `.gha`, editor polling timer, `GH_HACK` viewport-name
+workaround, floating resize widget, old Rhino 6 packages or hide-the-only-view
+command is imported. Four-view WPF layout remains authoritative. Source regression
+cases cover one-shot clicks, origin, exact threshold, drag-out-and-back, modifier/
+capture cancellation and extreme coordinates. Local static checks only: no local
+.NET toolchain or Windows/Rhino runtime was available to compile/run this batch.

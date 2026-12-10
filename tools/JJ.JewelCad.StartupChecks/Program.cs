@@ -69,3 +69,5 @@ WorkspacePolicyChecks.Run();
 ViewportLifecycleChecks.Run();
 DeploymentConfigurationChecks.Run();
 LocalAiContextChecks.Run();
+
+ViewportContextGestureChecks.Run();
