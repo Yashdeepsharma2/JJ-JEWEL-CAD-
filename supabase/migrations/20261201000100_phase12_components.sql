@@ -89,8 +89,7 @@ create table if not exists public.components (
 
     -- Search support. The expression is generated so it cannot drift from the columns above.
     search_text     text generated always as (
-                        lower(component_id || ' ' || name || ' ' || description || ' ' || coalesce(material, '')
-                              || ' ' || array_to_string(tags, ' '))
+                        lower(component_id || ' ' || name || ' ' || description || ' ' || coalesce(material, ''))
                     ) stored,
 
     created_at      timestamptz not null default now(),
@@ -297,7 +296,7 @@ as $$
     select c.component_id, c.version, c.name, c.category, c.kind, c.description, c.tags, c.scope, c.material,
            c.created_at
     from public.components c
-    where c.state <> 'retired' or c.owner_id = auth.uid()
+    where (c.state <> 'retired' or c.owner_id = auth.uid())
       and public.can_view_component(c.scope, c.owner_id, c.organization_id)
       and (p_text is null or p_text = '' or to_tsvector('simple', c.search_text) @@ plainto_tsquery('simple', p_text))
       and (p_category is null or c.category = p_category)
