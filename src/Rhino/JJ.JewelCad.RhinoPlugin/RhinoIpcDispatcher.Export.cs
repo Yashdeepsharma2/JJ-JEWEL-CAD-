@@ -141,7 +141,7 @@ internal sealed partial class RhinoIpcDispatcher
             if (missing.Count > 0)
             {
                 return RhinoExportResult.Failed(nameof(RhinoExportOperationKind.ExportFile),
-                    $"The document does not contain {missing.Count} of the objects the export named: {string.Join(", ", missing)}. " +
+                    $"The document is missing or cannot safely select {missing.Count} requested export target(s). " +
                     "Nothing was written, because a file with some of the requested bodies would look complete and be wrong.");
             }
 
@@ -166,7 +166,7 @@ internal sealed partial class RhinoIpcDispatcher
         }
         finally
         {
-            if (previousSelection.Length > 0)
+            if (domainRequest.ObjectIds.Count > 0)
                 _exports.RestoreSelection(document, previousSelection);
         }
     }

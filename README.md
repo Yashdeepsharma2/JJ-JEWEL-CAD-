@@ -753,3 +753,28 @@ unchanged. Policy-level collinearity, precision-collapse and tiny nonzero-area
 cases are also covered. The independent Khronos suite still accepts the ordinary
 preview with zero errors/warnings. This is local offline test evidence, not native
 Rhino or desktop UI verification.
+
+### Native export evidence and exact-selection fixes
+
+The actual Rhino IPC export path now leaves format-session success false until
+both the exporter returns success **and** a nonempty output is confirmed; exceptions
+cannot retain a previous true result for the newly attempted write. This is file
+presence evidence only, not structural, precision or manufacturing validation.
+Refused preflight requests do not count as attempted exporter runs.
+
+Explicit target exports resolve all objects first and refuse missing, hidden,
+locked or reference objects without partially changing selection. After native
+selection calls, exact selected IDs must match the requested set before writing.
+The dispatcher restores the previous selection even when it was empty or target
+selection failed; previously an empty original selection could leave export
+targets selected. Selection restoration is whole-object only; sub-object selection
+state restoration remains unverified. Batch scope is refused in the single-file
+service instead of silently treating it as a document export. The 3DM warning no
+longer claims complete metadata preservation or that only Rhino can read 3DM.
+
+The licensed native checks project links the **production** RhinoExportService
+source and adds three synthetic headless-document cases: originally-empty
+selection restoration, missing-target preflight preserving selection, and locked
+target refusal. These are pending Windows/.NET/Rhino compilation/runtime execution;
+local source/XML/diff checks are not native test passes. No change to licensing,
+provider consent, IPC authorization or execution approvals.

@@ -54,6 +54,9 @@ internal sealed class RhinoExportService
         if (document is null) throw new ArgumentNullException(nameof(document));
         if (request is null) throw new ArgumentNullException(nameof(request));
 
+        if (request.Scope == ExportScope.Batch)
+            return ExportOutcome.Refused(request.Id, "Batch export requires per-design dispatch; a single document export is not a batch.", request.Format.Limitation);
+
         var directory = System.IO.Path.GetDirectoryName(request.FilePath);
 
         if (string.IsNullOrWhiteSpace(directory))
@@ -80,6 +83,8 @@ internal sealed class RhinoExportService
         if (System.IO.File.Exists(request.FilePath))
             return ExportOutcome.Refused(request.Id, "Output already exists. Choose a new file; implicit replacement is forbidden.", request.Format.Limitation);
 
+        // An attempted write remains failed until both the exporter and disk evidence agree.
+        _formatResults[request.Format.Id] = false;
         bool wrote;
 
         try
@@ -96,8 +101,6 @@ internal sealed class RhinoExportService
                 request.Format.Limitation);
         }
 
-        _formatResults[request.Format.Id] = wrote;
-
         if (!wrote)
         {
             return ExportOutcome.Failed(request.Id,
@@ -108,6 +111,7 @@ internal sealed class RhinoExportService
 
         // Rhino said it wrote something. That is a claim; the file system is the evidence.
         var recorded = ConfirmWritten(request);
+        _formatResults[request.Format.Id] = recorded is not null;
 
         return recorded is null
             ? ExportOutcome.Failed(request.Id,
@@ -120,8 +124,7 @@ internal sealed class RhinoExportService
     /// <summary>
     /// Calls the Rhino member that matches the request.
     ///
-    /// <para>3DM takes the native save path, because it is the one format that is not an exporter and because the save overload is what records the
-    /// file version. Everything else goes through <c>Export</c>, or <c>ExportSelected</c> when the scope is a selection.</para>
+    /// <para>All formats, including 3DM, use Export/ExportSelected rather than SaveAs so the working document path is not repointed.</para>
     /// </summary>
     private static bool Execute(RhinoDoc document, ExportRequest request)
     {
@@ -146,8 +149,7 @@ internal sealed class RhinoExportService
     /// <summary>
     /// Restricts the document selection to the objects a request names.
     ///
-    /// <para>Returns the objects it could not find, so a caller can report a partial export rather than silently writing fewer objects than were asked
-    /// for. The previous selection is restored afterwards by <see cref="RestoreSelection"/>, because an export must not change what the user had
+    /// <para>Returns missing or unselectable objects so the caller refuses the entire export rather than silently writing fewer objects than requested. The previous selection is restored afterwards by <see cref="RestoreSelection"/>, because an export must not change what the user had
     /// selected.</para>
     /// </summary>
     public IReadOnlyList<string> SelectObjectsFor(RhinoDoc document, ExportRequest request, out Guid[] previousSelection)
@@ -158,21 +160,25 @@ internal sealed class RhinoExportService
 
         if (request.ObjectIds.Count == 0) return Array.Empty<string>();
 
-        document.Objects.UnselectAll();
-
         var missing = new List<string>();
-
+        var targets = new List<RhinoObject>();
         foreach (var objectId in request.ObjectIds)
         {
-            if (Guid.TryParse(objectId, out var guid) && document.Objects.FindId(guid) is not null)
-            {
-                document.Objects.Select(guid);
-            }
-            else
-            {
+            var item = Guid.TryParse(objectId, out var guid) ? document.Objects.FindId(guid) : null;
+            if (item is null || item.IsHidden || item.IsLocked || item.IsReference)
                 missing.Add(objectId);
-            }
+            else
+                targets.Add(item);
         }
+        // Resolve every requested target before changing selection. No partial selection/export.
+        if (missing.Count > 0) return missing;
+        document.Objects.UnselectAll();
+        foreach (var item in targets)
+            if (item.Select(true) == 0)
+                throw new InvalidOperationException("An export target could not be selected; export refused.");
+        var actual = document.Objects.GetSelectedObjects(false, false).Select(item => item.Id).ToHashSet();
+        if (!actual.SetEquals(targets.Select(item => item.Id)))
+            throw new InvalidOperationException("Exact export selection could not be established; export refused.");
 
         return missing;
     }
@@ -180,7 +186,7 @@ internal sealed class RhinoExportService
     /// <summary>Puts the selection back the way the user had it, after an export that had to change it.</summary>
     public void RestoreSelection(RhinoDoc document, Guid[] previousSelection)
     {
-        if (previousSelection is null || previousSelection.Length == 0) return;
+        if (previousSelection is null) throw new ArgumentNullException(nameof(previousSelection));
 
         document.Objects.UnselectAll();
 
@@ -228,7 +234,7 @@ internal sealed class RhinoExportService
         if (request.Format.Id == ExportFormats.ThreeDmId)
         {
             warnings.Add(
-                "Rhino's own format keeps everything, but only Rhino opens it. A vendor without Rhino needs STEP or STL instead.");
+                "3DM is a native geometry archive; other readers may support subsets. Full metadata, layers, materials, blocks and plugin history have not been round-trip verified by this export.");
         }
 
         _ = document;
