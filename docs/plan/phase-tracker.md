@@ -55,7 +55,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 003.07 | SOURCE REVIEWED | LICENSE and LICENSES-AND-THIRD-PARTY-NOTICES.md retained; complete dependency license clearance pending |
 | 003.08 | IMPLEMENTED | README conventions and .github/PULL_REQUEST_TEMPLATE.md; existing session branch retained |
 | 003.09 | IMPLEMENTED | .github/CODEOWNERS high-risk paths explicit; branch protection enforcement not verified |
-| 003.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 003.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 004 — Shared domain and contracts foundation
 
@@ -69,8 +69,8 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 004.06 | SOURCE REVIEWED | src/Licensing/JJ.JewelCad.Licensing: MachineLicenseClient and EcdsaEntitlementVerifier; live signed lifecycle pending |
 | 004.07 | SOURCE REVIEWED | src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs IpcResponse.cs and IpcProtocolNegotiator.cs; no protocol bump for stricter JSON |
 | 004.08 | SOURCE REVIEWED | docs/contracts schemas and IpcFeatureCapabilities.cs; all-operation version/compatibility coverage pending |
-| 004.09 | IMPLEMENTED / UNRUN | tools/JJ.JewelCad.StartupChecks/IpcContractChecks.cs and IpcJsonFrameChecks.cs cover production code; C# execution pending |
-| 004.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 004.09 | VERIFIED SUBSET | Retained production-linked IPC/schema/JSON and plan boundary checks passed in Windows 48732797452; exhaustive all-operation native contract QA remains open |
+| 004.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 005 — Application shell and startup lifecycle and Navigation, docking and workspace layout
 
@@ -85,7 +85,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 005.07 | SOURCE REVIEWED | Customer App.xaml.cs environment config and MainWindow.xaml keyboard/automation; no-backend-prompt gate pending |
 | 005.08 | SOURCE REVIEWED | Customer MainWindow.xaml.cs experimental embedding and WindowPlacementStore.cs; DPI/network/native-unavailable QA pending |
 | 005.09 | IMPLEMENTED / UNRUN | WindowPlacementChecks.cs covers actual placement bounds/nonfinite/negative-monitor cases; Windows restore/lifecycle QA pending |
-| 005.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 005.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 006 — Visual design system and themes
 
@@ -100,7 +100,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 006.07 | IMPLEMENTED / STATIC CHECKED | PrimaryButton hover Foreground now TextBrush in App.xaml; keyboard/screen-reader QA remains |
 | 006.08 | SOURCE REVIEWED | Customer App.xaml.cs ApplyTheme and SetThemeCommand; persisted preference/system-change native QA pending |
 | 006.09 | PARTIAL | Three theme primary-button states checked; all-screen/accessibility audit outstanding |
-| 006.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 006.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 007 — Menu bar and command routing
 
@@ -115,7 +115,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 007.07 | SOURCE REVIEWED | MainWindow.xaml shortcuts and NativeCadCommandCatalog.cs; full CanExecute/context coverage pending |
 | 007.08 | SOURCE REVIEWED | MainWindow.xaml ApplicationCommands.Find and WorkspaceCommandCatalog.cs; search is not arbitrary command execution |
 | 007.09 | GAP / UNVERIFIED | Visible-action handler/help/native execution inventory incomplete; no all-menus-working claim |
-| 007.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 007.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 008 — Ribbon and toolbar framework
 
@@ -130,7 +130,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 008.07 | PARTIAL | WindowPlacementStore.cs persists panels not complete toolbar layout; toolbar reset/persistence remains |
 | 008.08 | PARTIAL | WorkspaceCommandCatalog.cs has typed actions and unavailable adapters; null actions not wired by pretending complete |
 | 008.09 | GAP / UNVERIFIED | Full toolbar handler/shortcut/UI/native tests pending; theme check only covers button contrast |
-| 008.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 008.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 009 — Rhino 8 SDK feasibility and compatibility spike and Rhino plugin lifecycle and deployment
 
@@ -145,7 +145,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 009.07 | BLOCKED | Startup/memory/latency measurements and full plugin install/update/removal verification unavailable |
 | 009.08 | BLOCKED | Phase 002 records prerequisites; clean native install/upgrade/repair/uninstall evidence pending |
 | 009.09 | BLOCKED | Tested integration decision/signing/license/deployment acceptance outstanding; fallback cannot override same-EXE rule |
-| 009.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 009.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 010 — Rhino document and viewport bridge
 
@@ -160,7 +160,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 010.07 | SOURCE REVIEWED | Dispatcher object/layer metadata and RhinoGeometryReferenceDto.cs; full metadata fixtures pending |
 | 010.08 | SOURCE REVIEWED | DocumentRevisionTracker.cs document/object/selection events; actual lifecycle subscription cleanup QA pending |
 | 010.09 | BLOCKED | Reconnect/multiple-documents/closed-doc/stale-reference native regression cannot execute here |
-| 010.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 010.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 011 — Secure local IPC bridge
 
@@ -175,7 +175,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 011.07 | PARTIAL | Per-request hello/session negotiation exists; heartbeat/reconnect/stale-session coverage not fully established |
 | 011.08 | IMPLEMENTED / UNRUN | Malformed JSON server log no longer attaches exception path; comprehensive client/server redaction audit pending |
 | 011.09 | IMPLEMENTED / UNRUN | IpcJsonFrameChecks.cs and IpcContractChecks.cs include malformed/nested/UTF8/prefix fixtures; pipe fuzz/replay suite still pending |
-| 011.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 011.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 012 — Rhino command execution service
 
@@ -190,7 +190,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 012.07 | SOURCE REVIEWED | Dispatcher document/revision/approval checks and NativeToolProposalExecutor.cs preflight; native drift tests pending |
 | 012.08 | SOURCE REVIEWED | RhinoToolResponse.cs affected geometry and structured results; real mutation receipt/partial failure QA pending |
 | 012.09 | PARTIAL | New IPC contract/frame cases plus existing context checks retained; timeout/failure/recovery native regression pending |
-| 012.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+| 012.10 | BLOCKED | Source/gap sweep and retained portable build/regressions verified in Windows 48732797452. Full feature/UI/native acceptance still open; no phase-complete claim. |
 
 ## Phase 013 — Rhino geometry inspection services
 
@@ -369,8 +369,8 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 024.06 | MAPPED / UNVERIFIED | Placement/rotation/spacing controls source present; manual edit and transform runtime tests pending |
 | 024.07 | MAPPED / UNVERIFIED | Custom definition/outline source exists; persistence/corrupt input/UI acceptance pending |
 | 024.08 | IMPLEMENTED / UNRUN | FIX: unknown Other species cannot use placeholder density for estimates; explicit sourced density required; recorded weight unchanged |
-| 024.09 | MAPPED / UNVERIFIED | Added sourced-density/approximation tests unrun; all size tables/unit conversions/native placements still require verification |
-| 024.10 | BLOCKED | Static scope review only; new C# checks and native/expert gates unrun. See consolidated pending check. |
+| 024.09 | VERIFIED SUBSET | SettingCatalogueChecks and real JSON GemstonePersistenceChecks passed in Windows 48732797452; authoritative tables/native placement/contact/expert validation still pending |
+| 024.10 | BLOCKED | Portable setting/catalogue persistence regression subset passed Windows 48732797452; full feature/table/native/expert gates remain open. |
 
 ## Phase 025 — Pavé, channel and repeated stone layouts
 
@@ -1516,3 +1516,5 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 Phase 031–035 source `0a5b06c`: Windows run [48727264843](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48727264843) SUCCESS, with regression build/run, Customer/Owner publish, installer compilation/lifecycle and licensing-denial steps successful. Backend/release skipped. Direct log download blocked by sandbox network; GitHub step statuses inspected. All five full exit gates remain open for the missing features and live/native/UI qualification recorded above.
 
 Phase 001–035 requested pending-work pass: strict `AiPlanJson`/unit/schema handling, read-only bounded plan graphs, duplicate provider-envelope rejection, central gemstone metadata/provenance and corruption-preserving persistence, native configuration protocol fields and explicit native-bridge source links added. See [connected fixes, exact build evidence and remaining gates](phase-001-025-pending.md#requested-phase-001035-pending-work-closure-pass). Phase exits stay blocked; all 350 requested tasks are not certified complete. Compile-only native dispatch still HTTP 403; no bypass or paid/native runtime used.
+
+Latest source verification: **767a9a1 — Windows [48732797452](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48732797452) SUCCESS**: shared net8 AI bridge compile (no Rhino), retained/new production-linked mock/plan/gemstone persistence regressions, Customer/Owner publish, both setup EXEs, installer lifecycle and licensing-denial. Offline source 9647dff run 48732258464 SUCCESS. Backend/release skipped. The protected plugin/same-EXE native compile gate remains unexecuted (dispatch 403). No live provider/native UI or all-350-task completion claim.
