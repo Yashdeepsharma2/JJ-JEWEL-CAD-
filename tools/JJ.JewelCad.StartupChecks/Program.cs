@@ -101,4 +101,13 @@ AiPlanBoundaryChecks.Run();
 
 GemstonePersistenceChecks.Run();
 
-await ModelFrameworkChecks.RunAsync();
+try { await ModelFrameworkChecks.RunAsync(); }
+catch (Exception error)
+{
+    // This harness is synthetic/offline only. Publish a bounded assertion diagnostic
+    // because remote log-archive access may be unavailable; never use live credentials here.
+    var detail = (error.GetType().Name + ": " + error.Message + " " + error.StackTrace).Replace("%", "%25").Replace("\r", "%0D").Replace("\n", "%0A");
+    if (detail.Length > 3000) detail = detail[..3000];
+    Console.WriteLine("::error title=Synthetic model-framework regression::" + detail);
+    throw;
+}
