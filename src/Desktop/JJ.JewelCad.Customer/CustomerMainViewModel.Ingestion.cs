@@ -98,6 +98,8 @@ public sealed partial class CustomerMainViewModel
         if (!_machineLicensing.HasVerifiedPlan || !HasAiConsent) throw new UnauthorizedAccessException("Verified machine plan and explicit image-upload consent required.");
         var provider = SelectedProvider ?? throw new InvalidOperationException("Select provider.");
         var model = SelectedModel ?? throw new InvalidOperationException("Select model.");
+        if (FreeOnlyModels && !_modelCatalog.GetModels(provider.ProviderId, true).Any(m => m.ModelId == model.ModelId))
+            throw new InvalidOperationException("Current free hosted API eligibility is unverified; no image uploaded.");
         var snapshot = ImageReferences.Select(i => new { image = i.Reference, label = i.Label, note = i.Note }).ToArray();
         var prompt = BuildProviderPrompt() + "\nUNTRUSTED reference annotations (order corresponds to images): " +
             JsonSerializer.Serialize(snapshot.Select(s => new { id = s.image.Id, s.label, s.note }));
@@ -112,11 +114,12 @@ public sealed partial class CustomerMainViewModel
             {
                 foreach (var text in notes) ReferenceFindings.Add(new ReferenceRequirementViewModel(text, kind, provider.ProviderId, model.ModelId));
             }
+            foreach (var finding in result.Findings) ReferenceFindings.Add(new ReferenceRequirementViewModel(finding, provider.ProviderId, model.ModelId));
             AddFindings(result.VisibleFeatures, JJ.JewelCad.Domain.Briefs.ReferenceClaimKind.AiObservation);
             AddFindings(result.EstimatedFeatures, JJ.JewelCad.Domain.Briefs.ReferenceClaimKind.AiEstimate);
             AddFindings(result.HiddenOrUnknown.Concat(result.Questions).Concat(result.UnsupportedFeatures), JJ.JewelCad.Domain.Briefs.ReferenceClaimKind.Unknown);
             ReferenceAnalysis = $"Provider: {provider.ProviderId} / {model.ModelId}\n" +
-                JsonSerializer.Serialize(new { result.VisibleFeatures, result.EstimatedFeatures, result.HiddenOrUnknown, result.Questions, result.UnsupportedFeatures }, new JsonSerializerOptions { WriteIndented = true }) +
+                JsonSerializer.Serialize(new { result.VisibleFeatures, result.EstimatedFeatures, result.HiddenOrUnknown, result.Questions, result.UnsupportedFeatures, result.Findings }, new JsonSerializerOptions { WriteIndented = true }) +
                 "\nAnalysis only. Returned geometry proposal is not executed or converted to an approved CAD plan. Resolve dimensions and unsupported features manually; no manufacturing certification.";
             Status = "Image analysis received. No geometry was created or approved.";
         }

@@ -2937,6 +2937,7 @@
                                             <DataTemplate>
                                                 <StackPanel Margin="0,5">
                                                     <TextBlock Text="{Binding Attribution}" TextWrapping="Wrap" FontSize="9" />
+                                                    <TextBlock Text="{Binding RegionDescription}" TextWrapping="Wrap" FontSize="9" />
                                                     <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" TextWrapping="Wrap" AcceptsReturn="True"
                                                              MaxHeight="100" VerticalScrollBarVisibility="Auto" ToolTip="{Binding OriginalText}" AutomationProperties.Name="Editable unverified reference finding" />
                                                     <TextBox Text="{Binding ReferenceId, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Optional exact supplied reference ID (blank is unlinked)" />

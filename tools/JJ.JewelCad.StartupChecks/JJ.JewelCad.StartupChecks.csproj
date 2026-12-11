@@ -16,6 +16,7 @@
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/DesignDocumentReader.cs" Link="Files/DesignDocumentReader.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ImportedMeshInspector.cs" Link="Files/ImportedMeshInspector.cs" />
     <Compile Include="../../src/AI/JJ.JewelCad.AI/MeshGenerationJobs.cs" Link="AI/MeshGenerationJobs.cs" />
+    <Compile Include="../../src/AI/JJ.JewelCad.AI/JewelleryReferenceFindingsJson.cs" Link="Shared/JewelleryReferenceFindingsJson.cs" />
     <Compile Include="../../src/AI/JJ.JewelCad.AI/JewelleryVision.cs" Link="AI/JewelleryVision.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/GeneratedObjMesh.cs" Link="Files/GeneratedObjMesh.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpJsonClientFactory.cs" Link="Providers/HttpJsonClientFactory.cs" />

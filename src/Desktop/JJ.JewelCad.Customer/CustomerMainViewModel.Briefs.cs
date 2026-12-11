@@ -63,7 +63,7 @@ public sealed partial class CustomerMainViewModel
             var ids = ImageReferences.Select(i => i.Reference.Id).ToArray();
             var selected = ReferenceFindings.Where(f => f.UserReviewed).Select(f => f.Snapshot(ids)).ToArray();
             if (selected.Length == 0) { Status = "Select reviewed findings first; no estimates were automatically accepted."; return; }
-            var notes = string.Join("\n", selected.Select(f => $"[{f.Kind}; image={f.ReferenceId ?? "unlinked"}; confidence=unknown; user-reviewed, NOT independently verified] {f.Text}"));
+            var notes = string.Join("\n", selected.Select(f => FormattableString.Invariant($"[{f.Kind}; image={f.ReferenceId ?? "unlinked"}; provider confidence={(f.ReportedConfidence.HasValue ? f.ReportedConfidence.Value.ToString("R", CultureInfo.InvariantCulture) + " (uncalibrated)" : "unknown")}; normalized region={(f.Region is null ? "unknown" : $"{f.Region.X:R},{f.Region.Y:R},{f.Region.Width:R},{f.Region.Height:R}")}; user-reviewed, NOT independently verified] {f.Text}")));
             if (BriefFreeText.Length + notes.Length + 1 > 8000) throw new InvalidDataException("Reviewed findings exceed brief text budget.");
             BriefFreeText += "\n" + notes;
             Status = "Reviewed reference statements copied as labelled unverified brief notes. Review missing dimensions/conflicts and explicitly use the brief; no upload or CAD mutation.";
