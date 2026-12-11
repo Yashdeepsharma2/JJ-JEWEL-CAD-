@@ -80,7 +80,7 @@ public static class ProjectMetadataFile
         finally { if (File.Exists(staged) && (File.GetAttributes(staged) & FileAttributes.ReparsePoint) == 0) File.Delete(staged); }
     }
 
-    /// <summary>Writes a new metadata file only. Editing/concurrency control must be implemented before replacement is exposed.</summary>
+    /// <summary>Writes new metadata only; replacement requires Update with the exact previous hash.</summary>
     public static void Create(string path, CadProject project)
     {
         ArgumentNullException.ThrowIfNull(project);
@@ -95,12 +95,21 @@ public static class ProjectMetadataFile
         var bytes = JsonSerializer.SerializeToUtf8Bytes(document, Options);
         if (bytes.LongLength > MaximumBytes) throw new InvalidDataException("Project metadata exceeds 4 MiB.");
         var temporary = Path.Combine(parent, ".jj-metadata-" + Guid.NewGuid().ToString("N"));
-        using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        try
         {
-            output.Write(bytes);
-            output.Flush(flushToDisk: true);
+            using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                output.Write(bytes);
+                output.Flush(flushToDisk: true);
+            }
+            Load(temporary); // validate serialized data before publication
+            RejectLinks(full);
+            File.Move(temporary, full, overwrite: false);
         }
-        Load(temporary); // validate serialized data before publication
-        File.Move(temporary, full, overwrite: false);
+        finally
+        {
+            // Only this operation's random stage, never a shared cache or user's project file.
+            if (File.Exists(temporary) && (File.GetAttributes(temporary) & FileAttributes.ReparsePoint) == 0) File.Delete(temporary);
+        }
     }
 }
