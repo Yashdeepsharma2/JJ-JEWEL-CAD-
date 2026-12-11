@@ -44,6 +44,8 @@ internal static class GemstonePersistenceChecks
             Refuse(() => store.ImportFromFile(live, GemstoneCatalogueImportMode.ReplaceAll));
             var before = File.ReadAllText(live);
             Refuse(() => store.SaveAll(new[] { entry with { DensityGramsPerCubicCentimeter = double.NaN } }));
+            Refuse(() => store.SaveAll(new[] { entry, entry }));
+            Refuse(() => store.SaveAll(new GemstoneCatalogueEntry[] { null! }));
             if (File.ReadAllText(live) != before) throw new Exception("Invalid save damaged existing catalogue.");
             var json = JsonNode.Parse(File.ReadAllText(exported))!;
             json["entries"]![0]!["knownCaratWeight"] = -3;

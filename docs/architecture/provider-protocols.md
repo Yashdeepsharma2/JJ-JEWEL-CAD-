@@ -94,3 +94,9 @@ All five phases remain partial: streaming; structured tool-use round trips; comp
 ### Windows verification for this increment
 
 Source `0a5b06c` passed [Windows run 48727264843](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48727264843). GitHub reports successful regression build/run, Customer/Owner publish, both Inno Setup installers, install/upgrade/uninstall checks and licensing-denial checks. Backend verification and release were skipped. Direct log archive retrieval was blocked by the sandbox network, so this statement is based on the authenticated GitHub run/step status, not a claimed locally inspected log. No live provider/native Rhino/streaming claim follows from this run.
+
+## Follow-up pending-work integration
+
+Generic plans now parse through `AiPlanJson` rather than permissive DTO numeric defaults. Every coordinate, operation field and dependency list is explicit; unknown document units refuse before upload and prompts identify actual supported document units. Duplicate envelope fields refuse for all protocols. Native bridge project now explicitly compiles both production protocol partials; ordinary Windows CI builds this SDK-only bridge without Rhino or provider requests. The native configuration dialog source offers all seven protocols with Cloudflare account and required OpenRouter upstream pin, and displays protocol/upstream alongside the endpoint. This corrects the prior native-primary UI's chat-only configuration limitation; actual Eto/native interaction remains unverified.
+
+The native bridge's extra response handler still imposes a smaller 256,000-byte cap than the common adapter's 6 MiB cap. Smaller limits take precedence; exceeding either refuses rather than truncating. No streaming, usage/cost/discovery UI or live model qualification is implied by configuration support.

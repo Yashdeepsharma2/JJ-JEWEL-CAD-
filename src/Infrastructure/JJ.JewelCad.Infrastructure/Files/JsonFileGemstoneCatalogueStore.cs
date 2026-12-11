@@ -230,13 +230,18 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
         return loaded;
     }
 
-    private static GemstoneCatalogueFileDto BuildDocument(IReadOnlyList<GemstoneCatalogueEntry> entries) =>
-        new()
+    private static GemstoneCatalogueFileDto BuildDocument(IReadOnlyList<GemstoneCatalogueEntry> entries)
+    {
+        if (entries.Count > MaximumEntries || entries.Any(entry => entry is null) ||
+            entries.Select(entry => entry.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != entries.Count)
+            throw new DomainValidationException("Catalogue requires bounded non-null entries with unique identities.");
+        return new GemstoneCatalogueFileDto
         {
             SchemaVersion = CurrentSchemaVersion,
             ExportedUtc = DateTimeOffset.UtcNow,
             Entries = entries.Select(ToDto).ToArray()
         };
+    }
 
     private static void WriteAtomically(string targetPath, GemstoneCatalogueFileDto document)
     {

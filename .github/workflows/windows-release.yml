@@ -49,6 +49,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Compile shared native AI bridge without starting Rhino
+        timeout-minutes: 8
         shell: pwsh
         run: dotnet build src/AI/JJ.JewelCad.AI.RhinoBridge/JJ.JewelCad.AI.RhinoBridge.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
       - name: Build ornament template regression checks
