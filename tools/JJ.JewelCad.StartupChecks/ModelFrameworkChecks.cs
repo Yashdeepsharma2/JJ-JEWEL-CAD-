@@ -148,10 +148,10 @@ internal static class ModelFrameworkChecks
     private static async Task GenerationChecks(AiModelRegistration model)
     {
         const string obj = "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n";
-        var payload = obj;
+        var payload = obj; var interrupted = false; var downloadStatus = HttpStatusCode.OK;
         var factory = new HttpJsonClientFactory(new Factory(request => {
             if (request.Headers.Authorization is not null || request.Headers.Any(h => h.Key.StartsWith("X-"))) throw new Exception("Inference credential leaked to result host.");
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(payload) };
+            return new HttpResponseMessage(downloadStatus) { Content = interrupted ? new BrokenContent() : new StringContent(payload) };
         }));
         var adapter = new Adapter(model); var coordinator = new MeshGenerationCoordinator(factory);
         var request = new MeshGenerationRequest("Synthetic mesh test; no real design", Array.Empty<JewelleryVisionReference>(), true);
@@ -164,7 +164,13 @@ internal static class ModelFrameworkChecks
         if (adapter.CancelCalls != 1) throw new Exception("Failure did not attempt bounded remote cancellation.");
         adapter.Url = new Uri("https://unapproved.example/model.obj"); payload = obj;
         try { await coordinator.GenerateAsync(adapter, request, null, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(10), CancellationToken.None); throw new Exception("Unapproved result host accepted."); } catch (InvalidDataException) { }
-        adapter.Url = new Uri("https://result.example/model.obj"); adapter.NeverCompletes = true;
+        adapter.Url = new Uri("https://result.example/model.obj"); interrupted = true;
+        try { await coordinator.GenerateAsync(adapter, request, null, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(10), CancellationToken.None); throw new Exception("Interrupted transfer produced a candidate."); }
+        catch (InvalidDataException error) { if (error.InnerException is not null || error.Message.Contains("private-download")) throw; }
+        interrupted = false; downloadStatus = HttpStatusCode.Redirect;
+        try { await coordinator.GenerateAsync(adapter, request, null, TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(10), CancellationToken.None); throw new Exception("Result redirect adopted/followed."); }
+        catch (HttpApiException error) { if (error.StatusCode != 302) throw; }
+        downloadStatus = HttpStatusCode.OK; adapter.NeverCompletes = true;
         try { await coordinator.GenerateAsync(adapter, request, null, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(10), CancellationToken.None); throw new Exception("Generation timeout not enforced."); } catch (OperationCanceledException) { }
         var before = adapter.SubmitCalls;
         try { await coordinator.GenerateAsync(adapter, request with { UploadConsented = false }, null, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(10), CancellationToken.None); throw new Exception("Generation submitted without upload consent."); } catch (UnauthorizedAccessException) { }
@@ -175,7 +181,7 @@ internal static class ModelFrameworkChecks
     private static AiModelRegistration Model(string provider, string id, DateTimeOffset now, ModelCapabilities capabilities) =>
         new(1, provider, id, "Synthetic metadata fixture", "fixture-v1", capabilities, null, ModelCostStatus.Free, true,
             "Synthetic test licence (not a real licence)", "https://source.example/licence", "https://source.example/model", now, ModelAvailability.Available, now, true);
-    private static AiProviderEndpointOptions Provider(string endpoint) => new() { Id = "operator", Endpoint = endpoint, Model = "primary", SecretReference = "reference" };
+    private static AiProviderEndpointOptions Provider(string endpoint) => new() { Id = "operator", Endpoint = endpoint, Model = "primary", SecretReference = "reference", Enabled = true };
     private static void Refuse(Action action) { try { action(); } catch (ArgumentException) { return; } throw new Exception("Unsafe endpoint/header configuration accepted."); }
     private static void DomainRefuse(Action action) { try { action(); } catch (DomainValidationException) { return; } throw new Exception("Invalid registry mutation accepted."); }
     private sealed class Secrets : ISecretStore
@@ -189,6 +195,11 @@ internal static class ModelFrameworkChecks
     { public HttpClient CreateClient(string name) => new(new Handler(respond)); }
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     { protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) { token.ThrowIfCancellationRequested(); return Task.FromResult(respond(request)); } }
+    private sealed class BrokenContent : HttpContent
+    {
+        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => Task.FromException(new IOException("private-download-signature must not reach diagnostic output"));
+    }
     private sealed class Adapter(AiModelRegistration model) : IMeshGenerationAdapter
     {
         public string ProviderId => model.ProviderId; public AiModelRegistration Model => model;
