@@ -30,6 +30,43 @@ internal static class BriefPackageChecks
         await RejectAsync(() => ReferencePackageReader.ExtractAsync(zip, review.SourceSha256, false, CancellationToken.None));
         using var cancellation = new CancellationTokenSource(); cancellation.Cancel();
         await RejectAsync(() => ReferencePackageReader.ExtractAsync(zip, review.SourceSha256, true, cancellation.Token));
+        using (var stored = new MemoryStream())
+        {
+            var payload = Encoding.UTF8.GetBytes("CRC-stored-sample-unique");
+            using (var archive = new ZipArchive(stored, ZipArchiveMode.Create, true))
+            { using var entry = archive.CreateEntry("crc.txt", CompressionLevel.NoCompression).Open(); entry.Write(payload); }
+            var corrupt = stored.ToArray(); var offset = corrupt.AsSpan().IndexOf(payload);
+            if (offset < 0) throw new Exception("Stored CRC fixture malformed.");
+            corrupt[offset] ^= 1;
+            var corruptReview = ReferencePackageReader.Review(corrupt); // metadata review cannot certify payload integrity
+            await RejectAsync(() => ReferencePackageReader.ExtractAsync(corrupt, corruptReview.SourceSha256, true, CancellationToken.None));
+        }
+        var retentionRoot = Path.Combine(Path.GetTempPath(), "jj-retention-check-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(retentionRoot);
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            string Owned(string suffix, DateTimeOffset created)
+            {
+                var name = ReferencePackageRetention.Prefix + suffix;
+                var path = Path.Combine(retentionRoot, name); Directory.CreateDirectory(path);
+                File.WriteAllText(Path.Combine(path, ReferencePackageRetention.Marker), System.Text.Json.JsonSerializer.Serialize(new { SchemaVersion = 1, Folder = name, CreatedAt = created }));
+                File.WriteAllText(Path.Combine(path, "asset.txt"), "fixture"); return path;
+            }
+            var expired = Owned(Guid.NewGuid().ToString("N"), now.AddHours(-25));
+            var fresh = Owned(Guid.NewGuid().ToString("N"), now);
+            var active = Owned(Guid.NewGuid().ToString("N"), now.AddHours(-25));
+            var unmarked = Path.Combine(retentionRoot, ReferencePackageRetention.Prefix + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(unmarked);
+            using (var held = new FileStream(Path.Combine(active, ReferencePackageRetention.Marker), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var cleanup = ReferencePackageRetention.CleanupExpired(retentionRoot, now, TimeSpan.FromHours(24));
+                if (cleanup.Removed != 1 || Directory.Exists(expired) || !Directory.Exists(fresh) || !Directory.Exists(active) || !Directory.Exists(unmarked))
+                    throw new Exception("Retention deleted active/fresh/unmarked data or retained expired owned folder.");
+            }
+            if (ReferencePackageRetention.CleanupExpired(retentionRoot, now, TimeSpan.FromHours(24)).Removed != 1)
+                throw new Exception("Released expired lease was not eligible for explicit cleanup.");
+        }
+        finally { Directory.Delete(retentionRoot, true); }
         var lengths = BriefMeasurementReader.Review("diameter: 1 in\ndiameter: 25.40 mm\nwidth: 2 cm\nwidth: 19 mm", "fixture paragraph 1");
         if (lengths.Measurements.Count != 4 || lengths.Measurements[0].Millimeters != 25.4m || lengths.Measurements[1].WrittenDecimalPlaces != 2 || !lengths.HasConflicts)
             throw new Exception("Explicit measurement conversion/precision/conflict fixture failed.");

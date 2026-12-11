@@ -2753,6 +2753,8 @@
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button Content="Attach" Command="{Binding AttachTextFilesCommand}"
                                         Style="{StaticResource ToolbarButton}" ToolTip="Attach up to four UTF-8 TXT/MD/CSV or DOCX documents; review extracted text locally. PDF/OCR unsupported." />
+                                <Button Content="Load history" Command="{Binding LoadConversationHistoryCommand}" Style="{StaticResource ToolbarButton}"
+                                        ToolTip="Load an explicit local export as untrusted display-only history. Does not restore plans, consent, context uploads or CAD." />
                                 <Button Content="Export" Click="ExportSessionHistory_Click" Style="{StaticResource ToolbarButton}"
                                         ToolTip="Save displayed session history as private local JSON. Attachments/credentials excluded." />
                                 <Button Content="New" Command="{Binding NewConversationCommand}"
@@ -3012,6 +3014,12 @@
                                             <Button Content="Load plan into typed editor" Command="{Binding LoadPlanEditorCommand}" />
                                             <TextBox Text="{Binding PlanEditorJson, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsPlanningInputEnabled}" AcceptsReturn="True" MaxLength="256000" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Typed plan JSON editor (not executable code)" />
                                             <WrapPanel><Button Content="Apply typed edits" Command="{Binding ApplyPlanEditsCommand}" /><Button Content="Reject plan" Command="{Binding RejectPlanCommand}" /></WrapPanel>
+                                        </StackPanel>
+                                    </Expander>
+                                    <Expander Header="Retained execution history · read-only / no replay">
+                                        <StackPanel>
+                                            <WrapPanel><Button Content="Review retained attempt…" Command="{Binding ReviewExecutionHistoryCommand}" /><Button Content="Export minimized review…" Command="{Binding ExportExecutionHistoryCommand}" /></WrapPanel>
+                                            <TextBox Text="{Binding ExecutionHistorySummary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="180" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Read-only execution history review; not restore authority" />
                                         </StackPanel>
                                     </Expander>
                                     <TextBlock Text="{Binding PlanExecutionProgressText}" TextWrapping="Wrap" FontSize="10" />

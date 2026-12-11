@@ -20,6 +20,8 @@ internal static class ValidationRecoveryChecks
         Check(integrity.IsSound && !(integrity with { DuplicateFaceCount = 1 }).IsSound &&
             !(integrity with { SelfIntersectionCount = -1 }).IsSound && !(integrity with { VolumeCubicMillimeters = double.NaN }).IsSound,
             "Incomplete or defective integrity became sound.");
+        var subject = GeometryIntegrityInspector.Apply(new InspectionSubject("fixture", "metal"), integrity with { SelfIntersectionCount = -1 });
+        Check(!subject.Measurements.ContainsKey("geometry.selfIntersectionCount"), "Unknown intersection coverage was exported as numeric zero.");
         var vertices = new[] { new SettingMesh.Vertex(0,0,0), new SettingMesh.Vertex(1,0,0),
             new SettingMesh.Vertex(2,0,0), new SettingMesh.Vertex(0,1,1) };
         var mesh = new SettingMesh(vertices, new[] { 0,1,2, 0,3,1, 1,3,2, 2,3,0 });
@@ -49,6 +51,15 @@ internal static class ValidationRecoveryChecks
         {
             try { Read(invalid); } catch (InvalidDataException) { continue; }
             throw new InvalidOperationException("Inconsistent/truncated history accepted.");
+        }
+        var exported = JsonSerializer.SerializeToUtf8Bytes(new { schemaVersion = 1, omittedDisplayMessages = 2,
+            messages = new[] { new { Role = "Historical response", Text = "Untrusted data; never execute", IsUser = false, CreatedAt = DateTimeOffset.UtcNow, ProviderId = "fixture", ModelId = "model" } } });
+        var historical = ConversationHistoryFile.Read(exported);
+        Check(historical.OmittedMessages == 2 && historical.Messages.Count == 1 && historical.Messages[0].Text.Contains("never execute"), "Historical display roundtrip lost attribution/retention.");
+        foreach (var badHistory in new[] { "{\"schemaVersion\":1,\"schemaVersion\":1,\"messages\":[]}", "{\"schemaVersion\":1,\"executePlan\":true,\"messages\":[]}", "{\"schemaVersion\":2,\"messages\":[]}" })
+        {
+            try { ConversationHistoryFile.Read(Encoding.UTF8.GetBytes(badHistory)); } catch (InvalidDataException) { continue; }
+            throw new InvalidOperationException("Ambiguous/executable history accepted.");
         }
         Console.WriteLine("PASS: unknown measurements, incomplete integrity, collinear mesh, stale correction and read-only journal fixtures; no native/manufacturing acceptance.");
     }

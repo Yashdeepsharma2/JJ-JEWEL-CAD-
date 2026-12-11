@@ -219,6 +219,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InspectMeshAssetCommand,
         ReviewPackageCommand,
         ExtractPackageCommand,
+        CleanupExpiredPackagesCommand,
+        ReviewExecutionHistoryCommand,
+        ExportExecutionHistoryCommand,
+        LoadConversationHistoryCommand,
         ApplyPlanEditsCommand,
         ReviewRingWorkflowCommand,
         RefreshCommand,
@@ -1039,6 +1043,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private void StartNewConversation()
     {
         ConversationMessages.Clear();
+        _omittedDisplayMessages = 0;
+        RaisePropertyChanged(nameof(ConversationRetentionNotice));
         ClearPrivateReferenceSession();
         DisposePackageSession();
         OnReferencesChanged();
@@ -1125,7 +1131,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             RaisePropertyChanged(nameof(IsPlanningInputEnabled));
             RaisePropertyChanged(nameof(CanEditProviderCredentials));
             RaisePropertyChanged(nameof(CanClearProviderCredential));
-            ReviewPackageCommand.RaiseCanExecuteChanged(); ExtractPackageCommand.RaiseCanExecuteChanged(); ClearPackageCommand.RaiseCanExecuteChanged();
+            ReviewPackageCommand.RaiseCanExecuteChanged(); ExtractPackageCommand.RaiseCanExecuteChanged(); ClearPackageCommand.RaiseCanExecuteChanged(); CleanupExpiredPackagesCommand.RaiseCanExecuteChanged();
             CopyReviewedFindingsCommand.RaiseCanExecuteChanged();
             ReviewBriefCommand.RaiseCanExecuteChanged(); UseBriefCommand.RaiseCanExecuteChanged(); SaveBriefCommand.RaiseCanExecuteChanged(); LoadBriefCommand.RaiseCanExecuteChanged();
             AttachImagesCommand.RaiseCanExecuteChanged();
