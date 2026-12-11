@@ -43,7 +43,11 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<HttpPipelineOptions>, HttpPipelineOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<DiagnosticOptions>, DiagnosticOptionsValidator>());
 
+        services.TryAddSingleton<AiModelRegistry>();
+        services.TryAddSingleton<AiModelDiscoveryService>();
         services.TryAddSingleton<DesignPlanValidationService>();
+        services.TryAddSingleton<JJ.JewelCad.Application.Execution.IPlanExecutionGuard>(_ => new FilePlanExecutionGuard(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), applicationName, "execution-history")));
         services.TryAddSingleton<IDesignPlanService, DesignPlanService>();
         services.TryAddSingleton<NamedPipeRhinoClient>();
         services.TryAddSingleton<IRhinoDocumentSessionService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());
@@ -134,9 +138,17 @@ public static class ConfigurationServiceCollectionExtensions
             .AddHttpMessageHandler<HttpDiagnosticsHandler>()
             .ConfigureHttpClient((sp, client) => client.Timeout = TimeSpan.FromSeconds(sp.GetRequiredService<IOptions<HttpPipelineOptions>>().Value.TimeoutSeconds));
         services.AddHttpClient("JewelCad.AI")
-            .AddHttpMessageHandler<SafeRetryHandler>()
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
             .AddHttpMessageHandler<CorrelationHttpHandler>()
             .AddHttpMessageHandler<HttpDiagnosticsHandler>()
+            .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromMinutes(2));
+
+        // Result URLs may contain short-lived signatures. Do not install URI/exception loggers,
+        // auth, cookies, correlation headers, redirects or retries on this separate download client.
+        services.AddHttpClient("JewelCad.GeneratedResults")
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
             .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromMinutes(2));
 
         services.AddLogging(builder =>

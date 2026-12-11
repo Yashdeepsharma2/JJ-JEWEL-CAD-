@@ -19,13 +19,17 @@ internal sealed class RhinoRingAssemblyGeometry : IDisposable
         double tolerance, CancellationToken cancellationToken, IReadOnlyList<NativeAssemblySupport> supports)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (!double.IsFinite(tolerance) || tolerance <= 0d || tolerance > 0.1d)
+            throw new DomainValidationException("Assembly requires an explicit positive millimetre tolerance no greater than 0.1 mm.");
+        if (supports is null || supports.Count > 32 || supports.Any(support => support is null))
+            throw new DomainValidationException("Assembly supports must be non-null and bounded to 32 explicit members.");
         var compiled = JewellerySpecificationCompiler.Compile(specification, true);
         var parts = new List<Brep>(); Brep? stone = null; Brep? metal = null;
         IReadOnlyList<(SettingPart Part, Mesh Mesh, Brep Brep)> settingParts = Array.Empty<(SettingPart, Mesh, Brep)>();
         try
         {
             var band = RhinoRingBandGeometryEngine.Create(compiled.Shank,
-                ModellingPrecision.DefaultFor(LengthUnit.Millimeters), out var validation);
+                new ModellingPrecision(Length.From(tolerance, LengthUnit.Millimeters), 3, LengthUnit.Millimeters), out var validation);
             if (band is null || !validation.IsValid) throw new DomainValidationException("Assembly shank generation failed.");
             parts.Add(band);
             // Original band revolves in XY about Z. Finger axis becomes Y, ring top +Z; centre remains origin.

@@ -100,11 +100,23 @@ public sealed class OrnamentTemplateLibrary
     {
         var issues = new List<GeometryValidationIssue>();
         if (templates is null) return issues.AsReadOnly();
+        var inspected = 0;
         foreach (var template in templates)
         {
+            if (++inspected > MaximumTemplates || _templates.Count >= MaximumTemplates)
+            {
+                issues.Add(OrnamentIssues.Warning("ornament.template.budget", "Import entry/library limit reached; remaining entries were not imported."));
+                break;
+            }
+
             if (template is null)
             {
                 issues.Add(OrnamentIssues.Warning("ornament.template.null", "A null template entry was skipped."));
+                continue;
+            }
+            if (template.IsBuiltIn || _templates.Any(existing => string.Equals(existing.TemplateId, template.TemplateId, StringComparison.OrdinalIgnoreCase)))
+            {
+                issues.Add(OrnamentIssues.Warning("ornament.template.identity", "Imported entries cannot claim built-in status or reuse an existing template identity."));
                 continue;
             }
             if (template.SchemaVersion > OrnamentTemplate.CurrentSchemaVersion)

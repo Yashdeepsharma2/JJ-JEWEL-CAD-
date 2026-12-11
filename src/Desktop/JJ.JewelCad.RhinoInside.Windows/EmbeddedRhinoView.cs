@@ -91,8 +91,8 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         var root = new DockPanel();
         var toolbar = new WrapPanel { Margin = new Thickness(4) };
         AddButton(toolbar, "Open .3dm", OpenDocument);
-        AddButton(toolbar, "Save", () => Show(_coordinator.Save()));
-        AddButton(toolbar, "Save as", () => Show(_coordinator.Save(true)));
+        AddButton(toolbar, "Save", () => SaveDocument(false));
+        AddButton(toolbar, "Save as", () => SaveDocument(true));
         AddButton(toolbar, "Refresh", RefreshNativeState);
         AddButton(toolbar, "Four views", () => SetLayout(false));
         AddButton(toolbar, "Single active view", () => SetLayout(true));
@@ -409,8 +409,20 @@ internal sealed class EmbeddedRhinoView : UserControl, IEmbeddedRhinoSession
         Show(_coordinator.ChangeLayer(_snapshot, layer.Id, change));
     }
 
-    private void OpenDocument()
+    public bool CanOpenDocument => !_disposed && !_coordinator.IsBusy;
+    public bool CanSaveDocument => CanOpenDocument && RhinoDoc.ActiveDoc is not null;
+
+    public void SaveDocument(bool saveAs)
     {
+        Dispatcher.VerifyAccess();
+        if (!CanSaveDocument) return;
+        Show(_coordinator.Save(saveAs));
+    }
+
+    public void OpenDocument()
+    {
+        Dispatcher.VerifyAccess();
+        if (!CanOpenDocument) return;
         var dialog = new OpenFileDialog
         {
             Title = "Open native Rhino document",

@@ -7,6 +7,7 @@ using JJ.JewelCad.Application.Abstractions;
 using JJ.JewelCad.Application.Services;
 using JJ.JewelCad.Domain;
 using JJ.JewelCad.Infrastructure.Configuration;
+using JJ.JewelCad.Infrastructure.Files;
 using JJ.JewelCad.Presentation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -17,10 +18,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 {
     private const int MaximumPromptCharacters = 16_000;
     private const int MaximumAttachmentCount = 4;
-    private const int MaximumAttachmentBytes = 32 * 1024;
+    private const int MaximumAttachmentBytes = DesignDocumentReader.MaximumBytes;
     private const int MaximumAttachmentCharacters = 12_000;
-    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
-    private static readonly IReadOnlyList<string> SupportedAttachmentExtensions = Array.AsReadOnly(new[] { ".txt", ".md", ".csv" });
+    private static readonly IReadOnlyList<string> SupportedAttachmentExtensions = Array.AsReadOnly(new[] { ".txt", ".md", ".csv", ".docx" });
 
     private readonly IRhinoDocumentSessionService _rhino;
     private readonly ICadDocumentService _documents;
@@ -61,11 +61,13 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private bool _showAiPanel = true;
     private bool _hasStoredProviderCredential;
     private bool _isProviderCredentialCheckComplete;
+    private bool _credentialMutationPending;
     private bool _planExecutionAttempted;
     private bool _isStatusError;
     private double _toolsPanelWidth = WindowPlacementState.Default.ToolsPanelWidth;
     private double _aiPanelWidth = WindowPlacementState.Default.AiPanelWidth;
     private CancellationTokenSource? _credentialCheckCancellation;
+    private readonly JJ.JewelCad.Infrastructure.Http.AiModelDiscoveryService _modelDiscovery;
 
     public CustomerMainViewModel(
         IRhinoDocumentSessionService rhino,
@@ -76,7 +78,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         IApplicationConfiguration configuration,
         IOptions<SupabaseOptions> supabase,
         IAiModelCatalog modelCatalog,
+        JJ.JewelCad.Infrastructure.Http.AiModelDiscoveryService modelDiscovery,
         IAiProviderService aiProvider,
+        JJ.JewelCad.AI.JewelleryProposalService visionProposals,
         IDesignPlanService plans,
         IRingBandModellingService ringBand,
         IRingDesignModellingService ringDesign,
@@ -107,6 +111,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         _configuration = configuration;
         _supabase = supabase;
         _modelCatalog = modelCatalog;
+        _modelDiscovery = modelDiscovery;
         _aiProvider = aiProvider;
         _plans = plans;
         _userInteraction = userInteraction;
@@ -124,6 +129,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
         _availableProviders = _modelCatalog.GetProviders();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+
         ValidateDocumentCommand = new AsyncRelayCommand(ValidateDocumentAsync);
         ValidateDocumentCommand.ExecutionFailed += (_, e) =>
             ReportFailure(e.Exception, "The manufacturing check did not complete. Nothing is known about this model from this run.");
@@ -136,11 +142,13 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         SaveSettingsCommand = new AsyncRelayCommand(SavePreferencesAsync);
         SaveSettingsCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Preferences could not be saved.");
         CreatePlanCommand = new AsyncRelayCommand(CreatePlanAsync, CanCreatePlan);
+        RefreshModelMetadataCommand = new AsyncRelayCommand(RefreshModelMetadataAsync, () => SelectedProvider is not null && SelectedModel is not null && IsPlanningInputEnabled);
+        RefreshModelMetadataCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Model metadata refresh unavailable or invalid. Previous registry retained; no inference or automatic fallback sent.");
         CreatePlanCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan request failed. No unreviewed operation was sent to Rhino.");
         ExecuteApprovedCommand = new AsyncRelayCommand(ExecuteApprovedPlanAsync, CanExecuteApprovedPlan);
         ExecuteApprovedCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan execution failed. Refresh Rhino status before retrying.");
         AttachTextFilesCommand = new AsyncRelayCommand(AttachTextFilesAsync, CanAttachTextFiles);
-        AttachTextFilesCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Text attachment could not be loaded. Use UTF-8 .txt, .md, or .csv files within the stated limits.");
+        AttachTextFilesCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Text attachment could not be loaded. Use UTF-8 .txt, .md, .csv or bounded .docx within the stated limits.");
 
         CancelPendingCommand = new RelayCommand(RequestCancellation);
         NewConversationCommand = new RelayCommand(StartNewConversation, CanStartNewConversation);
@@ -155,6 +163,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             () => SetPromptTemplate("Create one small spherical reference marker at the origin for a jewellery CAD design."),
             CanStartNewConversation);
 
+        InitializeIngestion(visionProposals);
+        InitializeBriefs();
+        InitializePlanning();
         foreach (var command in AsyncCommands) command.CanExecuteChanged += OnAsyncCommandStateChanged;
         _attachments.CollectionChanged += (_, _) => OnAttachmentsChanged();
         _conversationMessages.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(HasConversationMessages));
@@ -165,6 +176,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private IEnumerable<AsyncRelayCommand> LicensedCommands => new[]
     {
+        AnalyzeImagesCommand,
         BackupLibraryCommand,
         CreateGemstoneCommand,
         CreatePlanCommand,
@@ -202,7 +214,15 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private IEnumerable<AsyncRelayCommand> AsyncCommands => new[]
     {
+        AttachImagesCommand,
+        AnalyzeImagesCommand,
+        InspectMeshAssetCommand,
+        ReviewPackageCommand,
+        ExtractPackageCommand,
+        ApplyPlanEditsCommand,
+        ReviewRingWorkflowCommand,
         RefreshCommand,
+        RefreshModelMetadataCommand,
         ConnectRhinoCommand,
         SaveSettingsCommand,
         CreatePlanCommand,
@@ -242,6 +262,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         {
             if (!SetProperty(ref _isMachineLicensed, value)) return;
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
             foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
         }
@@ -253,6 +274,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         {
             if (!SetProperty(ref _isRhinoConnected, value)) return;
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
             CreateRingBandCommand.RaiseCanExecuteChanged();
             RegenerateRingBandCommand.RaiseCanExecuteChanged();
             InspectRingBandCommand.RaiseCanExecuteChanged();
@@ -282,8 +304,11 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         set
         {
             if (!SetProperty(ref _prompt, value ?? string.Empty)) return;
+            HasAiConsent = false;
+            ApprovalConfirmed = false;
             RaisePropertyChanged(nameof(ProviderPromptLength));
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
         }
     }
     public string ToolSearchText
@@ -299,16 +324,19 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool HasNoToolSearchResults => !string.IsNullOrWhiteSpace(ToolSearchText) && ToolCategories.All(category => !category.IsVisible);
     public bool HasNoEnabledProviders => AvailableProviders.Count == 0;
     public bool HasSelectedProvider => SelectedProvider is not null;
-    public bool CanEditProviderCredentials => HasSelectedProvider && !CreatePlanCommand.IsRunning;
-    public bool CanClearProviderCredential => HasStoredProviderCredential && !CreatePlanCommand.IsRunning;
-    public bool IsPlanningInputEnabled => !CreatePlanCommand.IsRunning;
+    public bool CanEditProviderCredentials => HasSelectedProvider && SelectedProvider!.RequiresCredential && IsPlanningInputEnabled;
+    public bool CanClearProviderCredential => HasStoredProviderCredential && IsPlanningInputEnabled;
+    public bool IsPlanningInputEnabled => !_credentialMutationPending && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning &&
+        !(AnalyzeImagesCommand?.IsRunning ?? false) && !(AttachImagesCommand?.IsRunning ?? false) &&
+        !AttachTextFilesCommand.IsRunning && !(InspectMeshAssetCommand?.IsRunning ?? false) &&
+        !(ReviewPackageCommand?.IsRunning ?? false) && !(ExtractPackageCommand?.IsRunning ?? false) && !(ApplyPlanEditsCommand?.IsRunning ?? false);
     public bool HasCurrentPlan => CurrentPlan is not null;
     public bool HasAiConsent
     {
         get => _hasAiConsent;
         set
         {
-            if (SetProperty(ref _hasAiConsent, value)) CreatePlanCommand.RaiseCanExecuteChanged();
+            if (SetProperty(ref _hasAiConsent, value)) { CreatePlanCommand.RaiseCanExecuteChanged(); AnalyzeImagesCommand?.RaiseCanExecuteChanged(); }
         }
     }
     public bool ApprovalConfirmed
@@ -349,6 +377,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             RaisePropertyChanged(nameof(ProviderCredentialStatus));
             RaisePropertyChanged(nameof(CanClearProviderCredential));
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
         }
     }
     public bool IsProviderCredentialCheckComplete
@@ -359,10 +388,13 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             if (!SetProperty(ref _isProviderCredentialCheckComplete, value)) return;
             RaisePropertyChanged(nameof(ProviderCredentialStatus));
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
         }
     }
     public string ProviderCredentialStatus => SelectedProvider is null
         ? "No enabled AI provider is selected."
+        : !SelectedProvider.RequiresCredential
+            ? "Explicit local no-auth endpoint. No provider key is sent; custom secure headers may still be required by configuration."
         : !IsProviderCredentialCheckComplete
             ? "Checking protected credential storage…"
             : HasStoredProviderCredential
@@ -372,7 +404,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public int AttachmentCount => _attachments.Count;
     public bool HasAttachments => _attachments.Count > 0;
     public bool HasConversationMessages => _conversationMessages.Count > 0;
-    public bool IsAiBusy => CreatePlanCommand.IsRunning;
+    public bool IsAiBusy => CreatePlanCommand.IsRunning || (AnalyzeImagesCommand?.IsRunning ?? false);
     public bool HasRunningOperation => AsyncCommands.Any(command => command.IsRunning);
 
     public IReadOnlyList<AiProviderDescriptor> AvailableProviders
@@ -381,6 +413,19 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         private set
         {
             if (SetProperty(ref _availableProviders, value)) RaisePropertyChanged(nameof(HasNoEnabledProviders));
+        }
+    }
+    private bool _freeOnlyModels;
+    public bool FreeOnlyModels
+    {
+        get => _freeOnlyModels;
+        set
+        {
+            if (!SetProperty(ref _freeOnlyModels, value)) return;
+            HasAiConsent = false; ApprovalConfirmed = false;
+            AvailableModels = SelectedProvider is null ? Array.Empty<AiModelDescriptor>() : _modelCatalog.GetModels(SelectedProvider.ProviderId, value);
+            SelectedModel = AvailableModels.FirstOrDefault();
+            CreatePlanCommand.RaiseCanExecuteChanged();
         }
     }
     public IReadOnlyList<AiModelDescriptor> AvailableModels
@@ -394,12 +439,16 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         set
         {
             if (!SetProperty(ref _selectedProvider, value)) return;
-            AvailableModels = value is null ? Array.Empty<AiModelDescriptor>() : _modelCatalog.GetModels(value.ProviderId);
+            HasAiConsent = false;
+            ApprovalConfirmed = false;
+            AvailableModels = value is null ? Array.Empty<AiModelDescriptor>() : _modelCatalog.GetModels(value.ProviderId, FreeOnlyModels);
             SelectedModel = AvailableModels.FirstOrDefault();
             BeginProviderCredentialCheck(value);
+            RefreshModelMetadataCommand.RaiseCanExecuteChanged();
             RaisePropertyChanged(nameof(HasSelectedProvider));
             RaisePropertyChanged(nameof(ProviderCredentialStatus));
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
         }
     }
     public AiModelDescriptor? SelectedModel
@@ -407,7 +456,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         get => _selectedModel;
         set
         {
-            if (SetProperty(ref _selectedModel, value)) CreatePlanCommand.RaiseCanExecuteChanged();
+            if (SetProperty(ref _selectedModel, value)) { HasAiConsent = false; ApprovalConfirmed = false; CreatePlanCommand.RaiseCanExecuteChanged(); AnalyzeImagesCommand?.RaiseCanExecuteChanged(); RefreshModelMetadataCommand.RaiseCanExecuteChanged(); }
         }
     }
 
@@ -416,6 +465,16 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public ObservableCollection<ConversationMessageViewModel> ConversationMessages => _conversationMessages;
 
     public AsyncRelayCommand RefreshCommand { get; }
+    public AsyncRelayCommand RefreshModelMetadataCommand { get; }
+    private async Task RefreshModelMetadataAsync(CancellationToken token)
+    {
+        var provider = SelectedProvider ?? throw new InvalidOperationException("Select a provider.");
+        var model = SelectedModel ?? throw new InvalidOperationException("Select a model.");
+        var description = _modelDiscovery.DescribeRefresh(provider.ProviderId);
+        if (!await _userInteraction.ConfirmAsync("Connect for model metadata?", description + "\nThis is not a live inference/model health or commercial-licence test.", token)) return;
+        if (SelectedProvider != provider || SelectedModel != model) { Status = "Selection changed; metadata request cancelled before connection."; return; }
+        Status = await _modelDiscovery.RefreshSummaryAsync(provider.ProviderId, model.ModelId, true, token);
+    }
 
     /// <summary>
     /// Runs a manufacturing validation against the active Rhino document.
@@ -460,10 +519,15 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public async Task StoreProviderCredentialAsync(string secret, CancellationToken cancellationToken)
     {
         byte[]? bytes = null;
+        var ownsMutation = false;
         try
         {
             var provider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider before saving its credential.");
-            if (string.IsNullOrWhiteSpace(secret) || secret.Length > 4096)
+            if (!CanEditProviderCredentials) throw new InvalidOperationException("Wait for requests to finish before changing credentials.");
+            _credentialMutationPending = true; ownsMutation = true;
+            OnAsyncCommandStateChanged(null, EventArgs.Empty);
+            HasAiConsent = false;
+            if (string.IsNullOrWhiteSpace(secret) || secret.Length > 4096 || secret.Any(char.IsControl))
                 throw new ArgumentException("Provider credential is empty or exceeds the supported size.", nameof(secret));
             bytes = Encoding.UTF8.GetBytes(secret);
             await _secretStore.SaveAsync(provider.SecretReference, bytes, cancellationToken).ConfigureAwait(true);
@@ -481,14 +545,20 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         finally
         {
             if (bytes is not null) CryptographicOperations.ZeroMemory(bytes);
+            if (ownsMutation) { _credentialMutationPending = false; OnAsyncCommandStateChanged(null, EventArgs.Empty); }
         }
     }
 
     public async Task ClearProviderCredentialAsync(CancellationToken cancellationToken)
     {
+        var ownsMutation = false;
         try
         {
             var provider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider before clearing its credential.");
+            if (!CanClearProviderCredential) throw new InvalidOperationException("Wait for requests to finish before clearing credentials.");
+            _credentialMutationPending = true; ownsMutation = true;
+            OnAsyncCommandStateChanged(null, EventArgs.Empty);
+            HasAiConsent = false;
             var confirmed = await _userInteraction.ConfirmAsync(
                 "Clear provider credential",
                 $"Remove the locally stored API credential for {provider.DisplayName}? You will need to enter it again before creating a plan.",
@@ -510,6 +580,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         {
             ReportFailure(exception, "Provider credential could not be removed.");
         }
+        finally
+        {
+            if (ownsMutation) { _credentialMutationPending = false; OnAsyncCommandStateChanged(null, EventArgs.Empty); }
+        }
     }
 
     public async Task SavePreferencesAsync(CancellationToken cancellationToken)
@@ -524,11 +598,16 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         foreach (var command in LicensedCommands) command.Cancel();
         CancelSafely(Interlocked.Exchange(ref _credentialCheckCancellation, null));
         RefreshCommand.Cancel();
+        RefreshModelMetadataCommand.Cancel();
         ConnectRhinoCommand.Cancel();
         SaveSettingsCommand.Cancel();
         CreatePlanCommand.Cancel();
         ExecuteApprovedCommand.Cancel();
         AttachTextFilesCommand.Cancel();
+        AttachImagesCommand.Cancel();
+        AnalyzeImagesCommand.Cancel();
+        InspectMeshAssetCommand.Cancel();
+        ReviewPackageCommand.Cancel(); ExtractPackageCommand.Cancel(); ApplyPlanEditsCommand.Cancel(); ReviewRingWorkflowCommand.Cancel();
         CreateRingBandCommand.Cancel();
         RegenerateRingBandCommand.Cancel();
         InspectRingBandCommand.Cancel();
@@ -568,6 +647,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private void UpdateRhinoStatus(RhinoDocumentSession session)
     {
+        if (_ringWorkflowReady && (session.ActiveDocument?.DocumentId != _ringWorkflowDocumentId || session.ActiveDocument?.Revision != _ringWorkflowRevision)) InvalidateRingWorkflow();
         IsRhinoConnected = session.State == RhinoConnectionState.Connected;
         RhinoVersion = string.IsNullOrWhiteSpace(session.RhinoVersion) ? "Unknown" : session.RhinoVersion;
         ActiveDocumentName = session.ActiveDocument?.Name ?? "No active Rhino document";
@@ -578,22 +658,26 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     }
 
     private bool CanCreatePlan() =>
-        IsMachineLicensed &&
+        IsMachineLicensed && IsPlanningInputEnabled &&
+        ImageReferences.Count == 0 &&
+        !(AnalyzeImagesCommand?.IsRunning ?? false) &&
+        !(AttachImagesCommand?.IsRunning ?? false) &&
+        !AttachTextFilesCommand.IsRunning &&
         IsRhinoConnected &&
         HasAiConsent &&
         !string.IsNullOrWhiteSpace(Prompt) &&
         SelectedProvider is not null &&
         SelectedModel is not null &&
         IsProviderCredentialCheckComplete &&
-        HasStoredProviderCredential &&
+        (!SelectedProvider.RequiresCredential || HasStoredProviderCredential) &&
         BuildProviderPrompt().Length <= MaximumPromptCharacters;
 
     private bool CanExecuteApprovedPlan() => IsMachineLicensed && IsRhinoConnected && CurrentPlan is not null &&
-        ApprovalConfirmed && !_planExecutionAttempted && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning;
+        ApprovalConfirmed && !_planExecutionAttempted && !_planEditorDirty && IsPlanningInputEnabled;
 
-    private bool CanStartNewConversation() => !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning;
+    private bool CanStartNewConversation() => IsPlanningInputEnabled;
 
-    private bool CanAttachTextFiles() => Attachments.Count < MaximumAttachmentCount && !CreatePlanCommand.IsRunning;
+    private bool CanAttachTextFiles() => Attachments.Count < MaximumAttachmentCount && IsPlanningInputEnabled;
 
     private async Task CreatePlanAsync(CancellationToken cancellationToken)
     {
@@ -612,7 +696,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             if (document is null) throw new InvalidOperationException("Open a document in Rhino 8 before creating a design plan.");
             var selectedProvider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider.");
             var selectedModel = SelectedModel ?? throw new InvalidOperationException("Select an enabled AI model.");
-            if (!IsProviderCredentialCheckComplete || !HasStoredProviderCredential)
+            if (!IsProviderCredentialCheckComplete || (selectedProvider.RequiresCredential && !HasStoredProviderCredential))
                 throw new InvalidOperationException("Store a provider API credential securely before creating a plan.");
             if (!HasAiConsent) throw new UnauthorizedAccessException("Explicit consent is required before design details are sent to the provider.");
 
@@ -629,7 +713,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             Status = $"Sending the brief and {Attachments.Count} text attachment(s) to {selectedProvider.DisplayName}…";
 
             var plan = await _aiProvider.CreatePlanAsync(
-                new AiPlanRequest(providerPrompt, document, selectedProvider.ProviderId, selectedModel.ModelId, actorId, consent),
+                new AiPlanRequest(providerPrompt, document, selectedProvider.ProviderId, selectedModel.ModelId, actorId, consent, FreeOnlyModels),
                 cancellationToken).ConfigureAwait(true);
             CurrentPlan = plan;
             ApprovalConfirmed = false;
@@ -638,7 +722,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             AppendConversationMessage(
                 "Structured plan result",
                 $"The provider returned {plan.Steps.Count} typed geometry operation(s) for document revision {plan.DocumentRevision}. Review each operation in Plan Review. No free-form chat response was requested or generated.",
-                isUser: false);
+                isUser: false, providerId: selectedProvider.ProviderId, modelId: selectedModel.ModelId);
             Status = "Typed plan ready for review. Nothing has been sent to Rhino.";
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
             foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
@@ -702,7 +786,13 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         ExecuteApprovedCommand.RaiseCanExecuteChanged();
         var approvalId = Guid.NewGuid().ToString("N");
         Status = "Executing the explicitly approved plan in Rhino 8…";
-        var results = await _plans.ExecuteApprovedAsync(plan, approvalId, plan.DocumentRevision, cancellationToken).ConfigureAwait(true);
+        _executionControl = new JJ.JewelCad.Application.Execution.PlanExecutionControl();
+        RaisePlanningCommands();
+        var observer = new Progress<JJ.JewelCad.Application.Execution.PlanExecutionProgress>(p =>
+        {
+            PlanExecutionProgressText = $"{p.State} · {p.CompletedSteps}/{p.TotalSteps} · {p.StepId ?? "no current step"} · revision {p.DocumentRevision}\n{p.Notice}";
+        });
+        var results = await _plans.ExecuteApprovedAsync(plan, approvalId, plan.DocumentRevision, cancellationToken, observer, _executionControl).ConfigureAwait(true);
         var failed = results.FirstOrDefault(result => !result.IsSuccess);
         if (failed is not null)
         {
@@ -748,19 +838,21 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         if (selectedPaths.Count > MaximumAttachmentCount - Attachments.Count)
             throw new InvalidOperationException($"Attach no more than {MaximumAttachmentCount} text files to one plan request.");
 
+        var staged = new List<TextAttachmentViewModel>();
         foreach (var path in selectedPaths)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var extension = Path.GetExtension(path);
             if (!SupportedAttachmentExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
-                throw new InvalidDataException("Only .txt, .md, and .csv attachments are supported.");
+                throw new InvalidDataException("Only UTF-8 .txt/.md/.csv and bounded .docx attachments are supported.");
 
-            var contents = await ReadTextFileWithLimitAsync(path, cancellationToken).ConfigureAwait(true);
-            contents = contents.TrimStart('\uFEFF').Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Trim();
-            if (contents.Length == 0 || contents.Any(character => char.IsControl(character) && character is not '\n' and not '\t'))
-                throw new InvalidDataException("Attachments must contain readable UTF-8 text without binary control characters.");
-            if (contents.Length > MaximumAttachmentCharacters - Attachments.Sum(attachment => attachment.Content.Length))
-                throw new InvalidDataException("Attached text exceeds the 12,000-character combined limit.");
+            var bytes = await ReadDocumentFileWithLimitAsync(path, cancellationToken).ConfigureAwait(true);
+            DesignDocumentExtraction extraction;
+            try { extraction = await Task.Run(() => DesignDocumentReader.Extract(bytes, extension), cancellationToken).ConfigureAwait(true); }
+            finally { CryptographicOperations.ZeroMemory(bytes); }
+            var contents = extraction.ReviewText;
+            if (contents.Length > MaximumAttachmentCharacters - Attachments.Sum(attachment => attachment.Content.Length) - staged.Sum(attachment => attachment.Content.Length))
+                throw new InvalidDataException("Attached extracted text exceeds the 12,000-character combined limit; batch not attached.");
 
             var rawFileName = Path.GetFileName(path) ?? "text-note";
             var fileName = new string(rawFileName
@@ -768,13 +860,18 @@ public sealed partial class CustomerMainViewModel : ObservableObject
                 .Take(120)
                 .ToArray()).Trim();
             if (string.IsNullOrWhiteSpace(fileName)) fileName = "text-note";
-            Attachments.Add(new TextAttachmentViewModel(fileName, contents, RemoveAttachment));
+            staged.Add(new TextAttachmentViewModel(fileName, contents, RemoveAttachment));
         }
 
-        Status = "Text notes attached locally. Their content is sent only when you consent to create a plan.";
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Attachments.Count + staged.Count > MaximumAttachmentCount || Attachments.Sum(a => a.Content.Length) + staged.Sum(a => a.Content.Length) > MaximumAttachmentCharacters)
+            throw new InvalidDataException("Attachment collection changed; batch not attached. Review and retry.");
+        foreach (var attachment in staged) Attachments.Add(attachment);
+        HasAiConsent = false;
+        Status = "Documents extracted locally. Expand each attachment to review source-labelled text before consenting to send. PDF/OCR are unsupported.";
     }
 
-    private static async Task<string> ReadTextFileWithLimitAsync(string path, CancellationToken cancellationToken)
+    private static async Task<byte[]> ReadDocumentFileWithLimitAsync(string path, CancellationToken cancellationToken)
     {
         var buffer = new byte[MaximumAttachmentBytes + 1];
         try
@@ -782,7 +879,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096,
                 FileOptions.Asynchronous | FileOptions.SequentialScan);
             if (stream.Length is <= 0 or > MaximumAttachmentBytes)
-                throw new InvalidDataException("Each text attachment must be non-empty and no larger than 32 KiB.");
+                throw new InvalidDataException("Each text attachment must be non-empty and no larger than 2 MiB (plain text 32 KiB).");
 
             var length = 0;
             while (length < buffer.Length)
@@ -792,9 +889,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
                 length += read;
             }
             if (length > MaximumAttachmentBytes)
-                throw new InvalidDataException("Each text attachment must be no larger than 32 KiB.");
+                throw new InvalidDataException("Each document must be no larger than 2 MiB.");
 
-            return StrictUtf8.GetString(buffer, 0, length);
+            return buffer.AsSpan(0, length).ToArray();
         }
         finally
         {
@@ -821,7 +918,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         CancelSafely(previous);
         HasStoredProviderCredential = false;
 
-        if (provider is null)
+        if (provider is null || !provider.RequiresCredential)
         {
             IsProviderCredentialCheckComplete = true;
             return;
@@ -884,6 +981,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private void OnAttachmentsChanged()
     {
+        HasAiConsent = false;
+        ApprovalConfirmed = false;
         RaisePropertyChanged(nameof(AttachmentCount));
         RaisePropertyChanged(nameof(HasAttachments));
         RaisePropertyChanged(nameof(ProviderPromptLength));
@@ -891,8 +990,39 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         AttachTextFilesCommand.RaiseCanExecuteChanged();
     }
 
-    private void AppendConversationMessage(string role, string text, bool isUser) =>
-        ConversationMessages.Add(new ConversationMessageViewModel(role, text, isUser, DateTimeOffset.UtcNow));
+    public string AiUsageSummary
+    {
+        get
+        {
+            var usage = JJ.JewelCad.Infrastructure.Http.AiRequestAdmission.Shared.Snapshot();
+            return $"Process AI requests: {usage.Admitted} admitted, {usage.Completed} complete, {usage.FailedOrCanceled} failed/canceled; {usage.Active} active, {usage.Pending} pending. Tokens/cost/quota unknown; cancellation may still incur charges.";
+        }
+    }
+    private int _omittedDisplayMessages;
+    public string ConversationRetentionNotice => _omittedDisplayMessages == 0
+        ? "Session-only conversation; export explicitly before closing. Provider responses are data, never execution authority."
+        : $"Session-only display: {_omittedDisplayMessages} earlier message(s) evicted at the display budget. Exports cannot recover them. Export earlier to retain history.";
+    private void AppendConversationMessage(string role, string text, bool isUser, string? providerId = null, string? modelId = null)
+    {
+        const int maximumDisplayCharacters = 256000;
+        if (text.Length > 64000) text = text[..64000] + "\n[Display truncated; not provider context]";
+        while (ConversationMessages.Count > 0 && (ConversationMessages.Count >= 200 || ConversationMessages.Sum(m => m.Text.Length) + text.Length > maximumDisplayCharacters))
+        {
+            ConversationMessages.RemoveAt(0);
+            _omittedDisplayMessages++;
+        }
+        RaisePropertyChanged(nameof(ConversationRetentionNotice));
+        ConversationMessages.Add(new ConversationMessageViewModel(role, text, isUser, DateTimeOffset.UtcNow, providerId, modelId));
+    }
+
+    public string ExportSessionHistoryJson() => System.Text.Json.JsonSerializer.Serialize(new
+    {
+        schemaVersion = 1,
+        notice = "Explicit local export of bounded displayed session history, not complete provider context. May contain private design text. Attachments and credentials excluded. No automatic upload.",
+        omittedDisplayMessages = _omittedDisplayMessages,
+        retentionNotice = ConversationRetentionNotice,
+        messages = ConversationMessages.Select(m => new { m.Role, m.Text, m.IsUser, m.CreatedAt, m.ProviderId, m.ModelId }).ToArray()
+    }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
 
     private void RequestCancellation()
     {
@@ -909,6 +1039,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private void StartNewConversation()
     {
         ConversationMessages.Clear();
+        ClearPrivateReferenceSession();
+        DisposePackageSession();
+        OnReferencesChanged();
         Attachments.Clear();
         Prompt = string.Empty;
         HasAiConsent = false;
@@ -986,11 +1119,19 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         _updatingAsyncCommandState = true;
         try
         {
+            RaisePlanningCommands(); ReviewRingWorkflowCommand.RaiseCanExecuteChanged();
             RaisePropertyChanged(nameof(IsAiBusy));
             RaisePropertyChanged(nameof(HasRunningOperation));
             RaisePropertyChanged(nameof(IsPlanningInputEnabled));
             RaisePropertyChanged(nameof(CanEditProviderCredentials));
             RaisePropertyChanged(nameof(CanClearProviderCredential));
+            ReviewPackageCommand.RaiseCanExecuteChanged(); ExtractPackageCommand.RaiseCanExecuteChanged(); ClearPackageCommand.RaiseCanExecuteChanged();
+            CopyReviewedFindingsCommand.RaiseCanExecuteChanged();
+            ReviewBriefCommand.RaiseCanExecuteChanged(); UseBriefCommand.RaiseCanExecuteChanged(); SaveBriefCommand.RaiseCanExecuteChanged(); LoadBriefCommand.RaiseCanExecuteChanged();
+            AttachImagesCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand.RaiseCanExecuteChanged();
+            InspectMeshAssetCommand.RaiseCanExecuteChanged();
+            if (!ReferenceEquals(sender, CreatePlanCommand)) CreatePlanCommand.RaiseCanExecuteChanged();
             NewConversationCommand.RaiseCanExecuteChanged();
             DraftPointBriefCommand.RaiseCanExecuteChanged();
             DraftSphereBriefCommand.RaiseCanExecuteChanged();
@@ -1028,8 +1169,11 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private void ReportFailure(Exception exception, string safeMessage)
     {
-        _logger.LogError(exception, "Customer workspace action failed");
-        Status = safeMessage;
+        _logger.LogError("Customer workspace action failed ({ExceptionType}); raw exception/provider/file contents omitted", exception.GetType().Name);
+        Status = exception is JJ.JewelCad.Infrastructure.Http.HttpApiException { StatusCode: 429 } limited
+            ? safeMessage + (limited.RetryAfter is TimeSpan wait ? $" Provider suggests waiting {Math.Ceiling(wait.TotalSeconds)} seconds before a new explicitly consented request." : " Provider rate limit reached; no reliable retry time was supplied.") + " No automatic retry/fallback."
+            : safeMessage;
+        RaisePropertyChanged(nameof(AiUsageSummary));
         IsStatusError = true;
     }
 
@@ -1039,7 +1183,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         set
         {
             if (!SetProperty(ref _currentPlan, value)) return;
+            ResetPlanEditor();
             RaisePropertyChanged(nameof(HasCurrentPlan));
+            RaisePlanningCommands();
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
             foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
         }

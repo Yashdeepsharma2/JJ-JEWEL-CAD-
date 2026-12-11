@@ -21,10 +21,10 @@ public sealed partial class CustomerMainViewModel
     private string _ringDesignId = Guid.NewGuid().ToString("D");
     private string _ringComponentId = Guid.NewGuid().ToString("D");
     private string _ringDisplayName = "Ring band";
-    private string _ringInnerDiameterMm = "17.0";
-    private string _ringBandWidthMm = "4.0";
-    private string _ringRadialThicknessMm = "1.8";
-    private string _ringTaperRatio = "0.25";
+    private string _ringInnerDiameterMm = string.Empty;
+    private string _ringBandWidthMm = string.Empty;
+    private string _ringRadialThicknessMm = string.Empty;
+    private string _ringTaperRatio = string.Empty;
     private RingProfileOption? _selectedRingProfile;
     private string _ringReadout = string.Empty;
     private string _ringPreflightMessage = string.Empty;
@@ -34,9 +34,9 @@ public sealed partial class CustomerMainViewModel
 
     public IReadOnlyList<RingProfileOption> RingProfiles { get; } = Array.AsReadOnly(new[]
     {
-        new RingProfileOption(JewelleryProfileKind.Flat, "Flat (D profile)"),
+        new RingProfileOption(JewelleryProfileKind.Flat, "Flat"),
         new RingProfileOption(JewelleryProfileKind.Rounded, "Rounded"),
-        new RingProfileOption(JewelleryProfileKind.Round, "Round (comfort fit)"),
+        new RingProfileOption(JewelleryProfileKind.Round, "Round (circular cross-section)"),
         new RingProfileOption(JewelleryProfileKind.HalfRound, "Half round"),
         new RingProfileOption(JewelleryProfileKind.Square, "Square"),
         new RingProfileOption(JewelleryProfileKind.Rectangular, "Rectangular"),
@@ -152,11 +152,14 @@ public sealed partial class CustomerMainViewModel
     public AsyncRelayCommand RegenerateRingBandCommand { get; private set; } = null!;
     public AsyncRelayCommand InspectRingBandCommand { get; private set; } = null!;
 
-    private bool CanRunRingBandMutation() => IsRhinoConnected && _ringParametersValid && _ringIdsValid;
+    private bool CanRunRingBandMutation() => IsRhinoConnected && _ringParametersValid && _ringIdsValid && RingWorkflowReviewed &&
+        !(CreateRingBandCommand?.IsRunning ?? false) && !(RegenerateRingBandCommand?.IsRunning ?? false) && !(InspectRingBandCommand?.IsRunning ?? false) && !(ReviewRingWorkflowCommand?.IsRunning ?? false);
     private bool CanRunRingBandInspection() => IsRhinoConnected && _ringIdsValid;
 
     private void InitializeRingBand(IRingBandModellingService ringBand, IAuditLog auditLog)
     {
+        ReviewRingWorkflowCommand = new AsyncRelayCommand(ReviewRingWorkflowAsync, () => IsRhinoConnected && _ringParametersValid && _ringIdsValid && !CreateRingBandCommand.IsRunning && !RegenerateRingBandCommand.IsRunning);
+        ReviewRingWorkflowCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Ring workflow review refused. Enter exact sourced dimensions and use a document with explicit units/tolerance. No geometry was created.");
         _ringBand = ringBand;
         _ringAuditLog = auditLog;
         _selectedRingProfile = RingProfiles.First(option => option.Kind == JewelleryProfileKind.Rounded);
@@ -191,6 +194,7 @@ public sealed partial class CustomerMainViewModel
 
     private void RefreshRingComputation()
     {
+        InvalidateRingWorkflow();
         var idsValid = TryParseRingBandIds(out _, out var idError);
         _ringIdsValid = idsValid;
         var parametersValid = TryBuildRingParameters(out var parameters, out var parameterError);
@@ -345,6 +349,8 @@ public sealed partial class CustomerMainViewModel
             return;
         }
 
+        if (!RingWorkflowReviewed || !_ringWorkflowReady || document.DocumentId != _ringWorkflowDocumentId || document.Revision != _ringWorkflowRevision)
+            throw new InvalidOperationException("Ring inputs/context need fresh workflow review and dimension-source confirmation.");
         var verb = operation == JewelleryModellingOperationKind.CreateRingBand ? "Create" : "Regenerate";
         var confirmation =
             $"{verb} ring band '{parameters.DisplayName}' in Rhino document '{document.Name}' (revision {document.Revision}).\n\n" +
@@ -360,6 +366,7 @@ public sealed partial class CustomerMainViewModel
             return;
         }
 
+        if (!RingWorkflowReviewed || !_ringWorkflowReady) throw new InvalidOperationException("Ring inputs changed during confirmation; review again.");
         var approvalId = CreateRingApprovalId();
         var request = new JewelleryModellingRequest(
             operation,

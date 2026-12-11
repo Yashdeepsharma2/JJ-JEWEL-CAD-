@@ -12,6 +12,7 @@ namespace JJ.JewelCad.Customer;
 public partial class App : System.Windows.Application
 {
     private IHost? _host;
+    private JJ.JewelCad.Presentation.SingleInstanceLease? _instanceLease;
     private LicenseAccessWindow? _planWindow;
     private System.Windows.Threading.DispatcherTimer? _licenseTimer;
     private string _themePreference = "System";
@@ -48,6 +49,17 @@ public partial class App : System.Windows.Application
         try
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var userDirectory = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrWhiteSpace(userDirectory)) throw new InvalidOperationException("The per-user application directory is unavailable.");
+            _instanceLease = JJ.JewelCad.Presentation.SingleInstanceLease.TryAcquire(
+                System.IO.Path.Combine(userDirectory, "JJ-JEWEL-CAD", "customer.instance"));
+            if (_instanceLease is null)
+            {
+                MessageBox.Show("JJ-JEWEL-CAD is already running, or its process lease is unavailable. Use the existing workspace; no second Rhino session was started.",
+                    "JJ-JEWEL-CAD", MessageBoxButton.OK, MessageBoxImage.Information);
+                Shutdown();
+                return;
+            }
             if (!JJ.JewelCad.Presentation.StartupConfiguration.EnsureConfigured("JJ-JEWEL-CAD"))
             {
                 Shutdown();
@@ -124,6 +136,7 @@ public partial class App : System.Windows.Application
             catch { /* Shutdown remains best-effort; the application can still close. */ }
             _host.Dispose();
         }
+        _instanceLease?.Dispose();
         base.OnExit(e);
     }
 

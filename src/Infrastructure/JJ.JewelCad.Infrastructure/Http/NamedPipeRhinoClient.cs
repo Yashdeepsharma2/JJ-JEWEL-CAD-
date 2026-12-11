@@ -1309,7 +1309,14 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
         try
         {
             await pipe.ReadExactlyAsync(responseBytes, cancellationToken).ConfigureAwait(false);
+            JJ.JewelCad.Ipc.IpcJsonFrameValidator.Validate(responseBytes);
             return JsonSerializer.Deserialize<TMessage>(responseBytes, JsonOptions);
+        }
+        catch (JsonException)
+        {
+            // Callers log transport exceptions. JSON paths may contain attacker-controlled
+            // property names/design content, so do not propagate the original exception.
+            throw new InvalidDataException("Rhino returned an invalid or ambiguous JSON response.");
         }
         finally { CryptographicOperations.ZeroMemory(responseBytes); }
     }

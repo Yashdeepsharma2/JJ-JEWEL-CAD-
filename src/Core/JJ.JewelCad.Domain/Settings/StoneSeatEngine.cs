@@ -62,6 +62,22 @@ public static class StoneSeatEngine
             return new SeatAnalysis(Array.Empty<SeatBearing>(), 0d, 0d, 0d, 0d, issues.AsReadOnly(), diagnostics.AsReadOnly());
         }
 
+        if (bearingCount < 0 || bearingCount > 24 ||
+            !Guard.IsFiniteValue(bearingWidthMillimeters) || bearingWidthMillimeters <= 0d || bearingWidthMillimeters > 6d ||
+            (contactAngles is not null && (contactAngles.Count > 24 || contactAngles.Any(angle => !Guard.IsFiniteValue(angle)))))
+            throw new DomainValidationException("Seat bearings require 0–24 count, at most 24 finite angles and explicit width within (0, 6] mm; values are not clamped.");
+        if (contactAngles is { Count: > 0 })
+        {
+            var normalized = contactAngles.Select(angle => ((angle % (2d * Math.PI)) + 2d * Math.PI) % (2d * Math.PI)).ToArray();
+            for (var first = 0; first < normalized.Length; first++)
+                for (var second = first + 1; second < normalized.Length; second++)
+                {
+                    var distance = Math.Abs(normalized[first] - normalized[second]);
+                    if (Math.Min(distance, 2d * Math.PI - distance) < 1e-9d)
+                        throw new DomainValidationException("Coincident bearing directions cannot be counted as independent support.");
+                }
+        }
+
         var envelope = new StoneEnvelope(stone);
         var (centreX, centreY) = envelope.Centre;
 
@@ -73,12 +89,10 @@ public static class StoneSeatEngine
         else
         {
             var count = bearingCount > 0 ? bearingCount : 4;
-            if (count > 24) count = 24;
             foreach (var angle in OutlineGeometry.EvenAngles(count)) angles.Add(angle);
         }
 
-        var width = bearingWidthMillimeters > 0d ? bearingWidthMillimeters : 0.3d;
-        if (width > 1.5d) width = 1.5d;
+        var width = bearingWidthMillimeters;
 
         var bearings = new List<SeatBearing>(angles.Count);
         var bearingArea = 0d;

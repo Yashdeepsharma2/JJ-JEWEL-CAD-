@@ -29,7 +29,7 @@ public static class SolidRepairEngine
         IReadOnlyList<GeometryValidationIssue> Issues)
     {
         public bool IsManufacturableSolid =>
-            IsClosed && IsOutwardWound && SignedVolume > 0d && NonManifoldEdges == 0 &&
+            IsClosed && IsOutwardWound && Guard.IsFiniteValue(SignedVolume) && SignedVolume > 0d && OpenEdges == 0 && NonManifoldEdges == 0 &&
             DegenerateTriangles == 0 && DisconnectedComponents == 1;
 
         /// <summary>
@@ -75,7 +75,11 @@ public static class SolidRepairEngine
             var a = indices[index];
             var b = indices[index + 1];
             var c = indices[index + 2];
-            if (a == b || b == c || c == a)
+            var va = vertices[a]; var vb = vertices[b]; var vc = vertices[c];
+            var ux = vb.X - va.X; var uy = vb.Y - va.Y; var uz = vb.Z - va.Z;
+            var vx = vc.X - va.X; var vy = vc.Y - va.Y; var vz = vc.Z - va.Z;
+            var crossX = uy * vz - uz * vy; var crossY = uz * vx - ux * vz; var crossZ = ux * vy - uy * vx;
+            if (a == b || b == c || c == a || crossX * crossX + crossY * crossY + crossZ * crossZ < 1e-24d)
             {
                 degenerate++;
                 continue;
@@ -123,7 +127,7 @@ public static class SolidRepairEngine
         if (degenerate > 0)
             issues.Add(new GeometryValidationIssue(
                 "surface.mesh.degenerate",
-                $"{degenerate} triangle(s) repeat a vertex index and have no area.",
+                $"{degenerate} triangle(s) repeat an index or have near-zero area.",
                 GeometryValidationSeverity.Error));
         if (volume <= 0d && closed)
             issues.Add(new GeometryValidationIssue(
@@ -204,8 +208,8 @@ public static class SolidRepairEngine
     public static RepairReport Repair(SettingMesh mesh, double weldToleranceMillimeters = 0.001d)
     {
         if (mesh is null) throw new ArgumentNullException(nameof(mesh));
-        if (!Guard.IsFiniteValue(weldToleranceMillimeters) || weldToleranceMillimeters <= 0d)
-            throw new DomainValidationException("A weld tolerance must be finite and positive.",
+        if (!Guard.IsFiniteValue(weldToleranceMillimeters) || weldToleranceMillimeters <= 0d || weldToleranceMillimeters > 0.1d)
+            throw new DomainValidationException("A weld tolerance must be explicit, finite and within (0, 0.1] mm; larger changes require a separately reviewed modelling operation.",
                 nameof(weldToleranceMillimeters));
 
         var before = Inspect(mesh);

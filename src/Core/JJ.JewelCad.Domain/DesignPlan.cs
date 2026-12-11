@@ -6,7 +6,11 @@ public sealed class DesignPlanStep
     {
         StepId = Guard.Required(stepId, nameof(stepId), 120);
         Operation = operation ?? throw new ArgumentNullException(nameof(operation));
-        DependsOn = (dependsOn ?? Array.Empty<string>()).Select(x => Guard.Required(x, nameof(dependsOn), 120)).Distinct(StringComparer.Ordinal).ToArray();
+        var dependencies = (dependsOn ?? Array.Empty<string>()).Take(501)
+            .Select(x => Guard.Required(x, nameof(dependsOn), 120)).ToArray();
+        if (dependencies.Length > 500 || dependencies.Distinct(StringComparer.Ordinal).Count() != dependencies.Length)
+            throw new DomainValidationException("Plan dependencies must be bounded and unique.", nameof(dependsOn));
+        DependsOn = Array.AsReadOnly(dependencies);
         if (DependsOn.Contains(StepId, StringComparer.Ordinal))
         {
             throw new DomainValidationException("A plan step cannot depend on itself.", nameof(dependsOn));
@@ -28,8 +32,8 @@ public sealed class DesignPlan
         DocumentId = Guard.Required(documentId, nameof(documentId), 200);
         DocumentRevision = Guard.Required(documentRevision, nameof(documentRevision), 120);
         CreatedBy = Guard.Required(createdBy, nameof(createdBy), 200);
-        _steps = steps?.ToList() ?? throw new ArgumentNullException(nameof(steps));
-        if (_steps.Count is < 1 or > 500)
+        _steps = steps?.Take(501).ToList() ?? throw new ArgumentNullException(nameof(steps));
+        if (_steps.Count is < 1 or > 500 || _steps.Any(step => step is null))
         {
             throw new DomainValidationException("A design plan must contain between 1 and 500 steps.", nameof(steps));
         }

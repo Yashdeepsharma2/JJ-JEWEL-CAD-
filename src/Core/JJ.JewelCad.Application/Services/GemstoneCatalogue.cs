@@ -41,11 +41,12 @@ public sealed class GemstoneCatalogue
     public GemstoneCatalogueSaveResult Save(GemstoneCatalogueEntry entry, bool allowDuplicate = false)
     {
         if (entry is null) throw new ArgumentNullException(nameof(entry));
+        entry.ValidateForCatalogue();
         var validation = entry.Definition.Validate();
         if (!validation.IsValid)
             throw new DomainValidationException("The gemstone definition failed validation and was not saved.", nameof(entry));
 
-        var entries = LoadAll(out _).ToList();
+        var entries = LoadForMutation().ToList();
         var existingIndex = entries.FindIndex(item => string.Equals(item.Id, entry.Id, StringComparison.OrdinalIgnoreCase));
         if (!allowDuplicate)
         {
@@ -103,7 +104,7 @@ public sealed class GemstoneCatalogue
 
     public bool Remove(string entryId)
     {
-        var entries = LoadAll(out _).ToList();
+        var entries = LoadForMutation().ToList();
         var removed = entries.RemoveAll(item => string.Equals(item.Id, entryId, StringComparison.OrdinalIgnoreCase)) > 0;
         if (removed) _store.SaveAll(entries);
         return removed;
@@ -154,6 +155,14 @@ public sealed class GemstoneCatalogue
     /// <summary>Loads entries, skipping corrupted ones, and reports what was skipped. Never throws for data problems.</summary>
     public (IReadOnlyList<GemstoneCatalogueEntry> Entries, IReadOnlyList<string> Diagnostics) LoadWithDiagnostics() =>
         (LoadAll(out var diagnostics), diagnostics);
+
+    private IReadOnlyList<GemstoneCatalogueEntry> LoadForMutation()
+    {
+        var entries = LoadAll(out var diagnostics);
+        if (diagnostics.Count != 0)
+            throw new InvalidOperationException("Catalogue load reported skipped/corrupt data. Export/review and explicitly recover before editing; no partial catalogue was written.");
+        return entries;
+    }
 
     private IReadOnlyList<GemstoneCatalogueEntry> LoadAll(out IReadOnlyList<string> diagnostics)
     {

@@ -284,7 +284,9 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
     {
         _model.Items.Clear(); _destination.Text = "No provider destination selected.";
         if (_provider.SelectedIndex >= 0 && _provider.SelectedIndex < _providers.Count)
-        { _model.Items.Add(_providers[_provider.SelectedIndex].Model); _model.SelectedIndex = 0; _destination.Text = "Destination: " + _providers[_provider.SelectedIndex].Endpoint; }
+        { _model.Items.Add(_providers[_provider.SelectedIndex].Model); _model.SelectedIndex = 0; _destination.Text = "Destination: " + _providers[_provider.SelectedIndex].Endpoint +
+            "\nProtocol: " + _providers[_provider.SelectedIndex].WireProtocol +
+            (string.IsNullOrWhiteSpace(_providers[_provider.SelectedIndex].PinnedProvider) ? "" : " · Pinned upstream: " + _providers[_provider.SelectedIndex].PinnedProvider + " (no fallback)"); }
     }
     private async Task ConfigureAsync()
     {
@@ -294,11 +296,13 @@ public sealed class AiWorkshopPanel : LiveWorkspacePanel
         {
             using var dialog = new NativeProviderConfigurationDialog(_providers.FirstOrDefault(p => p.Id == "rhino-primary"));
             if (!dialog.ShowModal(RhinoEtoApp.MainWindow)) return;
-            var endpoint = dialog.Endpoint; var model = dialog.Model; var credential = dialog.TakeCredential();
+            var endpoint = dialog.Endpoint; var model = dialog.Model;
+            var wireProtocol = dialog.WireProtocol; var account = dialog.AccountId; var upstream = dialog.PinnedProvider;
+            var outputTokens = dialog.MaximumOutputTokens; var credential = dialog.TakeCredential();
             SetBusy(true); started = true; _status.Text = "Saving settings and current-user DPAPI credential…";
             try
             {
-                await JJJewelCadPlugin.Instance!.NativeAi.SavePrimaryConfigurationAsync(endpoint, model, credential, CancellationToken.None).ConfigureAwait(false);
+                await JJJewelCadPlugin.Instance!.NativeAi.SavePrimaryConfigurationAsync(endpoint, model, credential, CancellationToken.None, wireProtocol, account, upstream, outputTokens).ConfigureAwait(false);
                 Ui(() => { ReloadProviders(); _status.Text = "Configuration saved. This is NOT evidence of provider connection/authentication."; });
             }
             finally { credential = string.Empty; }
@@ -508,17 +512,34 @@ internal sealed class NativeProviderConfigurationDialog : Dialog<bool>
     private readonly TextBox _endpoint = new();
     private readonly TextBox _model = new();
     private readonly PasswordBox _credential = new();
+    private static readonly string[] Protocols = { "OpenAIChatCompletions", "GeminiGenerateContent", "AnthropicMessages", "DeepSeekChat", "XaiChat", "OpenRouterChat", "CloudflareWorkersAi", "HuggingFaceChat" };
+    private readonly DropDown _protocol = new();
+    private readonly TextBox _account = new();
+    private readonly TextBox _upstream = new();
+    private readonly TextBox _outputTokens = new() { Text = "4096" };
+    internal string WireProtocol => _protocol.SelectedIndex >= 0 ? Protocols[_protocol.SelectedIndex] : throw new ArgumentException("Select an explicit protocol.");
+    internal string AccountId => _account.Text ?? string.Empty;
+    internal string PinnedProvider => _upstream.Text ?? string.Empty;
+    internal int MaximumOutputTokens => int.TryParse(_outputTokens.Text, out var tokens) && tokens is >= 1 and <= 65536 ? tokens : throw new ArgumentException("Output budget must be 1–65536 tokens; verify model support separately.");
     internal string Endpoint => _endpoint.Text ?? string.Empty;
     internal string Model => _model.Text ?? string.Empty;
     internal string TakeCredential() { var secret = _credential.Text ?? string.Empty; _credential.Text = string.Empty; return secret; }
     internal NativeProviderConfigurationDialog(AiProviderEndpointOptions? current)
     {
-        Title = "JJ — Secure OpenAI-compatible HTTPS provider";
+        Title = "JJ — Secure explicit-protocol HTTPS provider";
+        foreach (var protocol in Protocols) _protocol.Items.Add(protocol);
+        _protocol.SelectedIndex = Math.Max(0, Array.IndexOf(Protocols, current?.WireProtocol ?? Protocols[0]));
+        _account.Text = current?.AccountId ?? string.Empty; _upstream.Text = current?.PinnedProvider ?? string.Empty;
+        _outputTokens.Text = (current?.MaximumOutputTokens ?? 4096).ToString(System.Globalization.CultureInfo.InvariantCulture);
         _endpoint.Text = current?.Endpoint ?? string.Empty; _model.Text = current?.Model ?? string.Empty;
         var save = new Button { Text = "Save config + secure credential" }; save.Click += (_, _) => Close(true);
         var cancel = new Button { Text = "Cancel" }; cancel.Click += (_, _) => { _credential.Text = string.Empty; Close(false); }; AbortButton = cancel;
         var layout = new DynamicLayout { Padding = new Padding(12), DefaultSpacing = new Size(8, 8) };
-        layout.AddRow(new Label { Text = "OpenAI-compatible chat-completions JSON + Bearer protocol only.\nSave updates native primary configuration; other configured providers are retained. No connection test is implied." });
+        layout.AddRow(new Label { Text = "Select the exact reviewed protocol and model; no model/price/free tier is inferred.\nSave updates native primary configuration; other configured providers are retained. No request or connection test is sent." });
+        layout.AddRow(new Label { Text = "Wire protocol" }, _protocol);
+        layout.AddRow(new Label { Text = "Cloudflare account ID (Workers AI only)" }, _account);
+        layout.AddRow(new Label { Text = "Pinned upstream slug (required for OpenRouter / HF router)" }, _upstream);
+        layout.AddRow(new Label { Text = "Requested output budget (Claude/Workers AI only; not a verified model limit)" }, _outputTokens);
         layout.AddRow(new Label { Text = "HTTPS endpoint (no query/userinfo)" }, _endpoint); layout.AddRow(new Label { Text = "Model ID" }, _model);
         layout.AddRow(new Label { Text = "Credential (blank keeps existing primary key)" }, _credential);
         layout.AddRow(new Label { Text = "Credential uses current-user Windows DPAPI, not JSON or logs.\nA blank key may still be unconfigured. No prompt is sent by Save." });

@@ -37,4 +37,7 @@
   <ItemGroup>
     <Compile Include="../../Shared/SmartComponents/SmartComponentJson.cs" Link="Shared/SmartComponentJson.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Shared/Ipc/IpcJsonFrameValidator.cs" Link="Shared/IpcJsonFrameValidator.cs" />
+  </ItemGroup>
 </Project>

@@ -26,6 +26,7 @@ public sealed class RhinoAiBridge : IDisposable
         _secrets = new WindowsDpapiSecretStore();
         var services = new ServiceCollection();
         services.AddHttpClient("JewelCad.AI", client => client.Timeout = TimeSpan.FromSeconds(45))
+            .RemoveAllLoggers()
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
             .AddHttpMessageHandler(() => new BoundedProviderResponseHandler());
         services.AddSingleton<HttpJsonClientFactory>();
@@ -38,22 +39,26 @@ public sealed class RhinoAiBridge : IDisposable
         var options = JsonSerializer.Deserialize<AiProviderOptions>(File.ReadAllText(_path), Json) ?? throw new InvalidDataException("Invalid provider configuration.");
         Validate(options); return options;
     }
-    public async Task SavePrimaryConfigurationAsync(string endpoint, string model, string credential, CancellationToken cancellationToken)
+    public async Task SavePrimaryConfigurationAsync(string endpoint, string model, string credential, CancellationToken cancellationToken,
+        string wireProtocol = AiProviderWireProtocol.OpenAiChat, string accountId = "", string pinnedProvider = "", int maximumOutputTokens = 4096)
     {
         if (!await _requests.WaitAsync(0, cancellationToken).ConfigureAwait(false)) throw new InvalidOperationException("A native AI request/configuration save is pending.");
-        try { await SavePrimaryCoreAsync(endpoint, model, credential, cancellationToken).ConfigureAwait(false); }
+        try { await SavePrimaryCoreAsync(endpoint, model, credential, cancellationToken, wireProtocol, accountId, pinnedProvider, maximumOutputTokens).ConfigureAwait(false); }
         finally { _requests.Release(); }
     }
-    private async Task SavePrimaryCoreAsync(string endpoint, string model, string credential, CancellationToken cancellationToken)
+    private async Task SavePrimaryCoreAsync(string endpoint, string model, string credential, CancellationToken cancellationToken,
+        string wireProtocol, string accountId, string pinnedProvider, int maximumOutputTokens)
     {
         var options = LoadConfiguration();
         var previous = options.Providers.SingleOrDefault(p => p.Id == "rhino-primary");
         var primary = new AiProviderEndpointOptions {
-            Id = "rhino-primary", DisplayName = "Configured HTTPS chat provider", Endpoint = endpoint.Trim(), Model = model.Trim(),
+            Id = "rhino-primary", DisplayName = "Configured " + wireProtocol + " provider", Endpoint = endpoint.Trim(), Model = model.Trim(),
+            WireProtocol = wireProtocol, AccountId = accountId.Trim(), PinnedProvider = pinnedProvider.Trim(), MaximumOutputTokens = maximumOutputTokens,
             SecretReference = string.IsNullOrWhiteSpace(credential) ? previous?.SecretReference ?? string.Empty : "ai/rhino-primary/" + Guid.NewGuid().ToString("N"), Enabled = true };
-        if ((previous is null || !string.Equals(previous.Endpoint, primary.Endpoint, StringComparison.Ordinal)) && string.IsNullOrWhiteSpace(credential))
-            throw new InvalidDataException("A new endpoint requires a new credential; an old provider credential will not be reused across endpoints.");
-        if (credential.Length > 8192 || credential.Any(char.IsControl)) throw new ArgumentException("Credential is excessive or contains control characters.");
+        if ((previous is null || !string.Equals(previous.Endpoint, primary.Endpoint, StringComparison.Ordinal) ||
+            previous.WireProtocol != primary.WireProtocol || previous.AccountId != primary.AccountId) && string.IsNullOrWhiteSpace(credential))
+            throw new InvalidDataException("A new endpoint/protocol/account requires an explicit credential; an old provider credential will not be rebound silently.");
+        if (credential.Length > 4096 || credential.Any(char.IsControl)) throw new ArgumentException("Credential is excessive or contains control characters.");
         options.Providers.RemoveAll(p => p.Id == "rhino-primary"); options.Providers.Add(primary); Validate(options);
         // Each new key gets a new reference. Failed config publication cannot bind the old endpoint to a new key.
         if (!string.IsNullOrWhiteSpace(credential))
@@ -174,11 +179,14 @@ public sealed class RhinoAiBridge : IDisposable
             options.Providers.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != options.Providers.Count)
             throw new InvalidDataException("Provider list must contain at most eight unique entries.");
         foreach (var p in options.Providers)
+        {
+            _ = AiProviderWireProtocol.ValidateEndpoint(p);
             if (string.IsNullOrWhiteSpace(p.Id) || p.Id.Length > 80 || string.IsNullOrWhiteSpace(p.Model) || p.Model.Length > 200 ||
                 string.IsNullOrWhiteSpace(p.SecretReference) || p.SecretReference.Length > 256 || string.IsNullOrWhiteSpace(p.Endpoint) || p.Endpoint.Length > 2000 ||
                 string.IsNullOrWhiteSpace(p.DisplayName) || p.DisplayName.Length > 200 || p.Id.Any(char.IsControl) || p.Model.Any(char.IsControl) ||
                 !Uri.TryCreate(p.Endpoint, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
-                throw new InvalidDataException("Provider requires bounded IDs/model/reference and an HTTPS chat-completions endpoint without credentials/query/fragment.");
+                throw new InvalidDataException("Provider requires bounded IDs/model/reference and a qualified HTTPS protocol endpoint without credentials/query/fragment.");
+        }
     }
     public void Dispose() { _lifetime.Cancel(); _services.Dispose(); }
 }

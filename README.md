@@ -66,6 +66,12 @@ Desktop startup validates configuration. Configure these using environment varia
 
 Never put Supabase service-role keys, database passwords, entitlement-signing private keys or AI provider secrets in source or release assets. Owner authorization must be enforced by the server, not the owner EXE. Supabase migrations/functions require separate deployment. AI proposals remain subject to typed allowlists, consent and local approval; the Rhino command reference does not permit arbitrary command/script execution.
 
+## Requirements baseline
+
+[Phase 001 requirements](docs/requirements/phase-001-baseline.md) records the latest user scope, proposed qualification targets and unresolved approvals. [Traceability](docs/requirements/traceability.csv) and [phase tracker](docs/plan/phase-tracker.md) are acceptance planning, not product-completion evidence. This baseline supersedes older conflicting side-by-side Rhino/customer-configuration descriptions; those implementation gaps remain to be resolved.
+
+[Phase 002 architecture decisions](docs/architecture/phase-002-decisions.md) distinguish intended same-EXE architecture from current experimental wiring and unqualified runtime combinations.
+
 ## Source layout and current status
 
 - `src/Desktop`: customer and owner WPF applications.
@@ -1237,3 +1243,134 @@ created and no network request is made by these checks. Windows CI compilation/
 execution is pending for this change; full plugin/Rhino and live-provider testing
 remain blocked/unverified separately. Core modelling coverage is not declared
 complete by this context-binding fix.
+
+## Repository change conventions
+
+Use the session's existing branch; do not create/switch branches in Arena sessions. Keep changes scoped to
+requested phase/task and requirement IDs. Use descriptive imperative commit subjects (for example,
+`Harden IPC frame validation`) and explicit PR summaries covering scope, checks and unrun acceptance cases.
+The PR template and CODEOWNERS route high-risk code to the repository owner; repository rules must enforce
+review separately. Never merge on an unsupported all-complete claim. No history rewrite or unnecessary
+legacy compatibility layers.
+
+`global.json` selects stable .NET SDK 10.0.100 or a newer installed .NET 10 feature band; centrally pinned
+package versions remain in `Directory.Packages.props`. The optional native workflow also installs .NET 8
+for native target/runtime compatibility. SDK selection does not certify .NET 10/Rhino host compatibility.
+Run `dotnet run --project tools/JJ.JewelCad.StartupChecks -c Release` for the retained portable startup,
+contract and workspace-policy checks. Run `python3 tools/ci/Check-WorkspaceThemes.py` for static theme-token
+and primary-button contrast checks. These checks do not replace Windows accessibility or native Rhino QA.
+
+
+## Phase 013–022 batch: measurement scale correction
+
+Native measurements now convert raw model-space quantities at the response boundary: length/radius/
+diameter/extents use the document-to-mm factor, area its square and volume its cube. Angles, counts and
+already-mass quantities do not acquire a length factor. Unsupported/unitless documents refuse measurement
+rather than attaching millimetre labels to unknown-scale values. Positive finite document tolerance is
+required. This is source version `rhino-measurement/1.0.1`; earlier non-mm measurement results may have
+incorrect scale and must be remeasured, not silently relabelled. Model reference coordinates remain in
+document space. No density-derived finished-weight or manufacturing-readiness claim is introduced.
+
+Portable startup checks now include measurement conversions/provenance, ring-size round-trips and
+source-table isolation, and native-history preflight rejection. They require the .NET 10 SDK and have not
+been executed in the current SDK-less sandbox. Native geometry/undo/file/mesh/view tests and expert review
+remain outstanding. See the phase tracker for all 100 tasks mapped in this batch; mapped source is not a
+completed feature or a passing native test.
+
+
+### Latest Phase 001–025 verification
+
+Source `40223fa` passed [Windows run 48708637718](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48708637718):
+retained portable regression checks, Customer/Owner publishes, setup compilation, shell startup,
+install/same-version reinstall/uninstall, endpoint licensing-denial checks and artifacts. This supersedes
+SDK-less/unrun notes above for those portable cases, not for native Rhino or complete interactive CAD.
+Curved channels now use chord separation/end-envelope fit/all-pair clearance; unqualified non-diamond
+dimension-only weights refuse; factory-bypassing dimensions are validated at calculation boundaries.
+Customer has an exclusive per-user instance lease and a persisted View > Reset workspace layout action.
+Native compile-only dispatch was attempted on this branch and denied HTTP 403. Full menu/library/recovery
+implementation and licensed native/expert acceptance remain open in the consolidated pending checklist.
+
+
+### Native document menu routing
+
+File > Open Rhino document / Save Rhino document / Save As and Ctrl+O / Ctrl+S / Ctrl+Shift+S
+now route to the embedded host's existing .3dm coordinator. Ctrl+S no longer saves preferences;
+Save preferences remains a distinct menu action. Native file commands are disabled without an
+available embedded host or during close, and Save requires an active native document. This does not
+enable experimental embedding in default builds, introduce a separate Rhino process fallback, or
+claim native save fidelity. The coordinator retains unsaved-change, overwrite, context and result
+checks. `python3 tools/ci/Check-NativeFileMenu.py` checks structural wiring only; native interactive
+save/open/round-trip validation is still required. New CAD documents and recent-file workflows remain
+separate pending work; “New planning session” is not advertised as Rhino New.
+
+
+Native command search also opens ten already registered JJ panel types through closed typed actions:
+CAD files, properties, setting review, component library, patterns, rendering, manufacturing preparation,
+viewport/layers, native history review and surface workshop. Labels describe panel opening/review rather
+than claiming instant geometry creation, Undo or manufacturing success. Other unsupported catalog actions
+remain disabled. Panel tools retain their own document/target/approval guards. The structural checker
+verifies panel registration and dispatch mapping; it does not compile or exercise the Rhino plugin.
+
+
+Customer startup no longer automatically launches a separate `Rhino.exe`. Until qualified embedded
+hosting is enabled, a visible host-availability notice explains the limitation; native document menu
+commands remain disabled. Experimental embedding updates that notice after startup. This removes the
+external-process fallback, not the native integration blocker. Manual development bridge connections
+do not satisfy same-EXE production acceptance.
+
+
+### Phase 026–030 provider/library increment
+
+[Provider protocol configuration and limits](docs/architecture/provider-protocols.md) describes explicit
+OpenAI Chat Completions and Google Gemini generateContent adapters, safe header authentication,
+bounded responses, cancellation and no automatic retry/redirect. Existing local approval remains
+mandatory. Token-limit metadata is unknown unless configured from reviewed evidence; structured-output
+support is not universally assumed. Gemma deployments require separate protocol/model qualification.
+Ornament repetition now checks invalid/nonfinite layouts and overflow; imports cannot claim built-in
+identity or enumerate unlimited entries. Source `7c6b157` passed Windows run 48712451828 including the
+mocked protocol/library regression cases; native libraries, live provider tests, streaming/discovery
+and full library management UI remain incomplete.
+
+### Phase 031–035 provider increment
+
+Added explicit Claude Messages, DeepSeek, Grok/xAI, pinned-upstream OpenRouter and Cloudflare Workers AI text-run protocol routes through the existing consent/secret/typed-proposal approval flow. No model catalogue, price, free tier or live account access is invented. Unsupported tool outputs refuse; OpenRouter upstream fallback is disabled. These are bounded non-streaming subsets, **not five completed phases**; metadata/discovery/streaming/live/native gates remain open. Configuration, official source pins and limits: [provider protocols](docs/architecture/provider-protocols.md). Source `0a5b06c` passed Windows build/regression/publish/installer checks in [48727264843](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48727264843); no provider credential or paid request used.
+
+Pending-work follow-up for Phases 001–035: strict AI plan schema/units, bounded read-only plan dependencies, duplicate provider-envelope refusal and gemstone density-provenance/metadata/corrupt-catalogue preservation fixes added. Native provider configuration source now selects explicit protocols; shared native AI bridge source links/SDK-only CI compilation corrected. Source `767a9a1` passed [Windows 48732797452](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48732797452). Full native composition compilation remains protected/403-blocked, not bypassed. [Connected fixes, evidence and still-open release gates](docs/plan/phase-001-025-pending.md#requested-phase-001035-pending-work-closure-pass). **Not all 350 tasks are complete.**
+
+### Phase 036–040 implementation increment
+
+Added explicit Hugging Face routed/dedicated chat configuration; opt-in exact-loopback compatible endpoints with optional no-auth; secret-store-backed generic headers; a consented Customer model-metadata refresh button; reviewed model registration/task routing with unknown/stale/cost/licence/backup-consent guards; and an async 3D-generation adapter framework with bounded secure downloads, strict untextured triangle OBJ normalization and unknown-unit/provenance-labelled temporary candidates. No external 3D provider is enabled, no model server or weights installed, and no generated candidate is automatically imported into CAD. [Source pins, configuration policies, tests and remaining gates](docs/architecture/provider-protocols.md#phase-036040-hf-customlocal-endpoints-registryrouter-and-mesh-jobs).
+
+The earlier `5202d26` pending verification is superseded for retained compiled/synthetic checks by source `106d86d`, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS** (shared bridge compilation, startup/WPF regressions, both desktop publishes, setup and lifecycle/denial checks). This is not live model/native runtime acceptance. All five phases are partial; full persistent registry/routing UI, provider-specific generation/live qualification and native import acceptance remain open.
+
+Phases 041–045 are **partial/in progress**, not five completed integrations: [pinned model/legal/hardware review, readiness gates, consented geometry-only OBJ normalization and remaining benchmark/service gates](docs/architecture/generation-models.md). No model weights, paid calls, GLB conversion or native qualification added.
+
+Phases 046–050 are **partial/in progress**: [bounded OBJ/binary-STL inspection, local document extraction/review, displayed-history export, project-scoped conversation state and ordered reference metadata](docs/architecture/ingestion-workspace.md). PDF/OCR, streaming, complete project-context UI and native import/acceptance remain open; the pending-work closure below adds the bounded image UI.
+
+The earlier pending-work closure covered phases **001–050**; the subsequent next-five request authorizes **051–055** below. Customer image picker/drop/preview/notes/order and consented read-only vision analysis, local mesh inspection, export-workspace routing and stricter consent/logging guards are implemented in source; [scope, CI status and remaining blockers](docs/architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). This is not completion of all 500 tasks.
+
+**Verified implementation source `106d86d`:** [Windows run 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195) SUCCESS, including production-linked startup regressions, real WPF decoder/thumbnail fixtures, shared bridge compilation, Customer/Owner publish, two setup EXEs and install/upgrade/uninstall/licensing-denial checks. Backend verification/release skipped; same-process licensed Rhino and live providers remain unverified. Follow-up `eac61f5` only adds independent Customer compile coverage; its run 48753166580 was pending at recording.
+
+### Phases 051–055 (partial)
+
+Added bounded ZIP content review/approved temporary extraction, structured reusable design briefs, editable unverified reference findings and explicit sourced-length candidate conversion/conflict review. Existing pinned offline 3DM inspector was actually tested (8 synthetic tests passed). [Supported subsets, exact limits and remaining tasks](docs/architecture/brief-packages.md). STEP/native CAD workflow, region/style detection, full ring-system tables/PDF/OCR and complete phase exits remain open; no automatic CAD changes/upload from ingestion.
+
+Verified source **b96ec15**: [Windows 48755061704 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48755061704), including ZIP/brief/measurement/reference regressions, WPF fixtures, independent Customer build, both desktop publishes, two Setup EXEs and installer/licensing-denial lifecycle. This does not certify native Rhino/STEP/live AI or complete phases 051–055.
+
+### Phases 056–060 (partial)
+
+Added dependency/tool-validated generic plan scheduling with per-document locks, durable consumed-attempt journals, between-step pause/resume, conservative cancellation outcomes and distinct-revision checks; Customer typed plan edit/reject/progress; and explicit dimension-source/document-tolerance review before native shank create/regenerate. Arbitrary generated scripts remain prohibited, not a claimed sandbox. [Limits, test state and remaining native/recovery/ring requirements](docs/architecture/planning-execution.md). No complete five-phase or manufacturing acceptance claimed.
+
+Verified planning/execution source **a30ff5e**: [Windows 48757492931 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48757492931), including new scheduler/replay/pause/cancel/closed-tool/ring-review regressions, WPF checks, independent Customer compile, both app publishes, two setups and lifecycle/denial checks. Offline 48757492955 also passed. Same-EXE Rhino execution, complete planner/recovery and ring geometry acceptance remain open.
+
+### Phases 061–065 (partial; current C# uncompiled)
+
+Added strict seat support/direction validation (no silent clamp), pavé unit-normal validation, atomic revision-bound multi-input parameter edits, duplicate-ID domain refusal, supplied-tolerance assembly construction, and separate-material/outward-solid guards on the legacy ring Boolean path. [Task mapping, fixtures and outstanding native/UI/geometry gates](docs/architecture/setting-parametric-refinement.md). No full-phase or native/manufacturing acceptance claimed.
+
+### Phases 066–070 (partial; 069 held)
+
+Added nonpassing unknown measurement evidence, incomplete/duplicate geometry guards, collinear repair diagnostics and bounded weld tolerance, manual-edit correction conflict review, and bounded read-only execution journal review. New synthetic fixtures are wired but uncompiled/unrun here. **069 implementation remains held pending complete 068.** [Task mapping and native/history/security/UI gaps](docs/architecture/validation-recovery-history.md). No manufacturing or recovery certification.
+
+### Phases 071–075 (partial; C# uncompiled)
+
+Added dated free-hosted-API classification/filter and pre-send recheck, stronger secret-reference validation, shared bounded request admission/duplicate suppression, request-only counters, chat output caps, safe Retry-After guidance, opt-in complete-only OpenAI SSE ingestion, and visible conversation-eviction notices. No monetary budget manager, agent swarm or per-token UI completion claimed. [Task mapping, limits and open gates](docs/architecture/provider-controls-streaming.md).

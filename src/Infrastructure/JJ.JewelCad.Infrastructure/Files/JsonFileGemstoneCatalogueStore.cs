@@ -85,7 +85,9 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
     {
         if (string.IsNullOrWhiteSpace(path))
             throw new DomainValidationException("An import path is required.", nameof(path));
+        if (!Enum.IsDefined(typeof(GemstoneCatalogueImportMode), mode)) throw new DomainValidationException("Unsupported catalogue import mode.");
         var target = Path.GetFullPath(path);
+        if (string.Equals(target, _path, StringComparison.OrdinalIgnoreCase)) throw new DomainValidationException("Cannot import the live catalogue onto itself.");
 
         var diagnostics = new List<string>();
         var imported = LoadCore(target, isLiveCatalogue: false, diagnostics);
@@ -95,9 +97,14 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
         _gate.Wait();
         try
         {
-            var merged = mode == GemstoneCatalogueImportMode.ReplaceAll
-                ? new List<GemstoneCatalogueEntry>()
-                : LoadCore(_path, isLiveCatalogue: false, diagnostics: new List<string>())?.ToList() ?? new List<GemstoneCatalogueEntry>();
+            var existing = mode == GemstoneCatalogueImportMode.ReplaceAll || !File.Exists(_path)
+                ? new List<GemstoneCatalogueEntry>() : LoadCore(_path, isLiveCatalogue: false, diagnostics);
+            if (existing is null)
+            {
+                diagnostics.Add("gemstone-catalogue.merge_refused: Existing catalogue could not be read; original file preserved.");
+                return new GemstoneCatalogueImportResult(0, 0, diagnostics);
+            }
+            var merged = existing.ToList();
 
             var importedCount = 0;
             var skipped = 0;
@@ -131,7 +138,8 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
                     seenIds.Add(entry.Id);
                     fingerprints.Add(Fingerprint(entry));
                 }
-                merged.Add(entry);
+                // Imported attestations are untrusted. Only a new local review can re-attest a reference.
+                merged.Add(entry with { IsVerifiedReferenceData = false });
                 importedCount++;
             }
 
@@ -176,10 +184,9 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
             using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.SequentialScan);
             document = JsonSerializer.Deserialize<GemstoneCatalogueFileDto>(stream, JsonOptions);
         }
-        catch (JsonException exception)
+        catch (JsonException)
         {
-            if (isLiveCatalogue) PreserveCorruptFile(filePath);
-            diagnostics.Add($"gemstone-catalogue.corrupt_file: The catalogue file was not valid JSON ({exception.Message}).");
+            diagnostics.Add("gemstone-catalogue.corrupt_file: The catalogue file was not valid JSON; original payload omitted.");
             return isLiveCatalogue ? new List<GemstoneCatalogueEntry>() : null;
         }
 
@@ -202,7 +209,7 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
         var loaded = new List<GemstoneCatalogueEntry>(Math.Min(document.Entries?.Length ?? 0, MaximumEntries));
         var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var entries = document.Entries ?? Array.Empty<GemstoneEntryDto>();
-        for (var index = 0; index < entries.Length && loaded.Count < MaximumEntries; index++)
+        for (var index = 0; index < Math.Min(entries.Length, MaximumEntries); index++)
         {
             var entry = entries[index];
             try
@@ -223,26 +230,18 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
         return loaded;
     }
 
-    private void PreserveCorruptFile(string filePath)
+    private static GemstoneCatalogueFileDto BuildDocument(IReadOnlyList<GemstoneCatalogueEntry> entries)
     {
-        try
-        {
-            var backup = filePath + ".corrupt-" + DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmssfff", System.Globalization.CultureInfo.InvariantCulture);
-            File.Move(filePath, backup, overwrite: false);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-        {
-            /* The catalogue still loads empty; availability beats tidiness. */
-        }
-    }
-
-    private static GemstoneCatalogueFileDto BuildDocument(IReadOnlyList<GemstoneCatalogueEntry> entries) =>
-        new()
+        if (entries.Count > MaximumEntries || entries.Any(entry => entry is null) ||
+            entries.Select(entry => entry.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != entries.Count)
+            throw new DomainValidationException("Catalogue requires bounded non-null entries with unique identities.");
+        return new GemstoneCatalogueFileDto
         {
             SchemaVersion = CurrentSchemaVersion,
             ExportedUtc = DateTimeOffset.UtcNow,
             Entries = entries.Select(ToDto).ToArray()
         };
+    }
 
     private static void WriteAtomically(string targetPath, GemstoneCatalogueFileDto document)
     {
@@ -297,6 +296,8 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
 
     private static GemstoneEntryDto ToDto(GemstoneCatalogueEntry entry)
     {
+        if (entry is null) throw new DomainValidationException("Catalogue entry is missing.");
+        entry.ValidateForCatalogue();
         var definition = entry.Definition;
         return new GemstoneEntryDto
         {
@@ -406,6 +407,7 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
         if (!definitionValidation.IsValid)
             throw new DomainValidationException(
                 "A catalogue entry failed definition validation (" + (definitionValidation.Errors.FirstOrDefault()?.Code ?? "unknown") + ").", nameof(dto));
+        entry.ValidateForCatalogue();
         return entry;
     }
 

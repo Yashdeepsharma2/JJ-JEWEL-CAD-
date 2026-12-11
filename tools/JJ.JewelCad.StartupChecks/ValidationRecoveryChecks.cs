@@ -1,0 +1,57 @@
+using System.Text;
+using System.Text.Json;
+using JJ.JewelCad.Application.Execution;
+using JJ.JewelCad.Domain;
+using JJ.JewelCad.Domain.Manufacturing;
+using JJ.JewelCad.Infrastructure.Files;
+
+internal static class ValidationRecoveryChecks
+{
+    internal static void Run()
+    {
+        foreach (var bad in new double?[] { null, double.NaN, double.PositiveInfinity })
+        {
+            var reading = new ValidationMeasurement("Wall", bad, .3, null, "mm");
+            Check(!reading.IsWithinRange && double.IsNaN(reading.Excess), "Unknown measurement passed or became zero excess.");
+        }
+        Check(!new ValidationMeasurement("wall", 1, 2, 0, "mm").IsWithinRange, "Reversed bounds passed.");
+        Check(ValidationMeasurement.Against("wall", .5, .3, 1, "mm").IsWithinRange, "Valid bounds refused.");
+        var integrity = new GeometryIntegrity(0, 0, 0, 0, 0, 4, 4, 1, true, true, 1, 1, 1);
+        Check(integrity.IsSound && !(integrity with { DuplicateFaceCount = 1 }).IsSound &&
+            !(integrity with { SelfIntersectionCount = -1 }).IsSound && !(integrity with { VolumeCubicMillimeters = double.NaN }).IsSound,
+            "Incomplete or defective integrity became sound.");
+        var vertices = new[] { new SettingMesh.Vertex(0,0,0), new SettingMesh.Vertex(1,0,0),
+            new SettingMesh.Vertex(2,0,0), new SettingMesh.Vertex(0,1,1) };
+        var mesh = new SettingMesh(vertices, new[] { 0,1,2, 0,3,1, 1,3,2, 2,3,0 });
+        Check(SolidRepairEngine.Inspect(mesh).DegenerateTriangles > 0, "Collinear face escaped repair inspection.");
+        RefuseDomain(() => SolidRepairEngine.Repair(mesh, 1));
+        RefuseDomain(() => GeometryIntegrityInspector.CountSelfIntersections(mesh, 0));
+        var objectId = Guid.NewGuid();
+        JewelleryEditingContext Context(string revision, double value) => new("doc", revision, objectId, "component", "ring",
+            new Dictionary<string,double> { ["width"] = value }, Array.Empty<Guid>(), Array.Empty<Guid>());
+        var context = Context("r1", 2);
+        var plan = new JewelleryDesignModificationPlan(context, new("width", JewelleryParameterEditMode.Set, 3), Array.Empty<string>(), Array.Empty<string>());
+        Check(!plan.RequiresFreshReview(context) && plan.RequiresFreshReview(Context("r2", 2)) && plan.RequiresFreshReview(Context("r1", 2.1)), "Manual change was adopted silently.");
+        RefuseDomain(() => plan.ValidateContext(Context("r2", 2), true));
+        plan.ValidateContext(context, true);
+
+        var header = JsonSerializer.Serialize(new { schemaVersion = 1, planId = "plan", reservedAt = DateTimeOffset.UtcNow });
+        string Event(PlanExecutionState state, int completed = 0) => JsonSerializer.Serialize(new PlanExecutionProgress(1, "plan", state, null, completed, 1, "r1", DateTimeOffset.UtcNow, "fixture"));
+        ExecutionHistoryReview Read(string text) { using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text)); return ExecutionJournalReview.Read(stream); }
+        Check(Read(header + "\n").RequiresReconciliation, "Reserved-only journal became complete.");
+        Check(Read(header + "\n" + Event(PlanExecutionState.Running) + "\n").RequiresReconciliation, "Interrupted journal became complete.");
+        var success = header + "\n" + Event(PlanExecutionState.Succeeded, 1) + "\n";
+        Check(!Read(success).RequiresReconciliation, "Recorded acknowledgement was not readable.");
+        Check(Read(success + Event(PlanExecutionState.OutcomeUnknown, 1) + "\n").RequiresReconciliation, "Later uncertainty was hidden.");
+        Check(Read(header + "\n" + Event(PlanExecutionState.Failed) + "\n" + Event(PlanExecutionState.Failed) + "\n").RequiresReconciliation, "Repeated failed terminal journal unreadable.");
+        foreach (var invalid in new[] { success.TrimEnd('\n'), header + "\n" + Event(PlanExecutionState.Succeeded) + "\n",
+            header + "\n" + Event(PlanExecutionState.Failed) + "\n" + Event(PlanExecutionState.Succeeded, 1) + "\n" })
+        {
+            try { Read(invalid); } catch (InvalidDataException) { continue; }
+            throw new InvalidOperationException("Inconsistent/truncated history accepted.");
+        }
+        Console.WriteLine("PASS: unknown measurements, incomplete integrity, collinear mesh, stale correction and read-only journal fixtures; no native/manufacturing acceptance.");
+    }
+    private static void Check(bool valid, string message) { if (!valid) throw new InvalidOperationException(message); }
+    private static void RefuseDomain(Action action) { try { action(); } catch (DomainValidationException) { return; } throw new InvalidOperationException("Unsafe input accepted."); }
+}
