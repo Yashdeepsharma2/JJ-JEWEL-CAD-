@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Http" />
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/FilePlanExecutionGuard.cs" Link="Files/FilePlanExecutionGuard.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ReferencePackageReader.cs" Link="Files/ReferencePackageReader.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/DesignBriefFile.cs" Link="Files/DesignBriefFile.cs" />
     <Compile Include="../../src/AI/JJ.JewelCad.AI/ProjectConversationWorkspace.cs" Link="AI/ProjectConversationWorkspace.cs" />

@@ -46,6 +46,8 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddSingleton<AiModelRegistry>();
         services.TryAddSingleton<AiModelDiscoveryService>();
         services.TryAddSingleton<DesignPlanValidationService>();
+        services.TryAddSingleton<JJ.JewelCad.Application.Execution.IPlanExecutionGuard>(_ => new FilePlanExecutionGuard(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), applicationName, "execution-history")));
         services.TryAddSingleton<IDesignPlanService, DesignPlanService>();
         services.TryAddSingleton<NamedPipeRhinoClient>();
         services.TryAddSingleton<IRhinoDocumentSessionService>(sp => sp.GetRequiredService<NamedPipeRhinoClient>());

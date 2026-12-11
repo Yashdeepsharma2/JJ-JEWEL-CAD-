@@ -380,6 +380,15 @@
                                 </StackPanel>
 
                                 <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" />
+                                <Expander Header="Review native ring construction workflow">
+                                    <StackPanel>
+                                        <TextBlock Text="Enter source for exact ring dimensions. No manufacturing certificate; shank only, no implied joined head/basket." TextWrapping="Wrap" FontSize="10" />
+                                        <TextBox Text="{Binding RingDimensionSource, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Ring dimension source" />
+                                        <Button Content="Review shank stages against active document" Command="{Binding ReviewRingWorkflowCommand}" />
+                                        <TextBlock Text="{Binding RingWorkflowReviewText}" TextWrapping="Wrap" FontSize="10" />
+                                        <CheckBox IsChecked="{Binding RingWorkflowReviewed}" Content="I reviewed these exact dimensions, profile, source and document context" />
+                                    </StackPanel>
+                                </Expander>
                                 <TextBlock Text="{Binding RingLastResult}" TextWrapping="Wrap"
                                            FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
                                            AutomationProperties.Name="Last ring band operation result" />
@@ -2991,6 +3000,16 @@
                                              FontSize="10" MaxHeight="150" VerticalScrollBarVisibility="Auto"
                                              Background="{DynamicResource PanelRaisedBrush}" Margin="0,6,0,4"
                                              AutomationProperties.Name="Typed design plan review" />
+                                    <Expander Header="Edit/reorder typed plan · fresh approval required">
+                                        <StackPanel>
+                                            <TextBlock Text="Point/sphere schema only; dependency order is validated. No raw code or arbitrary Rhino commands. Edits get a new plan identity." TextWrapping="Wrap" FontSize="10" />
+                                            <Button Content="Load plan into typed editor" Command="{Binding LoadPlanEditorCommand}" />
+                                            <TextBox Text="{Binding PlanEditorJson, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MaxLength="256000" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Typed plan JSON editor (not executable code)" />
+                                            <WrapPanel><Button Content="Apply typed edits" Command="{Binding ApplyPlanEditsCommand}" /><Button Content="Reject plan" Command="{Binding RejectPlanCommand}" /></WrapPanel>
+                                        </StackPanel>
+                                    </Expander>
+                                    <TextBlock Text="{Binding PlanExecutionProgressText}" TextWrapping="Wrap" FontSize="10" />
+                                    <WrapPanel><Button Content="Pause after current step" Command="{Binding PausePlanCommand}" /><Button Content="Resume approved steps" Command="{Binding ResumePlanCommand}" /></WrapPanel>
                                     <CheckBox IsChecked="{Binding ApprovalConfirmed}" IsEnabled="{Binding HasCurrentPlan}"
                                               Margin="0,4,0,4" AutomationProperties.Name="Approve the reviewed typed plan">
                                         <TextBlock Text="I reviewed this exact plan for the active Rhino document and approve execution."

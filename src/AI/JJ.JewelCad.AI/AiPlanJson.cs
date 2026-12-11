@@ -45,6 +45,7 @@ public static class AiPlanJson
                 if (dependencies.ValueKind != JsonValueKind.Array || dependencies.GetArrayLength() > 100) throw new JsonException();
                 var ids = dependencies.EnumerateArray().Select(Identifier).ToArray();
                 if (ids.Distinct(StringComparer.Ordinal).Count() != ids.Length) throw new JsonException();
+                _ = JJ.JewelCad.Application.Planning.TypedPlanToolCatalogue.Require(operation, 1, true);
                 result.Add(new DesignPlanStep(id, operation, ids));
             }
             var known = result.Select(s => s.StepId).ToHashSet(StringComparer.Ordinal);

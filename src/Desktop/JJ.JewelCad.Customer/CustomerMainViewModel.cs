@@ -165,6 +165,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
         InitializeIngestion(visionProposals);
         InitializeBriefs();
+        InitializePlanning();
         foreach (var command in AsyncCommands) command.CanExecuteChanged += OnAsyncCommandStateChanged;
         _attachments.CollectionChanged += (_, _) => OnAttachmentsChanged();
         _conversationMessages.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(HasConversationMessages));
@@ -218,6 +219,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InspectMeshAssetCommand,
         ReviewPackageCommand,
         ExtractPackageCommand,
+        ApplyPlanEditsCommand,
+        ReviewRingWorkflowCommand,
         RefreshCommand,
         RefreshModelMetadataCommand,
         ConnectRhinoCommand,
@@ -326,7 +329,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool IsPlanningInputEnabled => !_credentialMutationPending && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning &&
         !(AnalyzeImagesCommand?.IsRunning ?? false) && !(AttachImagesCommand?.IsRunning ?? false) &&
         !AttachTextFilesCommand.IsRunning && !(InspectMeshAssetCommand?.IsRunning ?? false) &&
-        !(ReviewPackageCommand?.IsRunning ?? false) && !(ExtractPackageCommand?.IsRunning ?? false);
+        !(ReviewPackageCommand?.IsRunning ?? false) && !(ExtractPackageCommand?.IsRunning ?? false) && !(ApplyPlanEditsCommand?.IsRunning ?? false);
     public bool HasCurrentPlan => CurrentPlan is not null;
     public bool HasAiConsent
     {
@@ -591,7 +594,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         AttachImagesCommand.Cancel();
         AnalyzeImagesCommand.Cancel();
         InspectMeshAssetCommand.Cancel();
-        ReviewPackageCommand.Cancel(); ExtractPackageCommand.Cancel();
+        ReviewPackageCommand.Cancel(); ExtractPackageCommand.Cancel(); ApplyPlanEditsCommand.Cancel(); ReviewRingWorkflowCommand.Cancel();
         CreateRingBandCommand.Cancel();
         RegenerateRingBandCommand.Cancel();
         InspectRingBandCommand.Cancel();
@@ -769,7 +772,13 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         ExecuteApprovedCommand.RaiseCanExecuteChanged();
         var approvalId = Guid.NewGuid().ToString("N");
         Status = "Executing the explicitly approved plan in Rhino 8…";
-        var results = await _plans.ExecuteApprovedAsync(plan, approvalId, plan.DocumentRevision, cancellationToken).ConfigureAwait(true);
+        _executionControl = new JJ.JewelCad.Application.Execution.PlanExecutionControl();
+        RaisePlanningCommands();
+        var observer = new Progress<JJ.JewelCad.Application.Execution.PlanExecutionProgress>(p =>
+        {
+            PlanExecutionProgressText = $"{p.State} · {p.CompletedSteps}/{p.TotalSteps} · {p.StepId ?? "no current step"} · revision {p.DocumentRevision}\n{p.Notice}";
+        });
+        var results = await _plans.ExecuteApprovedAsync(plan, approvalId, plan.DocumentRevision, cancellationToken, observer, _executionControl).ConfigureAwait(true);
         var failed = results.FirstOrDefault(result => !result.IsSuccess);
         if (failed is not null)
         {
@@ -1078,6 +1087,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         _updatingAsyncCommandState = true;
         try
         {
+            RaisePlanningCommands(); ReviewRingWorkflowCommand.RaiseCanExecuteChanged();
             RaisePropertyChanged(nameof(IsAiBusy));
             RaisePropertyChanged(nameof(HasRunningOperation));
             RaisePropertyChanged(nameof(IsPlanningInputEnabled));
@@ -1139,6 +1149,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         {
             if (!SetProperty(ref _currentPlan, value)) return;
             RaisePropertyChanged(nameof(HasCurrentPlan));
+            RaisePlanningCommands();
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
             foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
         }
