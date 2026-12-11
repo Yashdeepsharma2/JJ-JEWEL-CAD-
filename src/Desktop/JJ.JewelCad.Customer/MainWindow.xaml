@@ -383,6 +383,14 @@
                                 <Expander Header="Review native ring construction workflow">
                                     <StackPanel>
                                         <TextBlock Text="Enter source for exact ring dimensions. No manufacturing certificate; shank only, no implied joined head/basket." TextWrapping="Wrap" FontSize="10" />
+                                        <Expander Header="Explicit ring-size convention · supplied table only">
+                                            <StackPanel>
+                                                <Button Content="Load sourced size table…" Command="{Binding LoadRingSizeTableCommand}" />
+                                                <TextBlock Text="{Binding RingSizeTableNotice}" TextWrapping="Wrap" FontSize="10" />
+                                                <ComboBox ItemsSource="{Binding RingSizeLabels}" SelectedItem="{Binding SelectedRingSizeLabel}" IsEnabled="{Binding IsPlanningInputEnabled}" AutomationProperties.Name="Exact supplied ring size label" />
+                                                <Button Content="Use selected diameter (review required)" Command="{Binding ApplyRingSizeLabelCommand}" />
+                                            </StackPanel>
+                                        </Expander>
                                         <TextBox Text="{Binding RingDimensionSource, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Ring dimension source" />
                                         <Button Content="Review shank stages against active document" Command="{Binding ReviewRingWorkflowCommand}" />
                                         <TextBlock Text="{Binding RingWorkflowReviewText}" TextWrapping="Wrap" FontSize="10" />

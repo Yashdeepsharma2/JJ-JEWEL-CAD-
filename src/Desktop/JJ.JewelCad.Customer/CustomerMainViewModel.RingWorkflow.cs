@@ -6,6 +6,44 @@ namespace JJ.JewelCad.Customer;
 
 public sealed partial class CustomerMainViewModel
 {
+    private JJ.JewelCad.Domain.RingStudio.RingSizeStandard? _ringSizeStandard;
+    private string? _selectedRingSizeLabel;
+    private string _ringSizeTableNotice = "No size convention inferred. Enter an explicit diameter or load your sourced discrete size table.";
+    public IReadOnlyList<string> RingSizeLabels => _ringSizeStandard?.SizeLabels ?? Array.Empty<string>();
+    public string RingSizeTableNotice { get => _ringSizeTableNotice; private set => SetProperty(ref _ringSizeTableNotice, value); }
+    public string? SelectedRingSizeLabel
+    {
+        get => _selectedRingSizeLabel;
+        set { if (SetProperty(ref _selectedRingSizeLabel, value)) { InvalidateRingWorkflow(); ApplyRingSizeLabelCommand?.RaiseCanExecuteChanged(); } }
+    }
+    public AsyncRelayCommand LoadRingSizeTableCommand { get; private set; } = null!;
+    public RelayCommand ApplyRingSizeLabelCommand { get; private set; } = null!;
+    private void InitializeRingSizeReview()
+    {
+        LoadRingSizeTableCommand = new AsyncRelayCommand(LoadRingSizeTableAsync, () => IsPlanningInputEnabled);
+        LoadRingSizeTableCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Size table refused. Supply schema1, ID, source and discrete diametersMm; no inferred size equivalence or extrapolation.");
+        ApplyRingSizeLabelCommand = new RelayCommand(() =>
+        {
+            var table = _ringSizeStandard ?? throw new InvalidOperationException("Load a sourced size table.");
+            var label = SelectedRingSizeLabel ?? throw new InvalidOperationException("Select an exact size label.");
+            RingInnerDiameterMm = table.Diameter(label).Millimeters.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+            RingDimensionSource = $"Inner diameter only: supplied table {table.Id}, label {label}; {table.Source}. Width/thickness/taper require their own source; review before construction.";
+            Status = "Exact supplied size-table diameter copied, not rounded or interpolated. No CAD change; review all other dimensions/source and approve again.";
+        }, () => IsPlanningInputEnabled && _ringSizeStandard is not null && SelectedRingSizeLabel is not null);
+    }
+    private async Task LoadRingSizeTableAsync(CancellationToken token)
+    {
+        var picker = new Microsoft.Win32.OpenFileDialog { Title = "Load your sourced discrete ring diameter table", Filter = "Ring size table JSON (*.json)|*.json", CheckFileExists = true };
+        if (picker.ShowDialog() != true) return;
+        var bytes = await ReadLocalAssetAsync(picker.FileName, JJ.JewelCad.Infrastructure.Files.RingSizeStandardFile.MaximumBytes, token).ConfigureAwait(true);
+        var table = JJ.JewelCad.Infrastructure.Files.RingSizeStandardFile.Read(bytes);
+        token.ThrowIfCancellationRequested();
+        _ringSizeStandard = table;
+        SelectedRingSizeLabel = null;
+        RaisePropertyChanged(nameof(RingSizeLabels));
+        RingSizeTableNotice = $"Supplied convention {table.Id}; {table.SizeLabels.Count} discrete labels. Source: {table.Source}. User-supplied assertions, not independently verified standard or universal fit.";
+        InvalidateRingWorkflow();
+    }
     private string _ringDimensionSource = string.Empty;
     private string _ringWorkflowReview = "Enter sourced dimensions; review native shank stages before mutation. No head/basket/shoulder connection or manufacturing approval implied.";
     private bool _ringWorkflowReviewed;

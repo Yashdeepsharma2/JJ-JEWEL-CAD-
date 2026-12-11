@@ -35,6 +35,7 @@ public sealed partial class CustomerMainViewModel
     private void InitializePlanning()
     {
         InitializeHistory();
+        InitializeRingSizeReview();
         LoadPlanEditorCommand = new RelayCommand(LoadPlanEditor, () => IsPlanningInputEnabled && CurrentPlan is not null);
         ApplyPlanEditsCommand = new AsyncRelayCommand(ApplyPlanEditsAsync, () => IsPlanningInputEnabled && CurrentPlan is not null);
         ApplyPlanEditsCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Typed plan edit refused. Keep explicit point/sphere fields and valid dependencies. Unknown tools/code/scripts and stale contexts cannot be adopted.");
@@ -46,6 +47,7 @@ public sealed partial class CustomerMainViewModel
     {
         LoadPlanEditorCommand.RaiseCanExecuteChanged(); ApplyPlanEditsCommand.RaiseCanExecuteChanged(); RejectPlanCommand.RaiseCanExecuteChanged();
         PausePlanCommand.RaiseCanExecuteChanged(); ResumePlanCommand.RaiseCanExecuteChanged();
+        LoadRingSizeTableCommand.RaiseCanExecuteChanged(); ApplyRingSizeLabelCommand.RaiseCanExecuteChanged();
         ReviewExecutionHistoryCommand.RaiseCanExecuteChanged(); ExportExecutionHistoryCommand.RaiseCanExecuteChanged(); LoadConversationHistoryCommand.RaiseCanExecuteChanged();
     }
     private void LoadPlanEditor()

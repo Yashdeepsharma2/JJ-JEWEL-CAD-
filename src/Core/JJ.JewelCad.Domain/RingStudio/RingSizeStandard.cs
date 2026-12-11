@@ -14,6 +14,7 @@ public sealed class RingSizeStandard
         Id=id;Source=source;_diameters=new System.Collections.ObjectModel.ReadOnlyDictionary<string,double>(diametersMillimeters.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal));
     }
     public string Id{get;}public string Source{get;}
+    public IReadOnlyList<string> SizeLabels => Array.AsReadOnly(_diameters.Keys.OrderBy(label => label, StringComparer.Ordinal).ToArray());
     public Length Diameter(string sizeLabel)=>sizeLabel is not null&&_diameters.TryGetValue(sizeLabel,out var d)?Length.From(d,LengthUnit.Millimeters):throw new DomainValidationException("Size label absent from selected standard. Supply an explicit manual diameter instead.");
     public Length Circumference(string sizeLabel)=>RingSize.InnerCircumference(Diameter(sizeLabel));
 }

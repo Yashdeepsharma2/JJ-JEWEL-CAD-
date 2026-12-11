@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Http" />
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/RingSizeStandardFile.cs" Link="Files/RingSizeStandardFile.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ConversationHistoryFile.cs" Link="Files/ConversationHistoryFile.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ExecutionJournalReview.cs" Link="Files/ExecutionJournalReview.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/FilePlanExecutionGuard.cs" Link="Files/FilePlanExecutionGuard.cs" />

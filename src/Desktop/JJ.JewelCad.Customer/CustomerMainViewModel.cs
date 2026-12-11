@@ -221,6 +221,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         ExtractPackageCommand,
         CleanupExpiredPackagesCommand,
         ReviewExecutionHistoryCommand,
+        LoadRingSizeTableCommand,
         ExportExecutionHistoryCommand,
         LoadConversationHistoryCommand,
         ApplyPlanEditsCommand,

@@ -77,6 +77,10 @@ internal static class BriefPackageChecks
         var table = new RingSizeStandard("fixture-only", "synthetic table, not a standard", new Dictionary<string, double> { ["known"] = 18.2 });
         if (BriefMeasurementReader.RingDiameter(table, "known").DiameterMm != 18.2) throw new Exception("Explicit supplied size lookup failed.");
         Reject(() => BriefMeasurementReader.RingDiameter(table, "invented"));
+        var suppliedTable = RingSizeStandardFile.Read(Encoding.UTF8.GetBytes("{\"schemaVersion\":1,\"id\":\"synthetic\",\"source\":\"Synthetic fixture, not an international standard\",\"diametersMm\":{\"label-A\":18.2}}"));
+        if (suppliedTable.SizeLabels.Single() != "label-A" || suppliedTable.Diameter("label-A").Millimeters != 18.2) throw new Exception("Sourced table changed labels/diameters.");
+        Reject(() => RingSizeStandardFile.Read(Encoding.UTF8.GetBytes("{\"schemaVersion\":1,\"id\":\"synthetic\",\"source\":\"fixture\",\"diametersMm\":{\"A\":18,\"A\":19}}")));
+        Reject(() => suppliedTable.Diameter("unlisted"));
         var finding = new ReferenceRequirement("finding-1", "Possible repeated setting, unverified", ReferenceClaimKind.AiEstimate, "supplied", new ReferenceRegion(0, 0, 0.5, 0.5), null, false);
         finding.Validate(new[] { "supplied" });
         Reject(() => (finding with { ReferenceId = "invented" }).Validate(new[] { "supplied" }));
