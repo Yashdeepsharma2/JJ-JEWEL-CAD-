@@ -31,7 +31,7 @@ public partial class MainWindow : Window
             _ = Dispatcher.BeginInvoke(() => ConversationScrollViewer.ScrollToEnd(), DispatcherPriority.Background);
         Loaded += OnLoaded;
         Closing += OnClosing;
-        Closed += (_, _) => _viewModel.ClearPrivateReferenceSession();
+        Closed += (_, _) => { _viewModel.ClearPrivateReferenceSession(); _viewModel.DisposePackageSession(); };
         UpdatePanelColumns();
     }
 

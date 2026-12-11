@@ -2802,6 +2802,42 @@
                             </StackPanel>
 
                             <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,11" />
+                            <Expander Header="Structured brief · local review first" IsEnabled="{Binding IsPlanningInputEnabled}" Margin="0,5">
+                                <StackPanel>
+                                    <TextBlock Text="No default dimensions. Blank fields remain unknown. A brief is not a geometry capability or manufacturing approval." TextWrapping="Wrap" FontSize="10" />
+                                    <ComboBox ItemsSource="{Binding BriefProducts}" SelectedItem="{Binding BriefProduct}" AutomationProperties.Name="Brief product template" />
+                                    <TextBlock Text="Metal / alloy / purity (user-specified)" FontSize="10" />
+                                    <TextBox Text="{Binding BriefMetal, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Brief metal" />
+                                    <TextBlock Text="Size and critical dimensions: use label: value unit; ring sizes require a sourced standard" TextWrapping="Wrap" FontSize="10" />
+                                    <TextBox Text="{Binding BriefSize, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Brief explicit size and units" />
+                                    <TextBlock Text="Stones: count, dimensions, shape (or explicit none)" TextWrapping="Wrap" FontSize="10" />
+                                    <TextBox Text="{Binding BriefStones, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Brief stones" />
+                                    <TextBlock Text="Setting style / requirements (or explicit none)" FontSize="10" />
+                                    <TextBox Text="{Binding BriefSetting, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Brief setting" />
+                                    <TextBox Text="{Binding BriefFreeText, UpdateSourceTrigger=PropertyChanged}" MaxLength="8000" AcceptsReturn="True" TextWrapping="Wrap"
+                                             MinHeight="60" MaxHeight="160" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Brief additional instructions" />
+                                    <WrapPanel>
+                                        <Button Content="Review missing fields / units" Command="{Binding ReviewBriefCommand}" />
+                                        <Button Content="Save brief…" Command="{Binding SaveBriefCommand}" />
+                                        <Button Content="Load brief…" Command="{Binding LoadBriefCommand}" />
+                                    </WrapPanel>
+                                    <TextBox Text="{Binding BriefReview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Brief assumptions and measurement review" />
+                                    <CheckBox IsChecked="{Binding BriefReviewed}" Content="I reviewed missing fields, assumptions and explicit length candidates" />
+                                    <Button Content="Use reviewed brief in prompt editor" Command="{Binding UseBriefCommand}" />
+                                </StackPanel>
+                            </Expander>
+                            <Expander Header="ZIP reference package · review before extraction" Margin="0,5">
+                                <StackPanel>
+                                    <TextBlock Text="Local only: 50 MiB ZIP, 200 entries, 100 MiB expanded, 100:1 per-file ratio, 8 path segments. No automatic opening/analysis/upload. Unknown formats stay inert." TextWrapping="Wrap" FontSize="10" />
+                                    <Button Content="Review ZIP contents…" Command="{Binding ReviewPackageCommand}" />
+                                    <TextBox Text="{Binding PackageSummary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="ZIP contents and safety review" />
+                                    <CheckBox IsChecked="{Binding PackageExtractionApproved}" IsEnabled="{Binding IsPlanningInputEnabled}" Content="Approve local extraction of this reviewed ZIP only" />
+                                    <WrapPanel>
+                                        <Button Content="Extract reviewed package" Command="{Binding ExtractPackageCommand}" />
+                                        <Button Content="Clear temporary package" Command="{Binding ClearPackageCommand}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Expander>
                             <DockPanel Margin="0,0,0,4">
                                 <TextBlock Text="DESIGN BRIEF" Style="{StaticResource EyebrowText}" />
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding ProviderPromptLength}"
@@ -2855,6 +2891,7 @@
                                                            AutomationProperties.Name="Local reference thumbnail" />
                                                     <TextBlock Text="{Binding FileName}" TextWrapping="Wrap" />
                                                     <TextBlock Text="{Binding Metadata}" TextWrapping="Wrap" FontSize="9" />
+                                                    <TextBox Text="{Binding Reference.Id, Mode=OneWay}" IsReadOnly="True" ToolTip="Exact local reference ID for manually linking findings" />
                                                     <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" AutomationProperties.Name="Reference label" />
                                                     <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AcceptsReturn="True"
                                                              MaxHeight="90" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Reference notes (untrusted design data)" />
@@ -2874,6 +2911,25 @@
                             <Expander Header="Read-only image analysis" Margin="0,4">
                                 <TextBox Text="{Binding ReferenceAnalysis, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                          MaxHeight="250" VerticalScrollBarVisibility="Auto" />
+                            </Expander>
+                            <Expander Header="Editable reference findings · estimates stay estimates" IsEnabled="{Binding IsPlanningInputEnabled}" Margin="0,4">
+                                <StackPanel>
+                                    <TextBlock Text="AI observations are not verified facts. Confidence/regions remain unknown when not supplied. Optional image ID must match a supplied reference; editing clears review." TextWrapping="Wrap" FontSize="10" />
+                                    <ItemsControl ItemsSource="{Binding ReferenceFindings}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,5">
+                                                    <TextBlock Text="{Binding Attribution}" TextWrapping="Wrap" FontSize="9" />
+                                                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" TextWrapping="Wrap" AcceptsReturn="True"
+                                                             MaxHeight="100" VerticalScrollBarVisibility="Auto" ToolTip="{Binding OriginalText}" AutomationProperties.Name="Editable unverified reference finding" />
+                                                    <TextBox Text="{Binding ReferenceId, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Optional exact supplied reference ID (blank is unlinked)" />
+                                                    <CheckBox IsChecked="{Binding UserReviewed}" Content="Reviewed, not independently verified" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="Copy reviewed findings to structured brief notes" Command="{Binding CopyReviewedFindingsCommand}" />
+                                </StackPanel>
                             </Expander>
                             <Expander Header="Local mesh inspection · no CAD changes" Margin="0,4">
                                 <StackPanel>

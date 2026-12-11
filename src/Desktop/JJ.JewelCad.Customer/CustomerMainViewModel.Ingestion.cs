@@ -89,6 +89,7 @@ public sealed partial class CustomerMainViewModel
     {
         HasAiConsent = false;
         ApprovalConfirmed = false;
+        ReferenceFindings.Clear();
         ReferenceAnalysis = "Reference set changed; previous image analysis is stale. Review and consent again. Pixels do not establish millimetres, material composition or hidden construction.";
         AttachImagesCommand.RaiseCanExecuteChanged(); AnalyzeImagesCommand.RaiseCanExecuteChanged(); CreatePlanCommand.RaiseCanExecuteChanged();
     }
@@ -106,6 +107,14 @@ public sealed partial class CustomerMainViewModel
         {
             var result = await _visionProposals.AnalyzeImagesAsync(provider.ProviderId, model.ModelId, prompt, snapshot.Select(s => s.image).ToArray(), true, token).ConfigureAwait(true);
             token.ThrowIfCancellationRequested();
+            ReferenceFindings.Clear();
+            void AddFindings(IEnumerable<string> notes, JJ.JewelCad.Domain.Briefs.ReferenceClaimKind kind)
+            {
+                foreach (var text in notes) ReferenceFindings.Add(new ReferenceRequirementViewModel(text, kind, provider.ProviderId, model.ModelId));
+            }
+            AddFindings(result.VisibleFeatures, JJ.JewelCad.Domain.Briefs.ReferenceClaimKind.AiObservation);
+            AddFindings(result.EstimatedFeatures, JJ.JewelCad.Domain.Briefs.ReferenceClaimKind.AiEstimate);
+            AddFindings(result.HiddenOrUnknown.Concat(result.Questions).Concat(result.UnsupportedFeatures), JJ.JewelCad.Domain.Briefs.ReferenceClaimKind.Unknown);
             ReferenceAnalysis = $"Provider: {provider.ProviderId} / {model.ModelId}\n" +
                 JsonSerializer.Serialize(new { result.VisibleFeatures, result.EstimatedFeatures, result.HiddenOrUnknown, result.Questions, result.UnsupportedFeatures }, new JsonSerializerOptions { WriteIndented = true }) +
                 "\nAnalysis only. Returned geometry proposal is not executed or converted to an approved CAD plan. Resolve dimensions and unsupported features manually; no manufacturing certification.";
@@ -150,5 +159,6 @@ public sealed partial class CustomerMainViewModel
         AttachImagesCommand.Cancel(); AnalyzeImagesCommand.Cancel(); InspectMeshAssetCommand.Cancel();
         foreach (var image in ImageReferences) image.Dispose();
         ImageReferences.Clear();
+        ReferenceFindings.Clear();
     }
 }

@@ -18,6 +18,7 @@ internal static class ModelFrameworkChecks
     {
         GenerationSafetyChecks();
         IngestionWorkspaceChecks.Run();
+        await BriefPackageChecks.RunAsync();
         Console.WriteLine("Synthetic model-framework stage: registry/router");
         var now = DateTimeOffset.UtcNow;
         var reviewed = Model("operator", "reviewed", now, ModelCapabilities.Planning | ModelCapabilities.TextTo3D);

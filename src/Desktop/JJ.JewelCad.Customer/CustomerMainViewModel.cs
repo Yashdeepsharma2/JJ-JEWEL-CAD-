@@ -164,6 +164,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             CanStartNewConversation);
 
         InitializeIngestion(visionProposals);
+        InitializeBriefs();
         foreach (var command in AsyncCommands) command.CanExecuteChanged += OnAsyncCommandStateChanged;
         _attachments.CollectionChanged += (_, _) => OnAttachmentsChanged();
         _conversationMessages.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(HasConversationMessages));
@@ -215,6 +216,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         AttachImagesCommand,
         AnalyzeImagesCommand,
         InspectMeshAssetCommand,
+        ReviewPackageCommand,
+        ExtractPackageCommand,
         RefreshCommand,
         RefreshModelMetadataCommand,
         ConnectRhinoCommand,
@@ -322,7 +325,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool CanClearProviderCredential => HasStoredProviderCredential && IsPlanningInputEnabled;
     public bool IsPlanningInputEnabled => !_credentialMutationPending && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning &&
         !(AnalyzeImagesCommand?.IsRunning ?? false) && !(AttachImagesCommand?.IsRunning ?? false) &&
-        !AttachTextFilesCommand.IsRunning && !(InspectMeshAssetCommand?.IsRunning ?? false);
+        !AttachTextFilesCommand.IsRunning && !(InspectMeshAssetCommand?.IsRunning ?? false) &&
+        !(ReviewPackageCommand?.IsRunning ?? false) && !(ExtractPackageCommand?.IsRunning ?? false);
     public bool HasCurrentPlan => CurrentPlan is not null;
     public bool HasAiConsent
     {
@@ -587,6 +591,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         AttachImagesCommand.Cancel();
         AnalyzeImagesCommand.Cancel();
         InspectMeshAssetCommand.Cancel();
+        ReviewPackageCommand.Cancel(); ExtractPackageCommand.Cancel();
         CreateRingBandCommand.Cancel();
         RegenerateRingBandCommand.Cancel();
         InspectRingBandCommand.Cancel();
@@ -994,6 +999,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     {
         ConversationMessages.Clear();
         ClearPrivateReferenceSession();
+        DisposePackageSession();
         OnReferencesChanged();
         Attachments.Clear();
         Prompt = string.Empty;
@@ -1077,6 +1083,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             RaisePropertyChanged(nameof(IsPlanningInputEnabled));
             RaisePropertyChanged(nameof(CanEditProviderCredentials));
             RaisePropertyChanged(nameof(CanClearProviderCredential));
+            ReviewPackageCommand.RaiseCanExecuteChanged(); ExtractPackageCommand.RaiseCanExecuteChanged(); ClearPackageCommand.RaiseCanExecuteChanged();
+            CopyReviewedFindingsCommand.RaiseCanExecuteChanged();
+            ReviewBriefCommand.RaiseCanExecuteChanged(); UseBriefCommand.RaiseCanExecuteChanged(); SaveBriefCommand.RaiseCanExecuteChanged(); LoadBriefCommand.RaiseCanExecuteChanged();
             AttachImagesCommand.RaiseCanExecuteChanged();
             AnalyzeImagesCommand.RaiseCanExecuteChanged();
             InspectMeshAssetCommand.RaiseCanExecuteChanged();
