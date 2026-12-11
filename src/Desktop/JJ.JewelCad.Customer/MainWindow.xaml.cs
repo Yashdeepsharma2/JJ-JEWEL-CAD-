@@ -97,6 +97,7 @@ public partial class MainWindow : Window
             tabs.Items.Add(new System.Windows.Controls.TabItem { Header = "Rhino · experimental", Content = viewport });
             tabs.Items.Add(new System.Windows.Controls.TabItem { Header = "Design studios", Content = studios });
             CenterDesignBorder.Child = tabs;
+            CommandManager.InvalidateRequerySuggested();
             Closed += (_, _) => { _embeddedRhino?.Dispose(); _embeddedRhino = null; };
         }
         catch (Exception exception)
@@ -248,6 +249,39 @@ public partial class MainWindow : Window
             MessageBox.Show(this, "The panels were reset for this session, but the layout could not be saved. Check access to your local settings folder.",
                 "Workspace layout", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+    }
+
+    private void NativeFile_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = false;
+#if EXPERIMENTAL_RHINO_INSIDE
+        if (!_allowClose && !_closeSaveInProgress && _embeddedRhino is not null)
+            e.CanExecute = e.Command == ApplicationCommands.Open
+                ? _embeddedRhino.CanOpenDocument : _embeddedRhino.CanSaveDocument;
+#endif
+        e.Handled = true;
+    }
+
+    private void NativeFile_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        e.Handled = true;
+#if EXPERIMENTAL_RHINO_INSIDE
+        if (_allowClose || _closeSaveInProgress || _embeddedRhino is null) return;
+        try
+        {
+            if (e.Command == ApplicationCommands.Open && _embeddedRhino.CanOpenDocument)
+                _embeddedRhino.OpenDocument();
+            else if ((e.Command == ApplicationCommands.Save || e.Command == ApplicationCommands.SaveAs) && _embeddedRhino.CanSaveDocument)
+                _embeddedRhino.SaveDocument(e.Command == ApplicationCommands.SaveAs);
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"Native file operation failed: {exception.GetType().Name}");
+            MessageBox.Show(this, "The native file operation did not return a confirmed outcome. Inspect the active Rhino document and destination before retrying. No save or rollback is assumed.",
+                "Rhino file operation", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally { CommandManager.InvalidateRequerySuggested(); }
+#endif
     }
 
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();

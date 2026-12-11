@@ -1289,3 +1289,16 @@ dimension-only weights refuse; factory-bypassing dimensions are validated at cal
 Customer has an exclusive per-user instance lease and a persisted View > Reset workspace layout action.
 Native compile-only dispatch was attempted on this branch and denied HTTP 403. Full menu/library/recovery
 implementation and licensed native/expert acceptance remain open in the consolidated pending checklist.
+
+
+### Native document menu routing
+
+File > Open Rhino document / Save Rhino document / Save As and Ctrl+O / Ctrl+S / Ctrl+Shift+S
+now route to the embedded host's existing .3dm coordinator. Ctrl+S no longer saves preferences;
+Save preferences remains a distinct menu action. Native file commands are disabled without an
+available embedded host or during close, and Save requires an active native document. This does not
+enable experimental embedding in default builds, introduce a separate Rhino process fallback, or
+claim native save fidelity. The coordinator retains unsaved-change, overwrite, context and result
+checks. `python3 tools/ci/Check-NativeFileMenu.py` checks structural wiring only; native interactive
+save/open/round-trip validation is still required. New CAD documents and recent-file workflows remain
+separate pending work; “New planning session” is not advertised as Rhino New.

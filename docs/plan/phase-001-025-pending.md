@@ -82,3 +82,15 @@ Local XML/XAML/source-reference/whitespace/theme checks remain static. The basel
 The phase table above is still an open backlog, not a completed audit certificate. Its original references to missing build evidence are partially superseded by the commit-specific evidence here; interactive/native/all-operation evidence is still outstanding. Source fixes supersede the specific channel/species issues noted above, but exact 3D contact, clipping, full schema-boundary coverage, runtime qualification and wider menu/library/recovery work remain pending.
 
 All 250 tasks have a planning/source/gap record. All 25 phase exit gates remain unclosed; there is no defensible “25 phases complete” percentage. Preserve existing code beyond Phase 025 without implicitly accepting it.
+
+
+## Native file-menu closure increment
+
+Customer File menu and Ctrl+O/Ctrl+S/Ctrl+Shift+S now route through `IEmbeddedRhinoSession` to
+`EmbeddedRhinoView` and its existing guarded Open/Save/SaveAs coordinator. Preferences no longer
+consume Ctrl+S. Commands are disabled without the optional native host, and during close; Save also
+requires a native document. Toolbar Save/SaveAs share the same entry points. No arbitrary Rhino
+command strings or artificial save success are introduced. Structural menu/shortcut/handler checks
+pass locally and are wired into offline CI. Desktop compilation and native interaction evidence
+must be evaluated for this increment separately from the earlier `40223fa` run. File New, recent
+files, full menu/ribbon wiring, native save fidelity and recovery remain open.

@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Structural guard for native file command wiring, not Windows/Rhino execution evidence."""
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[2]
+CUSTOMER = ROOT / 'src/Desktop/JJ.JewelCad.Customer'
+HOST = ROOT / 'src/Desktop/JJ.JewelCad.RhinoInside.Windows'
+W = '{http://schemas.microsoft.com/winfx/2006/xaml/presentation}'
+
+
+def main():
+    tree = ET.parse(CUSTOMER / 'MainWindow.xaml')
+    for command, key, modifiers in [('Open', 'O', 'Control'), ('Save', 'S', 'Control'), ('SaveAs', 'S', 'Control+Shift')]:
+        value = '{x:Static ApplicationCommands.' + command + '}'
+        bindings = [e for e in tree.iter(W + 'CommandBinding') if e.get('Command') == value]
+        assert len(bindings) == 1 and bindings[0].get('CanExecute') == 'NativeFile_CanExecute'
+        assert bindings[0].get('Executed') == 'NativeFile_Executed'
+        assert any(e.get('Command') == value for e in tree.iter(W + 'MenuItem'))
+        keys = [e for e in tree.iter(W + 'KeyBinding') if e.get('Key') == key and e.get('Modifiers') == modifiers]
+        assert len(keys) == 1 and keys[0].get('Command') == value
+    for item in tree.iter(W + 'MenuItem'):
+        if item.get('Command') == '{Binding SaveSettingsCommand}':
+            assert item.get('InputGestureText') != 'Ctrl+S', 'CAD Save must not masquerade as preferences'
+    native = (HOST / 'EmbeddedRhinoView.cs').read_text()
+    assert 'public void SaveDocument(bool saveAs)' in native
+    assert 'Show(_coordinator.Save(saveAs));' in native
+    assert 'else Show(_coordinator.Open(dialog.FileName));' in native
+    assert 'public bool CanSaveDocument => CanOpenDocument && RhinoDoc.ActiveDoc is not null;' in native
+    shell = (CUSTOMER / 'MainWindow.xaml.cs').read_text()
+    guard = shell[shell.index('private void NativeFile_CanExecute'):shell.index('private void NativeFile_Executed')]
+    assert 'e.CanExecute = false;' in guard and '#if EXPERIMENTAL_RHINO_INSIDE' in guard
+    assert '!_allowClose && !_closeSaveInProgress' in guard
+    assert '_embeddedRhino.SaveDocument(e.Command == ApplicationCommands.SaveAs);' in shell
+    print('PASS: native Open/Save/SaveAs menu/shortcut/guard/coordinator wiring. Structural evidence only.')
+
+
+if __name__ == '__main__':
+    main()

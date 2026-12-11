@@ -36,7 +36,9 @@
     </Window.Resources>
 
     <Window.InputBindings>
-        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveSettingsCommand}" />
+        <KeyBinding Key="S" Modifiers="Control" Command="{x:Static ApplicationCommands.Save}" />
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{x:Static ApplicationCommands.SaveAs}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{x:Static ApplicationCommands.Open}" />
         <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
         <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding CreatePlanCommand}" />
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConversationCommand}" />
@@ -52,6 +54,9 @@
         <KeyBinding Key="D5" Modifiers="Control" Command="{Binding ShowDesignWorkspaceCommand}" />
     </Window.InputBindings>
     <Window.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.Open}" CanExecute="NativeFile_CanExecute" Executed="NativeFile_Executed" />
+        <CommandBinding Command="{x:Static ApplicationCommands.Save}" CanExecute="NativeFile_CanExecute" Executed="NativeFile_Executed" />
+        <CommandBinding Command="{x:Static ApplicationCommands.SaveAs}" CanExecute="NativeFile_CanExecute" Executed="NativeFile_Executed" />
         <CommandBinding Command="{x:Static ApplicationCommands.Find}"
                         CanExecute="FindTools_CanExecute" Executed="FindTools_Executed" />
     </Window.CommandBindings>
@@ -69,8 +74,15 @@
               BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
               AutomationProperties.Name="Application menu">
             <MenuItem Header="_File">
+                <MenuItem Header="_Open Rhino document…" Command="{x:Static ApplicationCommands.Open}" InputGestureText="Ctrl+O"
+                          ToolTip="Open a .3dm in the embedded Rhino host, with unsaved-change review. Requires the native host." />
+                <MenuItem Header="_Save Rhino document" Command="{x:Static ApplicationCommands.Save}" InputGestureText="Ctrl+S"
+                          ToolTip="Save the active native document; this does not save application preferences." />
+                <MenuItem Header="Save Rhino document _as…" Command="{x:Static ApplicationCommands.SaveAs}" InputGestureText="Ctrl+Shift+S"
+                          ToolTip="Choose a .3dm path and review overwrite before saving." />
+                <Separator />
                 <MenuItem Header="_New planning session" Command="{Binding NewConversationCommand}" InputGestureText="Ctrl+N" />
-                <MenuItem Header="_Save preferences" Command="{Binding SaveSettingsCommand}" InputGestureText="Ctrl+S" />
+                <MenuItem Header="Save _preferences" Command="{Binding SaveSettingsCommand}" />
                 <Separator />
                 <MenuItem Header="E_xit" Click="Exit_Click" InputGestureText="Alt+F4" />
             </MenuItem>

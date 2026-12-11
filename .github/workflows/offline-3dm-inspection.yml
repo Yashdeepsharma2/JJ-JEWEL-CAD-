@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, 'arena/**']
     paths:
+      - 'tools/ci/Check-NativeFileMenu.py'
+      - 'src/Desktop/JJ.JewelCad.Customer/MainWindow.xaml*'
+      - 'src/Desktop/JJ.JewelCad.RhinoInside.Windows/**'
       - 'tools/ci/Check-WorkspaceThemes.py'
       - 'src/Desktop/JJ.JewelCad.Customer/App.xaml'
       - 'src/Desktop/JJ.JewelCad.Customer/Themes/**'
@@ -19,6 +22,9 @@ on:
       - '.github/workflows/offline-3dm-inspection.yml'
   pull_request:
     paths:
+      - 'tools/ci/Check-NativeFileMenu.py'
+      - 'src/Desktop/JJ.JewelCad.Customer/MainWindow.xaml*'
+      - 'src/Desktop/JJ.JewelCad.RhinoInside.Windows/**'
       - 'tools/ci/Check-WorkspaceThemes.py'
       - 'src/Desktop/JJ.JewelCad.Customer/App.xaml'
       - 'src/Desktop/JJ.JewelCad.Customer/Themes/**'
@@ -46,6 +52,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Check native document menu and shortcut wiring
+        run: python tools/ci/Check-NativeFileMenu.py
       - name: Check workspace theme token parity and button contrast
         run: python tools/ci/Check-WorkspaceThemes.py
       - name: Install isolated pinned file library (no Rhino runtime)

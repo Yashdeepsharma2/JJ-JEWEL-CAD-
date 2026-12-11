@@ -104,7 +104,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 007.01 | GAP / UNVERIFIED | Customer MainWindow.xaml File has planning/preferences actions; full CAD New/Open/Save lifecycle menu pending |
+| 007.01 | GAP / UNVERIFIED | Customer native Open/Save/SaveAs menu and shortcuts now route to guarded embedded coordinator; Ctrl+S no longer saves preferences. Structural checks pass; full New/recent files/native execution pending |
 | 007.02 | GAP / UNVERIFIED | Customer MainWindow.xaml lacks full Edit undo/redo menu acceptance; cannot count native Rhino menu alone |
 | 007.03 | SOURCE REVIEWED | MainWindow.xaml View plus embedded view controls; advertised viewport actions require native QA |
 | 007.04 | GAP / UNVERIFIED | WorkspaceCommandCatalog.cs Surface/Solid entries unavailable; full Curve/Surface/Solid/Transform routing not complete |
@@ -224,7 +224,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 015.01 | MAPPED / UNVERIFIED | Archive exchange exists; complete New/Open/Save/SaveAs menu workflow remains incomplete. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.01 | MAPPED / UNVERIFIED | Open/Save/SaveAs menu now routes to existing embedded coordinator with unsaved/overwrite/context guards; New/recent files and native round-trip evidence pending. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
 | 015.02 | MAPPED / UNVERIFIED | Dirty-document/unsaved prompts across close/open/crash not verified. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
 | 015.03 | MAPPED / UNVERIFIED | Project metadata source exists; complete recent-file/navigation integration not established. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
 | 015.04 | MAPPED / UNVERIFIED | 3DM exchange/archive verification source present; native round-trip evidence outstanding. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
