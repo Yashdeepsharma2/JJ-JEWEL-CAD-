@@ -68,6 +68,15 @@ public sealed class AiModelDiscoveryService(IOptions<AiProviderOptions> options,
     public async Task<HuggingFaceModelCard> ReadHuggingFaceCardAsync(string providerId, string modelId, bool consent, CancellationToken token)
     {
         if (!consent) throw new UnauthorizedAccessException("Explicit Hub metadata connection consent is required.");
+        if (!await _gate.WaitAsync(0, token).ConfigureAwait(false)) throw new InvalidOperationException("Metadata refresh already pending.");
+        try { return await ReadHuggingFaceCardCoreAsync(providerId, modelId, consent, token).ConfigureAwait(false); }
+        catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException)
+        { throw new InvalidDataException("Hub metadata does not match the bounded model-card schema; no capabilities or licence rights adopted."); }
+        finally { _gate.Release(); }
+    }
+    private async Task<HuggingFaceModelCard> ReadHuggingFaceCardCoreAsync(string providerId, string modelId, bool consent, CancellationToken token)
+    {
+        if (!consent) throw new UnauthorizedAccessException("Explicit Hub metadata connection consent is required.");
         var provider = options.Value.Providers.SingleOrDefault(p => p.Enabled && p.Id == providerId && p.WireProtocol == AiProviderWireProtocol.HuggingFace)
             ?? throw new InvalidOperationException("Hugging Face provider is not configured.");
         _ = AiProviderWireProtocol.ValidateEndpoint(provider);

@@ -67,6 +67,7 @@ internal static class ModelFrameworkChecks
         generic.Id = "operator";
         if (AiProviderModelSelection.Resolve(generic, "reviewed", ModelTask.Planning).Model != "reviewed" || generic.Model == "reviewed") throw new Exception("Reviewed model selection mutated shared configuration.");
         await DiscoveryChecks(generic, secrets, registry);
+        await HuggingFaceMetadataChecks(secrets);
         await LoopbackCheck();
         await GenerationChecks(reviewed);
         Console.WriteLine("PASS: HF/generic/local wire policies, secret-backed headers, real loopback HTTP, bounded discovery/registry/routing and mocked generation/download/normalization; no hosted/live inference or CAD claim.");
@@ -87,6 +88,28 @@ internal static class ModelFrameworkChecks
         try { await discovery.RefreshCompatibleAsync(provider.Id, true, CancellationToken.None); throw new Exception("Ambiguous metadata adopted."); } catch (InvalidDataException) { }
         if (registry.Search(query: "observed-only").Count != 1) throw new Exception("Failed refresh discarded prior catalogue.");
     }
+    private static async Task HuggingFaceMetadataChecks(Secrets secrets)
+    {
+        var provider = Provider("https://router.huggingface.co/v1/chat/completions");
+        provider.WireProtocol = AiProviderWireProtocol.HuggingFace; provider.Model = "namespace/model"; provider.PinnedProvider = "reviewed-upstream";
+        var status = HttpStatusCode.OK;
+        var factory = new HttpJsonClientFactory(new Factory(request => {
+            if (request.Headers.Authorization is not null || request.Headers.Any() || request.RequestUri?.Host != "huggingface.co" || request.RequestUri?.AbsolutePath != "/api/models/namespace/model")
+                throw new Exception("Hub metadata received inference headers or unexpected URL.");
+            return new HttpResponseMessage(status) { Content = new StringContent(status == HttpStatusCode.OK
+                ? "{\"id\":\"namespace/model\",\"pipeline_tag\":\"text-generation\",\"gated\":\"manual\",\"cardData\":{\"license\":\"fixture-not-a-commercial-clearance\"}}" : "private-upstream-error") };
+        }));
+        var discovery = new AiModelDiscoveryService(Options.Create(new AiProviderOptions { Providers = new() { provider } }), secrets, factory, new AiModelRegistry());
+        var card = await discovery.ReadHuggingFaceCardAsync(provider.Id, provider.Model, true, CancellationToken.None);
+        if (card.Gated != "manual" || card.LicenceTag != "fixture-not-a-commercial-clearance") throw new Exception("Hub gated/licence metadata lost.");
+        foreach (var error in new[] { HttpStatusCode.Forbidden, HttpStatusCode.ServiceUnavailable, HttpStatusCode.TooManyRequests })
+        {
+            status = error;
+            try { await discovery.ReadHuggingFaceCardAsync(provider.Id, provider.Model, true, CancellationToken.None); throw new Exception("Unavailable/gated Hub returned healthy metadata."); }
+            catch (HttpApiException failure) { if (failure.StatusCode != (int)error || failure.Message.Contains("private-upstream-error")) throw; }
+        }
+    }
+
     private static async Task LoopbackCheck()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));

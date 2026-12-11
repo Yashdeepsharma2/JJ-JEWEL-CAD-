@@ -9,7 +9,7 @@ public static partial class AiProviderWireProtocol
 {
     private static readonly HashSet<string> ReservedHeaders = new(StringComparer.OrdinalIgnoreCase) {
         "Authorization", "Proxy-Authorization", "Host", "Cookie", "Set-Cookie", "Content-Length", "Content-Type", "Transfer-Encoding",
-        "Connection", "Upgrade", "Trailer", "TE", "Expect", "anthropic-version", "x-goog-api-key"
+        "Connection", "Upgrade", "Trailer", "TE", "Expect", "anthropic-version", "x-goog-api-key", "X-Correlation-ID", "X-Original-URL", "X-Rewrite-URL", "X-HTTP-Method-Override", "X-Method-Override"
     };
 
     private static void ValidateHeaderReferences(AiProviderEndpointOptions provider)
@@ -20,7 +20,7 @@ public static partial class AiProviderWireProtocol
         foreach (var item in provider.HeaderSecretReferences)
         {
             if (provider.WireProtocol != OpenAiChat || !seen.Add(item.Key) || item.Key.Length is < 1 or > 80 ||
-                item.Key.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-') || ReservedHeaders.Contains(item.Key) ||
+                item.Key.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-') || ReservedHeaders.Contains(item.Key) || item.Key.StartsWith("X-Forwarded", StringComparison.OrdinalIgnoreCase) ||
                 !item.Key.StartsWith("X-", StringComparison.OrdinalIgnoreCase) ||
                 string.IsNullOrWhiteSpace(item.Value) || item.Value.Length > 256 || item.Value.Any(char.IsControl) || item.Value.StartsWith("sk-", StringComparison.Ordinal))
                 throw new ArgumentException("Only unique X- custom header names with opaque OS-secret references are allowed for generic chat; protocol/routing headers cannot be overridden.");
@@ -56,6 +56,7 @@ public static partial class AiProviderWireProtocol
                 if (string.IsNullOrWhiteSpace(value) || value.Any(char.IsControl)) throw new InvalidOperationException("A provider credential/header has invalid characters.");
                 return value;
             }
+            catch (DecoderFallbackException) { throw new InvalidOperationException("A provider credential/header is not valid UTF-8."); }
             finally { CryptographicOperations.ZeroMemory(bytes); }
         }
     }

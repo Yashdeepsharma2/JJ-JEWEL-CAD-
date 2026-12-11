@@ -13,6 +13,14 @@ public sealed class AiProviderOptionsValidator : IValidateOptions<AiProviderOpti
         {
             if (string.IsNullOrWhiteSpace(provider.Id) || !ids.Add(provider.Id.Trim())) errors.Add("AI provider IDs must be present and unique.");
             if (provider.MaximumInputTokens is < 1 or > 2_000_000) errors.Add("Reviewed provider token limit must be within [1, 2000000], or null when unknown.");
+            if (provider.ReviewedModels is null || provider.ReviewedModels.Count > 100 || provider.ReviewedModels.Any(m => m is null) ||
+                provider.ReviewedModels.Select(m => m.ModelId).Distinct(StringComparer.Ordinal).Count() != provider.ReviewedModels.Count)
+                errors.Add("Reviewed model profiles must be bounded, non-null and unique per provider.");
+            else foreach (var model in provider.ReviewedModels)
+            {
+                try { model.Validate(); if (model.ProviderId != provider.Id) errors.Add("Reviewed model provider binding is invalid."); }
+                catch (ArgumentException) { errors.Add("Reviewed model metadata/source/schema is invalid."); }
+            }
             if (!provider.Enabled) continue;
             if (string.IsNullOrWhiteSpace(provider.Model)) errors.Add($"Enabled AI provider '{provider.Id}' requires a model ID.");
             try { _ = JJ.JewelCad.Infrastructure.Http.AiProviderWireProtocol.ValidateEndpoint(provider); }

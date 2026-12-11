@@ -11,12 +11,12 @@ public sealed record MeshGenerationRequest(string Prompt, IReadOnlyList<Jeweller
 public sealed record MeshGenerationStatus(string JobId, MeshGenerationState State, double? Fraction, Uri? ResultUrl, string? Format);
 public interface IMeshGenerationAdapter
 {
-    string ProviderId { get; }
-    AiModelRegistration Model { get; }
-    IReadOnlyCollection<string> ApprovedDownloadHosts { get; }
-    Task<string> SubmitAsync(MeshGenerationRequest request, CancellationToken token);
-    Task<MeshGenerationStatus> PollAsync(string jobId, CancellationToken token);
-    Task CancelAsync(string jobId, CancellationToken token);
+    public string ProviderId { get; }
+    public AiModelRegistration Model { get; }
+    public IReadOnlyCollection<string> ApprovedDownloadHosts { get; }
+    public Task<string> SubmitAsync(MeshGenerationRequest request, CancellationToken token);
+    public Task<MeshGenerationStatus> PollAsync(string jobId, CancellationToken token);
+    public Task CancelAsync(string jobId, CancellationToken token);
 }
 public sealed record GeneratedMeshProvenance(string ProviderId, string ModelId, string? Version, string JobId,
     string SourceSha256, string NormalizedSha256, DateTimeOffset RetrievedAt, string Units, string Limitation);

@@ -62,6 +62,13 @@ public static partial class AiProviderWireProtocol
             return provider.WireProtocol == OpenAiChat && provider.AllowLoopbackHttp &&
                 (uri.Scheme == "https" || uri.Scheme == "http") &&
                 (uri.Host == "localhost" || uri.Host == "127.0.0.1" || uri.Host is "[::1]" or "::1");
+        if (System.Net.IPAddress.TryParse(uri.Host.Trim('[', ']'), out var address))
+        {
+            var bytes = address.IsIPv4MappedToIPv6 ? address.MapToIPv4().GetAddressBytes() : address.GetAddressBytes();
+            if (bytes.Length == 4 && (bytes[0] is 0 or 10 or 127 || bytes[0] >= 224 ||
+                bytes[0] == 169 && bytes[1] == 254 || bytes[0] == 172 && bytes[1] is >= 16 and <= 31 || bytes[0] == 192 && bytes[1] == 168)) return false;
+            if (bytes.Length == 16 && (address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast || (bytes[0] & 0xfe) == 0xfc || address.Equals(System.Net.IPAddress.IPv6Any))) return false;
+        }
         return uri.Scheme == "https";
     }
 
