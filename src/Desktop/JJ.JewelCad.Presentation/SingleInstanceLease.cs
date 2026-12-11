@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace JJ.JewelCad.Presentation;
 
 /// <summary>Per-user process lease. OS releases the exclusive handle on exit/crash; file existence is not ownership.</summary>
