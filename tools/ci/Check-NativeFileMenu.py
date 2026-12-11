@@ -44,7 +44,18 @@ def main():
         assert 'WorkspaceAction.' + action in catalog
         assert 'typeof(' + panel + ')' in registration, 'Panel must be registered, not an invented target'
         assert (plugin / 'Workspace' / (panel + '.cs')).exists() or panel in (plugin / 'Workspace/WorkspacePanels.cs').read_text()
-    print('PASS: native file/menu shortcuts and 10 registered panel routes. Structural evidence only.')
+    ai_panel = (plugin / 'Workspace/AiWorkshopPanel.cs').read_text()
+    for protocol in ['OpenAIChatCompletions', 'GeminiGenerateContent', 'AnthropicMessages', 'DeepSeekChat', 'XaiChat', 'OpenRouterChat', 'CloudflareWorkersAi']:
+        assert '"' + protocol + '"' in ai_panel, 'Each supported protocol must be explicitly selectable'
+    assert 'wireProtocol, account, upstream, outputTokens' in ai_panel
+    bridge = ROOT / 'src/AI/JJ.JewelCad.AI.RhinoBridge'
+    linked = ET.parse(bridge / 'JJ.JewelCad.AI.RhinoBridge.csproj')
+    includes = [e.get('Include', '') for e in linked.iter('Compile')]
+    for name in ['AiProviderWireProtocol.cs', 'AiProviderWireProtocol.Hosted.cs']:
+        assert any(p.endswith('/' + name) and (bridge / p).is_file() for p in includes), 'Native bridge must compile the actual protocol sources'
+    source = (bridge / 'RhinoAiBridge.cs').read_text()
+    assert 'AiProviderWireProtocol.ValidateEndpoint(p)' in source
+    print('PASS: native file/menu shortcuts, 10 registered panel routes and explicit native-provider configuration/source links. Structural evidence only.')
 
 
 if __name__ == '__main__':

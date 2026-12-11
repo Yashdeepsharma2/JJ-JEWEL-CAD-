@@ -26,6 +26,15 @@ try {
     & dotnet build tools/JJ.JewelCad.RhinoChecks/JJ.JewelCad.RhinoChecks.csproj -c Release `
         "-p:RhinoSystemDir=$RhinoSystemDir" --disable-build-servers -p:UseSharedCompilation=false
     if ($LASTEXITCODE -ne 0) { throw 'Native adapter/test compilation failed; no tests started.' }
+    # Default desktop publishing excludes these projects. Compile the real plugin and
+    # same-EXE composition explicitly; do not mistake a portable build for this gate.
+    & dotnet build src/Rhino/JJ.JewelCad.RhinoPlugin/JJ.JewelCad.RhinoPlugin.csproj -c Release `
+        "-p:RhinoSystemDir=$RhinoSystemDir" --disable-build-servers -p:UseSharedCompilation=false
+    if ($LASTEXITCODE -ne 0) { throw 'Native plugin compilation failed; no tests started.' }
+    & dotnet build src/Desktop/JJ.JewelCad.Customer/JJ.JewelCad.Customer.csproj -c Release `
+        "-p:RhinoSystemDir=$RhinoSystemDir" -p:EnableExperimentalRhinoInside=true `
+        --disable-build-servers -p:UseSharedCompilation=false
+    if ($LASTEXITCODE -ne 0) { throw 'Same-EXE Customer composition compilation failed; no tests started.' }
     if ($CompileOnly) {
         Write-Host 'Compile-only passed. Rhino runtime/license and native tests were NOT started by this script.'
         return
