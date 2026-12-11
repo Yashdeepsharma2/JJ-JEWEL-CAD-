@@ -10,9 +10,11 @@ Latest verification: `3f96de7` Windows run 48707883630 passed startup regression
 
 Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new production-linked mock HTTP/library safety checks, desktop publish and installer/shell/denial checks. All five phase exit gates remain pending native/UI/live/feature-completeness work; mock fixtures are not API access evidence.
 
-**Earlier closure scope: pending work within 001–050.** The subsequent next-five request now authorizes 051–055 below; 056+ remains outside scope. Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Source **106d86d**, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS**: startup/ingestion/WPF regressions, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Earlier unrun/pending labels are superseded for these retained checks only. Source eac61f5 adds independent Customer compilation; run 48753166580 pending at recording. Native/live/feature-completeness gates stay open.
+**Earlier closure scope: pending work within 001–050.** Subsequent requests authorized 051–055 and now 056–060 below; 061+ remains outside scope. Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Source **106d86d**, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS**: startup/ingestion/WPF regressions, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Earlier unrun/pending labels are superseded for these retained checks only. Source eac61f5 adds independent Customer compilation; run 48753166580 pending at recording. Native/live/feature-completeness gates stay open.
 
 **051–055 latest verified subset:** source **b96ec15**, [Windows 48755061704](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48755061704), **SUCCESS** for retained/new startup, ZIP/brief/measurement/reference evidence and WPF tests, independent Customer compile, shared bridge compile, both desktop publishes, two setups and lifecycle/denial checks. Local pinned offline 3DM inventory: 8 synthetic tests PASS. This supersedes pending-execution labels for those checks only; all five full exits remain open. [Remaining scope](../architecture/brief-packages.md).
+
+**056–060 latest verified subset:** source **a30ff5e**, [Windows 48757492931](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48757492931), **SUCCESS**: dependency/replay/locking/pause/cancellation/schema/ring-review regressions, WPF checks, independent Customer compile, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Offline 48757492955 SUCCESS. These are compiled/synthetic gates only; no native/full-phase acceptance. [Open scope and guard limits](../architecture/planning-execution.md).
 
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
@@ -852,8 +854,8 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 056.05 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 056.06 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 056.07 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 056.08 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 056.09 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
+| 056.08 | VERIFIED SUBSET | Typed JSON edit/reorder/reject adopts new identity, resets approval and blocks dirty unadopted edits; actual full per-step/preview UI open; [limits](../architecture/planning-execution.md) |
+| 056.09 | VERIFIED SUBSET | Windows 48757492931: dependency/cycle/stale replacement/new identity fixtures PASS; broad ambiguous jewellery planning open; [limits](../architecture/planning-execution.md) |
 | 056.10 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 
 ## Phase 057 — Task execution scheduler and state machine
@@ -862,11 +864,11 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | --- | --- | --- |
 | 057.01 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 057.02 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 057.03 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 057.04 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 057.05 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
+| 057.03 | VERIFIED SUBSET | File-share per-document guard for generic DesignPlanService; two-instance same-doc refusal test PASS; all native mutator coordination open; [limits](../architecture/planning-execution.md) |
+| 057.04 | VERIFIED SUBSET | Between-step pause/resume retains expected revision and lock; synthetic pause/cancel tests PASS; native manual acceptance open; [limits](../architecture/planning-execution.md) |
+| 057.05 | VERIFIED SUBSET | Durable consumed document+plan markers survive recreated guards; changed approval cannot replay; no automatic mutation retry; [limits](../architecture/planning-execution.md) |
 | 057.06 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 057.07 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
+| 057.07 | PARTIAL | Flushed local attempt/event JSONL and timestamps implemented; truncated/nonterminal history never auto-resumes; recovery/history/retention UI open; [limits](../architecture/planning-execution.md) |
 | 057.08 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 057.09 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 057.10 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
@@ -883,7 +885,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 058.06 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 058.07 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 058.08 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 058.09 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
+| 058.09 | VERIFIED SUBSET | Closed parser/catalogue refuses unsafe tool names, script fields, unknown schema and provider-disabled manual tool; full native fuzz audit open; [limits](../architecture/planning-execution.md) |
 | 058.10 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 
 ## Phase 059 — AI-generated code and script safety
@@ -891,12 +893,12 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
 | 059.01 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 059.02 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
+| 059.02 | DECISION / UNSUPPORTED | No arbitrary-script sandbox qualified: generated code execution prohibited rather than weakly sandboxed; [limits](../architecture/planning-execution.md) |
 | 059.03 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.04 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.05 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.06 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 059.07 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
+| 059.07 | PARTIAL | Typed plan fingerprint/approval hash and result states recorded; no executed-code hash because scripts prohibited; full authoring-model provenance still open; [limits](../architecture/planning-execution.md) |
 | 059.08 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.09 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.10 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
@@ -905,14 +907,14 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 060.01 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
+| 060.01 | PARTIAL | Explicit sourced diameter/width/thickness/profile plus active document tolerance review; no prefilled numeric authorization; complete size-convention qualification open; [limits](../architecture/planning-execution.md) |
 | 060.02 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 060.03 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 060.04 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 060.05 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 060.06 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 060.07 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 060.08 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
+| 060.08 | PARTIAL | Domain/tolerance/source/context review and existing typed native path; actual closure/dimensions/quality/Undo fixtures require licensed Rhino; [limits](../architecture/planning-execution.md) |
 | 060.09 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 060.10 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 

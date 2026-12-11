@@ -2992,7 +2992,7 @@
                                 <StackPanel>
                                     <DockPanel>
                                         <TextBlock Text="PLAN REVIEW" Style="{StaticResource EyebrowText}" />
-                                        <TextBlock DockPanel.Dock="Right" Text="NO CAD CHANGES YET"
+                                        <TextBlock DockPanel.Dock="Right" Text="SEE EXECUTION STATUS BELOW"
                                                    Style="{StaticResource MutedText}" FontSize="9" />
                                     </DockPanel>
                                     <TextBox Text="{Binding PlanPreview, Mode=OneWay}" IsReadOnly="True" IsReadOnlyCaretVisible="True"

@@ -1360,3 +1360,5 @@ Verified source **b96ec15**: [Windows 48755061704 SUCCESS](https://github.com/Ya
 ### Phases 056–060 (partial)
 
 Added dependency/tool-validated generic plan scheduling with per-document locks, durable consumed-attempt journals, between-step pause/resume, conservative cancellation outcomes and distinct-revision checks; Customer typed plan edit/reject/progress; and explicit dimension-source/document-tolerance review before native shank create/regenerate. Arbitrary generated scripts remain prohibited, not a claimed sandbox. [Limits, test state and remaining native/recovery/ring requirements](docs/architecture/planning-execution.md). No complete five-phase or manufacturing acceptance claimed.
+
+Verified planning/execution source **a30ff5e**: [Windows 48757492931 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48757492931), including new scheduler/replay/pause/cancel/closed-tool/ring-review regressions, WPF checks, independent Customer compile, both app publishes, two setups and lifecycle/denial checks. Offline 48757492955 also passed. Same-EXE Rhino execution, complete planner/recovery and ring geometry acceptance remain open.
