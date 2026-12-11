@@ -4,6 +4,8 @@ Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline
 
 Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–100 remain NOT REVIEWED, outside current authorization. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
 
+Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
+
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
 ## Phase 001 — Product discovery and requirements baseline and Product scope, exclusions and acceptance
@@ -72,7 +74,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | --- | --- | --- |
 | 005.01 | SOURCE REVIEWED | Customer MainWindow.xaml: regions exist; full left-AI/right-controls same-EXE qualification pending |
 | 005.02 | SOURCE REVIEWED | Customer App.xaml.cs DI bootstrap and MainWindow.xaml splitters; minimum sizes need interactive QA |
-| 005.03 | GAP / UNVERIFIED | Customer startup/shutdown exists; single-instance and supported docking acceptance not established |
+| 005.03 | GAP / UNVERIFIED | Exclusive per-user single-instance lease implemented before Customer host startup, with duplicate/restart regression cases; GUI/crash QA and supported docking acceptance pending |
 | 005.04 | SOURCE REVIEWED | Customer App.xaml.cs exception handler and WindowPlacementStore.cs; crash-safe native shutdown unverified |
 | 005.05 | GAP / UNVERIFIED | Immediate workspace startup exists; full tabbed document/active-project navigation not established |
 | 005.06 | SOURCE REVIEWED | Customer MainWindow.xaml and viewmodel visibility commands; version/update and pin/reset coverage pending |
@@ -372,7 +374,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | --- | --- | --- |
 | 025.01 | MAPPED / UNVERIFIED | PaveFieldLayout and SettingConfigurations define bounded layout parameters; all advertised patterns not certified |
 | 025.02 | MAPPED / UNVERIFIED | Build provides rows/staggering/rotation/curvature; complete grid/irregular layout variants not established |
-| 025.03 | IMPLEMENTED / UNRUN | FIX: ChannelStoneRun refuses negative/nonfinite spacing and nonfinite elevation; arc chord/end-girdle constraints still pending |
+| 025.03 | IMPLEMENTED / UNRUN | FIX: ChannelStoneRun refuses invalid spacing/elevation and now enforces chord separation/end-envelope margins/all-pair clearances; native 3D engagement remains pending |
 | 025.04 | MAPPED / UNVERIFIED | BuildBeads shared neighbour source exists; actual bead engagement and parent metal connectivity unverified |
 | 025.05 | IMPLEMENTED / UNRUN | FIX: collision/clearance entry points reject NaN/negative gaps invalid coordinates/radii/indices and over-budget inputs |
 | 025.06 | MAPPED / UNVERIFIED | Irregular boundary clipping/edge inset not established; no silent incomplete-layout acceptance |

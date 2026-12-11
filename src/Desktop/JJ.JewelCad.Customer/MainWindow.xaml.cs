@@ -233,6 +233,23 @@ public partial class MainWindow : Window
     private async void ClearProviderCredential_Click(object sender, RoutedEventArgs e) =>
         await _viewModel.ClearProviderCredentialAsync(CancellationToken.None);
 
+    private async void ResetLayout_Click(object sender, RoutedEventArgs e)
+    {
+        // UI preferences only: no document, tool proposal, provider or entitlement mutation.
+        _viewModel.ToolsPanelWidth = WindowPlacementState.Default.ToolsPanelWidth;
+        _viewModel.AiPanelWidth = WindowPlacementState.Default.AiPanelWidth;
+        _viewModel.ShowToolsPanel = true;
+        _viewModel.ShowAiPanel = true;
+        UpdatePanelColumns();
+        try { await _placementStore.SaveAsync(CapturePlacement(), CancellationToken.None); }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"Layout reset could not be persisted: {exception.GetType().Name}");
+            MessageBox.Show(this, "The panels were reset for this session, but the layout could not be saved. Check access to your local settings folder.",
+                "Workspace layout", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();
 
     private void About_Click(object sender, RoutedEventArgs e)

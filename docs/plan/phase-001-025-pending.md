@@ -59,8 +59,22 @@ All rows remain open. “Source exists” is not feature completion. Follow the 
 - Some source XML comments reference historical deleted verification reports. Those references are not accessible evidence and cannot be used to pass SDK qualification.
 - New measurement response version `rhino-measurement/1.0.1` corrects non-mm scaling. Earlier non-mm results must be remeasured, not relabelled.
 
+## Latest closure increment (2026-12-01)
+
+- Baseline source committed/pushed as `3f96de7`. Windows run [48707883630](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48707883630) completed the production-linked startup regression step, both desktop publishes and installer compilation successfully; installer lifecycle job outcome was still pending when recorded. This is now actual Windows compiler/regression evidence for that commit, not native Rhino evidence.
+- Offline run [48707883621](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48707883621) **succeeded** for `3f96de7`, including theme and synthetic archive/mesh/PE checks.
+- Follow-up source: curved channels now enforce adjacent chord separation, full end-envelope angular margins and all-pair clearance (including wrap-around). This closes the identified centre-only arc-fit defect in source; does not certify 3D cut-stone engagement.
+- Non-diamond dimension-only formulas now refuse unqualified estimates; use actual volume plus sourced density or recorded weight. Calculation boundaries validate dimensions even when callers bypass the factory. Formula description no longer claims an extra carat conversion absent from the calculation.
+- Customer startup now holds an exclusive per-user process lease before host creation; duplicate startup refuses without starting another Rhino session. Lease file existence alone does not prevent restart. Activation/foreground handoff and crash-process QA remain separate.
+- View menu now has a real panel-layout reset handler; resets widths/visibility and persists, reporting save failure. Does not mutate CAD geometry or reset provider/license settings.
+- Client IPC response JSON errors are replaced by a generic transport error before caller logging, avoiding disclosure of JSON property paths through exceptions.
+- New chord/end-margin, malformed dimension, species refusal and single-instance regression cases added. Follow-up CI must pass before these are labelled tested; the earlier baseline success does not cover later edits.
+- Native **compile-only** workflow dispatch was attempted on the current branch and refused HTTP 403 by the GitHub integration. No metered runtime, token workaround or permission bypass was attempted. This is a concrete external verification blocker, not native success.
+
 ## Evidence and limits
 
-Local checks for this pass: XML/XAML/project paths, phase/task coverage and statuses, linked files, whitespace and existing theme contrast regression. New C# regression sources were inspected/wired but **not executed**. No native test, provider call, Supabase deployment, billing authorization, generated screenshot, geometry certification or expert approval is claimed. Supabase changes are not required for the current three-phase source increment.
+Local XML/XAML/source-reference/whitespace/theme checks remain static. The baseline portable checks have Windows CI evidence as stated above; follow-up cases are pending a new run. No licensed native test, provider-to-native workflow, new Supabase deployment, billing authorization, geometry certification or expert approval is claimed.
 
-All 250 tasks now have a planning/source/gap record. All 25 phase exit gates remain blocked; there is no defensible “25 phases complete” percentage. Preserve existing code beyond Phase 025 without implicitly accepting it.
+The phase table above is still an open backlog, not a completed audit certificate. Its original references to missing build evidence are partially superseded by the commit-specific evidence here; interactive/native/all-operation evidence is still outstanding. Source fixes supersede the specific channel/species issues noted above, but exact 3D contact, clipping, full schema-boundary coverage, runtime qualification and wider menu/library/recovery work remain pending.
+
+All 250 tasks have a planning/source/gap record. All 25 phase exit gates remain unclosed; there is no defensible “25 phases complete” percentage. Preserve existing code beyond Phase 025 without implicitly accepting it.

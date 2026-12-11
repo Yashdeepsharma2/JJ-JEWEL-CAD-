@@ -79,6 +79,8 @@
                 <MenuItem Header="Tool library" IsCheckable="True" IsChecked="{Binding ShowToolsPanel, Mode=TwoWay}" />
                 <MenuItem Header="AI plan workspace" IsCheckable="True" IsChecked="{Binding ShowAiPanel, Mode=TwoWay}" />
                 <MenuItem Header="Find a tool…" Command="{x:Static ApplicationCommands.Find}" InputGestureText="Ctrl+K" />
+                <MenuItem Header="Reset workspace layout" Click="ResetLayout_Click"
+                          ToolTip="Restore default panel widths and visibility without changing the CAD document." />
                 <Separator />
                 <MenuItem Header="_Theme">
                     <MenuItem Header="System" Command="{Binding SetThemeCommand}" CommandParameter="System" />
