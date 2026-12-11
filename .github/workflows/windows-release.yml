@@ -36,6 +36,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Portable startup/ingestion/workspace regressions failed.' }
           dotnet run --project tools/JJ.JewelCad.WpfIngestionChecks/JJ.JewelCad.WpfIngestionChecks.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
           if ($LASTEXITCODE -ne 0) { throw 'Windows WPF image-ingestion regressions failed.' }
+      - name: Compile Customer workspace independently of native bridge
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          dotnet build src/Desktop/JJ.JewelCad.Customer/JJ.JewelCad.Customer.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { throw 'Customer workspace compilation failed; no desktop acceptance claimed.' }
   backend-verification:
     if: github.event_name == 'workflow_dispatch' && inputs.verify_backend
     runs-on: ubuntu-latest
