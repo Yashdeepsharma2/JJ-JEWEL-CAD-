@@ -2,7 +2,7 @@
 
 Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline pass, not historical implementation completion. No phase is certified complete. Planned test IDs are not passing-test evidence.
 
-Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
+Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
 
 Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
 
@@ -616,76 +616,76 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 041.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 041.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.01 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.02 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.03 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.04 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.05 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.06 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.07 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.08 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.09 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 041.10 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
 
 ## Phase 042 — Hunyuan3D integration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 042.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 042.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.01 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.02 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.03 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.04 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.05 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.06 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.07 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.08 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.09 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 042.10 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
 
 ## Phase 043 — Stable Fast 3D and TripoSR integration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 043.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 043.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.01 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.02 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.03 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.04 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.05 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.06 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.07 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.08 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.09 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 043.10 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
 
 ## Phase 044 — InstantMesh and additional 3D model evaluation
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 044.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 044.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.01 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.02 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.03 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.04 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.05 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.06 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.07 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.08 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.09 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 044.10 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
 
 ## Phase 045 — Hosted 3D generation service adapters
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 045.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 045.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.01 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.02 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.03 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.04 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.05 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.06 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.07 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.08 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.09 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
+| 045.10 | IN PROGRESS | [Reviewed subset and open exit evidence](../architecture/generation-models.md); no inference/benchmark/native acceptance |
 
 ## Phase 046 — 3D asset import, inspection and normalisation
 

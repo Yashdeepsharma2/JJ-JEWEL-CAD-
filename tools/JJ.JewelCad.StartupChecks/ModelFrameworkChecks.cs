@@ -16,6 +16,7 @@ internal static class ModelFrameworkChecks
 {
     public static async Task RunAsync()
     {
+        GenerationSafetyChecks();
         Console.WriteLine("Synthetic model-framework stage: registry/router");
         var now = DateTimeOffset.UtcNow;
         var reviewed = Model("operator", "reviewed", now, ModelCapabilities.Planning | ModelCapabilities.TextTo3D);
@@ -200,6 +201,26 @@ internal static class ModelFrameworkChecks
         protected override bool TryComputeLength(out long length) { length = 0; return false; }
         protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => Task.FromException(new IOException("private-download-signature must not reach diagnostic output"));
     }
+    private static void GenerationSafetyChecks()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var env = new JJ.JewelCad.Domain.Generation.GenerationEnvironmentEvidence("Linux", "3.10", true, 24000, "2.1", "12.1", now);
+        var model = JJ.JewelCad.Domain.Generation.GenerationModelReviews.Get("triposr");
+        var approval = new JJ.JewelCad.Domain.Generation.GenerationOperatorReview(model.Id, model.Commit, new string('a', 64), true, true, true, "synthetic-only", now);
+        if (JJ.JewelCad.Domain.Generation.GenerationReadiness.Review(model.Id, env, null, now).MayBenchmark ||
+            JJ.JewelCad.Domain.Generation.GenerationReadiness.Review(model.Id, env with { ObservedFreeVramMiB = null }, approval, now).MayBenchmark ||
+            JJ.JewelCad.Domain.Generation.GenerationReadiness.Review(model.Id, env, approval with { SourceCommit = "wrong" }, now).MayBenchmark ||
+            !JJ.JewelCad.Domain.Generation.GenerationReadiness.Review(model.Id, env, approval, now).MayBenchmark)
+            throw new Exception("Generation readiness failed closed/open fixture contract.");
+        var coloured = Encoding.UTF8.GetBytes("v 0 0 0 1 0 0\nv 1 0 0 0 1 0\nv 0 1 0 0 0 1\nvt 0 0\nvn 0 0 1\nmtllib https://never-follow.invalid/file\nf 1/1/1 2/1/1 3/1/1\n");
+        try { _ = GeneratedObjMesh.Normalize(coloured); throw new Exception("Appearance discarded without consent."); }
+        catch (InvalidDataException) { }
+        var normalized = GeneratedObjMesh.Normalize(coloured, true);
+        if (!normalized.SequenceEqual(GeneratedObjMesh.Normalize(normalized))) throw new Exception("Appearance normalization is not idempotent.");
+        try { _ = GeneratedObjMesh.Normalize(Encoding.UTF8.GetBytes("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1/1 2/1 3/1\n"), true); throw new Exception("Missing texture reference accepted."); }
+        catch (InvalidDataException) { }
+    }
+
     private sealed class Adapter(AiModelRegistration model) : IMeshGenerationAdapter
     {
         public string ProviderId => model.ProviderId; public AiModelRegistration Model => model;

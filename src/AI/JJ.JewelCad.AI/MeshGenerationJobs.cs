@@ -7,8 +7,8 @@ using JJ.JewelCad.Infrastructure.Http;
 namespace JJ.JewelCad.AI;
 
 public enum MeshGenerationState { Queued, Running, Succeeded, Failed, Cancelled }
-public sealed record MeshGenerationRequest(string Prompt, IReadOnlyList<JewelleryVisionReference> Images, bool UploadConsented);
-public sealed record MeshGenerationStatus(string JobId, MeshGenerationState State, double? Fraction, Uri? ResultUrl, string? Format);
+public sealed record MeshGenerationRequest(string Prompt, IReadOnlyList<JewelleryVisionReference> Images, bool UploadConsented, bool AppearanceDiscardConsented = false, bool PaidOperationConsented = false, bool RetentionAcknowledged = false);
+public sealed record MeshGenerationStatus(string JobId, MeshGenerationState State, double? Fraction, Uri? ResultUrl, string? Format, TimeSpan? PollAfter = null);
 public interface IMeshGenerationAdapter
 {
     public string ProviderId { get; }
@@ -19,7 +19,7 @@ public interface IMeshGenerationAdapter
     public Task CancelAsync(string jobId, CancellationToken token);
 }
 public sealed record GeneratedMeshProvenance(string ProviderId, string ModelId, string? Version, string JobId,
-    string SourceSha256, string NormalizedSha256, DateTimeOffset RetrievedAt, string Units, string Limitation);
+    string SourceSha256, string NormalizedSha256, DateTimeOffset RetrievedAt, string Units, string Limitation, bool AppearanceDiscarded = false);
 public sealed class GeneratedMeshCandidate : IDisposable
 {
     private readonly string _directory;
@@ -69,18 +69,20 @@ public sealed class MeshGenerationCoordinator(HttpJsonClientFactory http)
                 {
                     if (status.Format != "obj" || status.ResultUrl is null) throw new InvalidDataException("Only the reviewed untextured triangle OBJ subset is supported.");
                     var source = await Download(adapter, status.ResultUrl, lifetime.Token).ConfigureAwait(false);
-                    var normalized = GeneratedObjMesh.Normalize(source);
+                    var normalized = GeneratedObjMesh.Normalize(source, snapshot.AppearanceDiscardConsented);
                     directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "jj-generated-" + Guid.NewGuid().ToString("N"));
                     Directory.CreateDirectory(directory);
                     var path = System.IO.Path.Combine(directory, "candidate.obj");
                     await File.WriteAllBytesAsync(path, normalized, lifetime.Token).ConfigureAwait(false);
                     var provenance = new GeneratedMeshProvenance(adapter.ProviderId, adapter.Model.ModelId, adapter.Model.Version, job,
                         Convert.ToHexString(SHA256.HashData(source)), Convert.ToHexString(SHA256.HashData(normalized)), DateTimeOffset.UtcNow,
-                        "unknown", "Unapproved generated mesh candidate only. No CAD import, scale, watertightness, editability, material, strength, jewellery accuracy or manufacturing certification.");
+                        "unknown", "Unapproved generated mesh candidate only. No CAD import, scale, watertightness, editability, material, strength, jewellery accuracy or manufacturing certification.", snapshot.AppearanceDiscardConsented);
                     var candidate = new GeneratedMeshCandidate(directory, path, provenance); directory = null;
                     return candidate;
                 }
-                await Task.Delay(pollInterval, lifetime.Token).ConfigureAwait(false);
+                var delay = status.PollAfter ?? pollInterval;
+                if (delay < TimeSpan.Zero || delay > TimeSpan.FromMinutes(2)) throw new InvalidDataException("Unsupported provider polling interval; no early polling/retry.");
+                await Task.Delay(delay > pollInterval ? delay : pollInterval, lifetime.Token).ConfigureAwait(false);
             }
             throw new TimeoutException("Generation polling budget exhausted; remote job state may remain pending.");
         }
