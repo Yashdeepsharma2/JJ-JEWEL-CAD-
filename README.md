@@ -1374,3 +1374,7 @@ Added nonpassing unknown measurement evidence, incomplete/duplicate geometry gua
 ### Phases 071–075 (partial; C# uncompiled)
 
 Added dated free-hosted-API classification/filter and pre-send recheck, stronger secret-reference validation, shared bounded request admission/duplicate suppression, request-only counters, chat output caps, safe Retry-After guidance, opt-in complete-only OpenAI SSE ingestion, and visible conversation-eviction notices. No monetary budget manager, agent swarm or per-token UI completion claimed. [Task mapping, limits and open gates](docs/architecture/provider-controls-streaming.md).
+
+### Active closure: pending work in 051–075
+
+Cumulative source **f190c5e** passed [Windows 48776517418](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48776517418): new/retained startup/repair/correction/provider/history tests, CRC/retention/unknown-evidence fixtures, WPF checks, independent Customer/shared bridge, both publishes, two setup EXEs and install/upgrade/uninstall/licensing denial. Newer additions connect structured reference-region/confidence findings, sourced size-label lookup, incremental untrusted stream preview and exact plan authoring/edit lineage; final current-source evidence pending. [Task-by-task tracker](docs/plan/phase-tracker.md) retains all native/full-feature exits. **Not all 051–075 pending scope is finished; 069 remains held by 068.**

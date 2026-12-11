@@ -16,6 +16,8 @@ Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new
 
 **056–060 latest verified subset:** source **a30ff5e**, [Windows 48757492931](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48757492931), **SUCCESS**: dependency/replay/locking/pause/cancellation/schema/ring-review regressions, WPF checks, independent Customer compile, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Offline 48757492955 SUCCESS. These are compiled/synthetic gates only; no native/full-phase acceptance. [Open scope and guard limits](../architecture/planning-execution.md).
 
+**Active closure request: all pending work within 051–075 (250 task IDs).** Cumulative source **f190c5e**, [Windows 48776517418 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48776517418), compiles/executes retained 061–075 fixtures plus ZIP CRC/retention, unknown-not-zero evidence, read-only history/parser and WPF checks; independent Customer/shared bridge/publishes/two installers/lifecycle/denial pass. Initial 268abf6 nullable measurement failure fixed in 57f6d8b. Later structured vision evidence, supplied size-table UI, incremental stream preview and exact authoring lineage await final current-source CI. Earlier uncompiled labels are historical, not blanket current status. **No full phase .10 exit claimed; 069 HELD pending complete 068.** Native STEP/Rhino geometry/Undo/connectivity/fit, full jewellery planning/corrections, monetary budgets, settings/agent orchestration and native/live/manual acceptance remain open. See closure additions in existing linked architecture documents; 076+ remains outside scope.
+
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
 ## Phase 001 — Product discovery and requirements baseline and Product scope, exclusions and acceptance
@@ -794,8 +796,8 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 052.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 052.06 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 052.07 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
-| 052.08 | PARTIAL | Dispose/Clear/New/close owned-directory cleanup; crash/approved timed retention/encrypted temp storage still open; [limits](../architecture/brief-packages.md) |
-| 052.09 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 052.08 | VERIFIED SUBSET / OPEN EXIT | Explicit marked inactive 24-hour package cleanup UI; bounded scan/no reparse, active/fresh/unmarked preservation fixtures PASS in f190c5e Windows 48776517418; local filesystem/secure-erase limits remain |
+| 052.09 | VERIFIED SUBSET / OPEN EXIT | CRC-corrupted payload refusal plus malicious ZIP/path/ratio/count/hash/cancel and active/fresh/expired/unmarked retention tests PASS in f190c5e Windows 48776517418; hostile OS/native parser qualification open |
 | 052.10 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 
 ## Phase 053 — Prompt composer and design brief
@@ -819,10 +821,10 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | --- | --- | --- |
 | 054.01 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 054.02 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
-| 054.03 | PARTIAL / UNSUPPORTED DETECTION | Editable real provider findings retain AI claim kind; style detector/model-reported confidence not implemented, confidence unknown; [limits](../architecture/brief-packages.md) |
+| 054.03 | VERIFIED SUBSET / OPEN EXIT | Structured provider-reported confidence/observation/estimate contract and UI; no fabricated calibration or detector accuracy. Real varied-style/reference qualification still open |
 | 054.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 054.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
-| 054.06 | PARTIAL | Exact supplied image linking and validated optional region schema; region detector/UI remains unsupported/null; [limits](../architecture/brief-packages.md) |
+| 054.06 | VERIFIED SUBSET / OPEN EXIT | Vision schema2 binds normalized bounded regions/confidence to exact supplied view IDs; UI and reviewed brief propagation; final current CI/native visual acceptance pending |
 | 054.07 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 054.08 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 054.09 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
@@ -833,7 +835,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
 | 055.01 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
-| 055.02 | PARTIAL | Exact selected sourced RingSizeStandard lookup API only; international table inventory/qualified UI open; [limits](../architecture/brief-packages.md) |
+| 055.02 | VERIFIED SUBSET / OPEN EXIT | Customer sourced discrete ring-size JSON load/label selection/exact diameter apply; no invented table/interpolation; full real-standard/source/manual qualification open |
 | 055.03 | IMPLEMENTED / VERIFY | Explicit decimal mm/cm/m/in/ft conversions retain source/raw units and written precision; Windows 48755061704 synthetic regressions PASS; [limits](../architecture/brief-packages.md) |
 | 055.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 055.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
@@ -898,7 +900,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 059.04 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.05 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.06 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
-| 059.07 | PARTIAL | Typed plan fingerprint/approval hash and result states recorded; no executed-code hash because scripts prohibited; full authoring-model provenance still open; [limits](../architecture/planning-execution.md) |
+| 059.07 | VERIFIED SUBSET / OPEN EXIT | Generic plan now retains exact requested provider/model, complete extracted response-text SHA-256 and explicit user-edit parent lineage in preview/journal; native routes/full provenance remain open; scripts prohibited |
 | 059.08 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.09 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
 | 059.10 | IN PROGRESS | [Implemented subset and explicit task gaps](../architecture/planning-execution.md); full native/security/manual/phase exit open |
@@ -1058,12 +1060,12 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
 | 070.01 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 070.02 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.02 | VERIFIED SUBSET / OPEN EXIT | Durable generic attempts with read-only Customer history browser and minimized export; f190c5e Windows 48776517418 PASS; full plan/checkpoint versions remain open |
 | 070.03 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 | 070.04 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 | 070.05 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 | 070.06 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 070.07 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.07 | VERIFIED SUBSET / OPEN EXIT | Explicit minimized local execution review export omits document/revision/prompts/raw notices/approval hashes; f190c5e Windows 48776517418 PASS; complete consented support bundle/checkpoint export open |
 | 070.08 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 | 070.09 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 | 070.10 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
@@ -1124,7 +1126,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 074.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 074.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 074.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 074.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 074.08 | VERIFIED SUBSET / OPEN EXIT | Generic plan requested-model/response hash/user-edit lineage recorded and fingerprinted; full multi-agent/native provenance not claimed |
 | 074.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 074.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 
@@ -1132,13 +1134,13 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 075.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 075.01 | VERIFIED SUBSET / OPEN EXIT | Opt-in bounded OpenAI SSE connected to read-only untrusted attributed Customer preview, capped display/late callback invalidation; final source CI/manual accessibility/provider acceptance pending |
 | 075.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 075.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 075.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 075.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 075.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 075.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 075.07 | VERIFIED SUBSET / OPEN EXIT | Display-only conversation export/load with strict bounded schema and explicit replace/no approval restoration; network-interruption automatic durable project recovery remains open |
 | 075.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 075.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
 | 075.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |

@@ -68,3 +68,11 @@ All existing source below is reviewed, not newly qualified runtime evidence.
 `ValidationRecoveryChecks` is invoked by StartupChecks and reader source is linked explicitly. Synthetic tests cover unknown/NaN/infinite measurements, reversed bounds, duplicate/unknown integrity, collinear triangles, invalid weld/pair budgets, changed correction context, incomplete/truncated/success/late-unknown/repeated-failure/impossible-success history. They do not exercise Rhino or physical jewellery.
 
 Local menu/theme checks, XAML XML, explicit source links, 1,000 unique tracker task IDs and whitespace checks pass. **New C# has not been compiled/executed**: no local dotnet/Windows/Rhino. Prior batch CI is not current-source evidence. Restored pre-existing checkout changes preserved; no bulk commit/push, no backend changes, no fake screenshots/measurements. 071+ not authorized in this batch.
+
+## Closure additions / superseding evidence
+
+The new retained-attempt reader is now connected to Customer **Review retained attempt** and **Export minimized review** controls with bounded nonlinked file loading, stale-report clearing, new-file-only export, and no restore/retry action. Importing an explicit conversation export is display-only: strict fields/count/content/attribution schema, duplicate/unknown-field refusal, explicit replace confirmation, then plan/approval/upload consent cleared. Imported attribution is not authenticated. Display text is not uploaded by BuildProviderPrompt. New conversation resets omission count. This is not a durable CAD checkpoint, branching engine or automatic project recovery.
+
+GeometryIntegrityInspector.Apply no longer maps the -1 self-intersection coverage sentinel to numeric zero; absent measurements remain absent so rule coverage can report unknown. Regression fixture verifies this.
+
+Source f190c5e Windows 48776517418 SUCCESS covers cumulative startup/ingestion/repair/correction/history tests and new CRC/retention/history/unknown-evidence fixtures, WPF checks, independent Customer/shared bridge, app publishes/setups/lifecycle/denial gates. This supersedes earlier uncompiled labels for those retained paths only. 069 remains HELD until full 068 feature/native acceptance, not merely a green synthetic test.

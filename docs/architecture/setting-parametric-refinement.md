@@ -47,3 +47,7 @@ All source mappings below are **source review only**, not new runtime evidence.
 New `AutomationSafetyChecks` is invoked by startup checks. Fixtures exercise malformed widths/counts/angles, coincident support directions, malformed normals, rotated separated/dense planar placement, duplicate parameter IDs, single-revision multi-input recompute, zero-divisor all-or-nothing failure, stale revision, derived override refusal and snapshot round trip. These use synthetic recipes, not Rhino or physical stones.
 
 This environment has no dotnet/Windows/Rhino. New C# and native changes **have not been compiled or executed**. Local XML/menu/theme/whitespace/source-link checks are structural only. Historical CI from the preceding batch does not validate these changes. Working checkout contains restored earlier work relative to its current base; it has been preserved, not swept into an unrelated bulk commit/push. Native tolerance/Boolean/interaction tests and current-source Windows build remain required. No screenshots, live provider or manufacturing claims. 066+ remains outside this request.
+
+## Superseding compiled/synthetic evidence
+
+Cumulative source f190c5e, Windows run 48776517418 SUCCESS, executes the 061–065 seat/normal/atomic-parameter fixtures and compiles the native bridge/Customer/publishes/installers. This supersedes the historical uncompiled label for these retained tests only. A compiled Boolean/assembly adapter still is not licensed Rhino native geometry/fit/Undo evidence. All unimplemented feature/UI/native/expert gates above remain open.
