@@ -93,6 +93,7 @@ public static class GemstoneCaratCalculator
         IReadOnlyList<OutlinePoint>? customOutline = null)
     {
         if (definition is null) throw new ArgumentNullException(nameof(definition));
+        if (!definition.Validate().IsValid) throw new DomainValidationException("A structurally valid gemstone definition is required before dimension-based estimation.");
         if (definition.Category != GemstoneCategory.Diamond)
             throw new DomainValidationException("Dimension-only coefficients are not qualified for this gemstone species. Supply net geometry volume with sourced density or record a measured weight.");
         var dimensions = definition.Dimensions;

@@ -53,6 +53,8 @@ internal static class GemstonePersistenceChecks
             store.ExportToFile(exported, new[] { entry });
             File.WriteAllText(live, "{private-corrupt-payload");
             var corrupt = File.ReadAllText(live);
+            if (store.LoadAll(out diagnostics).Count != 0 || diagnostics.Count == 0 || File.ReadAllText(live) != corrupt)
+                throw new Exception("Reading corrupt catalogue silently relocated original or omitted diagnostics.");
             imported = store.ImportFromFile(exported, GemstoneCatalogueImportMode.MergeSkipDuplicates);
             if (imported.ImportedCount != 0 || File.ReadAllText(live) != corrupt || imported.Diagnostics.Any(d => d.Contains("private-corrupt-payload")))
                 throw new Exception("Merge overwrote unreadable catalogue or disclosed raw JSON.");

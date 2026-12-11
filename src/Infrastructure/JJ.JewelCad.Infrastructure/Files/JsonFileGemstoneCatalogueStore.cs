@@ -186,7 +186,6 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
         }
         catch (JsonException)
         {
-            if (isLiveCatalogue) PreserveCorruptFile(filePath);
             diagnostics.Add("gemstone-catalogue.corrupt_file: The catalogue file was not valid JSON; original payload omitted.");
             return isLiveCatalogue ? new List<GemstoneCatalogueEntry>() : null;
         }
@@ -229,19 +228,6 @@ public sealed class JsonFileGemstoneCatalogueStore : IGemstoneCatalogueStore
             diagnostics.Add($"gemstone-catalogue.library_capped: Only the first {MaximumEntries} entries were loaded.");
 
         return loaded;
-    }
-
-    private void PreserveCorruptFile(string filePath)
-    {
-        try
-        {
-            var backup = filePath + ".corrupt-" + DateTimeOffset.UtcNow.ToString("yyyyMMddHHmmssfff", System.Globalization.CultureInfo.InvariantCulture);
-            File.Move(filePath, backup, overwrite: false);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-        {
-            /* The catalogue still loads empty; availability beats tidiness. */
-        }
     }
 
     private static GemstoneCatalogueFileDto BuildDocument(IReadOnlyList<GemstoneCatalogueEntry> entries) =>
