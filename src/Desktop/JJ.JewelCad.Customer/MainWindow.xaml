@@ -3004,7 +3004,7 @@
                                         <StackPanel>
                                             <TextBlock Text="Point/sphere schema only; dependency order is validated. No raw code or arbitrary Rhino commands. Edits get a new plan identity." TextWrapping="Wrap" FontSize="10" />
                                             <Button Content="Load plan into typed editor" Command="{Binding LoadPlanEditorCommand}" />
-                                            <TextBox Text="{Binding PlanEditorJson, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MaxLength="256000" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Typed plan JSON editor (not executable code)" />
+                                            <TextBox Text="{Binding PlanEditorJson, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsPlanningInputEnabled}" AcceptsReturn="True" MaxLength="256000" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Typed plan JSON editor (not executable code)" />
                                             <WrapPanel><Button Content="Apply typed edits" Command="{Binding ApplyPlanEditsCommand}" /><Button Content="Reject plan" Command="{Binding RejectPlanCommand}" /></WrapPanel>
                                         </StackPanel>
                                     </Expander>

@@ -11,7 +11,17 @@ public sealed partial class CustomerMainViewModel
     private string _planEditorJson = string.Empty;
     private string _planExecutionProgress = "No plan execution in this session. Typed edits never execute scripts.";
     private PlanExecutionControl? _executionControl;
-    public string PlanEditorJson { get => _planEditorJson; set => SetProperty(ref _planEditorJson, value ?? string.Empty); }
+    private bool _planEditorDirty;
+    public string PlanEditorJson
+    {
+        get => _planEditorJson;
+        set { if (SetProperty(ref _planEditorJson, value ?? string.Empty)) { _planEditorDirty = true; ApprovalConfirmed = false; ExecuteApprovedCommand.RaiseCanExecuteChanged(); } }
+    }
+    private void ResetPlanEditor()
+    {
+        _planEditorDirty = false;
+        SetProperty(ref _planEditorJson, string.Empty, nameof(PlanEditorJson));
+    }
     public string PlanExecutionProgressText { get => _planExecutionProgress; private set => SetProperty(ref _planExecutionProgress, value); }
     public RelayCommand LoadPlanEditorCommand { get; private set; } = null!;
     public AsyncRelayCommand ApplyPlanEditsCommand { get; private set; } = null!;
@@ -41,7 +51,9 @@ public sealed partial class CustomerMainViewModel
             if (s.Operation.Kind == GeometryOperationKind.CreateSphere) row["radius"] = s.Operation.Radius;
             return row;
         }).ToArray() }, new JsonSerializerOptions { WriteIndented = true });
+        _planEditorDirty = false;
         ApprovalConfirmed = false;
+        ExecuteApprovedCommand.RaiseCanExecuteChanged();
     }
     private async Task ApplyPlanEditsAsync(CancellationToken token)
     {

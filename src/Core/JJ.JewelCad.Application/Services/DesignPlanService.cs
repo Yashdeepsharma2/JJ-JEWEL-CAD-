@@ -89,9 +89,9 @@ public sealed class DesignPlanService : IDesignPlanService
                 dispatched = true;
                 var result = await _geometry.ExecuteAsync(step.Operation, plan.DocumentId, revision, CreateStepApprovalId(approvalId, plan.PlanId, step.StepId), token).ConfigureAwait(false);
                 dispatched = false;
-                results.Add(result);
                 if (!result.IsSuccess)
                 {
+                    results.Add(result);
                     Report(PlanExecutionState.Failed, "Step failed. Dependents not scheduled; inspect host outcome before any new plan. No automatic retry or rollback claim.");
                     break;
                 }
@@ -100,6 +100,7 @@ public sealed class DesignPlanService : IDesignPlanService
                     Report(PlanExecutionState.OutcomeUnknown, "Mutation response lacked a distinct bounded revision. Stop and reconcile; do not retry.");
                     throw new InvalidOperationException("Host mutation result cannot establish the next document revision.");
                 }
+                results.Add(result);
                 revision = result.Value!;
                 Report(PlanExecutionState.Ready, "Step acknowledged with a new document revision; this is not geometry/manufacturing validation or rollback evidence.");
             }

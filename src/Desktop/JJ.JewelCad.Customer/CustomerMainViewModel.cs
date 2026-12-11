@@ -634,6 +634,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private void UpdateRhinoStatus(RhinoDocumentSession session)
     {
+        if (_ringWorkflowReady && (session.ActiveDocument?.DocumentId != _ringWorkflowDocumentId || session.ActiveDocument?.Revision != _ringWorkflowRevision)) InvalidateRingWorkflow();
         IsRhinoConnected = session.State == RhinoConnectionState.Connected;
         RhinoVersion = string.IsNullOrWhiteSpace(session.RhinoVersion) ? "Unknown" : session.RhinoVersion;
         ActiveDocumentName = session.ActiveDocument?.Name ?? "No active Rhino document";
@@ -659,7 +660,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         BuildProviderPrompt().Length <= MaximumPromptCharacters;
 
     private bool CanExecuteApprovedPlan() => IsMachineLicensed && IsRhinoConnected && CurrentPlan is not null &&
-        ApprovalConfirmed && !_planExecutionAttempted && IsPlanningInputEnabled;
+        ApprovalConfirmed && !_planExecutionAttempted && !_planEditorDirty && IsPlanningInputEnabled;
 
     private bool CanStartNewConversation() => IsPlanningInputEnabled;
 
@@ -1148,6 +1149,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         set
         {
             if (!SetProperty(ref _currentPlan, value)) return;
+            ResetPlanEditor();
             RaisePropertyChanged(nameof(HasCurrentPlan));
             RaisePlanningCommands();
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
