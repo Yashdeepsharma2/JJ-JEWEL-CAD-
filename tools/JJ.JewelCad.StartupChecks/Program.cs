@@ -89,3 +89,5 @@ MeasurementUnitChecks.Run();
 NativeHistoryPreflightChecks.Run();
 
 SettingCatalogueChecks.Run();
+
+SingleInstanceChecks.Run();

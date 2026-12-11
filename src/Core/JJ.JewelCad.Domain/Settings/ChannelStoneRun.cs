@@ -46,7 +46,7 @@ public static class ChannelStoneRun
 
     /// <summary>
     /// Curved run along an arc of <paramref name="arcRadiusMillimeters"/> spanning <paramref name="arcDegrees"/>.
-    /// Stones are kept apart by real arc length, not chord length.
+    /// Centre separation uses chord distance; the full end-stone envelopes must fit inside the declared arc.
     /// </summary>
     public static IReadOnlyList<ChannelStonePosition> Curved(
         int stoneCount, double firstDiameterMillimeters, double lastDiameterMillimeters,
@@ -61,25 +61,44 @@ public static class ChannelStoneRun
             throw new DomainValidationException("A curved channel requires an arc within (0, 360] degrees.", nameof(arcDegrees));
 
         var diameters = Taper(stoneCount, firstDiameterMillimeters, lastDiameterMillimeters);
-        var positions = new List<ChannelStonePosition>(stoneCount);
-        var travelled = 0d;
+        if (diameters.Any(diameter => diameter / 2d >= arcRadiusMillimeters))
+            throw new DomainValidationException("Each stone radius must be smaller than the channel curvature radius.");
+        var angles = new double[stoneCount];
+        for (var index = 1; index < stoneCount; index++)
+        {
+            var requiredChord = diameters[index - 1] / 2d + spacingMillimeters + diameters[index] / 2d;
+            var ratio = requiredChord / arcRadiusMillimeters / 2d;
+            if (!Guard.IsFiniteValue(ratio) || ratio > 1d)
+                throw new DomainValidationException("Requested stone clearance cannot fit on this channel radius.");
+            angles[index] = angles[index - 1] + 2d * Math.Asin(ratio);
+        }
+        var startMargin = Math.Asin(diameters[0] / 2d / arcRadiusMillimeters);
+        var endMargin = Math.Asin(diameters[stoneCount - 1] / 2d / arcRadiusMillimeters);
+        var requiredRadians = startMargin + angles[stoneCount - 1] + endMargin;
         var spanRadians = arcDegrees * Math.PI / 180d;
-        var startAngle = -spanRadians / 2d;
+        if (requiredRadians > spanRadians + 1e-9d)
+            throw new DomainValidationException("Stone envelopes and clearances exceed the declared channel arc.");
+
+        var positions = new List<ChannelStonePosition>(stoneCount);
+        var startAngle = -(angles[stoneCount - 1] + endMargin - startMargin) / 2d;
         for (var index = 0; index < stoneCount; index++)
         {
-            var diameter = diameters[index];
-            if (index > 0) travelled += diameters[index - 1] / 2d + spacingMillimeters + diameter / 2d;
-            var angle = startAngle + travelled / arcRadiusMillimeters;
+            var angle = startAngle + angles[index];
             positions.Add(new ChannelStonePosition(index,
-                arcRadiusMillimeters * Math.Cos(angle), arcRadiusMillimeters * Math.Sin(angle), z, diameter, travelled));
+                arcRadiusMillimeters * Math.Cos(angle), arcRadiusMillimeters * Math.Sin(angle), z,
+                diameters[index], angles[index] * arcRadiusMillimeters));
         }
-
-        // Reject a layout that runs past the declared arc: the metal would not follow the stones.
-        var requiredRadians = travelled / arcRadiusMillimeters;
-        if (requiredRadians > spanRadians + 1e-9d)
-            throw new DomainValidationException(
-                $"The stone run needs {requiredRadians * 180d / Math.PI:0.0}° of arc but the channel declares {arcDegrees:0.0}°.",
-                nameof(arcDegrees));
+        // Near-full circles can bring non-adjacent stones together; adjacent spacing alone is insufficient.
+        for (var first = 0; first < positions.Count; first++)
+            for (var second = first + 1; second < positions.Count; second++)
+            {
+                var dx = positions[first].CentreX - positions[second].CentreX;
+                var dy = positions[first].CentreY - positions[second].CentreY;
+                var distance = Math.Sqrt(dx * dx + dy * dy);
+                var required = diameters[first] / 2d + diameters[second] / 2d + spacingMillimeters;
+                if (!Guard.IsFiniteValue(distance) || distance < required - 1e-9d)
+                    throw new DomainValidationException("Curved channel contains overlapping or under-spaced stone envelopes.");
+            }
 
         return Centre(positions).AsReadOnly();
     }

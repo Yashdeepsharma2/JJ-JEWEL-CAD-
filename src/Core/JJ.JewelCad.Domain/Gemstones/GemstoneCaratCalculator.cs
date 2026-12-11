@@ -64,6 +64,7 @@ public static class GemstoneCaratCalculator
         double? userDensityGramsPerCubicCentimeter = null,
         string? userDensitySource = null)
     {
+        ValidateDimensions(dimensions);
         var (density, source, isEstimate) = ResolveDensity(category, userDensityGramsPerCubicCentimeter, userDensitySource);
         var warnings = new List<string>
         {
@@ -91,7 +92,11 @@ public static class GemstoneCaratCalculator
         string? userDensitySource = null,
         IReadOnlyList<OutlinePoint>? customOutline = null)
     {
+        if (definition is null) throw new ArgumentNullException(nameof(definition));
+        if (definition.Category != GemstoneCategory.Diamond)
+            throw new DomainValidationException("Dimension-only coefficients are not qualified for this gemstone species. Supply net geometry volume with sourced density or record a measured weight.");
         var dimensions = definition.Dimensions;
+        ValidateDimensions(dimensions);
         var depthMillimeters = definition.DerivedHeightMillimeters;
         var coefficient = ShapeCoefficients[definition.Shape];
         if (definition.Shape == GemstoneShape.Custom)
@@ -127,13 +132,14 @@ public static class GemstoneCaratCalculator
             carats,
             dimensions.LengthToWidthRatio,
             IsApproximation: true,
-            $"Length × width × derived depth ({depthMillimeters:0.###} mm) × shape coefficient {coefficient:0.0000} ÷ 0.2 g/ct.",
+            $"Length × width × derived depth ({depthMillimeters:0.###} mm) × shape coefficient {coefficient:0.0000} (result in ct).",
             warnings);
     }
 
     /// <summary>Records a user-supplied certified/measured weight. Never re-derives it from geometry.</summary>
     public static GemstoneCaratEstimate FromRecordedWeight(double carats, GemstoneCategory category, GemstoneDimensions dimensions)
     {
+        ValidateDimensions(dimensions);
         if (!Guard.IsFiniteValue(carats) || carats <= 0d || carats > 300d)
             throw new DomainValidationException("A recorded carat weight must be finite and within (0, 300] ct.", nameof(carats));
         var reference = GemstoneReferenceData.For(category);
@@ -149,6 +155,13 @@ public static class GemstoneCaratCalculator
             IsApproximation: false,
             "Recorded user-entered weight (e.g. from a laboratory certificate or scale). Stored as entered; not derived or certified by this application.",
             new List<string> { "The recorded weight is only as reliable as its source. This application does not certify stones." });
+    }
+
+    private static void ValidateDimensions(GemstoneDimensions dimensions)
+    {
+        if (dimensions is null) throw new DomainValidationException("Gemstone dimensions are required.");
+        // Public record constructors/deserializers can bypass the validated factory.
+        _ = GemstoneDimensions.FromMillimeters(dimensions.LengthMillimeters, dimensions.WidthMillimeters, dimensions.HeightMillimeters);
     }
 
     private static (double Density, string Source, bool IsEstimate) ResolveDensity(

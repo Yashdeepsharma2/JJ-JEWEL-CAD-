@@ -27,6 +27,20 @@ internal static class SettingCatalogueChecks
         }
         Refuse(() => ChannelStoneRun.Straight(2, 1, 1, .2, double.NaN));
         Refuse(() => ChannelStoneRun.Curved(2, 1, 1, .2, 10, 90, double.PositiveInfinity));
+        var curved = ChannelStoneRun.Curved(3, 1, 1, .2, 3, 120, 0);
+        for (var i = 1; i < curved.Count; i++)
+        {
+            var dx = curved[i].CentreX - curved[i - 1].CentreX;
+            var dy = curved[i].CentreY - curved[i - 1].CentreY;
+            if (Math.Abs(Math.Sqrt(dx * dx + dy * dy) - 1.2) > 1e-10)
+                throw new InvalidOperationException("Curved stone chord clearance changed.");
+        }
+        Refuse(() => ChannelStoneRun.Curved(1, 2, 2, 0, 3, 10, 0));
+        Refuse(() => ChannelStoneRun.Curved(2, 2, 2, .1, .5, 180, 0));
+        Refuse(() => GemstoneCaratCalculator.FromGeometryVolume(10, GemstoneCategory.Diamond, new GemstoneDimensions(double.NaN, 2, 1)));
+        var ruby = GemstoneDefinition.Create("fixture", GemstoneCategory.Ruby, GemstoneShape.Round,
+            GemstoneCut.RoundBrilliant, GemstoneDimensions.FromMillimeters(2, 2, 1));
+        Refuse(() => GemstoneCaratCalculator.FromDimensions(ruby));
         var dimensions = GemstoneDimensions.FromMillimeters(2, 2, 1);
         Refuse(() => GemstoneCaratCalculator.FromGeometryVolume(10, GemstoneCategory.Other, dimensions));
         Refuse(() => GemstoneCaratCalculator.FromGeometryVolume(10, GemstoneCategory.Other, dimensions, 3, " "));

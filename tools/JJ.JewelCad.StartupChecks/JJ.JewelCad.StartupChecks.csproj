@@ -18,4 +18,7 @@
   <ItemGroup>
     <Compile Include="../../src/Desktop/JJ.JewelCad.Customer/WindowPlacementStore.cs" Link="WindowPlacementStore.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Desktop/JJ.JewelCad.Presentation/SingleInstanceLease.cs" Link="SingleInstanceLease.cs" />
+  </ItemGroup>
 </Project>
