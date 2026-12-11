@@ -114,13 +114,13 @@ public sealed record GemstoneDefinition(
         if (!Enum.IsDefined(typeof(GemstoneShape), Shape)) Invalid(nameof(Shape));
         if (!Enum.IsDefined(typeof(GemstoneCut), Cut)) Invalid(nameof(Cut));
         if (Notes is { Length: > 4000 } || MaterialPresetId is { Length: > 160 }) Invalid(nameof(Notes));
-        if (Dimensions is null) Invalid(nameof(Dimensions));
-        else
+        if (Dimensions is null || CutParameters is null || CutParameters.Facets is null)
         {
-            try { _ = GemstoneDimensions.FromMillimeters(Dimensions.LengthMillimeters, Dimensions.WidthMillimeters, Dimensions.HeightMillimeters); }
-            catch (DomainValidationException) { Invalid(nameof(Dimensions)); }
+            Invalid(nameof(Dimensions));
+            return new GeometryValidationResult(issues);
         }
-        if (CutParameters is null || CutParameters.Facets is null) Invalid(nameof(CutParameters));
+        try { _ = GemstoneDimensions.FromMillimeters(Dimensions.LengthMillimeters, Dimensions.WidthMillimeters, Dimensions.HeightMillimeters); }
+        catch (DomainValidationException) { Invalid(nameof(Dimensions)); }
         if (issues.Count != 0) return new GeometryValidationResult(issues);
         var profile = GemstoneCutProfiles.For(Cut);
 
