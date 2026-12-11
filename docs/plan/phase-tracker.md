@@ -8,6 +8,8 @@ Latest verification: `3f96de7` Windows run 48707883630 passed startup regression
 
 **Latest source verification:** `40223fa`, Windows run 48708637718 SUCCESS: all retained StartupChecks including new cases, desktop publishes, installer/shell lifecycle and licensing-denial checks. Earlier UNRUN labels for those portable cases are superseded by this evidence; native/UI-interaction/expert tasks remain pending. Compile-only native dispatch is still blocked by HTTP 403.
 
+Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new production-linked mock HTTP/library safety checks, desktop publish and installer/shell/denial checks. All five phase exit gates remain pending native/UI/live/feature-completeness work; mock fixtures are not API access evidence.
+
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
 ## Phase 001 — Product discovery and requirements baseline and Product scope, exclusions and acceptance

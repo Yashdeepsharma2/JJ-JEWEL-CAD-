@@ -1317,3 +1317,16 @@ hosting is enabled, a visible host-availability notice explains the limitation; 
 commands remain disabled. Experimental embedding updates that notice after startup. This removes the
 external-process fallback, not the native integration blocker. Manual development bridge connections
 do not satisfy same-EXE production acceptance.
+
+
+### Phase 026–030 provider/library increment
+
+[Provider protocol configuration and limits](docs/architecture/provider-protocols.md) describes explicit
+OpenAI Chat Completions and Google Gemini generateContent adapters, safe header authentication,
+bounded responses, cancellation and no automatic retry/redirect. Existing local approval remains
+mandatory. Token-limit metadata is unknown unless configured from reviewed evidence; structured-output
+support is not universally assumed. Gemma deployments require separate protocol/model qualification.
+Ornament repetition now checks invalid/nonfinite layouts and overflow; imports cannot claim built-in
+identity or enumerate unlimited entries. Source `7c6b157` passed Windows run 48712451828 including the
+mocked protocol/library regression cases; native libraries, live provider tests, streaming/discovery
+and full library management UI remain incomplete.

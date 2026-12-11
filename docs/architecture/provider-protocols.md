@@ -49,3 +49,12 @@ Reviewed pinned official source via GitHub on 2026-12-01:
 - [OpenAI .NET SDK README](https://github.com/openai/openai-dotnet/blob/eea51b8cb99a525765b478fe9ba4587a02197d60/README.md): dedicated supported client/API families. This does not validate account access or every current model's capabilities.
 
 `ProviderProtocolChecks` uses production wire/HTTP code with a mock handler to test auth placement, both text envelopes, truncation/safety/malformed responses, 429 no-retry and cancellation. These fixtures are not live API calls. Native/provider opt-in verification needs separately authorized credentials and environment; no credential was requested or used here.
+
+
+## Verification result
+
+Source `7c6b157` passed [Windows run 48712451828](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48712451828):
+production-linked mocked provider/library regressions, both desktop publishes, setup compilation,
+shell startup/install/reinstall/uninstall and licensing-denial checks. This is not live provider,
+streaming, Gemini image-account eligibility, Gemma deployment or native jewellery-library evidence.
+No application secret or paid API request was used by these protocol fixtures.
