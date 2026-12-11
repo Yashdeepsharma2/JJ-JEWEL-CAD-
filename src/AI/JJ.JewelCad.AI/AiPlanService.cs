@@ -21,6 +21,7 @@ public sealed class AiPlanService : IAiProviderService
     private readonly HttpJsonClientFactory _httpFactory;
     private readonly IDesignPlanService _plans;
     private readonly ILogger<AiPlanService> _logger;
+    private readonly SemaphoreSlim _requestGate = new(1, 1);
 
     public AiPlanService(
         IOptions<AiProviderOptions> providers,
@@ -37,6 +38,16 @@ public sealed class AiPlanService : IAiProviderService
     }
 
     public async Task<DesignPlan> CreatePlanAsync(AiPlanRequest request, CancellationToken cancellationToken)
+    {
+        if (request is null) throw new ArgumentNullException(nameof(request));
+        if (!request.UserConsented) throw new UnauthorizedAccessException("Explicit design upload consent is required.");
+        if (!await _requestGate.WaitAsync(0, cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("A design-plan request is already pending; no extra paid request was sent.");
+        try { return await CreatePlanCoreAsync(request, cancellationToken).ConfigureAwait(false); }
+        finally { _requestGate.Release(); }
+    }
+
+    private async Task<DesignPlan> CreatePlanCoreAsync(AiPlanRequest request, CancellationToken cancellationToken)
     {
         if (request is null) throw new ArgumentNullException(nameof(request));
         if (!request.UserConsented) throw new UnauthorizedAccessException("Explicit user consent is required before design information is sent to an AI provider.");

@@ -34,6 +34,11 @@ internal static class ProviderProtocolChecks
         await Response(gemini, "{\"candidates\":[{\"finishReason\":\"MAX_TOKENS\"}]}", false);
         await Response(gemini, "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"functionCall\":{}}]}}]}", false);
         await Response(open, "not-json", false);
+        await Response(open, new string('x', 6 * 1024 * 1024 + 1), false);
+        await Response(open, "{\"choices\":[{\"message\":{\"content\":\"{}\"}}]}", false);
+        var unknown = new JJ.JewelCad.Domain.AiModelDescriptor("fixture", "provider", "fixture", null, false);
+        if (unknown.MaximumInputTokens is not null || unknown.SupportsStructuredOutput)
+            throw new Exception("Unknown capability metadata was invented.");
         var rate = new Handler(HttpStatusCode.TooManyRequests, "secret-provider-body");
         using (var client = new HttpJsonClient(new HttpClient(rate)))
         using (var request = AiProviderWireProtocol.Create(open, "fixture", "rules", "brief"))
