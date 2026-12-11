@@ -79,8 +79,8 @@ public static class AiModelTaskRouter
         DateTimeOffset now, TimeSpan maximumMetadataAge, bool freeOnly, bool commercialOnly, bool backupConsented)
     {
         if (!Enum.IsDefined(typeof(ModelTask), task)) throw new DomainValidationException("Unsupported model task.");
-        var required = task switch { ModelTask.Vision => ModelCapabilities.Vision, ModelTask.Reasoning => ModelCapabilities.Reasoning,
-            ModelTask.Planning => ModelCapabilities.Planning, ModelTask.Coding => ModelCapabilities.Coding,
+        var required = task switch { ModelTask.Vision => ModelCapabilities.Vision | ModelCapabilities.Text, ModelTask.Reasoning => ModelCapabilities.Reasoning | ModelCapabilities.Text,
+            ModelTask.Planning => ModelCapabilities.Planning | ModelCapabilities.Text, ModelTask.Coding => ModelCapabilities.Coding | ModelCapabilities.Text,
             ModelTask.TextTo3D => ModelCapabilities.TextTo3D, ModelTask.ImageTo3D => ModelCapabilities.ImageTo3D, _ => ModelCapabilities.Unknown };
         string? Refusal(AiModelRegistration model)
         {

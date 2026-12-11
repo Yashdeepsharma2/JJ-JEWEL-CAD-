@@ -179,7 +179,7 @@ internal static class ModelFrameworkChecks
         { try { GeneratedObjMesh.Normalize(Encoding.UTF8.GetBytes(invalid)); throw new Exception("Invalid generated mesh accepted."); } catch (InvalidDataException) { } }
     }
     private static AiModelRegistration Model(string provider, string id, DateTimeOffset now, ModelCapabilities capabilities) =>
-        new(1, provider, id, "Synthetic metadata fixture", "fixture-v1", capabilities, null, ModelCostStatus.Free, true,
+        new(1, provider, id, "Synthetic metadata fixture", "fixture-v1", capabilities | ModelCapabilities.Text, null, ModelCostStatus.Free, true,
             "Synthetic test licence (not a real licence)", "https://source.example/licence", "https://source.example/model", now, ModelAvailability.Available, now, true);
     private static AiProviderEndpointOptions Provider(string endpoint) => new() { Id = "operator", Endpoint = endpoint, Model = "primary", SecretReference = "reference", Enabled = true };
     private static void Refuse(Action action) { try { action(); } catch (ArgumentException) { return; } throw new Exception("Unsafe endpoint/header configuration accepted."); }

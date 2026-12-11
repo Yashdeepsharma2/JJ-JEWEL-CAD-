@@ -32,7 +32,7 @@ public sealed class AiModelCatalog : IAiModelCatalog
             model.Validate();
             var observed = _registry.Search(provider.Id).SingleOrDefault(m => m.ModelId == model.ModelId);
             models.Add(new AiModelDescriptor(model.ModelId, provider.Id,
-                model.DisplayName + (observed?.Availability == JJ.JewelCad.Domain.Models.ModelAvailability.Unavailable ? " [not in latest catalogue]" : "") + (model.IsStale(DateTimeOffset.UtcNow, TimeSpan.FromHours(24)) ? " [review stale]" : " [reviewed]"),
+                (model.DisplayName.Length > 100 ? model.DisplayName[..100] : model.DisplayName) + (observed?.Availability == JJ.JewelCad.Domain.Models.ModelAvailability.Unavailable ? " [not in latest catalogue]" : "") + (model.IsStale(DateTimeOffset.UtcNow, TimeSpan.FromHours(24)) ? " [review stale]" : " [reviewed]"),
                 model.ContextTokens, (model.Capabilities & JJ.JewelCad.Domain.Models.ModelCapabilities.StructuredOutput) != 0));
         }
         return models;
