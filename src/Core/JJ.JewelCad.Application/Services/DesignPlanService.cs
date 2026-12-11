@@ -27,7 +27,7 @@ public sealed class DesignPlanService : IDesignPlanService
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var materialized = steps?.ToList() ?? throw new ArgumentNullException(nameof(steps));
+        var materialized = steps?.Take(501).ToList() ?? throw new ArgumentNullException(nameof(steps));
         _validation.GetExecutionOrder(materialized);
         var plan = new DesignPlan(Guid.NewGuid().ToString("N"), documentId, documentRevision, actorId, materialized);
         await _auditLog.WriteAsync(

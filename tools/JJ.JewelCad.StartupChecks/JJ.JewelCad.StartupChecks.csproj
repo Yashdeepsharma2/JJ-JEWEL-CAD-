@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/AI/JJ.JewelCad.AI/IntelligentCadCommandReview.cs" Link="AI/IntelligentCadCommandReview.cs" />
+    <Compile Include="../../src/AI/JJ.JewelCad.AI/AiPlanJson.cs" Link="AI/AiPlanJson.cs" />
     <Compile Include="../../src/AI/JJ.JewelCad.AI/NativeToolProposal.cs" Link="AI/NativeToolProposal.cs" />
     <ProjectReference Include="../../src/Core/JJ.JewelCad.Application/JJ.JewelCad.Application.csproj" />
     <Compile Include="../../src/Desktop/JJ.JewelCad.Presentation/BundledDeploymentConfiguration.cs" Link="BundledDeploymentConfiguration.cs" />

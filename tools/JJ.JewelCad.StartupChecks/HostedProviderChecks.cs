@@ -25,6 +25,8 @@ internal static class HostedProviderChecks
         const string chat = "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{}\",\"reasoning_content\":\"not geometry\"}}]}";
         await Response(deep, chat, true);
         await Response(grok, chat, true);
+        await Response(grok, chat.Replace("\"finish_reason\":\"stop\"", "\"finish_reason\":\"length\",\"finish_reason\":\"stop\""), false);
+        await Response(grok, chat.Replace("\"content\":\"{}\"", "\"content\":null,\"content\":\"{}\""), false);
         await Response(deep, "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":null,\"reasoning_content\":\"{}\"}}]}", false);
         await Response(grok, "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{}\",\"tool_calls\":[{}]}}]}", false);
         var router = Provider(AiProviderWireProtocol.OpenRouter, "https://openrouter.ai/api/v1/chat/completions");

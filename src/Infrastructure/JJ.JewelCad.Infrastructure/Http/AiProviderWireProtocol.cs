@@ -77,12 +77,28 @@ public static partial class AiProviderWireProtocol
         try
         {
             using var document = JsonDocument.Parse(buffer.ToArray(), new JsonDocumentOptions { MaxDepth = 32 });
+            RejectAmbiguousProperties(document.RootElement);
             return ReadText(provider, document.RootElement, maximumCharacters);
         }
         catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
         {
             throw new InvalidDataException("Provider response does not match the configured protocol; no proposal was adopted.");
         }
+    }
+
+    private static void RejectAmbiguousProperties(JsonElement element)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var property in element.EnumerateObject())
+            {
+                if (!names.Add(property.Name)) throw new InvalidDataException("Ambiguous provider response; no proposal adopted.");
+                RejectAmbiguousProperties(property.Value);
+            }
+        }
+        else if (element.ValueKind == JsonValueKind.Array)
+            foreach (var item in element.EnumerateArray()) RejectAmbiguousProperties(item);
     }
 
     private static object[] GeminiParts(object content)

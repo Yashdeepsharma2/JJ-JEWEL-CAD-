@@ -96,3 +96,5 @@ LibrarySafetyChecks.Run();
 await ProviderProtocolChecks.RunAsync();
 
 await HostedProviderChecks.RunAsync();
+
+AiPlanBoundaryChecks.Run();

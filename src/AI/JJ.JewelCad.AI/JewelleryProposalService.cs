@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using JJ.JewelCad.Application.Abstractions;
 using JJ.JewelCad.Domain;
 using JJ.JewelCad.Domain.AiDesign;
@@ -100,9 +99,4 @@ public sealed class JewelleryProposalService
         }
         finally { _gate.Release(); }
     }
-    private sealed record ChatRequest([property: JsonPropertyName("model")] string Model, [property: JsonPropertyName("messages")] ChatMessage[] Messages);
-    private sealed record ChatMessage([property: JsonPropertyName("role")] string Role, [property: JsonPropertyName("content")] object Content);
-    private sealed class ChatResponse { [JsonPropertyName("choices")] public List<Choice>? Choices { get; set; } }
-    private sealed class Choice { [JsonPropertyName("message")] public Message? Message { get; set; } }
-    private sealed class Message { [JsonPropertyName("content")] public string? Content { get; set; } }
 }
