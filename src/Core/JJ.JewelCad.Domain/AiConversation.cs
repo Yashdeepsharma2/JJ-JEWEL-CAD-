@@ -36,9 +36,9 @@ public sealed class AiConversation
         ProviderId = Guard.Required(providerId, nameof(providerId), 120);
         ModelId = Guard.Required(modelId, nameof(modelId), 160);
         _messages = messages?.ToList() ?? throw new ArgumentNullException(nameof(messages));
-        if (_messages.Count > 500)
+        if (_messages.Any(m => m is null) || _messages.Count > 200 || _messages.Sum(m => (long)m.Content.Length) > 256000)
         {
-            throw new DomainValidationException("Conversation exceeds the supported message count.", nameof(messages));
+            throw new DomainValidationException("Conversation contains null messages or exceeds the supported message/content budget.", nameof(messages));
         }
     }
 

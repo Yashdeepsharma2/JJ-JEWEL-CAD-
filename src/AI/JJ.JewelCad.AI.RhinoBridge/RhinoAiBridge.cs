@@ -26,6 +26,7 @@ public sealed class RhinoAiBridge : IDisposable
         _secrets = new WindowsDpapiSecretStore();
         var services = new ServiceCollection();
         services.AddHttpClient("JewelCad.AI", client => client.Timeout = TimeSpan.FromSeconds(45))
+            .RemoveAllLoggers()
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
             .AddHttpMessageHandler(() => new BoundedProviderResponseHandler());
         services.AddSingleton<HttpJsonClientFactory>();

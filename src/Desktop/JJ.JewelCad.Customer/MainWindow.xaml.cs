@@ -31,7 +31,17 @@ public partial class MainWindow : Window
             _ = Dispatcher.BeginInvoke(() => ConversationScrollViewer.ScrollToEnd(), DispatcherPriority.Background);
         Loaded += OnLoaded;
         Closing += OnClosing;
+        Closed += (_, _) => _viewModel.ClearPrivateReferenceSession();
         UpdatePanelColumns();
+    }
+
+    private async void ReferenceImages_Drop(object sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        if (!_viewModel.IsPlanningInputEnabled || !e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
+        // Route drops through the same command gate/cancellation lifecycle as picker ingestion.
+        await _viewModel.ImportDroppedImagesAsync(paths).ConfigureAwait(true);
     }
 
     private async void ExportSessionHistory_Click(object sender, RoutedEventArgs e)

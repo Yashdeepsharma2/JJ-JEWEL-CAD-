@@ -33,8 +33,8 @@ public sealed class HttpDiagnosticsHandler : DelegatingHandler
         }
         catch (Exception exception)
         {
-            _logger.LogWarning(exception, "HTTP {Method} {Host} failed after {ElapsedMilliseconds}ms (correlation {CorrelationId})",
-                method, host, Stopwatch.GetElapsedTime(started).TotalMilliseconds, correlationId);
+            _logger.LogWarning("HTTP {Method} {Host} failed ({ExceptionType}) after {ElapsedMilliseconds}ms (correlation {CorrelationId}); raw exception omitted",
+                method, host, exception.GetType().Name, Stopwatch.GetElapsedTime(started).TotalMilliseconds, correlationId);
             throw;
         }
     }

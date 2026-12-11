@@ -28,7 +28,7 @@ public sealed partial class CustomerMainViewModel
         OpenExportFolder);
 
     /// <summary>Whether an export can reach a host in this build.</summary>
-    public bool IsExportAvailable => _documents is not null;
+    public bool IsExportAvailable => _exportTransport is not null;
 
     /// <summary>
     /// Enables the export workspace against a live host.
@@ -46,6 +46,7 @@ public sealed partial class CustomerMainViewModel
         Func<Contracts.RhinoExportRequest, CancellationToken, Task<Contracts.RhinoExportResult?>>? transport)
     {
         _exportTransport = transport;
+        RaisePropertyChanged(nameof(IsExportAvailable));
         EnableExportWorkspace(transport is not null);
     }
 

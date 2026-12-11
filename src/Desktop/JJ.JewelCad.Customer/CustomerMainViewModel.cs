@@ -79,6 +79,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         IAiModelCatalog modelCatalog,
         JJ.JewelCad.Infrastructure.Http.AiModelDiscoveryService modelDiscovery,
         IAiProviderService aiProvider,
+        JJ.JewelCad.AI.JewelleryProposalService visionProposals,
         IDesignPlanService plans,
         IRingBandModellingService ringBand,
         IRingDesignModellingService ringDesign,
@@ -140,7 +141,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         SaveSettingsCommand = new AsyncRelayCommand(SavePreferencesAsync);
         SaveSettingsCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Preferences could not be saved.");
         CreatePlanCommand = new AsyncRelayCommand(CreatePlanAsync, CanCreatePlan);
-        RefreshModelMetadataCommand = new AsyncRelayCommand(RefreshModelMetadataAsync, () => SelectedProvider is not null && SelectedModel is not null && !CreatePlanCommand.IsRunning);
+        RefreshModelMetadataCommand = new AsyncRelayCommand(RefreshModelMetadataAsync, () => SelectedProvider is not null && SelectedModel is not null && IsPlanningInputEnabled);
         RefreshModelMetadataCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Model metadata refresh unavailable or invalid. Previous registry retained; no inference or automatic fallback sent.");
         CreatePlanCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan request failed. No unreviewed operation was sent to Rhino.");
         ExecuteApprovedCommand = new AsyncRelayCommand(ExecuteApprovedPlanAsync, CanExecuteApprovedPlan);
@@ -161,6 +162,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             () => SetPromptTemplate("Create one small spherical reference marker at the origin for a jewellery CAD design."),
             CanStartNewConversation);
 
+        InitializeIngestion(visionProposals);
         foreach (var command in AsyncCommands) command.CanExecuteChanged += OnAsyncCommandStateChanged;
         _attachments.CollectionChanged += (_, _) => OnAttachmentsChanged();
         _conversationMessages.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(HasConversationMessages));
@@ -171,6 +173,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private IEnumerable<AsyncRelayCommand> LicensedCommands => new[]
     {
+        AnalyzeImagesCommand,
         BackupLibraryCommand,
         CreateGemstoneCommand,
         CreatePlanCommand,
@@ -208,6 +211,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private IEnumerable<AsyncRelayCommand> AsyncCommands => new[]
     {
+        AttachImagesCommand,
+        AnalyzeImagesCommand,
+        InspectMeshAssetCommand,
         RefreshCommand,
         RefreshModelMetadataCommand,
         ConnectRhinoCommand,
@@ -249,6 +255,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         {
             if (!SetProperty(ref _isMachineLicensed, value)) return;
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
             foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
         }
@@ -260,6 +267,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         {
             if (!SetProperty(ref _isRhinoConnected, value)) return;
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
             CreateRingBandCommand.RaiseCanExecuteChanged();
             RegenerateRingBandCommand.RaiseCanExecuteChanged();
             InspectRingBandCommand.RaiseCanExecuteChanged();
@@ -289,8 +297,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         set
         {
             if (!SetProperty(ref _prompt, value ?? string.Empty)) return;
+            HasAiConsent = false;
             RaisePropertyChanged(nameof(ProviderPromptLength));
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
         }
     }
     public string ToolSearchText
@@ -306,16 +316,18 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool HasNoToolSearchResults => !string.IsNullOrWhiteSpace(ToolSearchText) && ToolCategories.All(category => !category.IsVisible);
     public bool HasNoEnabledProviders => AvailableProviders.Count == 0;
     public bool HasSelectedProvider => SelectedProvider is not null;
-    public bool CanEditProviderCredentials => HasSelectedProvider && SelectedProvider!.RequiresCredential && !CreatePlanCommand.IsRunning;
-    public bool CanClearProviderCredential => HasStoredProviderCredential && !CreatePlanCommand.IsRunning;
-    public bool IsPlanningInputEnabled => !CreatePlanCommand.IsRunning;
+    public bool CanEditProviderCredentials => HasSelectedProvider && SelectedProvider!.RequiresCredential && IsPlanningInputEnabled;
+    public bool CanClearProviderCredential => HasStoredProviderCredential && IsPlanningInputEnabled;
+    public bool IsPlanningInputEnabled => !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning &&
+        !(AnalyzeImagesCommand?.IsRunning ?? false) && !(AttachImagesCommand?.IsRunning ?? false) &&
+        !AttachTextFilesCommand.IsRunning && !(InspectMeshAssetCommand?.IsRunning ?? false);
     public bool HasCurrentPlan => CurrentPlan is not null;
     public bool HasAiConsent
     {
         get => _hasAiConsent;
         set
         {
-            if (SetProperty(ref _hasAiConsent, value)) CreatePlanCommand.RaiseCanExecuteChanged();
+            if (SetProperty(ref _hasAiConsent, value)) { CreatePlanCommand.RaiseCanExecuteChanged(); AnalyzeImagesCommand?.RaiseCanExecuteChanged(); }
         }
     }
     public bool ApprovalConfirmed
@@ -356,6 +368,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             RaisePropertyChanged(nameof(ProviderCredentialStatus));
             RaisePropertyChanged(nameof(CanClearProviderCredential));
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
         }
     }
     public bool IsProviderCredentialCheckComplete
@@ -366,6 +379,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             if (!SetProperty(ref _isProviderCredentialCheckComplete, value)) return;
             RaisePropertyChanged(nameof(ProviderCredentialStatus));
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
         }
     }
     public string ProviderCredentialStatus => SelectedProvider is null
@@ -381,7 +395,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public int AttachmentCount => _attachments.Count;
     public bool HasAttachments => _attachments.Count > 0;
     public bool HasConversationMessages => _conversationMessages.Count > 0;
-    public bool IsAiBusy => CreatePlanCommand.IsRunning;
+    public bool IsAiBusy => CreatePlanCommand.IsRunning || (AnalyzeImagesCommand?.IsRunning ?? false);
     public bool HasRunningOperation => AsyncCommands.Any(command => command.IsRunning);
 
     public IReadOnlyList<AiProviderDescriptor> AvailableProviders
@@ -403,6 +417,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         set
         {
             if (!SetProperty(ref _selectedProvider, value)) return;
+            HasAiConsent = false;
             AvailableModels = value is null ? Array.Empty<AiModelDescriptor>() : _modelCatalog.GetModels(value.ProviderId);
             SelectedModel = AvailableModels.FirstOrDefault();
             BeginProviderCredentialCheck(value);
@@ -410,6 +425,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             RaisePropertyChanged(nameof(HasSelectedProvider));
             RaisePropertyChanged(nameof(ProviderCredentialStatus));
             CreatePlanCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand?.RaiseCanExecuteChanged();
         }
     }
     public AiModelDescriptor? SelectedModel
@@ -417,7 +433,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         get => _selectedModel;
         set
         {
-            if (SetProperty(ref _selectedModel, value)) { CreatePlanCommand.RaiseCanExecuteChanged(); RefreshModelMetadataCommand.RaiseCanExecuteChanged(); }
+            if (SetProperty(ref _selectedModel, value)) { HasAiConsent = false; CreatePlanCommand.RaiseCanExecuteChanged(); AnalyzeImagesCommand?.RaiseCanExecuteChanged(); RefreshModelMetadataCommand.RaiseCanExecuteChanged(); }
         }
     }
 
@@ -550,6 +566,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         CreatePlanCommand.Cancel();
         ExecuteApprovedCommand.Cancel();
         AttachTextFilesCommand.Cancel();
+        AttachImagesCommand.Cancel();
+        AnalyzeImagesCommand.Cancel();
+        InspectMeshAssetCommand.Cancel();
         CreateRingBandCommand.Cancel();
         RegenerateRingBandCommand.Cancel();
         InspectRingBandCommand.Cancel();
@@ -599,7 +618,11 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     }
 
     private bool CanCreatePlan() =>
-        IsMachineLicensed &&
+        IsMachineLicensed && IsPlanningInputEnabled &&
+        ImageReferences.Count == 0 &&
+        !(AnalyzeImagesCommand?.IsRunning ?? false) &&
+        !(AttachImagesCommand?.IsRunning ?? false) &&
+        !AttachTextFilesCommand.IsRunning &&
         IsRhinoConnected &&
         HasAiConsent &&
         !string.IsNullOrWhiteSpace(Prompt) &&
@@ -610,11 +633,11 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         BuildProviderPrompt().Length <= MaximumPromptCharacters;
 
     private bool CanExecuteApprovedPlan() => IsMachineLicensed && IsRhinoConnected && CurrentPlan is not null &&
-        ApprovalConfirmed && !_planExecutionAttempted && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning;
+        ApprovalConfirmed && !_planExecutionAttempted && IsPlanningInputEnabled;
 
-    private bool CanStartNewConversation() => !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning;
+    private bool CanStartNewConversation() => IsPlanningInputEnabled;
 
-    private bool CanAttachTextFiles() => Attachments.Count < MaximumAttachmentCount && !CreatePlanCommand.IsRunning;
+    private bool CanAttachTextFiles() => Attachments.Count < MaximumAttachmentCount && IsPlanningInputEnabled;
 
     private async Task CreatePlanAsync(CancellationToken cancellationToken)
     {
@@ -912,6 +935,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private void OnAttachmentsChanged()
     {
+        HasAiConsent = false;
         RaisePropertyChanged(nameof(AttachmentCount));
         RaisePropertyChanged(nameof(HasAttachments));
         RaisePropertyChanged(nameof(ProviderPromptLength));
@@ -950,6 +974,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private void StartNewConversation()
     {
         ConversationMessages.Clear();
+        ClearPrivateReferenceSession();
+        OnReferencesChanged();
         Attachments.Clear();
         Prompt = string.Empty;
         HasAiConsent = false;
@@ -1032,6 +1058,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             RaisePropertyChanged(nameof(IsPlanningInputEnabled));
             RaisePropertyChanged(nameof(CanEditProviderCredentials));
             RaisePropertyChanged(nameof(CanClearProviderCredential));
+            AttachImagesCommand.RaiseCanExecuteChanged();
+            AnalyzeImagesCommand.RaiseCanExecuteChanged();
+            InspectMeshAssetCommand.RaiseCanExecuteChanged();
+            if (!ReferenceEquals(sender, CreatePlanCommand)) CreatePlanCommand.RaiseCanExecuteChanged();
             NewConversationCommand.RaiseCanExecuteChanged();
             DraftPointBriefCommand.RaiseCanExecuteChanged();
             DraftSphereBriefCommand.RaiseCanExecuteChanged();
@@ -1069,7 +1099,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private void ReportFailure(Exception exception, string safeMessage)
     {
-        _logger.LogError(exception, "Customer workspace action failed");
+        _logger.LogError("Customer workspace action failed ({ExceptionType}); raw exception/provider/file contents omitted", exception.GetType().Name);
         Status = safeMessage;
         IsStatusError = true;
     }

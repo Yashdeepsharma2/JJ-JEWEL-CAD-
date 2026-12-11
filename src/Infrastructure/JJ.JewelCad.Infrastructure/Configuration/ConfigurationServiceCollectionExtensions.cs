@@ -136,7 +136,8 @@ public static class ConfigurationServiceCollectionExtensions
             .AddHttpMessageHandler<HttpDiagnosticsHandler>()
             .ConfigureHttpClient((sp, client) => client.Timeout = TimeSpan.FromSeconds(sp.GetRequiredService<IOptions<HttpPipelineOptions>>().Value.TimeoutSeconds));
         services.AddHttpClient("JewelCad.AI")
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
             .AddHttpMessageHandler<CorrelationHttpHandler>()
             .AddHttpMessageHandler<HttpDiagnosticsHandler>()
             .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromMinutes(2));

@@ -47,6 +47,7 @@ public sealed partial class CustomerMainViewModel
             RaisePropertyChanged(nameof(IsMeasurementWorkspaceVisible));
             RaisePropertyChanged(nameof(IsAnimationWorkspaceVisible));
             RaisePropertyChanged(nameof(IsRenderingWorkspaceVisible));
+            RaisePropertyChanged(nameof(IsExportWorkspaceVisible));
             RaisePropertyChanged(nameof(ActiveWorkspaceName));
 
             ShowDesignWorkspaceCommand.RaiseCanExecuteChanged();
@@ -65,6 +66,7 @@ public sealed partial class CustomerMainViewModel
         CustomerWorkspace.Measurements => "Measurements",
         CustomerWorkspace.Animation => "Animation",
         CustomerWorkspace.Rendering => "Rendering",
+        CustomerWorkspace.Export => "Export",
         _ => "Design"
     };
 
@@ -73,6 +75,7 @@ public sealed partial class CustomerMainViewModel
     public bool IsMeasurementWorkspaceVisible => ActiveWorkspace == CustomerWorkspace.Measurements;
     public bool IsAnimationWorkspaceVisible => ActiveWorkspace == CustomerWorkspace.Animation;
     public bool IsRenderingWorkspaceVisible => ActiveWorkspace == CustomerWorkspace.Rendering;
+    public bool IsExportWorkspaceVisible => ActiveWorkspace == CustomerWorkspace.Export;
 
     /// <summary>Returns to the design workspace. Disabled when already there, so the button reflects the state.</summary>
     public RelayCommand ShowDesignWorkspaceCommand { get; private set; } = null!;

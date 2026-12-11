@@ -20,6 +20,22 @@ permissions:
   contents: read
 
 jobs:
+  ingestion-regression:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Execute bounded ingestion and workspace regressions independently of native bridge
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet run --project tools/JJ.JewelCad.StartupChecks/JJ.JewelCad.StartupChecks.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { throw 'Portable startup/ingestion/workspace regressions failed.' }
+          dotnet run --project tools/JJ.JewelCad.WpfIngestionChecks/JJ.JewelCad.WpfIngestionChecks.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { throw 'Windows WPF image-ingestion regressions failed.' }
   backend-verification:
     if: github.event_name == 'workflow_dispatch' && inputs.verify_backend
     runs-on: ubuntu-latest

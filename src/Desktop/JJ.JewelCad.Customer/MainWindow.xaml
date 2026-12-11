@@ -2708,10 +2708,12 @@
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="760"
                                 Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <StackPanel>
-                                <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
-                                <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
-                            </StackPanel>
+                            <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
+                        </Border>
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Visibility="{Binding IsExportWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
                         </Border>
                     </StackPanel>
                     </ScrollViewer>
@@ -2838,15 +2840,57 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
+                            <Expander Header="Image references · local until Analyze" Margin="0,8,0,4"
+                                      AllowDrop="True" Drop="ReferenceImages_Drop" IsEnabled="{Binding IsPlanningInputEnabled}"
+                                      AutomationProperties.Name="Local image reference picker and drop area">
+                                <StackPanel>
+                                    <TextBlock Text="PNG/JPEG only: up to 3 images, 2 MiB each, 4096 pixels/side, 8 MP; normalized total 4 MiB. Drop files here or use Add. Originals retained in memory for this session only."
+                                               TextWrapping="Wrap" FontSize="10" />
+                                    <Button Content="Add image references…" Command="{Binding AttachImagesCommand}" Margin="0,5" />
+                                    <ItemsControl ItemsSource="{Binding ImageReferences}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,5">
+                                                    <Image Source="{Binding Thumbnail}" Width="96" Height="80" Stretch="Uniform" HorizontalAlignment="Left"
+                                                           AutomationProperties.Name="Local reference thumbnail" />
+                                                    <TextBlock Text="{Binding FileName}" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Metadata}" TextWrapping="Wrap" FontSize="9" />
+                                                    <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" AutomationProperties.Name="Reference label" />
+                                                    <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AcceptsReturn="True"
+                                                             MaxHeight="90" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Reference notes (untrusted design data)" />
+                                                    <WrapPanel>
+                                                        <Button Content="Up" Command="{Binding MoveUpCommand}" />
+                                                        <Button Content="Down" Command="{Binding MoveDownCommand}" />
+                                                        <Button Content="Remove" Command="{Binding RemoveCommand}" />
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Expander>
+                            <Button Content="Analyze selected image references" Command="{Binding AnalyzeImagesCommand}" Margin="0,4"
+                                    ToolTip="Sends selected decoded PNG references, brief, notes and attached text only with consent. Requires reviewed vision support. Analysis only; no geometry execution." />
+                            <Expander Header="Read-only image analysis" Margin="0,4">
+                                <TextBox Text="{Binding ReferenceAnalysis, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                         MaxHeight="250" VerticalScrollBarVisibility="Auto" />
+                            </Expander>
+                            <Expander Header="Local mesh inspection · no CAD changes" Margin="0,4">
+                                <StackPanel>
+                                    <Button Content="Inspect OBJ / binary STL…" Command="{Binding InspectMeshAssetCommand}" />
+                                    <TextBox Text="{Binding AssetInspection, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                             MaxHeight="250" VerticalScrollBarVisibility="Auto" />
+                                </StackPanel>
+                            </Expander>
                             <CheckBox IsChecked="{Binding HasAiConsent}" IsEnabled="{Binding IsPlanningInputEnabled}"
                                       Margin="0,7,0,4"
                                       AutomationProperties.Name="Consent to send the brief, attachments, and document metadata">
-                                <TextBlock Text="For this request, I consent to send the brief, attached text contents, and active-document metadata to the selected provider. Attachments stay local until I create the plan."
+                                <TextBlock Text="For the next selected action, I consent to send the brief and attached text to this provider/model. Analyze also sends the selected decoded reference images and notes; Create plan sends active-document metadata. Inputs stay local until that action. Consent resets when inputs/provider/model change."
                                            TextWrapping="Wrap" FontSize="10" />
                             </CheckBox>
                             <Button Content="Create typed plan" Command="{Binding CreatePlanCommand}"
                                     Style="{StaticResource PrimaryButton}" Margin="0,5,0,4"
-                                    ToolTip="Returns only supported typed geometry operations; nothing is executed yet." />
+                                    ToolTip="Text-only typed plan; remove image references first so they are never silently ignored. No geometry executed yet." />
                             <ProgressBar IsIndeterminate="True" Visibility="{Binding IsAiBusy, Converter={StaticResource BooleanToVisibilityConverter}}"
                                          AutomationProperties.Name="AI plan request in progress" Margin="0,5,0,4" />
 
