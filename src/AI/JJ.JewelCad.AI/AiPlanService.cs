@@ -46,24 +46,15 @@ public sealed class AiPlanService : IAiProviderService
         if (!request.UserConsented) throw new UnauthorizedAccessException("Explicit user consent is required before design information is sent to an AI provider.");
         var provider = _providers.Providers.SingleOrDefault(x => x.Enabled && string.Equals(x.Id, request.ProviderId, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidOperationException("The selected AI provider is not enabled.");
+        provider = AiProviderModelSelection.Resolve(provider, request.ModelId, JJ.JewelCad.Domain.Models.ModelTask.Planning);
         _ = AiProviderWireProtocol.ValidateEndpoint(provider);
-        if (!string.Equals(provider.Model, request.ModelId, StringComparison.Ordinal))
-            throw new InvalidOperationException("The selected model is not enabled for this provider.");
         AiPlanJson.ValidateDocumentUnits(request.Document.Units);
-        var apiKeyBytes = await _secretStore.ReadAsync(provider.SecretReference, cancellationToken).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("The selected AI provider credential is not configured in secure storage.");
-        string apiKey;
-        try { apiKey = System.Text.Encoding.UTF8.GetString(apiKeyBytes); }
-        finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(apiKeyBytes); }
-
-
         const string instruction = AiPlanJson.Instructions;
         var prompt = $"Prompt: {request.UserPrompt}\nDocument: {request.Document.Name}\nRevision: {request.Document.Revision}\nDocument units: {request.Document.Units}. Coordinates and radius must use exactly these units; no silent conversion.";
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(45));
         using var http = _httpFactory.Create("JewelCad.AI");
-        using var message = AiProviderWireProtocol.Create(provider, apiKey, instruction, prompt);
-        apiKey = string.Empty;
+        using var message = await AiProviderWireProtocol.CreateWithSecretsAsync(provider, _secretStore, instruction, prompt, timeout.Token).ConfigureAwait(false);
         var content = await AiProviderWireProtocol.SendTextAsync(http, message, provider, 256000, timeout.Token).ConfigureAwait(false);
 
         var steps = AiPlanJson.Parse(content);

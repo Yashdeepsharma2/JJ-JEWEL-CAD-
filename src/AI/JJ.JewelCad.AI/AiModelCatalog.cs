@@ -9,7 +9,12 @@ public sealed class AiModelCatalog : IAiModelCatalog
 {
     private readonly AiProviderOptions _options;
 
-    public AiModelCatalog(IOptions<AiProviderOptions> options) => _options = options.Value;
+    public AiModelCatalog(IOptions<AiProviderOptions> options, JJ.JewelCad.Application.Services.AiModelRegistry registry)
+    {
+        _options = options.Value;
+        foreach (var provider in _options.Providers.Where(p => p.Enabled))
+            foreach (var model in provider.ReviewedModels) registry.Register(model);
+    }
 
     public IReadOnlyList<AiProviderDescriptor> GetProviders() => _options.Providers
         .Where(x => x.Enabled && Uri.TryCreate(x.Endpoint, UriKind.Absolute, out _))
@@ -20,6 +25,14 @@ public sealed class AiModelCatalog : IAiModelCatalog
     {
         var provider = _options.Providers.SingleOrDefault(x => x.Enabled && string.Equals(x.Id, providerId, StringComparison.OrdinalIgnoreCase));
         if (provider is null) return Array.Empty<AiModelDescriptor>();
-        return new[] { new AiModelDescriptor(provider.Model, provider.Id, provider.Model, provider.MaximumInputTokens, supportsStructuredOutput: provider.StructuredOutputVerified) };
+        var models = new List<AiModelDescriptor> { new(provider.Model, provider.Id, provider.Model, provider.MaximumInputTokens, provider.StructuredOutputVerified) };
+        foreach (var model in provider.ReviewedModels.Where(m => m.ProviderId == provider.Id && m.ModelId != provider.Model && m.ApprovedForRequests))
+        {
+            model.Validate();
+            models.Add(new AiModelDescriptor(model.ModelId, provider.Id,
+                model.DisplayName + (model.IsStale(DateTimeOffset.UtcNow, TimeSpan.FromHours(24)) ? " [review stale]" : " [reviewed]"),
+                model.ContextTokens, (model.Capabilities & JJ.JewelCad.Domain.Models.ModelCapabilities.StructuredOutput) != 0));
+        }
+        return models;
     }
 }

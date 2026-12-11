@@ -100,3 +100,5 @@ await HostedProviderChecks.RunAsync();
 AiPlanBoundaryChecks.Run();
 
 GemstonePersistenceChecks.Run();
+
+await ModelFrameworkChecks.RunAsync();

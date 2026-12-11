@@ -512,7 +512,7 @@ internal sealed class NativeProviderConfigurationDialog : Dialog<bool>
     private readonly TextBox _endpoint = new();
     private readonly TextBox _model = new();
     private readonly PasswordBox _credential = new();
-    private static readonly string[] Protocols = { "OpenAIChatCompletions", "GeminiGenerateContent", "AnthropicMessages", "DeepSeekChat", "XaiChat", "OpenRouterChat", "CloudflareWorkersAi" };
+    private static readonly string[] Protocols = { "OpenAIChatCompletions", "GeminiGenerateContent", "AnthropicMessages", "DeepSeekChat", "XaiChat", "OpenRouterChat", "CloudflareWorkersAi", "HuggingFaceChat" };
     private readonly DropDown _protocol = new();
     private readonly TextBox _account = new();
     private readonly TextBox _upstream = new();
@@ -538,7 +538,7 @@ internal sealed class NativeProviderConfigurationDialog : Dialog<bool>
         layout.AddRow(new Label { Text = "Select the exact reviewed protocol and model; no model/price/free tier is inferred.\nSave updates native primary configuration; other configured providers are retained. No request or connection test is sent." });
         layout.AddRow(new Label { Text = "Wire protocol" }, _protocol);
         layout.AddRow(new Label { Text = "Cloudflare account ID (Workers AI only)" }, _account);
-        layout.AddRow(new Label { Text = "Pinned upstream slug (required for OpenRouter; no fallback)" }, _upstream);
+        layout.AddRow(new Label { Text = "Pinned upstream slug (required for OpenRouter / HF router)" }, _upstream);
         layout.AddRow(new Label { Text = "Requested output budget (Claude/Workers AI only; not a verified model limit)" }, _outputTokens);
         layout.AddRow(new Label { Text = "HTTPS endpoint (no query/userinfo)" }, _endpoint); layout.AddRow(new Label { Text = "Model ID" }, _model);
         layout.AddRow(new Label { Text = "Credential (blank keeps existing primary key)" }, _credential);

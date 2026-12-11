@@ -66,6 +66,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private double _toolsPanelWidth = WindowPlacementState.Default.ToolsPanelWidth;
     private double _aiPanelWidth = WindowPlacementState.Default.AiPanelWidth;
     private CancellationTokenSource? _credentialCheckCancellation;
+    private readonly JJ.JewelCad.Infrastructure.Http.AiModelDiscoveryService _modelDiscovery;
 
     public CustomerMainViewModel(
         IRhinoDocumentSessionService rhino,
@@ -76,6 +77,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         IApplicationConfiguration configuration,
         IOptions<SupabaseOptions> supabase,
         IAiModelCatalog modelCatalog,
+        JJ.JewelCad.Infrastructure.Http.AiModelDiscoveryService modelDiscovery,
         IAiProviderService aiProvider,
         IDesignPlanService plans,
         IRingBandModellingService ringBand,
@@ -107,6 +109,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         _configuration = configuration;
         _supabase = supabase;
         _modelCatalog = modelCatalog;
+        _modelDiscovery = modelDiscovery;
         _aiProvider = aiProvider;
         _plans = plans;
         _userInteraction = userInteraction;
@@ -124,6 +127,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
         _availableProviders = _modelCatalog.GetProviders();
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+
         ValidateDocumentCommand = new AsyncRelayCommand(ValidateDocumentAsync);
         ValidateDocumentCommand.ExecutionFailed += (_, e) =>
             ReportFailure(e.Exception, "The manufacturing check did not complete. Nothing is known about this model from this run.");
@@ -136,6 +140,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         SaveSettingsCommand = new AsyncRelayCommand(SavePreferencesAsync);
         SaveSettingsCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Preferences could not be saved.");
         CreatePlanCommand = new AsyncRelayCommand(CreatePlanAsync, CanCreatePlan);
+        RefreshModelMetadataCommand = new AsyncRelayCommand(RefreshModelMetadataAsync, () => SelectedProvider is not null && SelectedModel is not null && !CreatePlanCommand.IsRunning);
+        RefreshModelMetadataCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Model metadata refresh unavailable or invalid. Previous registry retained; no inference or automatic fallback sent.");
         CreatePlanCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan request failed. No unreviewed operation was sent to Rhino.");
         ExecuteApprovedCommand = new AsyncRelayCommand(ExecuteApprovedPlanAsync, CanExecuteApprovedPlan);
         ExecuteApprovedCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan execution failed. Refresh Rhino status before retrying.");
@@ -203,6 +209,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private IEnumerable<AsyncRelayCommand> AsyncCommands => new[]
     {
         RefreshCommand,
+        RefreshModelMetadataCommand,
         ConnectRhinoCommand,
         SaveSettingsCommand,
         CreatePlanCommand,
@@ -397,6 +404,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             AvailableModels = value is null ? Array.Empty<AiModelDescriptor>() : _modelCatalog.GetModels(value.ProviderId);
             SelectedModel = AvailableModels.FirstOrDefault();
             BeginProviderCredentialCheck(value);
+            RefreshModelMetadataCommand.RaiseCanExecuteChanged();
             RaisePropertyChanged(nameof(HasSelectedProvider));
             RaisePropertyChanged(nameof(ProviderCredentialStatus));
             CreatePlanCommand.RaiseCanExecuteChanged();
@@ -407,7 +415,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         get => _selectedModel;
         set
         {
-            if (SetProperty(ref _selectedModel, value)) CreatePlanCommand.RaiseCanExecuteChanged();
+            if (SetProperty(ref _selectedModel, value)) { CreatePlanCommand.RaiseCanExecuteChanged(); RefreshModelMetadataCommand.RaiseCanExecuteChanged(); }
         }
     }
 
@@ -416,6 +424,16 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public ObservableCollection<ConversationMessageViewModel> ConversationMessages => _conversationMessages;
 
     public AsyncRelayCommand RefreshCommand { get; }
+    public AsyncRelayCommand RefreshModelMetadataCommand { get; }
+    private async Task RefreshModelMetadataAsync(CancellationToken token)
+    {
+        var provider = SelectedProvider ?? throw new InvalidOperationException("Select a provider.");
+        var model = SelectedModel ?? throw new InvalidOperationException("Select a model.");
+        var description = _modelDiscovery.DescribeRefresh(provider.ProviderId);
+        if (!await _userInteraction.ConfirmAsync("Connect for model metadata?", description + "\nThis is not a live inference/model health or commercial-licence test.", token)) return;
+        if (SelectedProvider != provider || SelectedModel != model) { Status = "Selection changed; metadata request cancelled before connection."; return; }
+        Status = await _modelDiscovery.RefreshSummaryAsync(provider.ProviderId, model.ModelId, true, token);
+    }
 
     /// <summary>
     /// Runs a manufacturing validation against the active Rhino document.
@@ -524,6 +542,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         foreach (var command in LicensedCommands) command.Cancel();
         CancelSafely(Interlocked.Exchange(ref _credentialCheckCancellation, null));
         RefreshCommand.Cancel();
+        RefreshModelMetadataCommand.Cancel();
         ConnectRhinoCommand.Cancel();
         SaveSettingsCommand.Cancel();
         CreatePlanCommand.Cancel();

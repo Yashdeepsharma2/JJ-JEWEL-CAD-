@@ -43,6 +43,8 @@ public static class ConfigurationServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<HttpPipelineOptions>, HttpPipelineOptionsValidator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<DiagnosticOptions>, DiagnosticOptionsValidator>());
 
+        services.TryAddSingleton<AiModelRegistry>();
+        services.TryAddSingleton<AiModelDiscoveryService>();
         services.TryAddSingleton<DesignPlanValidationService>();
         services.TryAddSingleton<IDesignPlanService, DesignPlanService>();
         services.TryAddSingleton<NamedPipeRhinoClient>();

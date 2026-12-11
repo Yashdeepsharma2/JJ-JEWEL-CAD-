@@ -1,3 +1,5 @@
+using JJ.JewelCad.Domain.Models;
+
 namespace JJ.JewelCad.Infrastructure.Configuration;
 
 public sealed class AiProviderOptions
@@ -13,6 +15,22 @@ public sealed class AiProviderEndpointOptions
     public string WireProtocol { get; set; } = "OpenAIChatCompletions";
     public string Endpoint { get; set; } = string.Empty;
     public string Model { get; set; } = string.Empty;
+    public List<AiModelRegistration> ReviewedModels { get; set; } = new();
+    public AiProviderEndpointOptions WithReviewedModel(AiModelRegistration model)
+    {
+        model.Validate();
+        if (model.ProviderId != Id || !model.ApprovedForRequests) throw new ArgumentException("Model review does not approve this provider.");
+        var copy = (AiProviderEndpointOptions)MemberwiseClone();
+        copy.Model = model.ModelId; copy.MaximumInputTokens = model.ContextTokens;
+        copy.StructuredOutputVerified = (model.Capabilities & ModelCapabilities.StructuredOutput) != 0;
+        copy.VisionEnabled = (model.Capabilities & ModelCapabilities.Vision) != 0;
+        copy.VisionDocumentationUrl = copy.VisionEnabled ? model.MetadataSourceUrl ?? string.Empty : string.Empty;
+        return copy;
+    }
+    // Local HTTP is never enabled implicitly. HTTPS remains the remote default.
+    public bool AllowLoopbackHttp { get; set; }
+    public bool AuthenticationRequired { get; set; } = true;
+    public Dictionary<string, string> HeaderSecretReferences { get; set; } = new();
     public string AccountId { get; set; } = string.Empty;
     public string PinnedProvider { get; set; } = string.Empty;
     public int MaximumOutputTokens { get; set; } = 4096;

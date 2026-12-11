@@ -13,9 +13,8 @@ public static partial class AiProviderWireProtocol
 
     public static Uri ValidateEndpoint(AiProviderEndpointOptions provider)
     {
-        if (!Uri.TryCreate(provider.Endpoint, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
-            uri.IsLoopback || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
-            throw new ArgumentException("Provider requires an HTTPS endpoint without loopback, credentials, query or fragment.");
+        if (!Uri.TryCreate(provider.Endpoint, UriKind.Absolute, out var uri) || !PermittedScheme(provider, uri) || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+            throw new ArgumentException("Provider requires HTTPS (or explicitly opted-in exact loopback chat), without URL credentials, query or fragment.");
         if (!SupportedProtocols.Contains(provider.WireProtocol, StringComparer.Ordinal))
             throw new ArgumentException("Unsupported AI wire protocol.");
         if (string.IsNullOrWhiteSpace(provider.Model) || provider.Model.Length > 160 || provider.Model.Any(char.IsControl))
@@ -32,14 +31,14 @@ public static partial class AiProviderWireProtocol
     public static HttpRequestMessage Create(AiProviderEndpointOptions provider, string key, string system, object userContent)
     {
         var endpoint = ValidateEndpoint(provider);
-        if (string.IsNullOrWhiteSpace(key) || key.Length > 4096 || key.Any(char.IsControl))
+        if ((provider.AuthenticationRequired && string.IsNullOrWhiteSpace(key)) || key.Length > 4096 || key.Any(char.IsControl))
             throw new ArgumentException("Credential is missing or invalid.");
         var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
         try
         {
             if (IsChatCompatible(provider.WireProtocol))
             {
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+                if (!string.IsNullOrWhiteSpace(key)) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
                 request.Content = JsonContent.Create(ChatPayload(provider, system, userContent));
             }
             else if (provider.WireProtocol == Gemini)
@@ -55,6 +54,15 @@ public static partial class AiProviderWireProtocol
             return request;
         }
         catch { request.Dispose(); throw; }
+    }
+
+    private static bool PermittedScheme(AiProviderEndpointOptions provider, Uri uri)
+    {
+        if (uri.IsLoopback)
+            return provider.WireProtocol == OpenAiChat && provider.AllowLoopbackHttp &&
+                (uri.Scheme == "https" || uri.Scheme == "http") &&
+                (uri.Host == "localhost" || uri.Host == "127.0.0.1" || uri.Host is "[::1]" or "::1");
+        return uri.Scheme == "https";
     }
 
     public static async Task<string> SendTextAsync(HttpJsonClient http, HttpRequestMessage request,
@@ -86,7 +94,7 @@ public static partial class AiProviderWireProtocol
         }
     }
 
-    private static void RejectAmbiguousProperties(JsonElement element)
+    internal static void RejectAmbiguousProperties(JsonElement element)
     {
         if (element.ValueKind == JsonValueKind.Object)
         {

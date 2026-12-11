@@ -2781,6 +2781,9 @@
                                       DisplayMemberPath="DisplayName" AutomationProperties.Name="AI model"
                                       Margin="0,4,0,9" />
 
+                            <Button Content="Review / refresh model metadata…" Command="{Binding RefreshModelMetadataCommand}"
+                                    ToolTip="Asks before a metadata-only connection. Does not send a design prompt, enable discovered models, or verify pricing/licensing." Margin="0,0,0,8" />
+
                             <TextBlock Text="PROVIDER CREDENTIAL" Style="{StaticResource EyebrowText}" />
                             <PasswordBox x:Name="ProviderApiKeyBox" IsEnabled="{Binding CanEditProviderCredentials}"
                                          AutomationProperties.Name="Provider API credential"

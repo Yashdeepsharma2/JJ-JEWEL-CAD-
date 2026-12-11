@@ -7,23 +7,28 @@ namespace JJ.JewelCad.Infrastructure.Http;
 
 public static partial class AiProviderWireProtocol
 {
+    public const string HuggingFace = "HuggingFaceChat";
     public const string Claude = "AnthropicMessages";
     public const string DeepSeek = "DeepSeekChat";
     public const string Grok = "XaiChat";
     public const string OpenRouter = "OpenRouterChat";
     public const string Cloudflare = "CloudflareWorkersAi";
-    private static readonly string[] SupportedProtocols = { OpenAiChat, Gemini, Claude, DeepSeek, Grok, OpenRouter, Cloudflare };
+    private static readonly string[] SupportedProtocols = { OpenAiChat, Gemini, Claude, DeepSeek, Grok, OpenRouter, Cloudflare, HuggingFace };
 
-    private static bool IsChatCompatible(string protocol) => protocol is OpenAiChat or DeepSeek or Grok or OpenRouter;
+    private static bool IsChatCompatible(string protocol) => protocol is OpenAiChat or DeepSeek or Grok or OpenRouter or HuggingFace;
 
     private static void ValidateHostedEndpoint(AiProviderEndpointOptions provider, Uri endpoint)
     {
         if (provider.MaximumOutputTokens is < 1 or > 65536)
             throw new ArgumentException("Output token request budget must be in [1,65536]; model-specific support must be reviewed separately.");
+        if (!provider.AuthenticationRequired && !(provider.WireProtocol == OpenAiChat && endpoint.IsLoopback && provider.AllowLoopbackHttp))
+            throw new ArgumentException("Credential-free inference is allowed only for explicitly opted-in loopback chat endpoints.");
+        ValidateHeaderReferences(provider);
         var host = endpoint.Host;
         var path = endpoint.AbsolutePath;
         var valid = provider.WireProtocol switch
         {
+            HuggingFace => (host == "router.huggingface.co" || host.EndsWith(".endpoints.huggingface.cloud", StringComparison.Ordinal)) && path == "/v1/chat/completions",
             Claude => host == "api.anthropic.com" && path == "/v1/messages",
             DeepSeek => host == "api.deepseek.com" && path is "/chat/completions" or "/v1/chat/completions",
             Grok => host == "api.x.ai" && path == "/v1/chat/completions",
@@ -31,8 +36,11 @@ public static partial class AiProviderWireProtocol
             Cloudflare => host == "api.cloudflare.com" && IsCloudflarePath(provider, path),
             _ => true
         };
-        if (!valid || (provider.WireProtocol is Claude or DeepSeek or Grok or OpenRouter or Cloudflare && !endpoint.IsDefaultPort))
+        if (!valid || (provider.WireProtocol is Claude or DeepSeek or Grok or OpenRouter or Cloudflare or HuggingFace && !endpoint.IsDefaultPort))
             throw new ArgumentException("Hosted protocol requires its official HTTPS host and exact supported API path.");
+        if (provider.WireProtocol == HuggingFace && host == "router.huggingface.co" &&
+            (string.IsNullOrWhiteSpace(provider.PinnedProvider) || provider.PinnedProvider.Length > 120 || provider.PinnedProvider.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-') || provider.Model.Contains(':')))
+            throw new ArgumentException("Hugging Face router requires an explicit upstream provider slug and an unsuffixed model ID; dedicated endpoints use their own deployment identity.");
         if (provider.WireProtocol == OpenRouter &&
             (string.IsNullOrWhiteSpace(provider.PinnedProvider) || provider.PinnedProvider.Length > 120 ||
              provider.PinnedProvider.Any(c => char.IsControl(c) || char.IsWhiteSpace(c))))
@@ -57,6 +65,8 @@ public static partial class AiProviderWireProtocol
             ["model"] = provider.Model,
             ["messages"] = new object[] { new { role = "system", content = (object)system }, new { role = "user", content = userContent } }
         };
+        if (provider.WireProtocol == HuggingFace && new Uri(provider.Endpoint).Host == "router.huggingface.co")
+            body["model"] = provider.Model + ":" + provider.PinnedProvider;
         if (provider.WireProtocol == OpenRouter)
         {
             body["provider"] = new { order = new[] { provider.PinnedProvider }, allow_fallbacks = false,

@@ -32,6 +32,8 @@
     <Compile Include="../JJ.JewelCad.AI/JewellerySpecificationJson.cs" Link="Shared/JewellerySpecificationJson.cs" />
     <Compile Include="../JJ.JewelCad.AI/JewelleryShankCommandCompiler.cs" Link="Shared/JewelleryShankCommandCompiler.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Configuration/AiProviderOptions.cs" Link="Shared/AiProviderOptions.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderModelSelection.cs" Link="Shared/AiProviderModelSelection.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderCredentials.cs" Link="Shared/AiProviderCredentials.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderWireProtocol.cs" Link="Shared/AiProviderWireProtocol.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderWireProtocol.Hosted.cs" Link="Shared/AiProviderWireProtocol.Hosted.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpJsonClientFactory.cs" Link="Shared/HttpJsonClientFactory.cs" />
