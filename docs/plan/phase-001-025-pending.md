@@ -8,7 +8,7 @@ Date: 2026-12-01. Scope: root PDF tasks 001.01–025.10, current working tree in
 - Gemstone estimates now refuse the `Other` placeholder density unless a user supplies a density with a source. Recorded user weight remains recorded, not geometry-derived or certified.
 - Pavé collision/bead-clearance inputs now reject nonfinite/negative gaps, invalid positions/radii/neighbour indices and over-budget input sets. NaN must not silently produce an empty/pass-looking report.
 - Straight/curved channel entry points now reject nonfinite/negative spacing and nonfinite elevation.
-- `SettingCatalogueChecks` added to retained StartupChecks: pavé boundaries, channel input refusals, sourced-density and recorded-weight cases. **Not executed**: no local .NET SDK.
+- `SettingCatalogueChecks` added to retained StartupChecks: pavé boundaries, channel input refusals, sourced-density and recorded-weight cases. Executed successfully in Windows CI for source `40223fa`; no local SDK/native Rhino execution.
 
 ## Pending by phase
 
@@ -59,6 +59,10 @@ All rows remain open. “Source exists” is not feature completion. Follow the 
 - Some source XML comments reference historical deleted verification reports. Those references are not accessible evidence and cannot be used to pass SDK qualification.
 - New measurement response version `rhino-measurement/1.0.1` corrects non-mm scaling. Earlier non-mm results must be remeasured, not relabelled.
 
+## Verified latest source — `40223fa`
+
+[Windows run 48708637718](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48708637718) **SUCCESS**: startup regression build/execution (including new IPC/measurement/setting/history/instance cases), both desktop publishes, installer compilation, actual shell startup, silent install/same-version reinstall/uninstall, deployed endpoint licensing-denial checks, checksums and artifact upload. Explicit backend trial verification and release jobs were skipped; no live signed-trial or native geometry claim follows. This result supersedes earlier “C# checks unrun” statements for the checks wired into StartupChecks at this source commit. UI interaction/native Rhino/expert gates are not superseded.
+
 ## Latest closure increment (2026-12-01)
 
 - Baseline source committed/pushed as `3f96de7`. Windows run [48707883630](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48707883630) completed the production-linked startup regression step, both desktop publishes and installer compilation successfully; installer lifecycle job outcome was still pending when recorded. This is now actual Windows compiler/regression evidence for that commit, not native Rhino evidence.
@@ -68,12 +72,12 @@ All rows remain open. “Source exists” is not feature completion. Follow the 
 - Customer startup now holds an exclusive per-user process lease before host creation; duplicate startup refuses without starting another Rhino session. Lease file existence alone does not prevent restart. Activation/foreground handoff and crash-process QA remain separate.
 - View menu now has a real panel-layout reset handler; resets widths/visibility and persists, reporting save failure. Does not mutate CAD geometry or reset provider/license settings.
 - Client IPC response JSON errors are replaced by a generic transport error before caller logging, avoiding disclosure of JSON property paths through exceptions.
-- New chord/end-margin, malformed dimension, species refusal and single-instance regression cases added. Follow-up CI must pass before these are labelled tested; the earlier baseline success does not cover later edits.
+- New chord/end-margin, malformed dimension, species refusal and single-instance regression cases added. Follow-up portable cases passed in run 48708637718; native geometry and GUI interaction cases remain separate.
 - Native **compile-only** workflow dispatch was attempted on the current branch and refused HTTP 403 by the GitHub integration. No metered runtime, token workaround or permission bypass was attempted. This is a concrete external verification blocker, not native success.
 
 ## Evidence and limits
 
-Local XML/XAML/source-reference/whitespace/theme checks remain static. The baseline portable checks have Windows CI evidence as stated above; follow-up cases are pending a new run. No licensed native test, provider-to-native workflow, new Supabase deployment, billing authorization, geometry certification or expert approval is claimed.
+Local XML/XAML/source-reference/whitespace/theme checks remain static. The baseline portable checks have Windows CI evidence as stated above; follow-up portable cases passed in the latest Windows run above. No licensed native test, provider-to-native workflow, new Supabase deployment, billing authorization, geometry certification or expert approval is claimed.
 
 The phase table above is still an open backlog, not a completed audit certificate. Its original references to missing build evidence are partially superseded by the commit-specific evidence here; interactive/native/all-operation evidence is still outstanding. Source fixes supersede the specific channel/species issues noted above, but exact 3D contact, clipping, full schema-boundary coverage, runtime qualification and wider menu/library/recovery work remain pending.
 

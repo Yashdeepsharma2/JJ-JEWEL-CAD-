@@ -1276,3 +1276,16 @@ source-table isolation, and native-history preflight rejection. They require the
 been executed in the current SDK-less sandbox. Native geometry/undo/file/mesh/view tests and expert review
 remain outstanding. See the phase tracker for all 100 tasks mapped in this batch; mapped source is not a
 completed feature or a passing native test.
+
+
+### Latest Phase 001–025 verification
+
+Source `40223fa` passed [Windows run 48708637718](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48708637718):
+retained portable regression checks, Customer/Owner publishes, setup compilation, shell startup,
+install/same-version reinstall/uninstall, endpoint licensing-denial checks and artifacts. This supersedes
+SDK-less/unrun notes above for those portable cases, not for native Rhino or complete interactive CAD.
+Curved channels now use chord separation/end-envelope fit/all-pair clearance; unqualified non-diamond
+dimension-only weights refuse; factory-bypassing dimensions are validated at calculation boundaries.
+Customer has an exclusive per-user instance lease and a persisted View > Reset workspace layout action.
+Native compile-only dispatch was attempted on this branch and denied HTTP 403. Full menu/library/recovery
+implementation and licensed native/expert acceptance remain open in the consolidated pending checklist.

@@ -6,6 +6,8 @@ Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and 
 
 Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
 
+**Latest source verification:** `40223fa`, Windows run 48708637718 SUCCESS: all retained StartupChecks including new cases, desktop publishes, installer/shell lifecycle and licensing-denial checks. Earlier UNRUN labels for those portable cases are superseded by this evidence; native/UI-interaction/expert tasks remain pending. Compile-only native dispatch is still blocked by HTTP 403.
+
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
 ## Phase 001 — Product discovery and requirements baseline and Product scope, exclusions and acceptance
