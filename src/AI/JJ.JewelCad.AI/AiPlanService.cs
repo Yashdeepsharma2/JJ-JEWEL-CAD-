@@ -16,6 +16,10 @@ public sealed class AiPlanService : IAiProviderService
     private readonly IDesignPlanService _plans;
     private readonly ILogger<AiPlanService> _logger;
     private readonly SemaphoreSlim _requestGate = new(1, 1);
+    private sealed class ProviderTextProgress(AiPlanRequest request, string provider, string model) : IProgress<string>
+    {
+        public void Report(string value) => request.ResponseProgress?.Report(new AiResponseProgress(provider, model, value));
+    }
 
     public AiPlanService(
         IOptions<AiProviderOptions> providers,
@@ -58,7 +62,8 @@ public sealed class AiPlanService : IAiProviderService
         timeout.CancelAfter(TimeSpan.FromSeconds(45));
         using var http = _httpFactory.Create("JewelCad.AI");
         using var message = await AiProviderWireProtocol.CreateWithSecretsAsync(provider, _secretStore, instruction, prompt, timeout.Token).ConfigureAwait(false);
-        var content = await AiProviderWireProtocol.SendTextAsync(http, message, provider, 256000, timeout.Token).ConfigureAwait(false);
+        var content = await AiProviderWireProtocol.SendTextAsync(http, message, provider, 256000, timeout.Token,
+            new ProviderTextProgress(request, provider.Id, provider.Model)).ConfigureAwait(false);
 
         var steps = AiPlanJson.Parse(content);
         _logger.LogInformation("AI provider {ProviderId} returned {StepCount} typed steps; correlation {CorrelationId}", provider.Id, steps.Count, Guid.NewGuid().ToString("N"));

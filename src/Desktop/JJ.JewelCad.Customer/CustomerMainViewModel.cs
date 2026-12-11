@@ -686,6 +686,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private async Task CreatePlanAsync(CancellationToken cancellationToken)
     {
         var requestStarted = false;
+        var responseDisplayRequest = Guid.NewGuid();
+        _responseDisplayRequest = responseDisplayRequest;
+        _responseDisplayCharacters = 0;
+        PlanResponsePreview = "Waiting for provider. If configured for streaming, partial text below is untrusted and cannot be approved or executed.";
         CurrentPlan = null;
         ApprovalConfirmed = false;
         _planExecutionAttempted = false;
@@ -717,9 +721,20 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             Status = $"Sending the brief and {Attachments.Count} text attachment(s) to {selectedProvider.DisplayName}…";
 
             var plan = await _aiProvider.CreatePlanAsync(
-                new AiPlanRequest(providerPrompt, document, selectedProvider.ProviderId, selectedModel.ModelId, actorId, consent, FreeOnlyModels),
+                new AiPlanRequest(providerPrompt, document, selectedProvider.ProviderId, selectedModel.ModelId, actorId, consent, FreeOnlyModels)
+                {
+                    ResponseProgress = new Progress<AiResponseProgress>(chunk =>
+                    {
+                        if (_responseDisplayRequest != responseDisplayRequest || chunk.ProviderId != selectedProvider.ProviderId || chunk.ModelId != selectedModel.ModelId) return;
+                        if (_responseDisplayCharacters == 0) PlanResponsePreview = $"UNTRUSTED STREAM · {selectedProvider.ProviderId}/{selectedModel.ModelId} · not approval, not CAD execution\n";
+                        _responseDisplayCharacters += chunk.TextDelta.Length;
+                        var remaining = Math.Max(0, 16000 - PlanResponsePreview.Length);
+                        if (remaining > 0) PlanResponsePreview += chunk.TextDelta[..Math.Min(remaining, chunk.TextDelta.Length)];
+                    })
+                },
                 cancellationToken).ConfigureAwait(true);
             CurrentPlan = plan;
+            PlanResponsePreview += _responseDisplayCharacters > 0 ? "\nStream completed and typed JSON validated; see the separate plan review. Display capped at 16000 characters." : "\nComplete non-streamed response received and typed JSON validated; no token stream was requested/received.";
             ApprovalConfirmed = false;
             _planExecutionAttempted = false;
             PlanPreview = BuildPlanPreview(plan);
@@ -733,6 +748,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            PlanResponsePreview += "\nCANCELED: partial text is incomplete/unapproved; no plan adopted. Provider billing/retention unknown.";
             PlanPreview = "No plan was created. The operation was canceled before a provider response arrived.";
             Status = requestStarted
                 ? "Plan request canceled. No plan was created or sent to Rhino."
@@ -743,6 +759,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         }
         catch
         {
+            PlanResponsePreview += "\nFAILED: partial text is incomplete/unapproved; no valid plan from this request.";
             PlanPreview = "No plan was created. Review the status message and correct the request or provider configuration.";
             throw;
         }

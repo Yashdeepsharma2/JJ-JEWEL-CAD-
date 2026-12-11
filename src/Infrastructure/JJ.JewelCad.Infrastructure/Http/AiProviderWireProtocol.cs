@@ -73,7 +73,7 @@ public static partial class AiProviderWireProtocol
     }
 
     public static async Task<string> SendTextAsync(HttpJsonClient http, HttpRequestMessage request,
-        AiProviderEndpointOptions provider, int maximumCharacters, CancellationToken cancellationToken)
+        AiProviderEndpointOptions provider, int maximumCharacters, CancellationToken cancellationToken, IProgress<string>? progress = null)
     {
         if (maximumCharacters is < 1 or > 256000) throw new ArgumentOutOfRangeException(nameof(maximumCharacters));
         cancellationToken.ThrowIfCancellationRequested();
@@ -94,7 +94,7 @@ public static partial class AiProviderWireProtocol
         {
             if (response.Content.Headers.ContentType?.MediaType != "text/event-stream") throw new InvalidDataException("Configured streaming provider did not return SSE; no silent protocol fallback.");
             using var textStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-            var streamed = await OpenAiTextStream.ReadAsync(textStream, maximumCharacters, cancellationToken).ConfigureAwait(false);
+            var streamed = await OpenAiTextStream.ReadAsync(textStream, maximumCharacters, cancellationToken, progress).ConfigureAwait(false);
             admission.MarkCompleted();
             return streamed;
         }

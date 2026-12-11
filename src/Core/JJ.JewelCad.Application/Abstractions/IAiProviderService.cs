@@ -2,6 +2,8 @@ using JJ.JewelCad.Domain;
 
 namespace JJ.JewelCad.Application.Abstractions;
 
+public sealed record AiResponseProgress(string ProviderId, string ModelId, string TextDelta);
+
 public sealed class AiPlanRequest
 {
     public AiPlanRequest(string userPrompt, CadDocument document, string providerId, string modelId, string actorId, bool userConsented, bool freeOnly = false)
@@ -23,6 +25,7 @@ public sealed class AiPlanRequest
     public string ActorId { get; }
     public bool UserConsented { get; }
     public bool FreeOnly { get; }
+    public IProgress<AiResponseProgress>? ResponseProgress { get; init; }
 }
 
 public interface IAiProviderService

@@ -49,6 +49,12 @@ internal static class ProviderControlChecks
         const string stop = "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
         async Task<string> Read(string text) { using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text)); return await OpenAiTextStream.ReadAsync(stream, 100, CancellationToken.None); }
         Check(await Read(chunk + stop) == "{}", "Complete text stream not assembled.");
+        var streamedParts = new List<string>();
+        using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(chunk + stop)))
+        {
+            var complete = await OpenAiTextStream.ReadAsync(stream, 100, CancellationToken.None, new Capture(streamedParts));
+            Check(complete == "{}" && string.Concat(streamedParts) == "{}", "Stream preview differs from extracted data.");
+        }
         foreach (var text in new[] { chunk, chunk + "data: [DONE]\n", chunk + stop.Replace("stop", "length"), "data: " + new string('x', 32769) + "\n", chunk + stop.Replace("\"delta\":{}", "\"delta\":{\"tool_calls\":[]}") })
         {
             try { await Read(text); } catch (InvalidDataException) { continue; }
@@ -56,5 +62,7 @@ internal static class ProviderControlChecks
         }
         Console.WriteLine("PASS: free API classification, consented route refusal, opaque references, bounded request admission/cancel and complete-only SSE fixtures; synthetic only.");
     }
+    private sealed class Capture(List<string> parts) : IProgress<string>
+    { public void Report(string value) => parts.Add(value); }
     private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
 }

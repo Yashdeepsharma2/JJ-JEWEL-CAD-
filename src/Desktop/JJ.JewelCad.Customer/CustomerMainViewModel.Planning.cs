@@ -8,6 +8,10 @@ namespace JJ.JewelCad.Customer;
 
 public sealed partial class CustomerMainViewModel
 {
+    private Guid _responseDisplayRequest;
+    private int _responseDisplayCharacters;
+    private string _planResponsePreview = "No provider stream received. Streaming requires explicit provider configuration; text is never approval or execution status.";
+    public string PlanResponsePreview { get => _planResponsePreview; private set => SetProperty(ref _planResponsePreview, value); }
     private string _planEditorJson = string.Empty;
     private string _planExecutionProgress = "No plan execution in this session. Typed edits never execute scripts.";
     private PlanExecutionControl? _executionControl;

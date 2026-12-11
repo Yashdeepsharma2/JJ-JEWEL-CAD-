@@ -3009,6 +3009,9 @@
                                              FontSize="10" MaxHeight="150" VerticalScrollBarVisibility="Auto"
                                              Background="{DynamicResource PanelRaisedBrush}" Margin="0,6,0,4"
                                              AutomationProperties.Name="Typed design plan review" />
+                                    <Expander Header="Provider text stream · untrusted preview, not execution">
+                                        <TextBox Text="{Binding PlanResponsePreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="180" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Untrusted provider stream preview; not a plan or CAD execution" />
+                                    </Expander>
                                     <Expander Header="Edit/reorder typed plan · fresh approval required">
                                         <StackPanel>
                                             <TextBlock Text="Point/sphere schema only; dependency order is validated. No raw code or arbitrary Rhino commands. Edits get a new plan identity." TextWrapping="Wrap" FontSize="10" />

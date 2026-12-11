@@ -6,7 +6,7 @@ namespace JJ.JewelCad.Infrastructure.Http;
 /// <summary>Opt-in single-choice OpenAI chat SSE text reader. Partial output never becomes an approved tool plan.</summary>
 public static class OpenAiTextStream
 {
-    public static async Task<string> ReadAsync(Stream stream, int maximumCharacters, CancellationToken token)
+    public static async Task<string> ReadAsync(Stream stream, int maximumCharacters, CancellationToken token, IProgress<string>? progress = null)
     {
         if (maximumCharacters is < 1 or > 256000) throw new ArgumentOutOfRangeException(nameof(maximumCharacters));
         using var reader = new StreamReader(stream, new UTF8Encoding(false, true), false, 4096, leaveOpen: true);
@@ -49,6 +49,7 @@ public static class OpenAiTextStream
                     var chunk = content.GetString() ?? string.Empty;
                     if (output.Length + chunk.Length > maximumCharacters) throw new InvalidDataException("Stream text exceeds output budget.");
                     output.Append(chunk);
+                    try { progress?.Report(chunk); } catch { /* Display callbacks cannot authorize or modify provider execution. */ }
                 }
                 if (choice.TryGetProperty("finish_reason", out var finish) && finish.ValueKind != JsonValueKind.Null)
                 {
