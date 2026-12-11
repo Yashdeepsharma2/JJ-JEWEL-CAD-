@@ -10,7 +10,9 @@ Latest verification: `3f96de7` Windows run 48707883630 passed startup regression
 
 Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new production-linked mock HTTP/library safety checks, desktop publish and installer/shell/denial checks. All five phase exit gates remain pending native/UI/live/feature-completeness work; mock fixtures are not API access evidence.
 
-**Active scope: pending work within 001–050, not 051+.** Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Source **106d86d**, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS**: startup/ingestion/WPF regressions, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Earlier unrun/pending labels are superseded for these retained checks only. Source eac61f5 adds independent Customer compilation; run 48753166580 pending at recording. Native/live/feature-completeness gates stay open.
+**Earlier closure scope: pending work within 001–050.** The subsequent next-five request now authorizes 051–055 below; 056+ remains outside scope. Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Source **106d86d**, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS**: startup/ingestion/WPF regressions, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Earlier unrun/pending labels are superseded for these retained checks only. Source eac61f5 adds independent Customer compilation; run 48753166580 pending at recording. Native/live/feature-completeness gates stay open.
+
+**051–055 latest verified subset:** source **b96ec15**, [Windows 48755061704](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48755061704), **SUCCESS** for retained/new startup, ZIP/brief/measurement/reference evidence and WPF tests, independent Customer compile, shared bridge compile, both desktop publishes, two setups and lifecycle/denial checks. Local pinned offline 3DM inventory: 8 synthetic tests PASS. This supersedes pending-execution labels for those checks only; all five full exits remain open. [Remaining scope](../architecture/brief-packages.md).
 
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
@@ -783,7 +785,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 052.01 | IMPLEMENTED / VERIFY | Bounded ZIP metadata review and explicit Customer approval/exact-hash gate; current Windows tests pending; [limits](../architecture/brief-packages.md) |
+| 052.01 | IMPLEMENTED / VERIFY | Bounded ZIP metadata review and explicit Customer approval/exact-hash gate; Windows 48755061704 synthetic regressions PASS; native/manual gates open; [limits](../architecture/brief-packages.md) |
 | 052.02 | IMPLEMENTED / VERIFY | Traversal/duplicate/special-file/ratio/actual streaming expansion budgets with synthetic negative fixtures; [limits](../architecture/brief-packages.md) |
 | 052.03 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 052.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
@@ -830,7 +832,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | --- | --- | --- |
 | 055.01 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 055.02 | PARTIAL | Exact selected sourced RingSizeStandard lookup API only; international table inventory/qualified UI open; [limits](../architecture/brief-packages.md) |
-| 055.03 | IMPLEMENTED / VERIFY | Explicit decimal mm/cm/m/in/ft conversions retain source/raw units and written precision; fixture execution pending; [limits](../architecture/brief-packages.md) |
+| 055.03 | IMPLEMENTED / VERIFY | Explicit decimal mm/cm/m/in/ft conversions retain source/raw units and written precision; Windows 48755061704 synthetic regressions PASS; [limits](../architecture/brief-packages.md) |
 | 055.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 055.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 055.06 | PARTIAL | Explicit assertion/source/UTF-16 span/written decimals preserved; instrument accuracy/statistical confidence not fabricated; [limits](../architecture/brief-packages.md) |
