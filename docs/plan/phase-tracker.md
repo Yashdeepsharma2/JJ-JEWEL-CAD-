@@ -18,6 +18,8 @@ Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new
 
 **Active closure request: all pending work within 051–075 (250 task IDs).** Cumulative source **f190c5e**, [Windows 48776517418 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48776517418), compiles/executes retained 061–075 fixtures plus ZIP CRC/retention, unknown-not-zero evidence, read-only history/parser and WPF checks; independent Customer/shared bridge/publishes/two installers/lifecycle/denial pass. Initial 268abf6 nullable measurement failure fixed in 57f6d8b. Later structured vision evidence, supplied size-table UI, incremental stream preview and exact authoring lineage await final current-source CI. Earlier uncompiled labels are historical, not blanket current status. **No full phase .10 exit claimed; 069 HELD pending complete 068.** Native STEP/Rhino geometry/Undo/connectivity/fit, full jewellery planning/corrections, monetary budgets, settings/agent orchestration and native/live/manual acceptance remain open. See closure additions in existing linked architecture documents; 076+ remains outside scope.
 
+**Final compiled/synthetic closure evidence:** executable source **0b50d8b**, [Windows 48777385123 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48777385123). New CRC/retention/region/confidence/supplied-size/history/streaming/lineage and retained 051–075 fixtures, WPF checks, independent Customer/shared net8 bridge, both publishes/two installers/lifecycle/licensing-denial PASS. Supersedes the earlier pending-current-source/uncompiled labels below for these paths only. Documentation-only follow-up has no executable changes. No licensed native/live-provider acceptance; every full-phase .10 exit remains OPEN and 069 is HELD.
+
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
 ## Phase 001 — Product discovery and requirements baseline and Product scope, exclusions and acceptance
@@ -824,7 +826,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 054.03 | VERIFIED SUBSET / OPEN EXIT | Structured provider-reported confidence/observation/estimate contract and UI; no fabricated calibration or detector accuracy. Real varied-style/reference qualification still open |
 | 054.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 054.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
-| 054.06 | VERIFIED SUBSET / OPEN EXIT | Vision schema2 binds normalized bounded regions/confidence to exact supplied view IDs; UI and reviewed brief propagation; final current CI/native visual acceptance pending |
+| 054.06 | VERIFIED SUBSET / OPEN EXIT | Vision schema2 binds normalized bounded regions/confidence to exact supplied view IDs; UI and reviewed brief propagation; Windows 48777385123 compiled/synthetic tests PASS; real provider/native visual acceptance pending |
 | 054.07 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 054.08 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 | 054.09 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
@@ -924,121 +926,121 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 061.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 061.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
+| 061.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 061.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 062 — Automatic prong and stone-seat construction
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 062.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 062.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
+| 062.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 062.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 063 — Bezel, channel and pavé automation
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 063.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 063.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
+| 063.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 063.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 064 — Parametric modelling and dependency graph
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 064.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 064.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
+| 064.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 064.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 065 — Boolean, surface and solid refinement workflow
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 065.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
-| 065.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new C# uncompiled, full exit OPEN |
+| 065.01 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.02 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.03 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.04 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.05 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.06 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.07 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.08 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.09 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 065.10 | IN PROGRESS | [Task source mapping, bounded changes and remaining gates](../architecture/setting-parametric-refinement.md); new compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 066 — Geometry validation and manufacturing checks
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 066.01 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.02 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.03 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.04 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.05 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.06 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.07 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.08 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.09 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 066.10 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.01 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.02 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.03 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.04 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.05 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.06 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.07 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.08 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.09 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 066.10 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 
 ## Phase 067 — Error diagnosis and automatic repair
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 067.01 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.02 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.03 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.04 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.05 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.06 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.07 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.08 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.09 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 067.10 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.01 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.02 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.03 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.04 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.05 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.06 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.07 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.08 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.09 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 067.10 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 
 ## Phase 068 — User correction and collaborative refinement
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 068.01 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.02 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.03 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.04 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.05 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.06 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.07 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.08 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.09 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 068.10 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.01 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.02 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.03 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.04 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.05 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.06 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.07 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.08 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.09 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 068.10 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 
 ## Phase 069 — Model synchronisation and change detection
 
@@ -1059,91 +1061,91 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 070.01 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.01 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 | 070.02 | VERIFIED SUBSET / OPEN EXIT | Durable generic attempts with read-only Customer history browser and minimized export; f190c5e Windows 48776517418 PASS; full plan/checkpoint versions remain open |
-| 070.03 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 070.04 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 070.05 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 070.06 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.03 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.04 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.05 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.06 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 | 070.07 | VERIFIED SUBSET / OPEN EXIT | Explicit minimized local execution review export omits document/revision/prompts/raw notices/approval hashes; f190c5e Windows 48776517418 PASS; complete consented support bundle/checkpoint export open |
-| 070.08 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 070.09 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
-| 070.10 | IN PROGRESS | Bounded production changes; C# uncompiled; complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.08 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.09 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
+| 070.10 | IN PROGRESS | Bounded production subset compiled/tests PASS (Windows 48777385123); complete feature/native exits OPEN; [task mapping](../architecture/validation-recovery-history.md) |
 
 ## Phase 071 — AI workspace provider settings UI
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 071.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 071.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 071.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 071.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 072 — Free-model discovery and eligibility filters
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 072.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 072.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 072.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 072.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 073 — AI usage, budget and rate-limit manager
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 073.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 073.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 073.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 073.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 074 — AI fallback and multi-agent orchestration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 074.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 074.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 074.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 074.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 074.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 074.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 074.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 074.01 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 074.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 074.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 074.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 074.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 074.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 074.07 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 | 074.08 | VERIFIED SUBSET / OPEN EXIT | Generic plan requested-model/response hash/user-edit lineage recorded and fingerprinted; full multi-agent/native provenance not claimed |
-| 074.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 074.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 074.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 074.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 075 — AI response streaming and conversation UX
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 075.01 | VERIFIED SUBSET / OPEN EXIT | Opt-in bounded OpenAI SSE connected to read-only untrusted attributed Customer preview, capped display/late callback invalidation; final source CI/manual accessibility/provider acceptance pending |
-| 075.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 075.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 075.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 075.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 075.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 075.01 | VERIFIED SUBSET / OPEN EXIT | Opt-in bounded OpenAI SSE connected to read-only untrusted attributed Customer preview, capped display/late callback invalidation; Windows 48777385123 compiled/synthetic checks PASS; manual accessibility/provider acceptance pending |
+| 075.02 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 075.03 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 075.04 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 075.05 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 075.06 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 | 075.07 | VERIFIED SUBSET / OPEN EXIT | Display-only conversation export/load with strict bounded schema and explicit replace/no approval restoration; network-interruption automatic durable project recovery remains open |
-| 075.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 075.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
-| 075.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); C# uncompiled, full exit OPEN |
+| 075.08 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 075.09 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
+| 075.10 | IN PROGRESS | [Task mapping, implemented subset and remaining gates](../architecture/provider-controls-streaming.md); compiled/synthetic subset PASS (Windows 48777385123); full feature/native exit OPEN |
 
 ## Phase 076 — Project management and workspace persistence
 
