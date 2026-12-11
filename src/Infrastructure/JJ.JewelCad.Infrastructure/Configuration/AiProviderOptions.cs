@@ -15,6 +15,9 @@ public sealed class AiProviderEndpointOptions
     public string Model { get; set; } = string.Empty;
     public string SecretReference { get; set; } = string.Empty;
     public bool Enabled { get; set; }
+    // Null means unknown. Populate only from operator-reviewed current provider documentation.
+    public int? MaximumInputTokens { get; set; }
+    public bool StructuredOutputVerified { get; set; }
     // Operator-reviewed documentation, never inferred from model name. Default off.
     public bool VisionEnabled { get; set; }
     public string VisionDocumentationUrl { get; set; } = string.Empty;

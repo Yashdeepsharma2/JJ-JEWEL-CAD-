@@ -20,6 +20,6 @@ public sealed class AiModelCatalog : IAiModelCatalog
     {
         var provider = _options.Providers.SingleOrDefault(x => x.Enabled && string.Equals(x.Id, providerId, StringComparison.OrdinalIgnoreCase));
         if (provider is null) return Array.Empty<AiModelDescriptor>();
-        return new[] { new AiModelDescriptor(provider.Model, provider.Id, provider.Model, 128_000, supportsStructuredOutput: true) };
+        return new[] { new AiModelDescriptor(provider.Model, provider.Id, provider.Model, provider.MaximumInputTokens, supportsStructuredOutput: provider.StructuredOutputVerified) };
     }
 }

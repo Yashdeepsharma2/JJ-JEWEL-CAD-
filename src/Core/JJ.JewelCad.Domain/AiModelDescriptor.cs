@@ -2,7 +2,7 @@ namespace JJ.JewelCad.Domain;
 
 public sealed class AiModelDescriptor
 {
-    public AiModelDescriptor(string modelId, string providerId, string displayName, int maximumInputTokens, bool supportsStructuredOutput)
+    public AiModelDescriptor(string modelId, string providerId, string displayName, int? maximumInputTokens, bool supportsStructuredOutput)
     {
         ModelId = Guard.Required(modelId, nameof(modelId), 160);
         ProviderId = Guard.Required(providerId, nameof(providerId), 120);
@@ -19,6 +19,6 @@ public sealed class AiModelDescriptor
     public string ModelId { get; }
     public string ProviderId { get; }
     public string DisplayName { get; }
-    public int MaximumInputTokens { get; }
+    public int? MaximumInputTokens { get; }
     public bool SupportsStructuredOutput { get; }
 }

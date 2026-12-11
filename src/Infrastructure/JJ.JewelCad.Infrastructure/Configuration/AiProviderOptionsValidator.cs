@@ -12,6 +12,7 @@ public sealed class AiProviderOptionsValidator : IValidateOptions<AiProviderOpti
         foreach (var provider in options.Providers)
         {
             if (string.IsNullOrWhiteSpace(provider.Id) || !ids.Add(provider.Id.Trim())) errors.Add("AI provider IDs must be present and unique.");
+            if (provider.MaximumInputTokens is < 1 or > 2_000_000) errors.Add("Reviewed provider token limit must be within [1, 2000000], or null when unknown.");
             if (!provider.Enabled) continue;
             if (string.IsNullOrWhiteSpace(provider.Model)) errors.Add($"Enabled AI provider '{provider.Id}' requires a model ID.");
             try { _ = JJ.JewelCad.Infrastructure.Http.AiProviderWireProtocol.ValidateEndpoint(provider); }

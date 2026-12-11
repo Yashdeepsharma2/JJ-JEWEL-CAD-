@@ -117,7 +117,7 @@ public static class AiProviderWireProtocol
             var choices = response.GetProperty("choices");
             if (choices.GetArrayLength() != 1) throw new InvalidDataException("Provider must return one candidate.");
             var choice = choices[0];
-            if (choice.TryGetProperty("finish_reason", out var finish) && finish.GetString() != "stop")
+            if (!choice.TryGetProperty("finish_reason", out var finish) || finish.GetString() != "stop")
                 throw new InvalidDataException("Provider output was incomplete, refused or requested unsupported tool execution.");
             message = choice.GetProperty("message");
             if (message.TryGetProperty("refusal", out var refusal) && refusal.ValueKind != JsonValueKind.Null)

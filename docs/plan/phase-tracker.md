@@ -2,7 +2,7 @@
 
 Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline pass, not historical implementation completion. No phase is certified complete. Planned test IDs are not passing-test evidence.
 
-Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–100 remain NOT REVIEWED, outside current authorization. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
+Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
 
 Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
 
@@ -389,76 +389,76 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 026.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 026.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.01 | PARTIAL / VERIFY | OrnamentDefinition/configurations cover pendant/earring metadata; pair/attachment acceptance still needs native fixtures |
+| 026.02 | PARTIAL / VERIFY | Pendant/Earring generators and built-in templates exist; every bail/loop/stud/drop/hoop/hook requires native validity tests |
+| 026.03 | PARTIAL / VERIFY | Necklace and repeated-link components exist; post/backing/hinge completeness remains unverified |
+| 026.04 | PARTIAL / VERIFY | Repetition guards now reject nonfinite origin/stagger and overflowing surface instance counts; rope/twist/bracelet fidelity pending |
+| 026.05 | PARTIAL / VERIFY | AlongPath now bounds and validates finite samples and length; necklace-length and bangle native editability pending |
+| 026.06 | PARTIAL / VERIFY | OrnamentClaspBuilder and attachment metadata exist; actual closure/strength not certified |
+| 026.07 | PARTIAL / VERIFY | Symmetry/repetition helpers source present; malformed surface callback values now refuse rather than produce invalid placements |
+| 026.08 | PARTIAL / VERIFY | Existing 17 built-in templates/search retained; thumbnail/assets and full editable workflow need UI verification |
+| 026.09 | PARTIAL / VERIFY | LibrarySafetyChecks cover malformed layouts; actual attachments/export/strength warnings still require expert/native checks |
+| 026.10 | BLOCKED | Source increment and mocked checks added; full native/UI/live provider/qualification gates pending. No phase-complete claim. |
 
 ## Phase 027 — Jewellery library manager and content pipeline
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 027.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 027.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.01 | PARTIAL / VERIFY | OrnamentTemplateLibrary search/category filters exist; durable favourites/category-tree UI pending |
+| 027.02 | PARTIAL / VERIFY | Template summary/preview-note metadata exists; actual thumbnails/detail UI coverage pending |
+| 027.03 | PARTIAL / VERIFY | Built-in deletion protected; import now rejects built-in claims and duplicate identities; complete replace/rename/duplicate UI pending |
+| 027.04 | PARTIAL / VERIFY | Untrusted imports cannot acquire built-in status; broader shared-library permissions/updates not certified |
+| 027.05 | PARTIAL / VERIFY | Ornament schema/version and ring-template file schema exist; unified package format remains pending |
+| 027.06 | PARTIAL / VERIFY | Import enumerations now capped including invalid entries; count/library overflow and identity attempts produce diagnostics |
+| 027.07 | PARTIAL / VERIFY | Preview notes are not generated preview images; thumbnail pipeline remains pending |
+| 027.08 | PARTIAL / VERIFY | Persistence/source boundaries retained; complete backup/restore/recovery validation pending |
+| 027.09 | PARTIAL / VERIFY | New production-linked import/identity/layout tests added; complete permissions/assets/version audit still pending |
+| 027.10 | BLOCKED | Source increment and mocked checks added; full native/UI/live provider/qualification gates pending. No phase-complete claim. |
 
 ## Phase 028 — AI provider abstraction and credentials
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 028.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 028.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.01 | PARTIAL / VERIFY | Explicit closed OpenAIChatCompletions and GeminiGenerateContent wire protocols added; adapter returns proposal data only |
+| 028.02 | PARTIAL / VERIFY | Configuration stores secret references; endpoint query/userinfo/fragment and loopback rejected |
+| 028.03 | PARTIAL / VERIFY | Existing Windows DPAPI CurrentUser store retained; new adapters zero secret byte buffers in callers |
+| 028.04 | PARTIAL / VERIFY | Credential add/store/delete controls retained; full rotate/test/health UI still pending |
+| 028.05 | PARTIAL / VERIFY | Protocol/model/endpoint matching enforced; redirects disabled; arbitrary custom headers not enabled |
+| 028.06 | PARTIAL / VERIFY | 45-second network deadlines/cancellation; AI automatic retries removed; no automatic paid fallback |
+| 028.07 | PARTIAL / VERIFY | Generic status/error handling implemented; actual health probe/dashboard not implemented |
+| 028.08 | PARTIAL / VERIFY | Adapter strips raw error bodies/JSON paths; complete crash/log redaction audit still pending |
+| 028.09 | PARTIAL / VERIFY | ProviderProtocolChecks use real HTTP adapter with mock rate-limit/blocked/malformed/cancellation fixtures; no live credentials |
+| 028.10 | BLOCKED | Source increment and mocked checks added; full native/UI/live provider/qualification gates pending. No phase-complete claim. |
 
 ## Phase 029 — OpenAI provider integration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 029.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 029.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.01 | PARTIAL / VERIFY | Pinned official openai-dotnet README reviewed; Chat Completions subset only, Responses API not implemented |
+| 029.02 | PARTIAL / VERIFY | Bearer-header endpoint config connected to both plan/proposal services; credentials never URL parameters |
+| 029.03 | PARTIAL / VERIFY | Existing validated text/image message content supported; live model/modality qualification pending |
+| 029.04 | PARTIAL / VERIFY | Existing typed JSON proposal parsing retained; function/tool-call round trips explicitly unsupported |
+| 029.05 | PARTIAL / VERIFY | Buffered bounded response/cancellation implemented; streaming remains pending |
+| 029.06 | PARTIAL / VERIFY | Existing validated inline PNG references retained; file upload APIs not added |
+| 029.07 | PARTIAL / VERIFY | HTTP status categories preserved without raw provider body; full usage/rate-limit metadata pending |
+| 029.08 | PARTIAL / VERIFY | Configured model selection retained; unknown token limits now nullable and structured-output capability defaults unverified |
+| 029.09 | PARTIAL / VERIFY | Mock protocol/error tests added; real opt-in key/account tests remain unrun |
+| 029.10 | BLOCKED | Source increment and mocked checks added; full native/UI/live provider/qualification gates pending. No phase-complete claim. |
 
 ## Phase 030 — Google Gemini and Gemma integration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 030.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 030.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.01 | PARTIAL / VERIFY | Pinned official python-genai README/models.py reviewed; generateContent explicitly legacy-compatible subset, not current full API |
+| 030.02 | PARTIAL / VERIFY | GeminiGenerateContent sends x-goog-api-key and enforces official host/model path; no query credentials |
+| 030.03 | PARTIAL / VERIFY | Text and validated inline PNG parts mapped; unsupported arbitrary files/remote URLs refused |
+| 030.04 | PARTIAL / VERIFY | JSON MIME request and typed local parser retained; unsupported function-call response parts rejected |
+| 030.05 | PARTIAL / VERIFY | Blocked/safety/truncated responses refuse; cancellation supported; streaming pending |
+| 030.06 | PARTIAL / VERIFY | Configured model metadata only; no assumed universal context size/structured support or current discovery |
+| 030.07 | PARTIAL / VERIFY | Gemma only through separately operator-reviewed hosted HTTPS compatible protocol; local/Vertex auto support not claimed |
+| 030.08 | PARTIAL / VERIFY | No free-tier/quota/billing entitlement inferred; HTTP status is not account eligibility |
+| 030.09 | PARTIAL / VERIFY | Production-linked mocked Gemini text/safety/error fixtures added; live multimodal/outage/invalid-key verification pending |
+| 030.10 | BLOCKED | Source increment and mocked checks added; full native/UI/live provider/qualification gates pending. No phase-complete claim. |
 
 ## Phase 031 — Anthropic Claude integration
 
