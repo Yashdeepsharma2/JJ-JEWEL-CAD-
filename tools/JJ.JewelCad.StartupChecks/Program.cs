@@ -91,6 +91,8 @@ NativeHistoryPreflightChecks.Run();
 SettingCatalogueChecks.Run();
 AutomationSafetyChecks.Run();
 ValidationRecoveryChecks.Run();
+try { OwnerLifecycleChecks.Run(); }
+catch (Exception e) { Console.WriteLine("::error::Owner lifecycle regression: " + e.ToString().Replace("\r", " ").Replace("\n", " ")); throw; }
 try { ProjectPersistenceChecks.Run(); }
 catch (Exception e) { Console.WriteLine("::error::Project persistence regression: " + e.ToString().Replace("\r", " ").Replace("\n", " ")); throw; }
 ReferenceEvidenceChecks.Run();

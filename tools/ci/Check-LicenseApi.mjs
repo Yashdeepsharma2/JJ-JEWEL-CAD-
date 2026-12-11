@@ -1,0 +1,32 @@
+// Run with node --experimental-strip-types. All network/environment dependencies are synthetic stubs.
+import assert from 'node:assert/strict';
+let handler; let lastRpc; let calls = 0; let failBackend = false;
+globalThis.Deno = { serve(fn) { handler = fn; }, env: { get(name) { return ({ SUPABASE_URL: 'https://synthetic.invalid', SUPABASE_SERVICE_ROLE_KEY: 'synthetic-service-not-a-real-key' })[name]; } } };
+globalThis.fetch = async (url, options) => {
+  calls++; lastRpc = { url, body: JSON.parse(options.body) };
+  return failBackend ? new Response('private backend detail', {status:500}) : Response.json({accepted:true});
+};
+await import('../../supabase/functions/license-api/index.ts');
+const call = (body, method = 'POST') => handler(new Request('https://synthetic.invalid/license-api', {method, ...(method === 'POST' ? {body, headers:{'Content-Type':'application/json'}} : {})}));
+assert.equal((await call('', 'GET')).status, 405);
+assert.equal((await call('x'.repeat(16385))).status, 413);
+assert.equal((await call(JSON.stringify({action:'owner-login',body:{password:'é'.repeat(9000)}}))).status,413);
+assert.equal((await call(JSON.stringify({action:'arbitrary-sql',body:{}}))).status,400);
+assert.equal((await call(JSON.stringify({action:'owner-review',body:[],ownerToken:null}))).status,400);
+assert.equal((await call(JSON.stringify({action:'owner-review',body:{},ownerToken:'invalid'}))).status,403);
+assert.equal((await call(JSON.stringify({action:'owner-review',body:{sql:'forbidden'},ownerToken:'a'.repeat(64)}))).status,400);
+assert.equal(calls,0);
+const response = await call(JSON.stringify({action:'owner-review',body:{query:'literal',status:'All',offset:0},ownerToken:'a'.repeat(64)}));
+assert.equal(response.status,200);
+assert.equal(lastRpc.url,'https://synthetic.invalid/rest/v1/rpc/jj_owner_review_dispatch');
+assert.equal(lastRpc.body.p_owner_token,'a'.repeat(64));
+assert.equal(response.headers.get('Cache-Control'),'no-store');
+await call(JSON.stringify({action:'owner-list',body:{},ownerToken:'a'.repeat(64)}));
+assert.ok(lastRpc.url.endsWith('/jj_machine_owner_dispatch'));
+await call(JSON.stringify({action:'license-status',body:{}}));
+assert.ok(lastRpc.url.endsWith('/jj_machine_license_dispatch'));
+failBackend = true;
+const denied = await call(JSON.stringify({action:'owner-plans',body:{},ownerToken:'a'.repeat(64)}));
+assert.equal(denied.status,400);
+assert.deepEqual(await denied.json(),{error:'licensing.request_rejected'});
+console.log('PASS: bounded licence ingress, review allowlist/routing and sanitized backend failure (mocked; not live authorization).');
