@@ -10,6 +10,7 @@ namespace JJ.JewelCad.AI;
 public sealed class AiPlanService : IAiProviderService
 {
     private readonly AiProviderOptions _providers;
+    private readonly JJ.JewelCad.Application.Services.AiModelRegistry _registry;
     private readonly ISecretStore _secretStore;
     private readonly HttpJsonClientFactory _httpFactory;
     private readonly IDesignPlanService _plans;
@@ -21,9 +22,11 @@ public sealed class AiPlanService : IAiProviderService
         ISecretStore secretStore,
         HttpJsonClientFactory httpFactory,
         IDesignPlanService plans,
+        JJ.JewelCad.Application.Services.AiModelRegistry registry,
         ILogger<AiPlanService> logger)
     {
         _providers = providers.Value;
+        _registry = registry;
         _secretStore = secretStore;
         _httpFactory = httpFactory;
         _plans = plans;
@@ -46,7 +49,7 @@ public sealed class AiPlanService : IAiProviderService
         if (!request.UserConsented) throw new UnauthorizedAccessException("Explicit user consent is required before design information is sent to an AI provider.");
         var provider = _providers.Providers.SingleOrDefault(x => x.Enabled && string.Equals(x.Id, request.ProviderId, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidOperationException("The selected AI provider is not enabled.");
-        provider = AiProviderModelSelection.Resolve(provider, request.ModelId, JJ.JewelCad.Domain.Models.ModelTask.Planning);
+        provider = AiProviderModelSelection.Resolve(provider, request.ModelId, JJ.JewelCad.Domain.Models.ModelTask.Planning, _registry);
         _ = AiProviderWireProtocol.ValidateEndpoint(provider);
         AiPlanJson.ValidateDocumentUnits(request.Document.Units);
         const string instruction = AiPlanJson.Instructions;

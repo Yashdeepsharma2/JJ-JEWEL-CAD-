@@ -8,10 +8,11 @@ namespace JJ.JewelCad.AI;
 public sealed class AiModelCatalog : IAiModelCatalog
 {
     private readonly AiProviderOptions _options;
+    private readonly JJ.JewelCad.Application.Services.AiModelRegistry _registry;
 
     public AiModelCatalog(IOptions<AiProviderOptions> options, JJ.JewelCad.Application.Services.AiModelRegistry registry)
     {
-        _options = options.Value;
+        _options = options.Value; _registry = registry;
         foreach (var provider in _options.Providers.Where(p => p.Enabled))
             foreach (var model in provider.ReviewedModels) registry.Register(model);
     }
@@ -29,8 +30,9 @@ public sealed class AiModelCatalog : IAiModelCatalog
         foreach (var model in provider.ReviewedModels.Where(m => m.ProviderId == provider.Id && m.ModelId != provider.Model && m.ApprovedForRequests))
         {
             model.Validate();
+            var observed = _registry.Search(provider.Id).SingleOrDefault(m => m.ModelId == model.ModelId);
             models.Add(new AiModelDescriptor(model.ModelId, provider.Id,
-                model.DisplayName + (model.IsStale(DateTimeOffset.UtcNow, TimeSpan.FromHours(24)) ? " [review stale]" : " [reviewed]"),
+                model.DisplayName + (observed?.Availability == JJ.JewelCad.Domain.Models.ModelAvailability.Unavailable ? " [not in latest catalogue]" : "") + (model.IsStale(DateTimeOffset.UtcNow, TimeSpan.FromHours(24)) ? " [review stale]" : " [reviewed]"),
                 model.ContextTokens, (model.Capabilities & JJ.JewelCad.Domain.Models.ModelCapabilities.StructuredOutput) != 0));
         }
         return models;

@@ -16,6 +16,7 @@ internal static class ModelFrameworkChecks
 {
     public static async Task RunAsync()
     {
+        Console.WriteLine("Synthetic model-framework stage: registry/router");
         var now = DateTimeOffset.UtcNow;
         var reviewed = Model("operator", "reviewed", now, ModelCapabilities.Planning | ModelCapabilities.TextTo3D);
         var registry = new AiModelRegistry(); registry.Register(reviewed);
@@ -40,6 +41,7 @@ internal static class ModelFrameworkChecks
             throw new Exception("Unknown cost treated as free.");
         DomainRefuse(() => registry.Register(reviewed with { SchemaVersion = 2 }));
         DomainRefuse(() => registry.Register(reviewed with { MetadataSourceUrl = null }));
+        Console.WriteLine("Synthetic model-framework stage: endpoint/auth policy");
         var local = Provider("http://127.0.0.1:8080/v1/chat/completions");
         Refuse(() => AiProviderWireProtocol.ValidateEndpoint(local));
         local.AllowLoopbackHttp = true; local.AuthenticationRequired = false;
@@ -66,9 +68,14 @@ internal static class ModelFrameworkChecks
         generic.ReviewedModels.Add(reviewed);
         generic.Id = "operator";
         if (AiProviderModelSelection.Resolve(generic, "reviewed", ModelTask.Planning).Model != "reviewed" || generic.Model == "reviewed") throw new Exception("Reviewed model selection mutated shared configuration.");
+        try { AiProviderModelSelection.Resolve(generic, "reviewed", ModelTask.Planning, registry); throw new Exception("Catalogue removal was ignored during actual request model resolution."); }
+        catch (InvalidOperationException) { }
+        Console.WriteLine("Synthetic model-framework stage: metadata schema");
         await DiscoveryChecks(generic, secrets, registry);
         await HuggingFaceMetadataChecks(secrets);
+        Console.WriteLine("Synthetic model-framework stage: real loopback fixture");
         await LoopbackCheck();
+        Console.WriteLine("Synthetic model-framework stage: synthetic mesh jobs");
         await GenerationChecks(reviewed);
         Console.WriteLine("PASS: HF/generic/local wire policies, secret-backed headers, real loopback HTTP, bounded discovery/registry/routing and mocked generation/download/normalization; no hosted/live inference or CAD claim.");
     }
