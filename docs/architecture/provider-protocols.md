@@ -58,3 +58,35 @@ production-linked mocked provider/library regressions, both desktop publishes, s
 shell startup/install/reinstall/uninstall and licensing-denial checks. This is not live provider,
 streaming, Gemini image-account eligibility, Gemma deployment or native jewellery-library evidence.
 No application secret or paid API request was used by these protocol fixtures.
+
+## Phase 031–035: additional hosted protocols
+
+The same consent, secret-store, deadline, response-size, typed-proposal and human approval boundaries now apply to the following **non-streaming subsets**. No entry is automatically enabled and no model name is inferred. Existing model selectors use explicitly configured IDs; a configured route is not live model discovery.
+
+| WireProtocol | Supported route/input | Explicit limits |
+| --- | --- | --- |
+| `AnthropicMessages` | `https://api.anthropic.com/v1/messages`; separate system field, user text or locally validated inline PNG blocks; bounded `max_tokens` | Bearer authentication and `anthropic-version: 2026-10-21` match the reviewed SDK snapshot. Only `end_turn` text blocks adopted. Thinking, refusal, tool-use and incomplete output refuse; no beta tools enabled. |
+| `DeepSeekChat` | `https://api.deepseek.com/v1/chat/completions` or `/chat/completions`; text-only compatible chat | Normal final content only. `reasoning_content` is not a CAD proposal and is never used as fallback when final content is absent. Separate reasoning-mode parameter controls remain unsupported. |
+| `XaiChat` | `https://api.x.ai/v1/chat/completions`; compatible chat/text and existing reviewed inline-image input | Native xAI SDK/gRPC, Responses API, hosted tools and model-specific reasoning controls are not implemented by this compatible route. Model/modality qualification still required. |
+| `OpenRouterChat` | `https://openrouter.ai/api/v1/chat/completions`; compatible chat | `PinnedProvider` is required. Request has one upstream order entry, `allow_fallbacks=false`, `require_parameters=true`, `data_collection=deny`, `zdr=true`. Unavailable compliant routing fails instead of relaxing privacy/routing. No model-fallback list or price-sort is sent. |
+| `CloudflareWorkersAi` | `https://api.cloudflare.com/client/v4/accounts/<AccountId>/ai/run/<Model>`; text-generating run-model subset | `AccountId` must be the exact configured 32-hex account. Model path must match; token is in bearer header, not body/URL. Native messages/max_tokens body and success/result.response envelope only. Arbitrary image/audio/binary/task models are unsupported. |
+
+`MaximumOutputTokens` is a requested output budget (default 4096, range 1–65536), **not** a verified model limit; native Claude/Workers AI bodies use it. Compatible chat routes retain provider-default output budgets. Do not enable unsupported budgets based only on this application's range. Cloudflare model envelopes may lack a completion/finish reason; receiving a response is not evidence of untruncated semantic completeness. Typed schema validation remains mandatory. Tool-call outputs from any route refuse rather than execute.
+
+For OpenRouter, `PinnedProvider` is an operator-reviewed upstream slug, not a model name or invented ID. The route is pinned in the request; the application does not yet retrieve/display authenticated routing receipts or refreshed upstream metadata. ZDR/data-collection request constraints are not an independent legal/privacy certification. No price, free-tier, account balance, context limit, model availability or current capability is inferred from endpoint/model names.
+
+### Reviewed official-source evidence
+
+Pinned GitHub source inspected on 2026-12-01 (signature/schema documentation, not live tests):
+
+- [Anthropic Python SDK README](https://github.com/anthropics/anthropic-sdk-python/blob/aa42e66e3bee28e1786f4dc652973fd5d3689765/README.md), [_client.py](https://github.com/anthropics/anthropic-sdk-python/blob/aa42e66e3bee28e1786f4dc652973fd5d3689765/src/anthropic/_client.py) and [_constants.py](https://github.com/anthropics/anthropic-sdk-python/blob/aa42e66e3bee28e1786f4dc652973fd5d3689765/src/anthropic/_constants.py): Messages request, bearer credential placement and pinned API version. Earlier `x-api-key` examples are not silently substituted for this reviewed snapshot. Model catalogue and live account acceptance remain unverified.
+- [DeepSeek-V3 README](https://github.com/deepseek-ai/DeepSeek-V3/blob/9b4e9788e4a3a731f7567338ed15d3ec549ce03b/README.md): official compatible API offering. Exact current per-model reasoning/structured-output documentation still needs qualification; no particular model ID is enabled here.
+- [xAI Python SDK README](https://github.com/xai-org/xai-sdk-python/blob/884ba42c74408c37eddcc8092e0299dbd8dd38ac/README.md): distinct chat/SDK capabilities, not a blanket claim that SDK-native features exist in a chat-compatible adapter. Current REST/model-specific qualification remains a gate.
+- [OpenRouter SDK README](https://github.com/OpenRouterTeam/typescript-sdk/blob/e72960d825082e12588080aa61dc753cc93c7977/README.md) and [provider routing preferences](https://github.com/OpenRouterTeam/typescript-sdk/blob/e72960d825082e12588080aa61dc753cc93c7977/docs/models/providerpreferences.mdx): provider ordering/fallback/data-collection/ZDR controls. No catalogue response or price was fabricated.
+- [Cloudflare AI resource](https://github.com/cloudflare/cloudflare-typescript/blob/a676afa514671711518f0d45421f65f9091d26a2/src/resources/ai/ai.ts): account/model run path, model-specific body, result.response/tool_calls shape. Account/token permission, deployment/region, model task compatibility and billing must be reviewed before enabling.
+
+### Remaining exit gates
+
+All five phases remain partial: streaming; structured tool-use round trips; complete usage/token/context/rate-limit metadata; real health diagnostics; refreshed model/capability catalogues; OpenRouter upstream/cost UI; model-specific Workers AI multimodal tasks and quota UI; opt-in live invalid-key/outage/normal/multimodal tests. Claude thinking-mode requests and DeepSeek reasoning controls are not enabled implicitly. Credentials stay in the existing DPAPI flow; no privileged account token is shipped. Live tests require separately authorized operator setup and are not performed by mock fixtures.
+
+`HostedProviderChecks` exercises the production request and bounded HTTP response adapters with mocks for all five routes, Claude stop/tool/thinking handling, DeepSeek final-versus-reasoning content, Grok tool refusal, OpenRouter pin/privacy payload, Cloudflare account/result/error envelopes, official endpoint mismatches and 401/403/429/503 error-body redaction. Native CAD approval and safety gates are unchanged. Mock adapter checks are not provider health, account access, pricing or geometry evidence.

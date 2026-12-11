@@ -2,7 +2,7 @@
 
 Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline pass, not historical implementation completion. No phase is certified complete. Planned test IDs are not passing-test evidence.
 
-Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
+Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
 
 Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
 
@@ -466,76 +466,76 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 031.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 031.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.01 | PARTIAL / VERIFY | Pinned Anthropic SDK README/client/constants reviewed; current per-model catalogue qualification pending |
+| 031.02 | PARTIAL / VERIFY | AnthropicMessages official endpoint, configured model, bearer/version headers and requested output budget implemented |
+| 031.03 | PARTIAL / VERIFY | Native text/validated inline PNG mapping implemented; live model/modality qualification pending |
+| 031.04 | PARTIAL / VERIFY | Text-only proposal result mapping; tool-use/thinking blocks explicitly refuse; full tool round trips pending |
+| 031.05 | PARTIAL / VERIFY | Existing deadline/cancellation preserved; non-streaming subset only |
+| 031.06 | PARTIAL / VERIFY | Requested output token budget bounded; actual token/usage/context UI remains pending |
+| 031.07 | PARTIAL / VERIFY | Incomplete/refused/nontext output rejected; common HTTP status preserved without raw provider error bodies |
+| 031.08 | PARTIAL / VERIFY | No extra paid health probe; actual provider health dashboard pending |
+| 031.09 | PARTIAL / VERIFY | HostedProviderChecks cover native envelope/stops/401/403/429/503 with mocks; live opt-in credentials unrun |
+| 031.10 | BLOCKED | Implemented hosted subset; full streaming/metadata/discovery/UI/live qualification gates remain open. Mock regression evidence is not account/API success. |
 
 ## Phase 032 — DeepSeek integration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 032.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 032.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.01 | PARTIAL / VERIFY | Official DeepSeek compatible API offering reviewed; current model IDs/parameter qualification still required |
+| 032.02 | PARTIAL / VERIFY | DeepSeekChat exact official host/path and bearer auth; model remains operator-configured |
+| 032.03 | PARTIAL / VERIFY | Text compatible chat implemented; reasoning_content never substitutes for final proposal text; explicit reasoning controls pending |
+| 032.04 | PARTIAL / VERIFY | Existing typed JSON parser/approval retained; unsupported tool-call results rejected rather than executed |
+| 032.05 | PARTIAL / VERIFY | Cancellation/deadline preserved; streaming pending |
+| 032.06 | PARTIAL / VERIFY | HTTP statuses redacted/mapped; usage/context metadata ingestion pending |
+| 032.07 | PARTIAL / VERIFY | No advertised model/context/JSON capability inferred; real remote catalogue/discovery pending |
+| 032.08 | PARTIAL / VERIFY | Existing no-automatic-retry/no-provider-fallback transport retained for paid requests |
+| 032.09 | PARTIAL / VERIFY | Mocked final-versus-reasoning/null/tool/error cases added; live normal/reasoning/outage tests pending |
+| 032.10 | BLOCKED | Implemented hosted subset; full streaming/metadata/discovery/UI/live qualification gates remain open. Mock regression evidence is not account/API success. |
 
 ## Phase 033 — Grok integration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 033.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 033.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.01 | PARTIAL / VERIFY | Pinned official xAI SDK reviewed; exact current REST/model capability verification still a gate |
+| 033.02 | PARTIAL / VERIFY | XaiChat official HTTPS chat-completions route with configured model/bearer auth |
+| 033.03 | PARTIAL / VERIFY | Compatible text/existing reviewed inline-image inputs; actual modality support must be operator-qualified |
+| 033.04 | PARTIAL / VERIFY | Typed local JSON proposal mapping; unsupported tool outputs rejected; native xAI tools/Responses API not claimed |
+| 033.05 | PARTIAL / VERIFY | Existing deadline/cancellation retained; streaming pending |
+| 033.06 | PARTIAL / VERIFY | Common status errors mapped; usage/context/rate-limit metadata still pending |
+| 033.07 | PARTIAL / VERIFY | Configured model only; refreshed catalogue/capability verification not implemented |
+| 033.08 | PARTIAL / VERIFY | No automatic paid/provider fallback; malformed and HTTP errors never adopt raw upstream data |
+| 033.09 | PARTIAL / VERIFY | Production-linked mocked response/tool/401/403/429/503 tests added; live credentials not used |
+| 033.10 | BLOCKED | Implemented hosted subset; full streaming/metadata/discovery/UI/live qualification gates remain open. Mock regression evidence is not account/API success. |
 
 ## Phase 034 — OpenRouter integration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 034.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 034.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.01 | PARTIAL / VERIFY | Pinned OpenRouter SDK README/providerpreferences reviewed; remote catalogue snapshot not retrieved |
+| 034.02 | PARTIAL / VERIFY | OpenRouterChat official endpoint/bearer and configured model path implemented |
+| 034.03 | PARTIAL / VERIFY | No live upstream/model discovery performed; configured identity is not availability evidence |
+| 034.04 | PARTIAL / VERIFY | No model-name-inferred vision/tools/context flags; catalogue filtering UI pending |
+| 034.05 | PARTIAL / VERIFY | Pinned upstream request explicit; actual routing receipt/provider display remains pending |
+| 034.06 | PARTIAL / VERIFY | PinnedProvider required; one upstream order, allow_fallbacks false, require_parameters true, data_collection deny and zdr true |
+| 034.07 | PARTIAL / VERIFY | No guessed costs/free tier; refreshed usage/pricing/rate-limit UI pending |
+| 034.08 | PARTIAL / VERIFY | Unavailable compliant upstream fails; constraints never silently relaxed; no model fallback list |
+| 034.09 | PARTIAL / VERIFY | Mocked pin/privacy/error tests added; real upstream-change/cost-metadata tests pending |
+| 034.10 | BLOCKED | Implemented hosted subset; full streaming/metadata/discovery/UI/live qualification gates remain open. Mock regression evidence is not account/API success. |
 
 ## Phase 035 — Cloudflare Workers AI integration
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 035.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 035.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.01 | PARTIAL / VERIFY | Pinned official Cloudflare AI resource reviewed; current account/model/task/billing qualification remains required |
+| 035.02 | PARTIAL / VERIFY | CloudflareWorkersAi enforces official host, 32-hex AccountId, matching model run path and bearer token header |
+| 035.03 | PARTIAL / VERIFY | Configured model only; authenticated available-model discovery pending |
+| 035.04 | PARTIAL / VERIFY | Native messages/max_tokens text-run subset implemented; arbitrary multimodal task bodies refuse |
+| 035.05 | PARTIAL / VERIFY | No route/model-name capability inference; task routing catalogue pending |
+| 035.06 | PARTIAL / VERIFY | No quota/free/billing inference; account usage metadata/UI pending |
+| 035.07 | PARTIAL / VERIFY | Existing bounded response/deadline/cancellation/no-retry transport; HTTP/native success errors fail closed |
+| 035.08 | PARTIAL / VERIFY | Protocol docs state account/token permission/model prerequisites; no token is shipped |
+| 035.09 | PARTIAL / VERIFY | Mocked native envelope/account/error/tool/401/403/429/503 tests added; live account/model/quota tests unrun |
+| 035.10 | BLOCKED | Implemented hosted subset; full streaming/metadata/discovery/UI/live qualification gates remain open. Mock regression evidence is not account/API success. |
 
 ## Phase 036 — Hugging Face integration
 
