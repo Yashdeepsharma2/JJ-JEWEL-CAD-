@@ -2,7 +2,7 @@
 
 Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline pass, not historical implementation completion. No phase is certified complete. Planned test IDs are not passing-test evidence.
 
-Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–050: IN PROGRESS, bounded import/document inspection, workspace review/export and conversation/reference state; [scope and open gates](../architecture/ingestion-workspace.md). Phases 051–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
+Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–050: IN PROGRESS, bounded import/document inspection, workspace review/export and conversation/reference state; [scope and open gates](../architecture/ingestion-workspace.md). Phases 051–055: IN PROGRESS, [CAD reference/package/brief/measurement subset and open gates](../architecture/brief-packages.md). Phases 056–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
 
 Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
 
@@ -768,76 +768,76 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 051.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 051.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.01 | PARTIAL / VERIFIED SUBSET | Pinned rhino3dm CLI stored units/metadata; 8 synthetic tests PASS locally. Native Customer route open; [limits](../architecture/brief-packages.md) |
+| 051.02 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 051.03 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 051.04 | BLOCKED / UNSUPPORTED | No qualified STEP translator integrated; no guessed parser, script or source overwrite; [limits](../architecture/brief-packages.md) |
+| 051.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 051.06 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 051.07 | PARTIAL | CLI object summaries/local mesh reports exist; true native snapshots and complete CAD UI workflow open; [limits](../architecture/brief-packages.md) |
+| 051.08 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 051.09 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 051.10 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 
 ## Phase 052 — ZIP and project package ingestion
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 052.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 052.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.01 | IMPLEMENTED / VERIFY | Bounded ZIP metadata review and explicit Customer approval/exact-hash gate; current Windows tests pending; [limits](../architecture/brief-packages.md) |
+| 052.02 | IMPLEMENTED / VERIFY | Traversal/duplicate/special-file/ratio/actual streaming expansion budgets with synthetic negative fixtures; [limits](../architecture/brief-packages.md) |
+| 052.03 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 052.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 052.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 052.06 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 052.07 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 052.08 | PARTIAL | Dispose/Clear/New/close owned-directory cleanup; crash/approved timed retention/encrypted temp storage still open; [limits](../architecture/brief-packages.md) |
+| 052.09 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 052.10 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 
 ## Phase 053 — Prompt composer and design brief
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 053.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 053.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.01 | PARTIAL | Ring/Pendant/Earrings/Bracelet/Other field skeletons without invented defaults; full product-specific schemas open; [limits](../architecture/brief-packages.md) |
+| 053.02 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 053.03 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 053.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 053.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 053.06 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 053.07 | IMPLEMENTED / VERIFY | Bounded explicit-field reusable JSON brief save-new/load; load never restores approval; tests pending; [limits](../architecture/brief-packages.md) |
+| 053.08 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 053.09 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 053.10 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 
 ## Phase 054 — Design understanding and reference analysis
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 054.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 054.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.01 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 054.02 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 054.03 | PARTIAL / UNSUPPORTED DETECTION | Editable real provider findings retain AI claim kind; style detector/model-reported confidence not implemented, confidence unknown; [limits](../architecture/brief-packages.md) |
+| 054.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 054.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 054.06 | PARTIAL | Exact supplied image linking and validated optional region schema; region detector/UI remains unsupported/null; [limits](../architecture/brief-packages.md) |
+| 054.07 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 054.08 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 054.09 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 054.10 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 
 ## Phase 055 — Measurement extraction and unit intelligence
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 055.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 055.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.01 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 055.02 | PARTIAL | Exact selected sourced RingSizeStandard lookup API only; international table inventory/qualified UI open; [limits](../architecture/brief-packages.md) |
+| 055.03 | IMPLEMENTED / VERIFY | Explicit decimal mm/cm/m/in/ft conversions retain source/raw units and written precision; fixture execution pending; [limits](../architecture/brief-packages.md) |
+| 055.04 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 055.05 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 055.06 | PARTIAL | Explicit assertion/source/UTF-16 span/written decimals preserved; instrument accuracy/statistical confidence not fabricated; [limits](../architecture/brief-packages.md) |
+| 055.07 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 055.08 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 055.09 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
+| 055.10 | IN PROGRESS | [Implemented subset and remaining task scope](../architecture/brief-packages.md); no full native/live/phase acceptance |
 
 ## Phase 056 — Jewellery design planning engine
 

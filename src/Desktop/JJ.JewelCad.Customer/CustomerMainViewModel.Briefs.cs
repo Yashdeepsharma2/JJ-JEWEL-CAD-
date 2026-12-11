@@ -65,7 +65,7 @@ public sealed partial class CustomerMainViewModel
             BriefFreeText += "\n" + notes;
             Status = "Reviewed reference statements copied as labelled unverified brief notes. Review missing dimensions/conflicts and explicitly use the brief; no upload or CAD mutation.";
         }
-        catch (Exception e) when (e is ArgumentException or IOException) { ReportFailure(e, "Findings refused. Use only supplied image IDs and bounded reviewed notes; no evidence or confidence was invented."); }
+        catch (Exception e) when (e is ArgumentException or InvalidDataException or IOException) { ReportFailure(e, "Findings refused. Use only supplied image IDs and bounded reviewed notes; no evidence or confidence was invented."); }
     }
     private StructuredDesignBrief CurrentBrief() => new(1, BriefProduct, BriefMetal, BriefSize, BriefStones, BriefSetting, BriefFreeText);
     private void InvalidateBrief()
@@ -95,7 +95,7 @@ public sealed partial class CustomerMainViewModel
             var picker = new SaveFileDialog { Title = "Save reusable private design brief (new file only)", Filter = "Design brief JSON (*.json)|*.json", DefaultExt = ".json", AddExtension = true, FileName = "design-brief.json", OverwritePrompt = true };
             if (picker.ShowDialog() == true) { DesignBriefFile.SaveNew(picker.FileName, brief); Status = "Brief saved locally. Existing files are not overwritten; approval/credentials are not saved."; }
         }
-        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException) { ReportFailure(e, "Brief save refused/failed. Choose a new writable filename; no existing file is overwritten."); }
+        catch (Exception e) when (e is InvalidDataException or IOException or ArgumentException or UnauthorizedAccessException) { ReportFailure(e, "Brief save refused/failed. Choose a new writable filename; no existing file is overwritten."); }
     }
     private void LoadStructuredBrief()
     {
@@ -107,7 +107,7 @@ public sealed partial class CustomerMainViewModel
             BriefProduct = brief.Product; BriefMetal = brief.Metal; BriefSize = brief.Size; BriefStones = brief.Stones; BriefSetting = brief.Setting; BriefFreeText = brief.FreeText;
             InvalidateBrief(); ReviewStructuredBrief();
         }
-        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException or System.Text.Json.JsonException) { ReportFailure(e, "Brief load refused/failed. Unsupported/malformed brief; no prompt or approval restored."); }
+        catch (Exception e) when (e is InvalidDataException or IOException or ArgumentException or UnauthorizedAccessException or System.Text.Json.JsonException) { ReportFailure(e, "Brief load refused/failed. Unsupported/malformed brief; no prompt or approval restored."); }
     }
     private async Task ReviewPackageAsync(CancellationToken token)
     {

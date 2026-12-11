@@ -65,13 +65,13 @@ internal static class BriefPackageChecks
     private static void Reject(Action action)
     {
         try { action(); }
-        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException or System.Text.Json.JsonException) { return; }
+        catch (Exception e) when (e is InvalidDataException or IOException or ArgumentException or UnauthorizedAccessException or System.Text.Json.JsonException) { return; }
         throw new Exception("Unsafe brief/package fixture accepted.");
     }
     private static async Task RejectAsync(Func<Task> action)
     {
         try { await action(); }
-        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException or OperationCanceledException) { return; }
+        catch (Exception e) when (e is InvalidDataException or IOException or ArgumentException or UnauthorizedAccessException or OperationCanceledException) { return; }
         throw new Exception("Unsafe/unconsented/canceled ZIP extraction accepted.");
     }
 }
