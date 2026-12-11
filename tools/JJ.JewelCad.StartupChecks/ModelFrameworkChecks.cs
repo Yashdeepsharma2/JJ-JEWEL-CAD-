@@ -108,6 +108,7 @@ internal static class ModelFrameworkChecks
             }, deadline.Token);
             var local = Provider("http://127.0.0.1:" + port + "/v1/chat/completions"); local.AllowLoopbackHttp = true; local.AuthenticationRequired = false;
             using var request = AiProviderWireProtocol.Create(local, "", "rules", "brief");
+            request.Content!.Headers.ContentLength = (await request.Content.ReadAsByteArrayAsync(deadline.Token)).Length;
             using var http = new HttpJsonClient(new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false }));
             if (await AiProviderWireProtocol.SendTextAsync(http, request, local, 100, deadline.Token) != "{}") throw new Exception("Real loopback implementation failed.");
             await serve.WaitAsync(deadline.Token);

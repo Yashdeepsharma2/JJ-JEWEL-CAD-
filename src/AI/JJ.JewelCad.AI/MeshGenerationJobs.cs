@@ -106,7 +106,7 @@ public sealed class MeshGenerationCoordinator(HttpJsonClientFactory http)
             Uri.CheckHostName(url.Host) != UriHostNameType.Dns || !url.Host.Contains('.') ||
             !adapter.ApprovedDownloadHosts.Contains(url.IdnHost, StringComparer.OrdinalIgnoreCase))
             throw new InvalidDataException("Generation result must use an exact reviewed HTTPS download host; redirects/IP/local URLs are forbidden.");
-        using var client = http.Create("JewelCad.AI");
+        using var client = http.Create("JewelCad.GeneratedResults");
         using var request = new HttpRequestMessage(HttpMethod.Get, url); // Never copy provider auth/custom headers to result hosts.
         using var response = await client.SendRawAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode) throw new HttpApiException("generation.download." + (int)response.StatusCode,

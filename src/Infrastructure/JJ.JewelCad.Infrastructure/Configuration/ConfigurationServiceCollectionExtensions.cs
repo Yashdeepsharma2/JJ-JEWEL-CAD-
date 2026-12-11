@@ -141,6 +141,13 @@ public static class ConfigurationServiceCollectionExtensions
             .AddHttpMessageHandler<HttpDiagnosticsHandler>()
             .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromMinutes(2));
 
+        // Result URLs may contain short-lived signatures. Do not install URI/exception loggers,
+        // auth, cookies, correlation headers, redirects or retries on this separate download client.
+        services.AddHttpClient("JewelCad.GeneratedResults")
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+            .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromMinutes(2));
+
         services.AddLogging(builder =>
         {
             builder.ClearProviders();

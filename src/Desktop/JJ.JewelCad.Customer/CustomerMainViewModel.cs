@@ -306,7 +306,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool HasNoToolSearchResults => !string.IsNullOrWhiteSpace(ToolSearchText) && ToolCategories.All(category => !category.IsVisible);
     public bool HasNoEnabledProviders => AvailableProviders.Count == 0;
     public bool HasSelectedProvider => SelectedProvider is not null;
-    public bool CanEditProviderCredentials => HasSelectedProvider && !CreatePlanCommand.IsRunning;
+    public bool CanEditProviderCredentials => HasSelectedProvider && SelectedProvider!.RequiresCredential && !CreatePlanCommand.IsRunning;
     public bool CanClearProviderCredential => HasStoredProviderCredential && !CreatePlanCommand.IsRunning;
     public bool IsPlanningInputEnabled => !CreatePlanCommand.IsRunning;
     public bool HasCurrentPlan => CurrentPlan is not null;
@@ -370,6 +370,8 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     }
     public string ProviderCredentialStatus => SelectedProvider is null
         ? "No enabled AI provider is selected."
+        : !SelectedProvider.RequiresCredential
+            ? "Explicit local no-auth endpoint. No provider key is sent; custom secure headers may still be required by configuration."
         : !IsProviderCredentialCheckComplete
             ? "Checking protected credential storage…"
             : HasStoredProviderCredential
@@ -604,7 +606,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         SelectedProvider is not null &&
         SelectedModel is not null &&
         IsProviderCredentialCheckComplete &&
-        HasStoredProviderCredential &&
+        (!SelectedProvider.RequiresCredential || HasStoredProviderCredential) &&
         BuildProviderPrompt().Length <= MaximumPromptCharacters;
 
     private bool CanExecuteApprovedPlan() => IsMachineLicensed && IsRhinoConnected && CurrentPlan is not null &&
@@ -631,7 +633,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             if (document is null) throw new InvalidOperationException("Open a document in Rhino 8 before creating a design plan.");
             var selectedProvider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider.");
             var selectedModel = SelectedModel ?? throw new InvalidOperationException("Select an enabled AI model.");
-            if (!IsProviderCredentialCheckComplete || !HasStoredProviderCredential)
+            if (!IsProviderCredentialCheckComplete || (selectedProvider.RequiresCredential && !HasStoredProviderCredential))
                 throw new InvalidOperationException("Store a provider API credential securely before creating a plan.");
             if (!HasAiConsent) throw new UnauthorizedAccessException("Explicit consent is required before design details are sent to the provider.");
 
@@ -840,7 +842,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         CancelSafely(previous);
         HasStoredProviderCredential = false;
 
-        if (provider is null)
+        if (provider is null || !provider.RequiresCredential)
         {
             IsProviderCredentialCheckComplete = true;
             return;

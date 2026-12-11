@@ -18,7 +18,7 @@ public sealed class AiModelCatalog : IAiModelCatalog
 
     public IReadOnlyList<AiProviderDescriptor> GetProviders() => _options.Providers
         .Where(x => x.Enabled && Uri.TryCreate(x.Endpoint, UriKind.Absolute, out _))
-        .Select(x => new AiProviderDescriptor(x.Id, x.DisplayName, new Uri(x.Endpoint), x.SecretReference, supportsDesignPlanning: true))
+        .Select(x => new AiProviderDescriptor(x.Id, x.DisplayName, new Uri(x.Endpoint), x.SecretReference, supportsDesignPlanning: true, allowLoopback: x.AllowLoopbackHttp, requiresCredential: x.AuthenticationRequired))
         .ToArray();
 
     public IReadOnlyList<AiModelDescriptor> GetModels(string providerId)
