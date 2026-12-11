@@ -1330,3 +1330,7 @@ Ornament repetition now checks invalid/nonfinite layouts and overflow; imports c
 identity or enumerate unlimited entries. Source `7c6b157` passed Windows run 48712451828 including the
 mocked protocol/library regression cases; native libraries, live provider tests, streaming/discovery
 and full library management UI remain incomplete.
+
+### Phase 031–035 provider increment
+
+Added explicit Claude Messages, DeepSeek, Grok/xAI, pinned-upstream OpenRouter and Cloudflare Workers AI text-run protocol routes through the existing consent/secret/typed-proposal approval flow. No model catalogue, price, free tier or live account access is invented. Unsupported tool outputs refuse; OpenRouter upstream fallback is disabled. These are bounded non-streaming subsets, **not five completed phases**; metadata/discovery/streaming/live/native gates remain open. Configuration, official source pins and limits: [provider protocols](docs/architecture/provider-protocols.md). Source `0a5b06c` passed Windows build/regression/publish/installer checks in [48727264843](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48727264843); no provider credential or paid request used.

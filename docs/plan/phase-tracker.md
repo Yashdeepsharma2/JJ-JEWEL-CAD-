@@ -1512,3 +1512,5 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 100.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
 | 100.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
 
+
+Phase 031–035 source `0a5b06c`: Windows run [48727264843](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48727264843) SUCCESS, with regression build/run, Customer/Owner publish, installer compilation/lifecycle and licensing-denial steps successful. Backend/release skipped. Direct log download blocked by sandbox network; GitHub step statuses inspected. All five full exit gates remain open for the missing features and live/native/UI qualification recorded above.
