@@ -94,3 +94,5 @@ SingleInstanceChecks.Run();
 
 LibrarySafetyChecks.Run();
 await ProviderProtocolChecks.RunAsync();
+
+await HostedProviderChecks.RunAsync();

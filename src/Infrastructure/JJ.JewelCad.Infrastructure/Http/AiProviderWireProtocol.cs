@@ -6,7 +6,7 @@ using JJ.JewelCad.Infrastructure.Configuration;
 namespace JJ.JewelCad.Infrastructure.Http;
 
 /// <summary>Closed request/response adapters. They produce proposal data, never CAD execution authority.</summary>
-public static class AiProviderWireProtocol
+public static partial class AiProviderWireProtocol
 {
     public const string OpenAiChat = "OpenAIChatCompletions";
     public const string Gemini = "GeminiGenerateContent";
@@ -16,7 +16,7 @@ public static class AiProviderWireProtocol
         if (!Uri.TryCreate(provider.Endpoint, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
             uri.IsLoopback || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
             throw new ArgumentException("Provider requires an HTTPS endpoint without loopback, credentials, query or fragment.");
-        if (provider.WireProtocol != OpenAiChat && provider.WireProtocol != Gemini)
+        if (!SupportedProtocols.Contains(provider.WireProtocol, StringComparer.Ordinal))
             throw new ArgumentException("Unsupported AI wire protocol.");
         if (string.IsNullOrWhiteSpace(provider.Model) || provider.Model.Length > 160 || provider.Model.Any(char.IsControl))
             throw new ArgumentException("A bounded model ID is required.");
@@ -25,6 +25,7 @@ public static class AiProviderWireProtocol
              (uri.AbsolutePath != "/v1beta/models/" + Uri.EscapeDataString(provider.Model) + ":generateContent" &&
               uri.AbsolutePath != "/v1/models/" + Uri.EscapeDataString(provider.Model) + ":generateContent")))
             throw new ArgumentException("Gemini requires an official generateContent endpoint matching the configured model.");
+        ValidateHostedEndpoint(provider, uri);
         return uri;
     }
 
@@ -36,13 +37,12 @@ public static class AiProviderWireProtocol
         var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
         try
         {
-            if (provider.WireProtocol == OpenAiChat)
+            if (IsChatCompatible(provider.WireProtocol))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
-                request.Content = JsonContent.Create(new { model = provider.Model, messages = new object[] {
-                    new { role = "system", content = (object)system }, new { role = "user", content = userContent } } });
+                request.Content = JsonContent.Create(ChatPayload(provider, system, userContent));
             }
-            else
+            else if (provider.WireProtocol == Gemini)
             {
                 request.Headers.Add("x-goog-api-key", key); // Never a URL query parameter.
                 request.Content = JsonContent.Create(new {
@@ -51,6 +51,7 @@ public static class AiProviderWireProtocol
                     generationConfig = new { responseMimeType = "application/json", candidateCount = 1 }
                 });
             }
+            else ConfigureNativeRequest(request, provider, key, system, userContent);
             return request;
         }
         catch { request.Dispose(); throw; }
@@ -112,7 +113,7 @@ public static class AiProviderWireProtocol
     {
         JsonElement message;
         string? text;
-        if (provider.WireProtocol == OpenAiChat)
+        if (IsChatCompatible(provider.WireProtocol))
         {
             var choices = response.GetProperty("choices");
             if (choices.GetArrayLength() != 1) throw new InvalidDataException("Provider must return one candidate.");
@@ -122,6 +123,8 @@ public static class AiProviderWireProtocol
             message = choice.GetProperty("message");
             if (message.TryGetProperty("refusal", out var refusal) && refusal.ValueKind != JsonValueKind.Null)
                 throw new InvalidDataException("Provider refused the request.");
+            if (message.TryGetProperty("tool_calls", out var calls) && calls.ValueKind != JsonValueKind.Null && calls.GetArrayLength() != 0)
+                throw new InvalidDataException("Provider returned unsupported tool calls; no local execution authorized.");
             text = message.GetProperty("content").GetString();
         }
         else if (provider.WireProtocol == Gemini)
@@ -141,7 +144,7 @@ public static class AiProviderWireProtocol
             }
             text = string.Concat(visible);
         }
-        else throw new InvalidDataException("Unsupported provider protocol.");
+        else text = ReadNativeText(provider, response);
         if (string.IsNullOrWhiteSpace(text) || text.Length > maximumCharacters)
             throw new InvalidDataException("Missing or oversized provider proposal.");
         return text;
