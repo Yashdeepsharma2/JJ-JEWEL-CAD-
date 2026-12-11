@@ -42,7 +42,7 @@ internal static class ProjectPersistenceChecks
     }
     private static void MustFail(Action action)
     {
-        try { action(); } catch (Exception e) when (e is IOException or System.Text.Json.JsonException or UnauthorizedAccessException) { return; }
+        try { action(); } catch (Exception e) when (e is IOException or InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException) { return; }
         throw new Exception("Unsafe project operation accepted.");
     }
 }

@@ -91,7 +91,8 @@ NativeHistoryPreflightChecks.Run();
 SettingCatalogueChecks.Run();
 AutomationSafetyChecks.Run();
 ValidationRecoveryChecks.Run();
-ProjectPersistenceChecks.Run();
+try { ProjectPersistenceChecks.Run(); }
+catch (Exception e) { Console.WriteLine("::error::Project persistence regression: " + e.ToString().Replace("\r", " ").Replace("\n", " ")); throw; }
 ReferenceEvidenceChecks.Run();
 await ProviderControlChecks.RunAsync();
 
