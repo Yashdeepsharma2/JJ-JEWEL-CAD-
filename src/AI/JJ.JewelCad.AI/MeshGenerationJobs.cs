@@ -102,6 +102,12 @@ public sealed class MeshGenerationCoordinator(HttpJsonClientFactory http)
     }
     private async Task<byte[]> Download(IMeshGenerationAdapter adapter, Uri url, CancellationToken token)
     {
+        try { return await DownloadCore(adapter, url, token).ConfigureAwait(false); }
+        catch (Exception error) when (error is HttpRequestException or IOException)
+        { throw new InvalidDataException("Generated result transfer/format boundary failed; no partial candidate adopted. URL/signature and remote details omitted."); }
+    }
+    private async Task<byte[]> DownloadCore(IMeshGenerationAdapter adapter, Uri url, CancellationToken token)
+    {
         if (!url.IsAbsoluteUri || url.Scheme != "https" || !url.IsDefaultPort || url.IsLoopback || url.UserInfo.Length != 0 || url.Fragment.Length != 0 ||
             Uri.CheckHostName(url.Host) != UriHostNameType.Dns || !url.Host.Contains('.') ||
             !adapter.ApprovedDownloadHosts.Contains(url.IdnHost, StringComparer.OrdinalIgnoreCase))
