@@ -2,7 +2,7 @@
 
 Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline pass, not historical implementation completion. No phase is certified complete. Planned test IDs are not passing-test evidence.
 
-Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
+Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–050: IN PROGRESS, bounded import/document inspection, workspace review/export and conversation/reference state; [scope and open gates](../architecture/ingestion-workspace.md). Phases 051–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
 
 Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
 
@@ -691,76 +691,76 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 046.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 046.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.01 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.02 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.03 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.04 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.05 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.06 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.07 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.08 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.09 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.10 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 
 ## Phase 047 — AI multimodal workspace shell
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 047.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 047.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.01 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.02 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.03 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.04 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.05 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.06 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.07 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.08 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.09 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.10 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 
 ## Phase 048 — AI conversation and context manager
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 048.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 048.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.01 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.02 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.03 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.04 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.05 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.06 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.07 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.08 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.09 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 048.10 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 
 ## Phase 049 — Multi-image and reference ingestion
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 049.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 049.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.01 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.02 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.03 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.04 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.05 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.06 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.07 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.08 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.09 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.10 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 
 ## Phase 050 — PDF and document ingestion
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 050.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 050.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.01 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.02 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.03 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.04 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.05 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.06 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.07 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.08 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.09 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 050.10 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 
 ## Phase 051 — 3DM, STL, OBJ and STEP ingestion
 

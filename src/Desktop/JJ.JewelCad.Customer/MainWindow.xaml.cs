@@ -34,6 +34,23 @@ public partial class MainWindow : Window
         UpdatePanelColumns();
     }
 
+    private async void ExportSessionHistory_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Export private displayed session history (no attachments or keys)",
+            Filter = "JSON history (*.json)|*.json", DefaultExt = ".json", AddExtension = true,
+            FileName = "jewel-session-history.json", OverwritePrompt = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        var snapshot = _viewModel.ExportSessionHistoryJson();
+        try { await System.IO.File.WriteAllTextAsync(dialog.FileName, snapshot, new System.Text.UTF8Encoding(false)).ConfigureAwait(true); }
+        catch (Exception exception) when (exception is System.IO.IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, "History export failed. No upload was attempted. Choose a writable local location and retry.", "Export unavailable", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     public async Task RestoreWindowPlacementAsync(CancellationToken cancellationToken)
     {
         if (_placementRestored) return;

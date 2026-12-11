@@ -22,6 +22,7 @@ public sealed class JewelleryVisionReference
         _png=(byte[])normalizedPng.Clone();Id=id;View=view;
     }
     public string Id{get;}public JewelleryReferenceView View{get;}public int Width{get;}public int Height{get;}
+    public string ContentSha256 => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(_png));
     public int ByteCount=>_png.Length;
     public string DataUrl=>"data:image/png;base64,"+Convert.ToBase64String(_png);
 }

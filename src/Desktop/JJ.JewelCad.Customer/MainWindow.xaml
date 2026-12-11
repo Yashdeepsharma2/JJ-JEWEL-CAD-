@@ -2741,7 +2741,9 @@
                         <DockPanel LastChildFill="True">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button Content="Attach" Command="{Binding AttachTextFilesCommand}"
-                                        Style="{StaticResource ToolbarButton}" ToolTip="Attach up to four text notes" />
+                                        Style="{StaticResource ToolbarButton}" ToolTip="Attach up to four UTF-8 TXT/MD/CSV or DOCX documents; review extracted text locally. PDF/OCR unsupported." />
+                                <Button Content="Export" Click="ExportSessionHistory_Click" Style="{StaticResource ToolbarButton}"
+                                        ToolTip="Save displayed session history as private local JSON. Attachments/credentials excluded." />
                                 <Button Content="New" Command="{Binding NewConversationCommand}"
                                         Style="{StaticResource ToolbarButton}" ToolTip="Clear this session's local history" />
                             </StackPanel>
@@ -2825,6 +2827,10 @@
                                                     <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="10"
                                                                TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource MutedText}" FontSize="9" />
+                                                    <Expander Header="Review extracted text" AutomationProperties.Name="Review local attachment text before consent">
+                                                        <TextBox Text="{Binding Content, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                                                 MaxHeight="180" VerticalScrollBarVisibility="Auto" />
+                                                    </Expander>
                                                 </StackPanel>
                                             </DockPanel>
                                         </Border>
@@ -2848,7 +2854,7 @@
                                     BorderThickness="1" CornerRadius="6" Padding="9" Margin="0,9,0,0">
                                 <StackPanel>
                                     <TextBlock Text="SESSION HISTORY" Style="{StaticResource EyebrowText}" />
-                                    <TextBlock Text="History is session-only. A plan result is shown only after a real provider response; no chat text is fabricated."
+                                    <TextBlock Text="History is session-only, display-limited to 200 messages / 256,000 characters; oldest display entries may be removed. It is not automatically sent as provider context. Results require real provider responses."
                                                Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,5" />
                                     <ScrollViewer x:Name="ConversationScrollViewer" MaxHeight="170"
                                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

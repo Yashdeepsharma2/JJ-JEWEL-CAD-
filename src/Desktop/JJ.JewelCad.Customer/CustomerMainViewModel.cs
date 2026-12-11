@@ -7,6 +7,7 @@ using JJ.JewelCad.Application.Abstractions;
 using JJ.JewelCad.Application.Services;
 using JJ.JewelCad.Domain;
 using JJ.JewelCad.Infrastructure.Configuration;
+using JJ.JewelCad.Infrastructure.Files;
 using JJ.JewelCad.Presentation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -17,10 +18,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 {
     private const int MaximumPromptCharacters = 16_000;
     private const int MaximumAttachmentCount = 4;
-    private const int MaximumAttachmentBytes = 32 * 1024;
+    private const int MaximumAttachmentBytes = DesignDocumentReader.MaximumBytes;
     private const int MaximumAttachmentCharacters = 12_000;
-    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
-    private static readonly IReadOnlyList<string> SupportedAttachmentExtensions = Array.AsReadOnly(new[] { ".txt", ".md", ".csv" });
+    private static readonly IReadOnlyList<string> SupportedAttachmentExtensions = Array.AsReadOnly(new[] { ".txt", ".md", ".csv", ".docx" });
 
     private readonly IRhinoDocumentSessionService _rhino;
     private readonly ICadDocumentService _documents;
@@ -146,7 +146,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         ExecuteApprovedCommand = new AsyncRelayCommand(ExecuteApprovedPlanAsync, CanExecuteApprovedPlan);
         ExecuteApprovedCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Plan execution failed. Refresh Rhino status before retrying.");
         AttachTextFilesCommand = new AsyncRelayCommand(AttachTextFilesAsync, CanAttachTextFiles);
-        AttachTextFilesCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Text attachment could not be loaded. Use UTF-8 .txt, .md, or .csv files within the stated limits.");
+        AttachTextFilesCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Text attachment could not be loaded. Use UTF-8 .txt, .md, .csv or bounded .docx within the stated limits.");
 
         CancelPendingCommand = new RelayCommand(RequestCancellation);
         NewConversationCommand = new RelayCommand(StartNewConversation, CanStartNewConversation);
@@ -659,7 +659,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             AppendConversationMessage(
                 "Structured plan result",
                 $"The provider returned {plan.Steps.Count} typed geometry operation(s) for document revision {plan.DocumentRevision}. Review each operation in Plan Review. No free-form chat response was requested or generated.",
-                isUser: false);
+                isUser: false, providerId: selectedProvider.ProviderId, modelId: selectedModel.ModelId);
             Status = "Typed plan ready for review. Nothing has been sent to Rhino.";
             ExecuteApprovedCommand.RaiseCanExecuteChanged();
             foreach (var command in LicensedCommands) command.RaiseCanExecuteChanged();
@@ -769,19 +769,21 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         if (selectedPaths.Count > MaximumAttachmentCount - Attachments.Count)
             throw new InvalidOperationException($"Attach no more than {MaximumAttachmentCount} text files to one plan request.");
 
+        var staged = new List<TextAttachmentViewModel>();
         foreach (var path in selectedPaths)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var extension = Path.GetExtension(path);
             if (!SupportedAttachmentExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
-                throw new InvalidDataException("Only .txt, .md, and .csv attachments are supported.");
+                throw new InvalidDataException("Only UTF-8 .txt/.md/.csv and bounded .docx attachments are supported.");
 
-            var contents = await ReadTextFileWithLimitAsync(path, cancellationToken).ConfigureAwait(true);
-            contents = contents.TrimStart('\uFEFF').Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Trim();
-            if (contents.Length == 0 || contents.Any(character => char.IsControl(character) && character is not '\n' and not '\t'))
-                throw new InvalidDataException("Attachments must contain readable UTF-8 text without binary control characters.");
-            if (contents.Length > MaximumAttachmentCharacters - Attachments.Sum(attachment => attachment.Content.Length))
-                throw new InvalidDataException("Attached text exceeds the 12,000-character combined limit.");
+            var bytes = await ReadDocumentFileWithLimitAsync(path, cancellationToken).ConfigureAwait(true);
+            DesignDocumentExtraction extraction;
+            try { extraction = await Task.Run(() => DesignDocumentReader.Extract(bytes, extension), cancellationToken).ConfigureAwait(true); }
+            finally { CryptographicOperations.ZeroMemory(bytes); }
+            var contents = extraction.ReviewText;
+            if (contents.Length > MaximumAttachmentCharacters - Attachments.Sum(attachment => attachment.Content.Length) - staged.Sum(attachment => attachment.Content.Length))
+                throw new InvalidDataException("Attached extracted text exceeds the 12,000-character combined limit; batch not attached.");
 
             var rawFileName = Path.GetFileName(path) ?? "text-note";
             var fileName = new string(rawFileName
@@ -789,13 +791,18 @@ public sealed partial class CustomerMainViewModel : ObservableObject
                 .Take(120)
                 .ToArray()).Trim();
             if (string.IsNullOrWhiteSpace(fileName)) fileName = "text-note";
-            Attachments.Add(new TextAttachmentViewModel(fileName, contents, RemoveAttachment));
+            staged.Add(new TextAttachmentViewModel(fileName, contents, RemoveAttachment));
         }
 
-        Status = "Text notes attached locally. Their content is sent only when you consent to create a plan.";
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Attachments.Count + staged.Count > MaximumAttachmentCount || Attachments.Sum(a => a.Content.Length) + staged.Sum(a => a.Content.Length) > MaximumAttachmentCharacters)
+            throw new InvalidDataException("Attachment collection changed; batch not attached. Review and retry.");
+        foreach (var attachment in staged) Attachments.Add(attachment);
+        HasAiConsent = false;
+        Status = "Documents extracted locally. Expand each attachment to review source-labelled text before consenting to send. PDF/OCR are unsupported.";
     }
 
-    private static async Task<string> ReadTextFileWithLimitAsync(string path, CancellationToken cancellationToken)
+    private static async Task<byte[]> ReadDocumentFileWithLimitAsync(string path, CancellationToken cancellationToken)
     {
         var buffer = new byte[MaximumAttachmentBytes + 1];
         try
@@ -803,7 +810,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096,
                 FileOptions.Asynchronous | FileOptions.SequentialScan);
             if (stream.Length is <= 0 or > MaximumAttachmentBytes)
-                throw new InvalidDataException("Each text attachment must be non-empty and no larger than 32 KiB.");
+                throw new InvalidDataException("Each text attachment must be non-empty and no larger than 2 MiB (plain text 32 KiB).");
 
             var length = 0;
             while (length < buffer.Length)
@@ -813,9 +820,9 @@ public sealed partial class CustomerMainViewModel : ObservableObject
                 length += read;
             }
             if (length > MaximumAttachmentBytes)
-                throw new InvalidDataException("Each text attachment must be no larger than 32 KiB.");
+                throw new InvalidDataException("Each document must be no larger than 2 MiB.");
 
-            return StrictUtf8.GetString(buffer, 0, length);
+            return buffer.AsSpan(0, length).ToArray();
         }
         finally
         {
@@ -912,8 +919,21 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         AttachTextFilesCommand.RaiseCanExecuteChanged();
     }
 
-    private void AppendConversationMessage(string role, string text, bool isUser) =>
-        ConversationMessages.Add(new ConversationMessageViewModel(role, text, isUser, DateTimeOffset.UtcNow));
+    private void AppendConversationMessage(string role, string text, bool isUser, string? providerId = null, string? modelId = null)
+    {
+        const int maximumDisplayCharacters = 256000;
+        if (text.Length > 64000) text = text[..64000] + "\n[Display truncated; not provider context]";
+        while (ConversationMessages.Count > 0 && (ConversationMessages.Count >= 200 || ConversationMessages.Sum(m => m.Text.Length) + text.Length > maximumDisplayCharacters))
+            ConversationMessages.RemoveAt(0);
+        ConversationMessages.Add(new ConversationMessageViewModel(role, text, isUser, DateTimeOffset.UtcNow, providerId, modelId));
+    }
+
+    public string ExportSessionHistoryJson() => System.Text.Json.JsonSerializer.Serialize(new
+    {
+        schemaVersion = 1,
+        notice = "Explicit local export of bounded displayed session history, not complete provider context. May contain private design text. Attachments and credentials excluded. No automatic upload.",
+        messages = ConversationMessages.Select(m => new { m.Role, m.Text, m.IsUser, m.CreatedAt, m.ProviderId, m.ModelId }).ToArray()
+    }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
 
     private void RequestCancellation()
     {

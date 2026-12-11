@@ -9,8 +9,8 @@ public sealed class WpfTextAttachmentPicker : ITextAttachmentPicker
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Attach text notes to a design plan",
-            Filter = "Supported text notes (*.txt;*.md;*.csv)|*.txt;*.md;*.csv|Text files (*.txt)|*.txt|Markdown (*.md)|*.md|CSV (*.csv)|*.csv",
+            Title = "Attach documents for local text review",
+            Filter = "Supported documents (*.txt;*.md;*.csv;*.docx)|*.txt;*.md;*.csv;*.docx|Word document (*.docx)|*.docx|UTF-8 text (*.txt;*.md;*.csv)|*.txt;*.md;*.csv",
             CheckFileExists = true,
             Multiselect = true,
             DereferenceLinks = true,

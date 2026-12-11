@@ -14,5 +14,5 @@ public sealed class TextAttachmentViewModel : ObservableObject
     public string FileName { get; }
     public string SizeLabel => $"{Content.Length:N0} characters · local until consented send";
     public RelayCommand RemoveCommand { get; }
-    internal string Content { get; }
+    public string Content { get; }
 }

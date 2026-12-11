@@ -1344,3 +1344,5 @@ Added explicit Hugging Face routed/dedicated chat configuration; opt-in exact-lo
 Latest implementation source `5202d26` is under [Windows verification 48743828838](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48743828838), **pending at recording**, not reported green. All five phases are partial; full persistent registry/routing UI, provider-specific generation/live qualification and native import acceptance remain open.
 
 Phases 041–045 are **partial/in progress**, not five completed integrations: [pinned model/legal/hardware review, readiness gates, consented geometry-only OBJ normalization and remaining benchmark/service gates](docs/architecture/generation-models.md). No model weights, paid calls, GLB conversion or native qualification added.
+
+Phases 046–050 are **partial/in progress**: [bounded OBJ/binary-STL inspection, local document extraction/review, displayed-history export, project-scoped conversation state and ordered reference metadata](docs/architecture/ingestion-workspace.md). PDF/OCR, streaming, full image UI and native import/acceptance remain open.
