@@ -1310,3 +1310,10 @@ viewport/layers, native history review and surface workshop. Labels describe pan
 than claiming instant geometry creation, Undo or manufacturing success. Other unsupported catalog actions
 remain disabled. Panel tools retain their own document/target/approval guards. The structural checker
 verifies panel registration and dispatch mapping; it does not compile or exercise the Rhino plugin.
+
+
+Customer startup no longer automatically launches a separate `Rhino.exe`. Until qualified embedded
+hosting is enabled, a visible host-availability notice explains the limitation; native document menu
+commands remain disabled. Experimental embedding updates that notice after startup. This removes the
+external-process fallback, not the native integration blocker. Manual development bridge connections
+do not satisfy same-EXE production acceptance.

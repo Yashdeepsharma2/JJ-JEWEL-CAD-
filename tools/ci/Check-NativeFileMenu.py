@@ -28,6 +28,7 @@ def main():
     assert 'else Show(_coordinator.Open(dialog.FileName));' in native
     assert 'public bool CanSaveDocument => CanOpenDocument && RhinoDoc.ActiveDoc is not null;' in native
     shell = (CUSTOMER / 'MainWindow.xaml.cs').read_text()
+    assert 'Process.Start(' not in shell and 'LaunchRhinoAsync' not in shell, 'No automatic separate-process fallback'
     guard = shell[shell.index('private void NativeFile_CanExecute'):shell.index('private void NativeFile_Executed')]
     assert 'e.CanExecute = false;' in guard and '#if EXPERIMENTAL_RHINO_INSIDE' in guard
     assert '!_allowClose && !_closeSaveInProgress' in guard

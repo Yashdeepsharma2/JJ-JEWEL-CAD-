@@ -144,7 +144,14 @@
             </DockPanel>
         </Border>
 
-        <controls:CadRibbon Grid.Row="2" />
+        <StackPanel Grid.Row="2">
+            <controls:CadRibbon />
+            <Border Background="{DynamicResource PanelRaisedBrush}" Padding="12,6">
+                <TextBlock x:Name="NativeHostNotice" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"
+                           AutomationProperties.Name="Native host availability"
+                           Text="Embedded native Rhino has not started. No separate Rhino process is launched automatically. Native file menus remain unavailable until the embedded host is active; design editors are not a substitute viewport." />
+            </Border>
+        </StackPanel>
 
         <Grid Grid.Row="3" Margin="12,10,12,10" ClipToBounds="True">
             <Grid.ColumnDefinitions>

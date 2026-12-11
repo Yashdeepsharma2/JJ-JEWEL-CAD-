@@ -103,3 +103,10 @@ Unsupported creation/export actions remain disabled. Static checks confirm the t
 are actual registered panel classes; plugin compilation/interaction is still blocked by the native
 verification environment. Initial menu increment `173d1dd` passed offline run 48710049969; its Windows
 run 48710050850 was still pending when recorded. Later route-source changes need their own checks.
+
+
+The closure batch also removes automatic separate `Rhino.exe` startup from Customer. Default builds
+now disclose that embedded Rhino has not started and keep native file commands disabled; they do not
+substitute external-window launch for the same-EXE requirement. Successful experimental host startup
+updates the notice. This eliminates a conflicting fallback, but **does not complete embedding** or
+qualify the native default release. Explicit development bridge connection is not production acceptance.

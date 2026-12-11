@@ -62,8 +62,6 @@ public partial class MainWindow : Window
         {
 #if EXPERIMENTAL_RHINO_INSIDE
             OpenExperimentalEmbeddedRhino();
-#else
-            await LaunchRhinoAsync();
 #endif
         }
         UpdatePanelColumns();
@@ -97,6 +95,7 @@ public partial class MainWindow : Window
             tabs.Items.Add(new System.Windows.Controls.TabItem { Header = "Rhino · experimental", Content = viewport });
             tabs.Items.Add(new System.Windows.Controls.TabItem { Header = "Design studios", Content = studios });
             CenterDesignBorder.Child = tabs;
+            NativeHostNotice.Text = "Experimental same-process Rhino is active. Native file commands use guarded host operations; geometry accuracy, four-view interaction and teardown still require native qualification.";
             CommandManager.InvalidateRequerySuggested();
             Closed += (_, _) => { _embeddedRhino?.Dispose(); _embeddedRhino = null; };
         }
@@ -107,37 +106,6 @@ public partial class MainWindow : Window
         }
     }
 #endif
-
-    private async Task LaunchRhinoAsync()
-    {
-        if (_viewModel.IsRhinoConnected) return;
-        var executable = System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Rhino 8", "System", "Rhino.exe");
-        if (!System.IO.File.Exists(executable)) return; // Do not download or substitute a simulated host.
-        try
-        {
-            var alreadyRunning = Process.GetProcessesByName("Rhino");
-            try
-            {
-                if (alreadyRunning.Length == 0)
-                    Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true });
-            }
-            finally { foreach (var process in alreadyRunning) process.Dispose(); }
-            // Rhino startup/plugin loading is asynchronous. Keep the workspace responsive.
-            for (var attempt = 0; attempt < 12 && IsVisible; attempt++)
-            {
-                if (_viewModel.ConnectRhinoCommand.CanExecute(null))
-                    _viewModel.ConnectRhinoCommand.Execute(null);
-                await Task.Delay(2500);
-                if (_viewModel.IsRhinoConnected) break;
-            }
-        }
-        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
-        {
-            MessageBox.Show(this, "Rhino 8 could not be started. Open Rhino 8 with the JJ-JEWEL-CAD plugin, then use Connect Rhino. " + exception.Message,
-                "Rhino connection", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-    }
 
     private void Plan_Click(object sender, RoutedEventArgs e) => ((App)System.Windows.Application.Current).ShowMachinePlan();
 
@@ -289,7 +257,7 @@ public partial class MainWindow : Window
     private void About_Click(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(this,
-            $"JJ-JEWEL-CAD Customer Workspace\nEnvironment: {_viewModel.EnvironmentName}\n\nThe genuine Rhino 8 viewport remains in Rhino. AI output is limited to typed geometry plans and requires explicit review and approval before Rhino execution.",
+            $"JJ-JEWEL-CAD Customer Workspace\nEnvironment: {_viewModel.EnvironmentName}\n\nSame-process Rhino embedding is experimental and requires a qualified native build. This application does not launch a separate Rhino process automatically. Opening a panel or creating a plan is not geometry execution; approved typed operations remain required.",
             "About JJ-JEWEL-CAD", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
