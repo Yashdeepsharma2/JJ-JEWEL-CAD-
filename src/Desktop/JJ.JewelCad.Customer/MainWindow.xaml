@@ -2849,6 +2849,7 @@
                                     <WrapPanel>
                                         <Button Content="Extract reviewed package" Command="{Binding ExtractPackageCommand}" />
                                         <Button Content="Clear temporary package" Command="{Binding ClearPackageCommand}" />
+                                    <Button Content="Clean expired packages (24h)" Command="{Binding CleanupExpiredPackagesCommand}" />
                                     </WrapPanel>
                                 </StackPanel>
                             </Expander>

@@ -10,13 +10,15 @@ public sealed record ReferencePackageReview(string SourceSha256, long ExpandedBy
 public sealed record ExtractedReferenceFile(string RelativePath, long Bytes, string Sha256, string Kind, bool Supported);
 public sealed class ReferencePackageLease : IDisposable
 {
-    internal ReferencePackageLease(string root, ReferencePackageReview review, IReadOnlyList<ExtractedReferenceFile> files)
-    { Root = root; Review = review; Files = files; }
+    private FileStream? _ownership;
+    internal ReferencePackageLease(string root, ReferencePackageReview review, IReadOnlyList<ExtractedReferenceFile> files, FileStream ownership)
+    { Root = root; Review = review; Files = files; _ownership = ownership; }
     public string Root { get; }
     public ReferencePackageReview Review { get; }
     public IReadOnlyList<ExtractedReferenceFile> Files { get; }
     public void Dispose()
     {
+        Interlocked.Exchange(ref _ownership, null)?.Dispose();
         if (Directory.Exists(Root)) Directory.Delete(Root, true); // Only the GUID directory created by this service; report cleanup failures.
     }
 }
@@ -27,6 +29,18 @@ public static class ReferencePackageReader
     public const int MaximumArchiveBytes = 50 * 1024 * 1024;
     public const long MaximumExpandedBytes = 100 * 1024 * 1024;
     public const int MaximumEntries = 200;
+    private static readonly uint[] CrcTable = BuildCrcTable();
+    private static uint[] BuildCrcTable()
+    {
+        var table = new uint[256];
+        for (uint index = 0; index < table.Length; index++)
+        {
+            var value = index;
+            for (var bit = 0; bit < 8; bit++) value = (value >> 1) ^ (0xedb88320u & (uint)-(int)(value & 1));
+            table[index] = value;
+        }
+        return table;
+    }
     private static readonly HashSet<string> NestedArchives = new(StringComparer.OrdinalIgnoreCase) { ".zip", ".7z", ".rar", ".tar", ".gz", ".bz2", ".xz" };
     public static ReferencePackageReview Review(byte[] source)
     {
@@ -70,10 +84,12 @@ public static class ReferencePackageReader
         var snapshot = (byte[])source.Clone(); var review = Review(snapshot);
         if (!string.Equals(review.SourceSha256, reviewedSha256, StringComparison.Ordinal)) throw new InvalidDataException("Package changed since review; inspect again.");
         token.ThrowIfCancellationRequested();
-        var root = Path.Combine(Path.GetTempPath(), "JJ-JEWEL-CAD-package-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), ReferencePackageRetention.Prefix + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
+        FileStream? ownership = null;
         try
         {
+            ownership = ReferencePackageRetention.MarkOwned(root);
             await File.WriteAllBytesAsync(Path.Combine(root, "source.zip"), snapshot, token).ConfigureAwait(false);
             var assets = Path.Combine(root, "assets"); Directory.CreateDirectory(assets);
             using var zip = new ZipArchive(new MemoryStream(snapshot, false), ZipArchiveMode.Read);
@@ -89,22 +105,24 @@ public static class ReferencePackageReader
                 using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 await using var input = entry.Open();
                 await using var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 8192, true);
-                var buffer = new byte[8192]; long actual = 0; int read;
+                var buffer = new byte[8192]; long actual = 0; int read; uint crc = 0xffffffff;
+
                 while ((read = await input.ReadAsync(buffer, token).ConfigureAwait(false)) > 0)
                 {
                     actual += read; actualTotal += read;
                     if (actual > entry.Length || actualTotal > MaximumExpandedBytes || actual > Math.Max(1, entry.CompressedLength) * 100L)
                         throw new InvalidDataException("Actual ZIP expansion exceeds reviewed/allowed budget.");
+                    for (var b = 0; b < read; b++) crc = (crc >> 8) ^ CrcTable[(crc ^ buffer[b]) & 255];
                     hash.AppendData(buffer, 0, read); await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
                 }
-                if (actual != entry.Length) throw new InvalidDataException("ZIP entry length mismatch.");
+                if (actual != entry.Length || ~crc != entry.Crc32) throw new InvalidDataException("ZIP entry length/CRC mismatch.");
                 var (kind, supported) = Classify(path);
                 files.Add(new(path, actual, Convert.ToHexString(hash.GetHashAndReset()), kind, supported));
             }
             token.ThrowIfCancellationRequested();
-            return new(root, review, files.AsReadOnly());
+            return new(root, review, files.AsReadOnly(), ownership);
         }
-        catch { Directory.Delete(root, true); throw; }
+        catch { ownership?.Dispose(); Directory.Delete(root, true); throw; }
     }
     private static string SafePath(string path)
     {

@@ -32,6 +32,7 @@ public sealed partial class CustomerMainViewModel
     public RelayCommand CopyReviewedFindingsCommand { get; private set; } = null!;
     public AsyncRelayCommand ReviewPackageCommand { get; private set; } = null!;
     public AsyncRelayCommand ExtractPackageCommand { get; private set; } = null!;
+    public AsyncRelayCommand CleanupExpiredPackagesCommand { get; private set; } = null!;
     public RelayCommand ClearPackageCommand { get; private set; } = null!;
     private byte[]? _packageSnapshot;
     private ReferencePackageReview? _packageReview;
@@ -49,6 +50,8 @@ public sealed partial class CustomerMainViewModel
         LoadBriefCommand = new RelayCommand(LoadStructuredBrief, () => IsPlanningInputEnabled);
         ReviewPackageCommand = new AsyncRelayCommand(ReviewPackageAsync, () => IsPlanningInputEnabled);
         ExtractPackageCommand = new AsyncRelayCommand(ExtractPackageAsync, () => IsPlanningInputEnabled && PackageExtractionApproved && _packageSnapshot is not null && _packageReview is not null);
+        CleanupExpiredPackagesCommand = new AsyncRelayCommand(CleanupExpiredPackagesAsync, () => IsPlanningInputEnabled);
+        CleanupExpiredPackagesCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Expired package cleanup failed/refused. No unmarked legacy/source folder is eligible; retained files need manual inspection.");
         ClearPackageCommand = new RelayCommand(DisposePackageSession, () => IsPlanningInputEnabled);
         ReviewPackageCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "ZIP review failed/refused. No files extracted/uploaded; check paths, size/count/ratio and unsupported archive features.");
         ExtractPackageCommand.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "ZIP extraction failed/refused or canceled. No automatic analysis/upload or source overwrite. Temporary cleanup may require attention if storage is unavailable.");
@@ -129,7 +132,13 @@ public sealed partial class CustomerMainViewModel
         _packageLease = lease;
         PackageExtractionApproved = false;
         PackageSummary += "\nEXTRACTED to owned temporary directory: " + _packageLease.Root + "\n" + string.Join("\n", _packageLease.Files.Select(f => f.RelativePath + " · SHA-256 " + f.Sha256)) +
-            "\nNo entry opened, analyzed, imported or uploaded. Clear/New/close removes this extraction; crash recovery retention cleanup is not yet implemented. Temporary data is not encrypted or an OS sandbox.";
+            "\nNo entry opened, analyzed, imported or uploaded. Clear/New/close removes this extraction; Use Clean expired packages to remove inactive marked extractions after 24 hours; unmarked legacy folders require manual review. Temporary data is not encrypted or an OS sandbox.";
+    }
+    private async Task CleanupExpiredPackagesAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var result = await Task.Run(() => ReferencePackageRetention.CleanupExpired(Path.GetTempPath(), DateTimeOffset.UtcNow, TimeSpan.FromHours(24)), token).ConfigureAwait(true);
+        PackageSummary = $"Expired package cleanup: {result.Removed} removed; {result.RetainedOrUnavailable} retained/unavailable; scan limited: {result.ScanLimited}. Only marked inactive folders older than 24 hours qualify. Source files and active leases are preserved; not secure erase.";
     }
     private void ClearPackage()
     {

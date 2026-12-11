@@ -435,14 +435,15 @@ public static class GeometryIntegrityInspector
         subject.Measure("geometry.openEdgeCount", integrity.OpenEdgeCount)
                .Measure("geometry.nonManifoldEdgeCount", integrity.NonManifoldEdgeCount)
                .Measure("geometry.degenerateTriangleCount", integrity.DegenerateTriangleCount)
-               .Measure("geometry.selfIntersectionCount", Math.Max(0, integrity.SelfIntersectionCount))
                .Measure("geometry.duplicateFaceCount", integrity.DuplicateFaceCount)
                .Measure("geometry.triangleCount", integrity.TriangleCount)
                .Measure("geometry.volumeCubicMillimeters", integrity.VolumeCubicMillimeters)
                .Measure("geometry.minimumDimensionMillimeters", integrity.MinimumDimension)
                .Measure("geometry.maximumDimensionMillimeters", integrity.MaximumDimension);
 
-        if (integrity.SelfIntersectionCount < 0)
+        if (integrity.SelfIntersectionCount >= 0)
+            subject.Measure("geometry.selfIntersectionCount", integrity.SelfIntersectionCount);
+        else
             subject.Label("geometry.selfIntersection", "not checked: pair budget exhausted");
 
         foreach (var finding in ToFindings(integrity, subject.ComponentId))

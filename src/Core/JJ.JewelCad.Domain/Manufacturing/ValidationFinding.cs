@@ -128,8 +128,9 @@ public sealed record ValidationMeasurement(
         get
         {
             if (!HasValidNumericEvidence) return double.NaN;
-            if (Minimum.HasValue && Measured.Value < Minimum.Value) return Minimum.Value - Measured.Value;
-            if (Maximum.HasValue && Measured.Value > Maximum.Value) return Measured.Value - Maximum.Value;
+            var measured = Measured.GetValueOrDefault(); // HasValidNumericEvidence above establishes a present finite value.
+            if (Minimum.HasValue && measured < Minimum.Value) return Minimum.Value - measured;
+            if (Maximum.HasValue && measured > Maximum.Value) return measured - Maximum.Value;
             return 0d;
         }
     }
