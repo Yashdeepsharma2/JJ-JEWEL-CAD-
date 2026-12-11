@@ -1,2 +1,11 @@
 # Repository owner for review routing. Product-specific security/legal changes still require reviewer approval.
 * @Yashdeepsharma2
+
+# Explicit high-risk ownership (routing only; branch protection must require review).
+/src/Shared/ @Yashdeepsharma2
+/src/Core/JJ.JewelCad.Contracts/ @Yashdeepsharma2
+/src/Licensing/ @Yashdeepsharma2
+/src/Infrastructure/JJ.JewelCad.Security.Windows/ @Yashdeepsharma2
+/supabase/ @Yashdeepsharma2
+/.github/ @Yashdeepsharma2
+/LICENSES-AND-THIRD-PARTY-NOTICES.md @Yashdeepsharma2
