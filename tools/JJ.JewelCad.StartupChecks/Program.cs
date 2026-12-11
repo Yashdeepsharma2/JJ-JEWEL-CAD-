@@ -91,3 +91,6 @@ NativeHistoryPreflightChecks.Run();
 SettingCatalogueChecks.Run();
 
 SingleInstanceChecks.Run();
+
+LibrarySafetyChecks.Run();
+await ProviderProtocolChecks.RunAsync();

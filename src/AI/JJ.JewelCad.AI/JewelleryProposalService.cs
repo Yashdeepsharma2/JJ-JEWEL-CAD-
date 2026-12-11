@@ -74,9 +74,7 @@ public sealed class JewelleryProposalService
         if (string.IsNullOrWhiteSpace(prompt) || prompt.Length > 128_000) throw new ArgumentException("Brief must contain 1–128000 characters (including optional command reference).");
         var provider = _options.Providers.SingleOrDefault(p => p.Enabled && p.Id == providerId && p.Model == modelId)
             ?? throw new InvalidOperationException("Provider/model is not enabled.");
-        if (!Uri.TryCreate(provider.Endpoint, UriKind.Absolute, out var endpoint) || endpoint.Scheme != "https" ||
-            !string.IsNullOrEmpty(endpoint.UserInfo) || !string.IsNullOrEmpty(endpoint.Query) || !string.IsNullOrEmpty(endpoint.Fragment))
-            throw new InvalidOperationException("Provider requires an HTTPS chat-completions endpoint without embedded credentials.");
+        _ = AiProviderWireProtocol.ValidateEndpoint(provider);
         // Do not queue an unbounded number of paid requests; no automatic retries of potentially billed requests.
         if (!await _gate.WaitAsync(0, cancellationToken).ConfigureAwait(false)) throw new InvalidOperationException("A jewellery proposal is already pending.");
         try
@@ -95,14 +93,9 @@ public sealed class JewelleryProposalService
             {
                 userContent=JewelleryVisionJson.BuildContent(prompt,images);
             }
-            using var request = http.CreateJsonRequest(HttpMethod.Post, endpoint, new ChatRequest(modelId, new[] {
-                new ChatMessage("system", instruction),new ChatMessage("user", userContent)
-            }));
-            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
+            using var request = AiProviderWireProtocol.Create(provider, key, instruction, userContent);
             key = string.Empty;
-            var response = await http.SendAsync<ChatResponse>(request, timeout.Token).ConfigureAwait(false);
-            var content = response.Choices?.SingleOrDefault()?.Message?.Content;
-            if (string.IsNullOrWhiteSpace(content) || content.Length > 64000) throw new System.Text.Json.JsonException("Missing/excessive provider content.");
+            var content = await AiProviderWireProtocol.SendTextAsync(http, request, provider, 64000, timeout.Token).ConfigureAwait(false);
             return content;
         }
         finally { _gate.Release(); }

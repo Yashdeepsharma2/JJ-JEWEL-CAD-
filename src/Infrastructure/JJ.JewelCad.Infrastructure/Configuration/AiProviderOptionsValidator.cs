@@ -14,8 +14,8 @@ public sealed class AiProviderOptionsValidator : IValidateOptions<AiProviderOpti
             if (string.IsNullOrWhiteSpace(provider.Id) || !ids.Add(provider.Id.Trim())) errors.Add("AI provider IDs must be present and unique.");
             if (!provider.Enabled) continue;
             if (string.IsNullOrWhiteSpace(provider.Model)) errors.Add($"Enabled AI provider '{provider.Id}' requires a model ID.");
-            if (!Uri.TryCreate(provider.Endpoint, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps)
-                errors.Add($"Enabled AI provider '{provider.Id}' must use an absolute HTTPS endpoint.");
+            try { _ = JJ.JewelCad.Infrastructure.Http.AiProviderWireProtocol.ValidateEndpoint(provider); }
+            catch (ArgumentException) { errors.Add("Enabled AI provider endpoint/model/protocol is invalid; no embedded credentials or query keys are allowed."); }
             if (string.IsNullOrWhiteSpace(provider.SecretReference)) errors.Add($"Enabled AI provider '{provider.Id}' requires an OS secret reference, not a key in configuration.");
             if (provider.SecretReference.Contains("key=", StringComparison.OrdinalIgnoreCase) || provider.SecretReference.StartsWith("sk-", StringComparison.OrdinalIgnoreCase))
                 errors.Add($"AI provider '{provider.Id}' must use an opaque secret reference; credential values are forbidden in configuration.");
