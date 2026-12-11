@@ -27,12 +27,12 @@ public sealed class DesignPlanService : IDesignPlanService
         string documentRevision,
         string actorId,
         IEnumerable<DesignPlanStep> steps,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, PlanAuthoringEvidence? authoring = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var materialized = steps?.Take(501).ToList() ?? throw new ArgumentNullException(nameof(steps));
         _validation.GetExecutionOrder(materialized);
-        var plan = new DesignPlan(Guid.NewGuid().ToString("N"), documentId, documentRevision, actorId, materialized);
+        var plan = new DesignPlan(Guid.NewGuid().ToString("N"), documentId, documentRevision, actorId, materialized, authoring);
         await _auditLog.WriteAsync(
             new AuditEvent(Guid.NewGuid().ToString("N"), actorId, "design.plan.created", "DesignPlan", plan.PlanId, plan.PlanId, DateTimeOffset.UtcNow),
             cancellationToken).ConfigureAwait(false);

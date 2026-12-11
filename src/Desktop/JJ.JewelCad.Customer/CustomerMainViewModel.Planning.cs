@@ -69,7 +69,7 @@ public sealed partial class CustomerMainViewModel
         ApprovalConfirmed = false;
         var replacement = AiPlanJson.Parse(PlanEditorJson);
         if (!await PlanContextIsCurrentAsync(original, token).ConfigureAwait(true)) return;
-        var plan = await _plans.CreateAsync(original.DocumentId, original.DocumentRevision, original.CreatedBy, replacement, token).ConfigureAwait(true);
+        var plan = await _plans.CreateAsync(original.DocumentId, original.DocumentRevision, original.CreatedBy, replacement, token, original.Authoring?.ForUserEdit(original.PlanId)).ConfigureAwait(true);
         if (!await PlanContextIsCurrentAsync(original, token).ConfigureAwait(true)) return;
         CurrentPlan = plan; _planExecutionAttempted = false; PlanPreview = BuildPlanPreview(plan);
         Status = "Edited/reordered typed plan adopted with a NEW identity; review and fresh confirmation required. No operations executed.";

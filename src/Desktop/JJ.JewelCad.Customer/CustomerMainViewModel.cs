@@ -1180,9 +1180,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
             var dimensions = operation.Kind == GeometryOperationKind.CreateSphere
                 ? $" · radius {operation.Radius.ToString("0.###", CultureInfo.InvariantCulture)}"
                 : string.Empty;
-            return $"{index + 1}. {operation.Kind} · {coordinates}{dimensions}";
+            return $"{index + 1}. {step.StepId} · {operation.Kind} · {coordinates}{dimensions} · depends on [{string.Join(", ", step.DependsOn)}]";
         });
-        return $"Plan {plan.PlanId}\nDocument revision: {plan.DocumentRevision}\nCreated: {plan.CreatedAt.ToLocalTime():g}\n\n" + string.Join("\n", lines);
+        var authoring = plan.Authoring is null ? "Authoring unknown/manual; no provider provenance inferred." : $"Requested authoring model: {plan.Authoring.ProviderId}/{plan.Authoring.ModelId}\nOriginal extracted response SHA-256: {plan.Authoring.ResponseTextSha256}\n{plan.Authoring.Notice}";
+        return authoring + "\n\n" + $"Plan {plan.PlanId}\nDocument revision: {plan.DocumentRevision}\nCreated: {plan.CreatedAt.ToLocalTime():g}\n\n" + string.Join("\n", lines);
     }
 
     private static void CancelSafely(CancellationTokenSource? source)

@@ -37,6 +37,13 @@ internal static class ValidationRecoveryChecks
         RefuseDomain(() => plan.ValidateContext(Context("r2", 2), true));
         plan.ValidateContext(context, true);
 
+        var authoring = new PlanAuthoringEvidence("fixture", "model", new string('a', 64));
+        var originalPlan = new DesignPlan("original", "doc", "r1", "actor", new[] { new DesignPlanStep("step", GeometryOperation.CreatePoint(1, 2, 3)) }, authoring);
+        var edited = JJ.JewelCad.Application.Planning.DesignPlanRevision.Replace(originalPlan, originalPlan.Steps, "r1");
+        var editedEvidence = edited.Authoring;
+        Check(edited.PlanId != originalPlan.PlanId && editedEvidence is not null && editedEvidence.ParentPlanId == "original" && editedEvidence.UserEdited && editedEvidence.ResponseTextSha256 == authoring.ResponseTextSha256,
+            "User edit lost lineage or claimed new provider authorship.");
+        RefuseDomain(() => new PlanAuthoringEvidence("fixture", "model", "not-a-hash"));
         var header = JsonSerializer.Serialize(new { schemaVersion = 1, planId = "plan", reservedAt = DateTimeOffset.UtcNow });
         string Event(PlanExecutionState state, int completed = 0) => JsonSerializer.Serialize(new PlanExecutionProgress(1, "plan", state, null, completed, 1, "r1", DateTimeOffset.UtcNow, "fixture"));
         ExecutionHistoryReview Read(string text) { using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text)); return ExecutionJournalReview.Read(stream); }

@@ -31,7 +31,7 @@ public sealed class FilePlanExecutionGuard : IPlanExecutionGuard
             {
                 var header = JsonSerializer.SerializeToUtf8Bytes(new { schemaVersion = 1, planId = plan.PlanId, documentId = plan.DocumentId,
                     expectedRevision = plan.DocumentRevision, approvalSha256 = Hash(approvalId), planSha256 = Fingerprint(plan),
-                    reservedAt = DateTimeOffset.UtcNow, notice = "Attempt consumed before dispatch. Truncated or nonterminal history requires manual reconciliation; NEVER auto-resume/retry after restart. Local metadata is not trusted execution authority." });
+                    reservedAt = DateTimeOffset.UtcNow, authoring = plan.Authoring, notice = "Attempt consumed before dispatch. Truncated or nonterminal history requires manual reconciliation; NEVER auto-resume/retry after restart. Local metadata is not trusted execution authority." });
                 stream.Write(header); stream.WriteByte(10); stream.Flush(true);
                 return new Lease(documentLock, stream, plan.PlanId);
             }
@@ -44,6 +44,12 @@ public sealed class FilePlanExecutionGuard : IPlanExecutionGuard
         var builder = new StringBuilder();
         void Part(string value) => builder.Append(value.Length.ToString(CultureInfo.InvariantCulture)).Append(':').Append(value);
         Part(plan.PlanId); Part(plan.DocumentId); Part(plan.DocumentRevision);
+        Part(plan.Authoring is null ? "unknown authoring" : "recorded authoring");
+        if (plan.Authoring is not null)
+        {
+            Part(plan.Authoring.ProviderId); Part(plan.Authoring.ModelId); Part(plan.Authoring.ResponseTextSha256);
+            Part(plan.Authoring.ParentPlanId ?? string.Empty);
+        }
         foreach (var step in plan.Steps)
         {
             Part(step.StepId); Part(step.Operation.Kind.ToString());

@@ -33,6 +33,6 @@ public static class DesignPlanRevision
         if (original is null) throw new ArgumentNullException(nameof(original));
         if (currentDocumentRevision != original.DocumentRevision) throw new DomainValidationException("Document changed; regenerate/review against fresh context rather than rebind stale edits.");
         var ordered = new JJ.JewelCad.Application.Services.DesignPlanValidationService().GetExecutionOrder(replacement);
-        return new DesignPlan(Guid.NewGuid().ToString("N"), original.DocumentId, original.DocumentRevision, original.CreatedBy, ordered);
+        return new DesignPlan(Guid.NewGuid().ToString("N"), original.DocumentId, original.DocumentRevision, original.CreatedBy, ordered, original.Authoring?.ForUserEdit(original.PlanId));
     }
 }

@@ -26,8 +26,9 @@ public sealed class DesignPlan
 {
     private readonly List<DesignPlanStep> _steps;
 
-    public DesignPlan(string planId, string documentId, string documentRevision, string createdBy, IEnumerable<DesignPlanStep> steps)
+    public DesignPlan(string planId, string documentId, string documentRevision, string createdBy, IEnumerable<DesignPlanStep> steps, PlanAuthoringEvidence? authoring = null)
     {
+        Authoring = authoring;
         PlanId = Guard.Required(planId, nameof(planId), 160);
         DocumentId = Guard.Required(documentId, nameof(documentId), 200);
         DocumentRevision = Guard.Required(documentRevision, nameof(documentRevision), 120);
@@ -47,6 +48,7 @@ public sealed class DesignPlan
         CreatedAt = DateTimeOffset.UtcNow;
     }
 
+    public PlanAuthoringEvidence? Authoring { get; }
     public string PlanId { get; }
     public string DocumentId { get; }
     public string DocumentRevision { get; }

@@ -67,7 +67,8 @@ public sealed class AiPlanService : IAiProviderService
 
         var steps = AiPlanJson.Parse(content);
         _logger.LogInformation("AI provider {ProviderId} returned {StepCount} typed steps; correlation {CorrelationId}", provider.Id, steps.Count, Guid.NewGuid().ToString("N"));
-        return await _plans.CreateAsync(request.Document.DocumentId, request.Document.Revision, request.ActorId, steps, cancellationToken).ConfigureAwait(false);
+        return await _plans.CreateAsync(request.Document.DocumentId, request.Document.Revision, request.ActorId, steps, cancellationToken,
+            new PlanAuthoringEvidence(provider.Id, provider.Model, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(content))))).ConfigureAwait(false);
     }
 
 }
