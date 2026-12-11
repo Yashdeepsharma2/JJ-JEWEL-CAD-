@@ -28,3 +28,7 @@ All five phases remain IN PROGRESS:
 - 080: signed object operations, verified content/quota reservation, safe removal, distributed unauthenticated throttling, observability and HTTP/client-policy/abuse acceptance remain open.
 
 Prior 001–075 gates remain unchanged; 069 stays HELD pending complete 068. Support: yashdeep.sharma2@gmail.com / +919509695161.
+
+## Subsequent retained-source verification
+
+Executable source 829b6ad retains the 076–080 implementation and passes full [Windows 48788333724](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48788333724), including project regressions, both desktop compiles/publishes, two installers and lifecycle/denial checks. This supersedes the earlier pending installer label for retained executable paths; 48782290992 later ended CANCELLED, not success. Upload/sync/native/manual and full-phase gates above are unchanged.

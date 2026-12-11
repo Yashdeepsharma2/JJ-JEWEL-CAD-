@@ -22,6 +22,8 @@ Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new
 
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
+**Current authorized batch: 081–085 (all IN PROGRESS).** Executable `829b6ad`, [Windows 48788333724 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48788333724): Owner session/fingerprint and retained project regressions, mocked bounded API tests, independent Customer/Owner compiles, shared bridge, two Setup EXEs and installer lifecycle/denial pass. JJ-only catalogue/review migrations and license-api v3 deployed; rollback-only SQL pagination/key/security fixtures pass. [Scope and open exits](../architecture/owner-lifecycle-security.md). No full .10 exit or native/manual/hardware attestation claimed; earlier gates, including 069 HELD, remain.
+
 ## Phase 001 — Product discovery and requirements baseline and Product scope, exclusions and acceptance
 
 | Task | Status | Evidence / next step |

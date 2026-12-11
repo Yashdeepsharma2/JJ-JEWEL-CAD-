@@ -6,6 +6,11 @@ declare
  principal uuid:=gen_random_uuid(); token text:=encode(extensions.gen_random_bytes(32),'hex'); expired text:=encode(extensions.gen_random_bytes(32),'hex');
  generation bigint; dev text; first_dev text; second_dev text; r jsonb; one jsonb; two jsonb; key_id uuid; i integer;
 begin
+ begin
+   update public.jj_plan_definitions set trial_days=null where id='trial-1d';
+   raise exception 'Null duration accepted';
+ exception when check_violation then null;
+ end;
  if has_function_privilege('anon','public.jj_owner_review_dispatch(text,jsonb,text)','EXECUTE') or has_function_privilege('authenticated','public.jj_owner_review_dispatch(text,jsonb,text)','EXECUTE') then raise exception 'Owner review granted to client role'; end if;
  if has_table_privilege('anon','public.jj_plan_definitions','SELECT') or not exists(select 1 from pg_tables where schemaname='public' and tablename='jj_plan_definitions' and rowsecurity) then raise exception 'Plan RLS/grants unsafe'; end if;
  if public.jj_owner_review_dispatch('owner-plans','{}',null)->>'error' is distinct from 'owner.session_required' then raise exception 'Missing Owner session accepted'; end if;

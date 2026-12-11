@@ -16,7 +16,7 @@ Separate Owner EXE; password directly opens dashboard, optional password change 
 
 ## Live changes and evidence
 
-JJ project `bowmmzebrshmqzqopjgb` only: applied `owner_review_catalog`, deployed `license-api` v3 ACTIVE with deliberate JWT false; RPC enforces Owner sessions. No Owner hash/password/session reset. ExamMocks untouched. Local migration filename matches the returned applied version. Review RPC/catalog RLS/client-grant checks and a rollback-only synthetic transaction passed:
+JJ project `bowmmzebrshmqzqopjgb` only: applied `owner_review_catalog` and null-safe `owner_catalog_duration_integrity`, deployed `license-api` v3 ACTIVE with deliberate JWT false; RPC enforces Owner sessions. No Owner hash/password/session reset. ExamMocks untouched. Local migration filename matches the returned applied version. Review RPC/catalog RLS/client-grant checks and a rollback-only synthetic transaction passed:
 - missing/expired Owner session denial;
 - supported five-plan catalogue;
 - 103 synthetic device rows, first 100 / next 3 pages, exact query and literal `%`, negative-offset rejection, effective-expiry filter;
@@ -26,7 +26,7 @@ JJ project `bowmmzebrshmqzqopjgb` only: applied `owner_review_catalog`, deployed
 
 Synthetic Owner session insertion is a service-operator fixture, **not password-login testing or end-user impersonation**. All fixtures/session rows/keys/audit writes were rolled back. Reproducer: `supabase/tests/owner_review_checks.sql`. Public-client HTTP/RLS-role execution is not proven by catalog/service-SQL tests.
 
-Local mocked Node checks pass ingress bounds, UTF-8 byte budget, action/body allowlist, review/legacy/machine routing, no-store and sanitized backend errors. Pure C# regressions cover stale/expired/locked login/response tickets, cancellation, token validation, hardware placeholders, hash namespaces and v3 stability. Windows current-source compilation/regression evidence pending; no new installer/native/manual acceptance asserted.
+Local mocked Node checks pass ingress bounds, UTF-8 byte budget, action/body allowlist, review/legacy/machine routing, no-store and sanitized backend errors. Pure C# regressions cover stale/expired/locked login/response tickets, cancellation, token validation, hardware placeholders, hash namespaces and v3 stability. Executable source **829b6ad**, [Windows 48788333724 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48788333724): startup/project/Owner lifecycle/fingerprint regressions, WPF checks, mocked API tests, independent Customer **and Owner** compilation, shared native bridge compile, both application publishes, both Setup EXEs, installer install/upgrade/uninstall and licensing-denial checks passed. Backend-verification/release jobs skipped; live SQL evidence above is separate. This does not prove interactive Owner acceptance, real hardware behavior, native Rhino runtime or full-phase completeness. Subsequent source changes are SQL integrity/reproducer and evidence only; C# executable source unchanged.
 
 ## Completeness sweep: open exits (all five IN PROGRESS)
 
