@@ -7,3 +7,7 @@ verify_jwt = false
 
 [functions.publish-component]
 verify_jwt = true
+
+[functions.project-api]
+# Service-only RPC validates existing machine proof and an active, unbanned entitlement.
+verify_jwt = false

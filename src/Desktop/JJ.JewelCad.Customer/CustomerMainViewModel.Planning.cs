@@ -45,6 +45,7 @@ public sealed partial class CustomerMainViewModel
     }
     private void RaisePlanningCommands()
     {
+        CreateLocalProjectCommand?.RaiseCanExecuteChanged(); LoadLocalProjectCommand?.RaiseCanExecuteChanged(); SaveLocalProjectCommand?.RaiseCanExecuteChanged(); BackupLocalProjectCommand?.RaiseCanExecuteChanged(); RestoreLocalProjectCommand?.RaiseCanExecuteChanged();
         LoadPlanEditorCommand.RaiseCanExecuteChanged(); ApplyPlanEditsCommand.RaiseCanExecuteChanged(); RejectPlanCommand.RaiseCanExecuteChanged();
         PausePlanCommand.RaiseCanExecuteChanged(); ResumePlanCommand.RaiseCanExecuteChanged();
         LoadRingSizeTableCommand.RaiseCanExecuteChanged(); ApplyRingSizeLabelCommand.RaiseCanExecuteChanged();

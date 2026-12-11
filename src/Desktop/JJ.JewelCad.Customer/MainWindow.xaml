@@ -2826,6 +2826,21 @@
                             </StackPanel>
 
                             <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,11" />
+                            <Expander Header="Private local project · closed-file backup" Margin="0,5">
+                                <StackPanel>
+                                    <TextBlock Text="Name (metadata only; not a document rename)" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <CheckBox Content="Archived in metadata (no file deletion)" IsChecked="{Binding LocalProjectArchived}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <WrapPanel>
+                                        <Button Content="Create from .3dm" Command="{Binding CreateLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Load metadata" Command="{Binding LoadLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Save name/archive" Command="{Binding SaveLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Closed-file backup" Command="{Binding BackupLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Restore separate copy" Command="{Binding RestoreLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding LocalProjectSummary}" TextWrapping="Wrap" Style="{StaticResource MutedText}" />
+                                </StackPanel>
+                            </Expander>
                             <Expander Header="Structured brief · local review first" IsEnabled="{Binding IsPlanningInputEnabled}" Margin="0,5">
                                 <StackPanel>
                                     <TextBlock Text="No default dimensions. Blank fields remain unknown. A brief is not a geometry capability or manufacturing approval." TextWrapping="Wrap" FontSize="10" />

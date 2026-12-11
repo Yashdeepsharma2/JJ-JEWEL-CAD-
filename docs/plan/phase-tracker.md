@@ -2,7 +2,7 @@
 
 Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline pass, not historical implementation completion. No phase is certified complete. Planned test IDs are not passing-test evidence.
 
-Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–050: IN PROGRESS, bounded import/document inspection, workspace review/export and conversation/reference state; [scope and open gates](../architecture/ingestion-workspace.md). Phases 051–055: IN PROGRESS, [CAD reference/package/brief/measurement subset and open gates](../architecture/brief-packages.md). Phases 056–060: IN PROGRESS, [typed planning/execution/ring workflow subset and open gates](../architecture/planning-execution.md). Phases 061–065: IN PROGRESS, [automation/parametric/refinement subset and open task gates](../architecture/setting-parametric-refinement.md). Phases 066–068/070: IN PROGRESS, [validation/correction/history subset and open gates](../architecture/validation-recovery-history.md). Phase 069: HELD pending complete 068. Phases 071–075: IN PROGRESS, [provider controls/free API/admission/SSE subset and open gates](../architecture/provider-controls-streaming.md). Phases 076–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
+Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–050: IN PROGRESS, bounded import/document inspection, workspace review/export and conversation/reference state; [scope and open gates](../architecture/ingestion-workspace.md). Phases 051–055: IN PROGRESS, [CAD reference/package/brief/measurement subset and open gates](../architecture/brief-packages.md). Phases 056–060: IN PROGRESS, [typed planning/execution/ring workflow subset and open gates](../architecture/planning-execution.md). Phases 061–065: IN PROGRESS, [automation/parametric/refinement subset and open task gates](../architecture/setting-parametric-refinement.md). Phases 066–068/070: IN PROGRESS, [validation/correction/history subset and open gates](../architecture/validation-recovery-history.md). Phase 069: HELD pending complete 068. Phases 071–075: IN PROGRESS, [provider controls/free API/admission/SSE subset and open gates](../architecture/provider-controls-streaming.md). Phases 076–080: IN PROGRESS; [private projects/accountless backend subset and open gates](../architecture/projects-storage-backend.md). Phases 081–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
 
 Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
 
@@ -10,13 +10,13 @@ Latest verification: `3f96de7` Windows run 48707883630 passed startup regression
 
 Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new production-linked mock HTTP/library safety checks, desktop publish and installer/shell/denial checks. All five phase exit gates remain pending native/UI/live/feature-completeness work; mock fixtures are not API access evidence.
 
-**Earlier closure scope: pending work within 001–050.** Subsequent requests authorized 051–055 and now 056–060 below; 061–065 now authorized; 066–070 now authorized subject to 068→069 gate; 071–075 now authorized; 076+ remains outside scope. Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Source **106d86d**, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS**: startup/ingestion/WPF regressions, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Earlier unrun/pending labels are superseded for these retained checks only. Source eac61f5 adds independent Customer compilation; run 48753166580 pending at recording. Native/live/feature-completeness gates stay open.
+**Earlier closure scope: pending work within 001–050.** Subsequent requests authorized 051–055 and now 056–060 below; 061–065 now authorized; 066–070 now authorized subject to 068→069 gate; 071–075 now authorized; 076–080 now authorized; 081+ remains outside scope. Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Source **106d86d**, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS**: startup/ingestion/WPF regressions, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Earlier unrun/pending labels are superseded for these retained checks only. Source eac61f5 adds independent Customer compilation; run 48753166580 pending at recording. Native/live/feature-completeness gates stay open.
 
 **051–055 latest verified subset:** source **b96ec15**, [Windows 48755061704](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48755061704), **SUCCESS** for retained/new startup, ZIP/brief/measurement/reference evidence and WPF tests, independent Customer compile, shared bridge compile, both desktop publishes, two setups and lifecycle/denial checks. Local pinned offline 3DM inventory: 8 synthetic tests PASS. This supersedes pending-execution labels for those checks only; all five full exits remain open. [Remaining scope](../architecture/brief-packages.md).
 
 **056–060 latest verified subset:** source **a30ff5e**, [Windows 48757492931](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48757492931), **SUCCESS**: dependency/replay/locking/pause/cancellation/schema/ring-review regressions, WPF checks, independent Customer compile, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Offline 48757492955 SUCCESS. These are compiled/synthetic gates only; no native/full-phase acceptance. [Open scope and guard limits](../architecture/planning-execution.md).
 
-**Active closure request: all pending work within 051–075 (250 task IDs).** Cumulative source **f190c5e**, [Windows 48776517418 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48776517418), compiles/executes retained 061–075 fixtures plus ZIP CRC/retention, unknown-not-zero evidence, read-only history/parser and WPF checks; independent Customer/shared bridge/publishes/two installers/lifecycle/denial pass. Initial 268abf6 nullable measurement failure fixed in 57f6d8b. Later structured vision evidence, supplied size-table UI, incremental stream preview and exact authoring lineage await final current-source CI. Earlier uncompiled labels are historical, not blanket current status. **No full phase .10 exit claimed; 069 HELD pending complete 068.** Native STEP/Rhino geometry/Undo/connectivity/fit, full jewellery planning/corrections, monetary budgets, settings/agent orchestration and native/live/manual acceptance remain open. See closure additions in existing linked architecture documents; 076+ remains outside scope.
+**Active closure request: all pending work within 051–075 (250 task IDs).** Cumulative source **f190c5e**, [Windows 48776517418 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48776517418), compiles/executes retained 061–075 fixtures plus ZIP CRC/retention, unknown-not-zero evidence, read-only history/parser and WPF checks; independent Customer/shared bridge/publishes/two installers/lifecycle/denial pass. Initial 268abf6 nullable measurement failure fixed in 57f6d8b. Later structured vision evidence, supplied size-table UI, incremental stream preview and exact authoring lineage await final current-source CI. Earlier uncompiled labels are historical, not blanket current status. **No full phase .10 exit claimed; 069 HELD pending complete 068.** Native STEP/Rhino geometry/Undo/connectivity/fit, full jewellery planning/corrections, monetary budgets, settings/agent orchestration and native/live/manual acceptance remain open. See closure additions in existing linked architecture documents; 076–080 now authorized; 081+ remains outside scope.
 
 **Final compiled/synthetic closure evidence:** executable source **0b50d8b**, [Windows 48777385123 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48777385123). New CRC/retention/region/confidence/supplied-size/history/streaming/lineage and retained 051–075 fixtures, WPF checks, independent Customer/shared net8 bridge, both publishes/two installers/lifecycle/licensing-denial PASS. Supersedes the earlier pending-current-source/uncompiled labels below for these paths only. Documentation-only follow-up has no executable changes. No licensed native/live-provider acceptance; every full-phase .10 exit remains OPEN and 069 is HELD.
 
@@ -1151,76 +1151,76 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 076.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 076.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.01 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.02 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.03 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.04 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.05 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.06 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.07 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.08 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.09 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 076.10 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
 
 ## Phase 077 — File storage, upload queue and cache
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 077.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 077.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.01 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.02 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.03 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.04 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.05 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.06 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.07 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.08 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.09 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 077.10 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
 
 ## Phase 078 — Supabase schema and migrations
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 078.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 078.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.01 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.02 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.03 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.04 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.05 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.06 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.07 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.08 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.09 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 078.10 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
 
 ## Phase 079 — Supabase authentication and account lifecycle
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 079.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 079.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.01 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.02 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.03 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.04 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.05 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.06 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.07 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.08 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.09 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 079.10 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
 
 ## Phase 080 — Supabase storage and backend API
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 080.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 080.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.01 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.02 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.03 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.04 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.05 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.06 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.07 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.08 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.09 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
+| 080.10 | IN PROGRESS | [Reviewed subset and remaining acceptance gates](../architecture/projects-storage-backend.md); no full task exit claimed |
 
 ## Phase 081 — Owner application shell and authentication
 

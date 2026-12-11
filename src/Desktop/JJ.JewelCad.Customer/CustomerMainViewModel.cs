@@ -166,6 +166,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         InitializeIngestion(visionProposals);
         InitializeBriefs();
         InitializePlanning();
+        InitializeProjects();
         foreach (var command in AsyncCommands) command.CanExecuteChanged += OnAsyncCommandStateChanged;
         _attachments.CollectionChanged += (_, _) => OnAttachmentsChanged();
         _conversationMessages.CollectionChanged += (_, _) => RaisePropertyChanged(nameof(HasConversationMessages));
@@ -214,6 +215,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
 
     private IEnumerable<AsyncRelayCommand> AsyncCommands => new[]
     {
+        CreateLocalProjectCommand, LoadLocalProjectCommand, SaveLocalProjectCommand, BackupLocalProjectCommand, RestoreLocalProjectCommand,
         AttachImagesCommand,
         AnalyzeImagesCommand,
         InspectMeshAssetCommand,
@@ -331,7 +333,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool HasSelectedProvider => SelectedProvider is not null;
     public bool CanEditProviderCredentials => HasSelectedProvider && SelectedProvider!.RequiresCredential && IsPlanningInputEnabled;
     public bool CanClearProviderCredential => HasStoredProviderCredential && IsPlanningInputEnabled;
-    public bool IsPlanningInputEnabled => !_credentialMutationPending && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning &&
+    public bool IsPlanningInputEnabled => !IsLocalProjectBusy && !_credentialMutationPending && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning &&
         !(AnalyzeImagesCommand?.IsRunning ?? false) && !(AttachImagesCommand?.IsRunning ?? false) &&
         !AttachTextFilesCommand.IsRunning && !(InspectMeshAssetCommand?.IsRunning ?? false) &&
         !(ReviewPackageCommand?.IsRunning ?? false) && !(ExtractPackageCommand?.IsRunning ?? false) && !(ApplyPlanEditsCommand?.IsRunning ?? false);

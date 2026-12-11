@@ -91,6 +91,7 @@ NativeHistoryPreflightChecks.Run();
 SettingCatalogueChecks.Run();
 AutomationSafetyChecks.Run();
 ValidationRecoveryChecks.Run();
+ProjectPersistenceChecks.Run();
 ReferenceEvidenceChecks.Run();
 await ProviderControlChecks.RunAsync();
 
