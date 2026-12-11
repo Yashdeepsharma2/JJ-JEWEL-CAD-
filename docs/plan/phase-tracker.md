@@ -10,6 +10,8 @@ Latest verification: `3f96de7` Windows run 48707883630 passed startup regression
 
 Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new production-linked mock HTTP/library safety checks, desktop publish and installer/shell/denial checks. All five phase exit gates remain pending native/UI/live/feature-completeness work; mock fixtures are not API access evidence.
 
+**Active scope: pending work within 001–050, not 051+.** Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Windows run 48752080886 pending at recording; prior ce3abf0 offline run 48749451750 SUCCESS is static/offline evidence only.
+
 Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
 
 ## Phase 001 — Product discovery and requirements baseline and Product scope, exclusions and acceptance
@@ -691,13 +693,13 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 046.01 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 046.02 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.01 | IN PROGRESS | SOURCE / VERIFY: bounded triangular OBJ/binary-STL inspector now reachable in Customer; ASCII STL/other formats/native import still open; [limits](../architecture/ingestion-workspace.md) |
+| 046.02 | IN PROGRESS | SOURCE / VERIFY: local UI reports vertices/faces/edge-components/bounds with unknown units; dimensional scale/native acceptance open; [limits](../architecture/ingestion-workspace.md) |
 | 046.03 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 046.04 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 046.05 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 046.06 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 046.07 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 046.07 | IN PROGRESS | PARTIAL: inspection text metadata reachable; native preview/durable asset record still open; [limits](../architecture/ingestion-workspace.md) |
 | 046.08 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 046.09 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 046.10 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
@@ -709,8 +711,8 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 047.01 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 047.02 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 047.03 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 047.04 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 047.05 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 047.04 | IN PROGRESS | SOURCE / VERIFY: multiline brief, document review and image picker/drop with notes wired; Windows interaction QA open; [limits](../architecture/ingestion-workspace.md) |
+| 047.05 | IN PROGRESS | PARTIAL: local image/document chips, thumbnails/remove/cancel; actual upload progress/streaming open; [limits](../architecture/ingestion-workspace.md) |
 | 047.06 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 047.07 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 | 047.08 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
@@ -736,15 +738,15 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 049.01 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 049.02 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 049.03 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 049.04 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 049.05 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 049.06 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 049.07 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 049.08 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
-| 049.09 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
+| 049.01 | IN PROGRESS | SOURCE / VERIFY: multi-select PNG/JPEG and drop routed through same cancelable staged command; Windows interaction tests pending; [limits](../architecture/ingestion-workspace.md) |
+| 049.02 | IN PROGRESS | SOURCE / VERIFY: header, decode/re-encode, byte/pixel/count/total budgets; unsupported formats refuse; WPF fixture pending; [limits](../architecture/ingestion-workspace.md) |
+| 049.03 | IN PROGRESS | SOURCE / VERIFY: real WPF frozen thumbnails/local review; interactive QA pending; [limits](../architecture/ingestion-workspace.md) |
+| 049.04 | IN PROGRESS | PARTIAL: unchanged original files and session-memory originals/hashes; persistent project archival still open; [limits](../architecture/ingestion-workspace.md) |
+| 049.05 | IN PROGRESS | SOURCE / VERIFY: editable labels, reorder/remove controls and stable normalized reference identity; interaction tests pending; [limits](../architecture/ingestion-workspace.md) |
+| 049.06 | IN PROGRESS | SOURCE / VERIFY: bounded per-image notes included as explicitly untrusted annotations in ordered vision request; [limits](../architecture/ingestion-workspace.md) |
+| 049.07 | IN PROGRESS | SOURCE / VERIFY: Customer Analyze calls exact reviewed vision service with consent, attribution, no execution/fallback; live API qualification open; [limits](../architecture/ingestion-workspace.md) |
+| 049.08 | IN PROGRESS | SOURCE / VERIFY: PNG/JPEG-only visible limits; primary/alternate vision gates at actual service boundary; WebP unsupported; [limits](../architecture/ingestion-workspace.md) |
+| 049.09 | IN PROGRESS | PARTIAL: duplicate/invalid/native-decoder fixture added, independent Windows job pending; real mixed/large image interaction/performance open; [limits](../architecture/ingestion-workspace.md) |
 | 049.10 | IN PROGRESS | [Implemented subset and task gaps](../architecture/ingestion-workspace.md); complete phase/native/build evidence still open |
 
 ## Phase 050 — PDF and document ingestion

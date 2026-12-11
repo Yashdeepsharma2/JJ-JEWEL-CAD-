@@ -88,6 +88,7 @@ public sealed partial class CustomerMainViewModel
     private void OnReferencesChanged()
     {
         HasAiConsent = false;
+        ApprovalConfirmed = false;
         ReferenceAnalysis = "Reference set changed; previous image analysis is stale. Review and consent again. Pixels do not establish millimetres, material composition or hidden construction.";
         AttachImagesCommand.RaiseCanExecuteChanged(); AnalyzeImagesCommand.RaiseCanExecuteChanged(); CreatePlanCommand.RaiseCanExecuteChanged();
     }

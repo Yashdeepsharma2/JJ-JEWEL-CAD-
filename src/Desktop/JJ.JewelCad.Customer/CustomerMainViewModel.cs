@@ -61,6 +61,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private bool _showAiPanel = true;
     private bool _hasStoredProviderCredential;
     private bool _isProviderCredentialCheckComplete;
+    private bool _credentialMutationPending;
     private bool _planExecutionAttempted;
     private bool _isStatusError;
     private double _toolsPanelWidth = WindowPlacementState.Default.ToolsPanelWidth;
@@ -298,6 +299,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         {
             if (!SetProperty(ref _prompt, value ?? string.Empty)) return;
             HasAiConsent = false;
+            ApprovalConfirmed = false;
             RaisePropertyChanged(nameof(ProviderPromptLength));
             CreatePlanCommand.RaiseCanExecuteChanged();
             AnalyzeImagesCommand?.RaiseCanExecuteChanged();
@@ -318,7 +320,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public bool HasSelectedProvider => SelectedProvider is not null;
     public bool CanEditProviderCredentials => HasSelectedProvider && SelectedProvider!.RequiresCredential && IsPlanningInputEnabled;
     public bool CanClearProviderCredential => HasStoredProviderCredential && IsPlanningInputEnabled;
-    public bool IsPlanningInputEnabled => !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning &&
+    public bool IsPlanningInputEnabled => !_credentialMutationPending && !CreatePlanCommand.IsRunning && !ExecuteApprovedCommand.IsRunning &&
         !(AnalyzeImagesCommand?.IsRunning ?? false) && !(AttachImagesCommand?.IsRunning ?? false) &&
         !AttachTextFilesCommand.IsRunning && !(InspectMeshAssetCommand?.IsRunning ?? false);
     public bool HasCurrentPlan => CurrentPlan is not null;
@@ -418,6 +420,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         {
             if (!SetProperty(ref _selectedProvider, value)) return;
             HasAiConsent = false;
+            ApprovalConfirmed = false;
             AvailableModels = value is null ? Array.Empty<AiModelDescriptor>() : _modelCatalog.GetModels(value.ProviderId);
             SelectedModel = AvailableModels.FirstOrDefault();
             BeginProviderCredentialCheck(value);
@@ -433,7 +436,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         get => _selectedModel;
         set
         {
-            if (SetProperty(ref _selectedModel, value)) { HasAiConsent = false; CreatePlanCommand.RaiseCanExecuteChanged(); AnalyzeImagesCommand?.RaiseCanExecuteChanged(); RefreshModelMetadataCommand.RaiseCanExecuteChanged(); }
+            if (SetProperty(ref _selectedModel, value)) { HasAiConsent = false; ApprovalConfirmed = false; CreatePlanCommand.RaiseCanExecuteChanged(); AnalyzeImagesCommand?.RaiseCanExecuteChanged(); RefreshModelMetadataCommand.RaiseCanExecuteChanged(); }
         }
     }
 
@@ -496,10 +499,15 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     public async Task StoreProviderCredentialAsync(string secret, CancellationToken cancellationToken)
     {
         byte[]? bytes = null;
+        var ownsMutation = false;
         try
         {
             var provider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider before saving its credential.");
-            if (string.IsNullOrWhiteSpace(secret) || secret.Length > 4096)
+            if (!CanEditProviderCredentials) throw new InvalidOperationException("Wait for requests to finish before changing credentials.");
+            _credentialMutationPending = true; ownsMutation = true;
+            OnAsyncCommandStateChanged(null, EventArgs.Empty);
+            HasAiConsent = false;
+            if (string.IsNullOrWhiteSpace(secret) || secret.Length > 4096 || secret.Any(char.IsControl))
                 throw new ArgumentException("Provider credential is empty or exceeds the supported size.", nameof(secret));
             bytes = Encoding.UTF8.GetBytes(secret);
             await _secretStore.SaveAsync(provider.SecretReference, bytes, cancellationToken).ConfigureAwait(true);
@@ -517,14 +525,20 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         finally
         {
             if (bytes is not null) CryptographicOperations.ZeroMemory(bytes);
+            if (ownsMutation) { _credentialMutationPending = false; OnAsyncCommandStateChanged(null, EventArgs.Empty); }
         }
     }
 
     public async Task ClearProviderCredentialAsync(CancellationToken cancellationToken)
     {
+        var ownsMutation = false;
         try
         {
             var provider = SelectedProvider ?? throw new InvalidOperationException("Select an enabled AI provider before clearing its credential.");
+            if (!CanClearProviderCredential) throw new InvalidOperationException("Wait for requests to finish before clearing credentials.");
+            _credentialMutationPending = true; ownsMutation = true;
+            OnAsyncCommandStateChanged(null, EventArgs.Empty);
+            HasAiConsent = false;
             var confirmed = await _userInteraction.ConfirmAsync(
                 "Clear provider credential",
                 $"Remove the locally stored API credential for {provider.DisplayName}? You will need to enter it again before creating a plan.",
@@ -545,6 +559,10 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         catch (Exception exception)
         {
             ReportFailure(exception, "Provider credential could not be removed.");
+        }
+        finally
+        {
+            if (ownsMutation) { _credentialMutationPending = false; OnAsyncCommandStateChanged(null, EventArgs.Empty); }
         }
     }
 
@@ -936,6 +954,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private void OnAttachmentsChanged()
     {
         HasAiConsent = false;
+        ApprovalConfirmed = false;
         RaisePropertyChanged(nameof(AttachmentCount));
         RaisePropertyChanged(nameof(HasAttachments));
         RaisePropertyChanged(nameof(ProviderPromptLength));
