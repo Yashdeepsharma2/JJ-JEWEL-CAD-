@@ -162,6 +162,8 @@ public static class GemstoneCaratCalculator
                 throw new DomainValidationException("A user-supplied density requires its source to be recorded.", nameof(userSource));
             return (d, userSource.Trim(), IsEstimate: false);
         }
+        if (category == GemstoneCategory.Other)
+            throw new DomainValidationException("Unknown gemstone species requires an explicit sourced density; placeholder reference density cannot be used for weight estimation.");
         var reference = GemstoneReferenceData.For(category);
         return (reference.DensityGramsPerCubicCentimeter, reference.DensitySource, IsEstimate: true);
     }

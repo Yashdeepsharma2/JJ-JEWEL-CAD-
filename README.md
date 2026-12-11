@@ -66,6 +66,12 @@ Desktop startup validates configuration. Configure these using environment varia
 
 Never put Supabase service-role keys, database passwords, entitlement-signing private keys or AI provider secrets in source or release assets. Owner authorization must be enforced by the server, not the owner EXE. Supabase migrations/functions require separate deployment. AI proposals remain subject to typed allowlists, consent and local approval; the Rhino command reference does not permit arbitrary command/script execution.
 
+## Requirements baseline
+
+[Phase 001 requirements](docs/requirements/phase-001-baseline.md) records the latest user scope, proposed qualification targets and unresolved approvals. [Traceability](docs/requirements/traceability.csv) and [phase tracker](docs/plan/phase-tracker.md) are acceptance planning, not product-completion evidence. This baseline supersedes older conflicting side-by-side Rhino/customer-configuration descriptions; those implementation gaps remain to be resolved.
+
+[Phase 002 architecture decisions](docs/architecture/phase-002-decisions.md) distinguish intended same-EXE architecture from current experimental wiring and unqualified runtime combinations.
+
 ## Source layout and current status
 
 - `src/Desktop`: customer and owner WPF applications.
@@ -1237,3 +1243,36 @@ created and no network request is made by these checks. Windows CI compilation/
 execution is pending for this change; full plugin/Rhino and live-provider testing
 remain blocked/unverified separately. Core modelling coverage is not declared
 complete by this context-binding fix.
+
+## Repository change conventions
+
+Use the session's existing branch; do not create/switch branches in Arena sessions. Keep changes scoped to
+requested phase/task and requirement IDs. Use descriptive imperative commit subjects (for example,
+`Harden IPC frame validation`) and explicit PR summaries covering scope, checks and unrun acceptance cases.
+The PR template and CODEOWNERS route high-risk code to the repository owner; repository rules must enforce
+review separately. Never merge on an unsupported all-complete claim. No history rewrite or unnecessary
+legacy compatibility layers.
+
+`global.json` selects stable .NET SDK 10.0.100 or a newer installed .NET 10 feature band; centrally pinned
+package versions remain in `Directory.Packages.props`. The optional native workflow also installs .NET 8
+for native target/runtime compatibility. SDK selection does not certify .NET 10/Rhino host compatibility.
+Run `dotnet run --project tools/JJ.JewelCad.StartupChecks -c Release` for the retained portable startup,
+contract and workspace-policy checks. Run `python3 tools/ci/Check-WorkspaceThemes.py` for static theme-token
+and primary-button contrast checks. These checks do not replace Windows accessibility or native Rhino QA.
+
+
+## Phase 013–022 batch: measurement scale correction
+
+Native measurements now convert raw model-space quantities at the response boundary: length/radius/
+diameter/extents use the document-to-mm factor, area its square and volume its cube. Angles, counts and
+already-mass quantities do not acquire a length factor. Unsupported/unitless documents refuse measurement
+rather than attaching millimetre labels to unknown-scale values. Positive finite document tolerance is
+required. This is source version `rhino-measurement/1.0.1`; earlier non-mm measurement results may have
+incorrect scale and must be remeasured, not silently relabelled. Model reference coordinates remain in
+document space. No density-derived finished-weight or manufacturing-readiness claim is introduced.
+
+Portable startup checks now include measurement conversions/provenance, ring-size round-trips and
+source-table isolation, and native-history preflight rejection. They require the .NET 10 SDK and have not
+been executed in the current SDK-less sandbox. Native geometry/undo/file/mesh/view tests and expert review
+remain outstanding. See the phase tracker for all 100 tasks mapped in this batch; mapped source is not a
+completed feature or a passing native test.

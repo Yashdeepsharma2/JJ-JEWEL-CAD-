@@ -12,4 +12,10 @@
     <Compile Include="../../src/Desktop/JJ.JewelCad.Presentation/AsyncRelayCommand.cs" Link="AsyncRelayCommand.cs" />
     <Compile Include="../../src/Desktop/JJ.JewelCad.RhinoInside.Windows/Policy/*.cs" Link="WorkspacePolicy/%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Shared/Ipc/IpcJsonFrameValidator.cs" Link="Shared/IpcJsonFrameValidator.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Desktop/JJ.JewelCad.Customer/WindowPlacementStore.cs" Link="WindowPlacementStore.cs" />
+  </ItemGroup>
 </Project>

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, 'arena/**']
     paths:
+      - 'tools/ci/Check-WorkspaceThemes.py'
+      - 'src/Desktop/JJ.JewelCad.Customer/App.xaml'
+      - 'src/Desktop/JJ.JewelCad.Customer/Themes/**'
       - 'tools/inspect_3dm.py'
       - 'tools/inspect_pe.py'
       - 'tools/ci/Check-PeInspection.py'
@@ -16,6 +19,9 @@ on:
       - '.github/workflows/offline-3dm-inspection.yml'
   pull_request:
     paths:
+      - 'tools/ci/Check-WorkspaceThemes.py'
+      - 'src/Desktop/JJ.JewelCad.Customer/App.xaml'
+      - 'src/Desktop/JJ.JewelCad.Customer/Themes/**'
       - 'tools/inspect_3dm.py'
       - 'tools/inspect_pe.py'
       - 'tools/ci/Check-PeInspection.py'
@@ -40,6 +46,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Check workspace theme token parity and button contrast
+        run: python tools/ci/Check-WorkspaceThemes.py
       - name: Install isolated pinned file library (no Rhino runtime)
         run: |
           python -m pip install --only-binary=:all: -r tools/requirements-rhino3dm.txt

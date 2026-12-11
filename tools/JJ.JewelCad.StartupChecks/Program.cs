@@ -77,3 +77,15 @@ ViewportInputHintChecks.Run();
 NativeRuntimePolicyChecks.Run();
 
 IntelligentCommandContextChecks.Run();
+
+IpcJsonFrameChecks.Run();
+
+WindowPlacementChecks.Run();
+
+IpcContractChecks.Run();
+
+MeasurementUnitChecks.Run();
+
+NativeHistoryPreflightChecks.Run();
+
+SettingCatalogueChecks.Run();

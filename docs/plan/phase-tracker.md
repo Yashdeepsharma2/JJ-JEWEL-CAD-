@@ -1,0 +1,1508 @@
+# Master phase tracker
+
+Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline pass, not historical implementation completion. No phase is certified complete. Planned test IDs are not passing-test evidence.
+
+Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–100 remain NOT REVIEWED, outside current authorization. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
+
+Task numbers reference the exact numbered tasks in the PDF. Dependencies and planned verification inherit from requirement rows and PDF; attach task-specific evidence before marking Complete.
+
+## Phase 001 — Product discovery and requirements baseline and Product scope, exclusions and acceptance
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 001.01 | DRAFT | Derived scope and launch boundaries; see baseline |
+| 001.02 | DRAFT | Roles and working-feature definition; see baseline |
+| 001.03 | DRAFT | Customer Owner plugin acceptance; see baseline |
+| 001.04 | DRAFT | NFR and accuracy boundaries; see baseline |
+| 001.05 | DRAFT | Platform proposal and autonomy; qualification pending; see baseline |
+| 001.06 | DRAFT | Formats and budgets; approval pending; see baseline |
+| 001.07 | DRAFT | Privacy security legal; retention approval pending; see baseline |
+| 001.08 | DRAFT | Licensing and performance; policy approval pending; see baseline |
+| 001.09 | DRAFT | 39 requirement rows reviewed and corrected; see baseline |
+| 001.10 | BLOCKED | Consistency checks only; sign-off and exit evidence pending; see baseline |
+
+## Phase 002 — Architecture and technical decision records
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 002.01 | DRAFT | Context container component deployment diagrams recorded; see architecture decisions |
+| 002.02 | BLOCKED | Runtime decision provisional; exact vendor compatibility and native build pending; see architecture decisions |
+| 002.03 | DRAFT | WPF and DI decision recorded against source; see architecture decisions |
+| 002.04 | DRAFT | Same-EXE Rhino decision; default experimental path gap recorded; see architecture decisions |
+| 002.05 | DRAFT | Named-pipe protocol and trust limitations recorded; see architecture decisions |
+| 002.06 | DRAFT | AI registry orchestration and execution boundaries recorded; see architecture decisions |
+| 002.07 | DRAFT | Trusted backend responsibilities recorded; no deployment; see architecture decisions |
+| 002.08 | DRAFT | Logging configuration DPAPI decisions and gaps recorded; see architecture decisions |
+| 002.09 | DRAFT | Seven ADRs include alternatives risks rationale and forward path; see architecture decisions |
+| 002.10 | BLOCKED | Consistency checks only; native compatibility builds and regressions pending; see architecture decisions |
+
+## Phase 003 — Repository bootstrap and coding standards
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 003.01 | SOURCE REVIEWED | Existing .git and JJ-JEWEL-CAD.sln; all referenced projects checked for existence |
+| 003.02 | IMPLEMENTED / UNRUN | global.json selects stable .NET 10 latestFeature; native CI installs 8+10; SDK execution pending |
+| 003.03 | SOURCE REVIEWED | Directory.Build.props and Directory.Packages.props: central versions nullable analyzers Release errors |
+| 003.04 | SOURCE REVIEWED | .editorconfig: formatting/accessibility rules; full formatter/analyzer run pending |
+| 003.05 | SOURCE REVIEWED | .gitignore: secrets generated files keys excluded; ignore probes checked; full release secret scan pending |
+| 003.06 | UPDATED | README: setup/build/checks plus SDK and change conventions; clean-machine instructions unverified |
+| 003.07 | SOURCE REVIEWED | LICENSE and LICENSES-AND-THIRD-PARTY-NOTICES.md retained; complete dependency license clearance pending |
+| 003.08 | IMPLEMENTED | README conventions and .github/PULL_REQUEST_TEMPLATE.md; existing session branch retained |
+| 003.09 | IMPLEMENTED | .github/CODEOWNERS high-risk paths explicit; branch protection enforcement not verified |
+| 003.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 004 — Shared domain and contracts foundation
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 004.01 | SOURCE REVIEWED | src/Core/JJ.JewelCad.Contracts/ServiceResult.cs and IpcEnvelope.cs; ID/deadline cases added but unrun |
+| 004.02 | SOURCE REVIEWED | src/Core/JJ.JewelCad.Domain: CustomerProfile CadDocument DeviceInfo; customer login not implied |
+| 004.03 | SOURCE REVIEWED | src/Core/JJ.JewelCad.Contracts/RhinoDocumentSnapshot.cs and RhinoGeometryReferenceDto.cs; round-trip QA pending |
+| 004.04 | SOURCE REVIEWED | src/Core/JJ.JewelCad.Domain/AiModelDescriptor.cs and AiProviderDescriptor.cs; capability/provider qualification pending |
+| 004.05 | SOURCE REVIEWED | src/Core/JJ.JewelCad.Domain/DesignPlan.cs and AI NativeToolProposal.cs; context tests retained not newly executed |
+| 004.06 | SOURCE REVIEWED | src/Licensing/JJ.JewelCad.Licensing: MachineLicenseClient and EcdsaEntitlementVerifier; live signed lifecycle pending |
+| 004.07 | SOURCE REVIEWED | src/Core/JJ.JewelCad.Contracts/IpcEnvelope.cs IpcResponse.cs and IpcProtocolNegotiator.cs; no protocol bump for stricter JSON |
+| 004.08 | SOURCE REVIEWED | docs/contracts schemas and IpcFeatureCapabilities.cs; all-operation version/compatibility coverage pending |
+| 004.09 | IMPLEMENTED / UNRUN | tools/JJ.JewelCad.StartupChecks/IpcContractChecks.cs and IpcJsonFrameChecks.cs cover production code; C# execution pending |
+| 004.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 005 — Application shell and startup lifecycle and Navigation, docking and workspace layout
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 005.01 | SOURCE REVIEWED | Customer MainWindow.xaml: regions exist; full left-AI/right-controls same-EXE qualification pending |
+| 005.02 | SOURCE REVIEWED | Customer App.xaml.cs DI bootstrap and MainWindow.xaml splitters; minimum sizes need interactive QA |
+| 005.03 | GAP / UNVERIFIED | Customer startup/shutdown exists; single-instance and supported docking acceptance not established |
+| 005.04 | SOURCE REVIEWED | Customer App.xaml.cs exception handler and WindowPlacementStore.cs; crash-safe native shutdown unverified |
+| 005.05 | GAP / UNVERIFIED | Immediate workspace startup exists; full tabbed document/active-project navigation not established |
+| 005.06 | SOURCE REVIEWED | Customer MainWindow.xaml and viewmodel visibility commands; version/update and pin/reset coverage pending |
+| 005.07 | SOURCE REVIEWED | Customer App.xaml.cs environment config and MainWindow.xaml keyboard/automation; no-backend-prompt gate pending |
+| 005.08 | SOURCE REVIEWED | Customer MainWindow.xaml.cs experimental embedding and WindowPlacementStore.cs; DPI/network/native-unavailable QA pending |
+| 005.09 | IMPLEMENTED / UNRUN | WindowPlacementChecks.cs covers actual placement bounds/nonfinite/negative-monitor cases; Windows restore/lifecycle QA pending |
+| 005.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 006 — Visual design system and themes
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 006.01 | SOURCE REVIEWED | Customer Themes/*.xaml and App.xaml resource styles; typography/spacing token completeness pending |
+| 006.02 | CHECKED STATIC | Check-WorkspaceThemes.py: Dark/Light/HighContrast key parity and primary text normal/hover >=4.5:1 |
+| 006.03 | SOURCE REVIEWED | Customer App.xaml reusable Button TextBox styles; all controls/dialogs visual audit pending |
+| 006.04 | GAP / UNVERIFIED | Original asset inventory in legal notices/resources; comprehensive icon guideline/asset audit pending |
+| 006.05 | SOURCE REVIEWED | Customer Themes/*.xaml status brushes and App.xaml disabled/focus triggers; visual state QA pending |
+| 006.06 | GAP / UNVERIFIED | Customer startup/viewmodel denial/error handling exists; every empty/loading/offline state not verified |
+| 006.07 | IMPLEMENTED / STATIC CHECKED | PrimaryButton hover Foreground now TextBrush in App.xaml; keyboard/screen-reader QA remains |
+| 006.08 | SOURCE REVIEWED | Customer App.xaml.cs ApplyTheme and SetThemeCommand; persisted preference/system-change native QA pending |
+| 006.09 | PARTIAL | Three theme primary-button states checked; all-screen/accessibility audit outstanding |
+| 006.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 007 — Menu bar and command routing
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 007.01 | GAP / UNVERIFIED | Customer MainWindow.xaml File has planning/preferences actions; full CAD New/Open/Save lifecycle menu pending |
+| 007.02 | GAP / UNVERIFIED | Customer MainWindow.xaml lacks full Edit undo/redo menu acceptance; cannot count native Rhino menu alone |
+| 007.03 | SOURCE REVIEWED | MainWindow.xaml View plus embedded view controls; advertised viewport actions require native QA |
+| 007.04 | GAP / UNVERIFIED | WorkspaceCommandCatalog.cs Surface/Solid entries unavailable; full Curve/Surface/Solid/Transform routing not complete |
+| 007.05 | GAP / UNVERIFIED | WorkspaceCommandCatalog.cs jewellery categories include null actions; disabled entries are not working tools |
+| 007.06 | SOURCE REVIEWED | Customer MainWindow.xaml AI planning commands; provider-to-native real execution pending |
+| 007.07 | SOURCE REVIEWED | MainWindow.xaml shortcuts and NativeCadCommandCatalog.cs; full CanExecute/context coverage pending |
+| 007.08 | SOURCE REVIEWED | MainWindow.xaml ApplicationCommands.Find and WorkspaceCommandCatalog.cs; search is not arbitrary command execution |
+| 007.09 | GAP / UNVERIFIED | Visible-action handler/help/native execution inventory incomplete; no all-menus-working claim |
+| 007.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 008 — Ribbon and toolbar framework
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 008.01 | SOURCE REVIEWED | Customer App.xaml toolbar styles and MainWindow.xaml; full jewellery ribbon tabs/groups need acceptance |
+| 008.02 | SOURCE REVIEWED | MainWindow.xaml ToolPaletteButton controls; latest user left AI/right controls takes precedence over PDF |
+| 008.03 | SOURCE REVIEWED | App.xaml IconButton/ToolbarButton sizing; complete label/tooltip/keyboard audit pending |
+| 008.04 | PARTIAL | MainWindow.xaml command search present; durable favourites coverage not established |
+| 008.05 | SOURCE REVIEWED | Viewmodel command states and WorkspaceCommandCatalog.cs Availability; all native context-state cases pending |
+| 008.06 | GAP / UNVERIFIED | User-customisable toolbar arrangement not demonstrated; no dummy customization UI added |
+| 008.07 | PARTIAL | WindowPlacementStore.cs persists panels not complete toolbar layout; toolbar reset/persistence remains |
+| 008.08 | PARTIAL | WorkspaceCommandCatalog.cs has typed actions and unavailable adapters; null actions not wired by pretending complete |
+| 008.09 | GAP / UNVERIFIED | Full toolbar handler/shortcut/UI/native tests pending; theme check only covers button contrast |
+| 008.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 009 — Rhino 8 SDK feasibility and compatibility spike and Rhino plugin lifecycle and deployment
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 009.01 | BLOCKED | RhinoPlugin.csproj and JJJewelCadPlugin.cs exist; installed licensed host/SDK unavailable locally |
+| 009.02 | BLOCKED | JJJewelCadPlugin.cs lifecycle source reviewed; current official documentation/service-release verification pending |
+| 009.03 | SOURCE REVIEWED | RhinoPlugin.csproj plugin packaging and Commands directory exist; actual registration/load pending |
+| 009.04 | BLOCKED | Native workflow retained; build/load and exact Rhino/runtime compatibility remain unrun |
+| 009.05 | SOURCE REVIEWED | RhinoIpcDispatcher.cs snapshots and view service; actual geometry/capture checks need native host |
+| 009.06 | SOURCE REVIEWED | EmbeddedRhinoBootstrap and RhinoJsonLoggerProvider; no connected-window production fallback allowed |
+| 009.07 | BLOCKED | Startup/memory/latency measurements and full plugin install/update/removal verification unavailable |
+| 009.08 | BLOCKED | Phase 002 records prerequisites; clean native install/upgrade/repair/uninstall evidence pending |
+| 009.09 | BLOCKED | Tested integration decision/signing/license/deployment acceptance outstanding; fallback cannot override same-EXE rule |
+| 009.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 010 — Rhino document and viewport bridge
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 010.01 | SOURCE REVIEWED | NamedPipeRhinoClient.cs and embedded bootstrap; instance discovery/multiple-host isolation QA pending |
+| 010.02 | SOURCE REVIEWED | RhinoIpcDispatcher.cs GetOpenDocuments/GetDocumentSnapshot; closed/stale identities require native tests |
+| 010.03 | SOURCE REVIEWED | RhinoDocumentSnapshot.cs and dispatcher CreateSnapshot; units/tolerance round-trip checks pending |
+| 010.04 | SOURCE REVIEWED | RhinoViewProjectionService.cs and RhinoViewContracts.cs; actual active viewport checks pending |
+| 010.05 | SOURCE REVIEWED | RhinoRenderSceneService.cs ViewCapture path; upload needs separate consent; actual native capture unrun |
+| 010.06 | SOURCE REVIEWED | RhinoIpcDispatcher.cs GetSelection/SetSelection; locked/protected/closed-document QA pending |
+| 010.07 | SOURCE REVIEWED | Dispatcher object/layer metadata and RhinoGeometryReferenceDto.cs; full metadata fixtures pending |
+| 010.08 | SOURCE REVIEWED | DocumentRevisionTracker.cs document/object/selection events; actual lifecycle subscription cleanup QA pending |
+| 010.09 | BLOCKED | Reconnect/multiple-documents/closed-doc/stale-reference native regression cannot execute here |
+| 010.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 011 — Secure local IPC bridge
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 011.01 | SOURCE REVIEWED | RhinoIpcServer.cs CurrentUserOnly asynchronous named pipes; hostile same-user boundary unresolved |
+| 011.02 | SOURCE REVIEWED | IpcEnvelope/IpcHelloRequest/IpcHelloResponse and schemas; frame/envelope tests added unrun |
+| 011.03 | SOURCE REVIEWED | RhinoPluginOptions.cs pipe options and server lifecycle; multi-instance discovery/reconnect QA pending |
+| 011.04 | PARTIAL | CurrentUserOnly and negotiated session binding exist; nonce alone not strong process authentication |
+| 011.05 | IMPLEMENTED / UNRUN | Shared IpcJsonFrameValidator.cs rejects duplicate/case/escaped aliases nested values and nonobject roots at both pipe ends |
+| 011.06 | SOURCE REVIEWED | Server linked cancellation timeout and envelope request/correlation IDs; disconnect during mutation QA pending |
+| 011.07 | PARTIAL | Per-request hello/session negotiation exists; heartbeat/reconnect/stale-session coverage not fully established |
+| 011.08 | IMPLEMENTED / UNRUN | Malformed JSON server log no longer attaches exception path; comprehensive client/server redaction audit pending |
+| 011.09 | IMPLEMENTED / UNRUN | IpcJsonFrameChecks.cs and IpcContractChecks.cs include malformed/nested/UTF8/prefix fixtures; pipe fuzz/replay suite still pending |
+| 011.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 012 — Rhino command execution service
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 012.01 | SOURCE REVIEWED | RhinoCommandRegistry.cs explicit handler table; null workspace actions not accepted as tools |
+| 012.02 | SOURCE REVIEWED | RhinoToolRequest.cs ValidateForOperation and docs/contracts; complete per-tool schema parity audit pending |
+| 012.03 | SOURCE REVIEWED | RhinoIpcDispatcher.cs validates envelope payload deadlines and operation before dispatch |
+| 012.04 | PARTIAL | RhinoIpcDispatcher.cs UI-thread invocation; exhaustive queued cancellation/single-document coordination QA pending |
+| 012.05 | SOURCE REVIEWED | RhinoToolResponse.cs and IpcResponse.cs; full progress/completion/error event coverage not proven |
+| 012.06 | SOURCE REVIEWED | Dispatcher cancellation token and deadlines; long native noncancellable work must not claim cancellation |
+| 012.07 | SOURCE REVIEWED | Dispatcher document/revision/approval checks and NativeToolProposalExecutor.cs preflight; native drift tests pending |
+| 012.08 | SOURCE REVIEWED | RhinoToolResponse.cs affected geometry and structured results; real mutation receipt/partial failure QA pending |
+| 012.09 | PARTIAL | New IPC contract/frame cases plus existing context checks retained; timeout/failure/recovery native regression pending |
+| 012.10 | BLOCKED | Source/gap sweep recorded; local static checks only. Relevant C# build/regression and Windows/native acceptance remain unrun; no phase-complete claim. |
+
+## Phase 013 — Rhino geometry inspection services
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 013.01 | MAPPED / UNVERIFIED | Object identity/type/name/layer retrieval source present; complete native fixture verification pending. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.02 | MAPPED / UNVERIFIED | Bounds metadata source present; transforms and exact dimensions require native fixtures. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.03 | MAPPED / UNVERIFIED | Curve/Brep/mesh inspection source present; all geometry metadata coverage pending. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.04 | MAPPED / UNVERIFIED | Units/tolerance source present; measurement now refuses unknown scale and nonpositive tolerance. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.05 | IMPLEMENTED / UNRUN | FIX: raw measured length/area/volume now normalized by linear/squared/cubed scale; physical mass remains density-dependent. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.06 | MAPPED / UNVERIFIED | Measurement resolves all requested IDs before calculation and refuses missing references; native deletion-race QA pending. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.07 | MAPPED / UNVERIFIED | IntelligentCommandContext bounded summaries source retained; complete inspection/context privacy QA pending. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.08 | MAPPED / UNVERIFIED | RhinoRenderSceneService ViewCapture and selection bridge exist; no image/native capture verified. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.09 | MAPPED / UNVERIFIED | New portable conversion fixtures added but unrun; known Rhino document accuracy remains blocked. Source anchors: RhinoIpcDispatcher.cs; Workspace/JewelleryGeometryInspector.cs; RhinoMeasurementCommandService.cs. |
+| 013.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 014 — Rhino undo, checkpoints and document safety
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 014.01 | MAPPED / UNVERIFIED | Native undo source exists; no live undo/redo execution established. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.02 | MAPPED / UNVERIFIED | Named multi-step AI checkpoints not demonstrated; operation history is not a checkpoint. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.03 | MAPPED / UNVERIFIED | Revision/target capture source present; complete persistent pre-operation snapshots pending. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.04 | MAPPED / UNVERIFIED | Atomic rollback across all multi-step operations unproven; never promise recovery from preflight alone. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.05 | MAPPED / UNVERIFIED | Cancellation/outcome-unknown paths exist; partial native mutation/failure QA pending. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.06 | MAPPED / UNVERIFIED | Stable revision and selection preflight source retained; native unrelated-object preservation QA pending. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.07 | MAPPED / UNVERIFIED | OperationHistoryPanel reviews destructive history action before invoking native undo/redo. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.08 | MAPPED / UNVERIFIED | Bounded retained local event feed exists; durable crash-recovery metadata not established. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.09 | IMPLEMENTED / UNRUN | Added NativeHistoryPreflightChecks for drift/busy/disabled contexts; crash/rollback/native tests unrun. Source anchors: Workspace/OperationHistoryPanel.cs; Domain/History/NativeUndoReview.cs; RhinoIpcDispatcher.cs. |
+| 014.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 015 — File and document lifecycle integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 015.01 | MAPPED / UNVERIFIED | Archive exchange exists; complete New/Open/Save/SaveAs menu workflow remains incomplete. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.02 | MAPPED / UNVERIFIED | Dirty-document/unsaved prompts across close/open/crash not verified. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.03 | MAPPED / UNVERIFIED | Project metadata source exists; complete recent-file/navigation integration not established. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.04 | MAPPED / UNVERIFIED | 3DM exchange/archive verification source present; native round-trip evidence outstanding. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.05 | MAPPED / UNVERIFIED | Exporter discovery not blanket STL/OBJ/STEP support; each installed route requires qualification. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.06 | MAPPED / UNVERIFIED | Archive-unit checks already authored; preserve tolerance/scale in all formats still requires native tests. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.07 | MAPPED / UNVERIFIED | Export filesystem outcome validation exists; locked/missing/permission matrix pending. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.08 | MAPPED / UNVERIFIED | No crash autosave/recovery guarantee; native guidance/restore scenarios require verification. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.09 | MAPPED / UNVERIFIED | Existing native archive/export harness unrun; corrupt/large/cancelled-dialog matrix pending. Source anchors: Workspace/CadFileWorkspacePanel.cs; Workspace/NativeCadFileExchange.cs; RhinoExportService.cs. |
+| 015.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 016 — Rhino layers, materials and object metadata
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 016.01 | MAPPED / UNVERIFIED | Layer panel and metadata retrieval source present; nested-path create/persistence QA pending. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.02 | MAPPED / UNVERIFIED | Layer visibility/lock/colour functionality requires per-action native verification. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.03 | MAPPED / UNVERIFIED | Object metadata/user strings source exists; safe name/edit round-trip audit pending. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.04 | MAPPED / UNVERIFIED | Material appearance assignment source exists; appearance is not physical density. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.05 | MAPPED / UNVERIFIED | Display attributes source present; full colour/material persistence tests pending. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.06 | MAPPED / UNVERIFIED | Selection bridge/panels exist; cross-panel active-object/layer sync QA pending. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.07 | MAPPED / UNVERIFIED | Protected-target preflight exists in adapters; complete hidden/locked mutation coverage not proven. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.08 | MAPPED / UNVERIFIED | DocumentObjectSearchPanel source present; all object/layer filters require native fixtures. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.09 | MAPPED / UNVERIFIED | No native metadata persistence/selection round-trip executed. Source anchors: Workspace/ViewportLayersPanel.cs; Workspace/DocumentObjectSearchPanel.cs; RhinoMaterialCommandService.cs. |
+| 016.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 017 — Rhino modelling primitives and transforms and Rhino surface and solid operations
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 017.01 | MAPPED / UNVERIFIED | Typed curve/surface tooling exists; every advertised primitive still needs native geometry evidence. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.02 | MAPPED / UNVERIFIED | Curve/trim/split/join source coverage requires all-tool inventory and native fixtures. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.03 | MAPPED / UNVERIFIED | Solid construction/Boolean source exists; failed/empty Boolean handling needs host regression. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.04 | MAPPED / UNVERIFIED | Transform/fillet/blend availability must be qualified per typed operation; no arbitrary scripts added. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.05 | MAPPED / UNVERIFIED | Join/split/cap/shell/offset coverage and tolerance edge cases not certified. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.06 | MAPPED / UNVERIFIED | Sweep/loft construction source exists; continuity and invalid-section native tests pending. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.07 | MAPPED / UNVERIFIED | Closure/naked-edge checks exist in inspection/mesh services; no automatic readiness claim. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.08 | MAPPED / UNVERIFIED | Domain parameter/unit validation exists; structured native failure consistency needs full audit. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.09 | MAPPED / UNVERIFIED | No primitive/transform suite run against installed Rhino; runtime compatibility blocker carried forward. Source anchors: RhinoAdvancedGeometryEngine.cs; RhinoRingDesignGeometryEngine.cs; RhinoSurfaceCommandService.cs. |
+| 017.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 018 — Rhino mesh operations and conversions
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 018.01 | MAPPED / UNVERIFIED | Mesh handling source exists; optional offline preview is not desktop CAD import integration. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.02 | MAPPED / UNVERIFIED | Closure/manifold/normals checks source present; self-intersection may be NotEvaluated not Pass. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.03 | MAPPED / UNVERIFIED | Mesh preparation intentionally does not silently repair; repair coverage remains explicit gap. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.04 | MAPPED / UNVERIFIED | Bounded reduction/subdivision and memory regression for full desktop path not established. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.05 | MAPPED / UNVERIFIED | Automatic mesh-to-Brep conversion not promised; suitability and limits require qualification. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.06 | MAPPED / UNVERIFIED | Controlled Brep/extrusion meshing settings source exists; actual tessellation QA pending. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.07 | IMPLEMENTED / UNRUN | FIX: native measurement wire values now scale mesh bounds/area/volume canonically; valid-volume prerequisites still require native QA. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.08 | MAPPED / UNVERIFIED | Mesh-derived/manufacturing-review provenance across every import/export path not established. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.09 | MAPPED / UNVERIFIED | Offline preview tests cannot certify native mesh conversion or manufacturing fidelity. Source anchors: RhinoMeshPreparationService.cs; Domain/Export; tools/export_mesh_preview.py. |
+| 018.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 019 — Rhino dimensions, measurements and annotations
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 019.01 | IMPLEMENTED / UNRUN | FIX: reject unknown units/nonpositive tolerance instead of returning unscaled millimetre tolerance. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.02 | MAPPED / UNVERIFIED | Curve length/radius measurement source exists; convert raw document values to mm exactly once. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.03 | MAPPED / UNVERIFIED | Bounds/distance values normalized through shared conversion boundary; fixture checks added unrun. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.04 | MAPPED / UNVERIFIED | Angles remain degrees while diameters scale linearly; fixtures cover all quantity kinds. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.05 | MAPPED / UNVERIFIED | Domain Annotation/Dimension source exists; native annotation/leader creation/editability not demonstrated. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.06 | MAPPED / UNVERIFIED | Text domain/native tooling exists; full labels/font/annotation native QA pending. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.07 | MAPPED / UNVERIFIED | Ring-size/parameter models source present; size-system round-trip/table tests added unrun. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.08 | IMPLEMENTED / UNRUN | FIX: canonical mm/mm²/mm³ labels match linear/squared/cubed values; unknown scale refuses all results. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.09 | IMPLEMENTED / UNRUN | MeasurementUnitChecks adds 5 scales x 12 quantities plus unknown/overflow/provenance cases; not executed here. Source anchors: RhinoMeasurementCommandService.cs; Contracts/RhinoMeasurementUnitConversion.cs; Domain/Measurement. |
+| 019.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 020 — Rhino viewport controls and presentation
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 020.01 | MAPPED / UNVERIFIED | Native view controls source exists; picking/pan/rotate/named-view runtime QA pending. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.02 | MAPPED / UNVERIFIED | Per-view display mode functionality requires installed-host qualification. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.03 | MAPPED / UNVERIFIED | RenderSceneService ViewCapture resolution path exists; no native capture evidence. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.04 | MAPPED / UNVERIFIED | Object highlighting source/selection bridge exists; per-step affected-object presentation QA pending. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.05 | MAPPED / UNVERIFIED | Construction geometry styling/cleanup across failure/cancel not established. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.06 | MAPPED / UNVERIFIED | Plan-to-object selection IDs must remain revision-bound; full native sync QA pending. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.07 | MAPPED / UNVERIFIED | Existing coalesced refresh/lifecycle policy retained; actual multi-view performance unrun. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.08 | MAPPED / UNVERIFIED | Consented before/after previews for every execution step not established. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.09 | MAPPED / UNVERIFIED | Existing viewport policy tests are not multi-view GUI runtime evidence. Source anchors: Desktop/JJ.JewelCad.RhinoInside.Windows/EmbeddedRhinoView.cs; RhinoRenderSceneService.cs. |
+| 020.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 021 — Jewellery domain model and measurement rules
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 021.01 | MAPPED / UNVERIFIED | Jewellery/component/material/gemstone domain source exists; full schema/relationship audit pending. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.02 | MAPPED / UNVERIFIED | Source-supplied size table copies caller data and rejects missing labels; round-trip/isolation tests added unrun. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.03 | MAPPED / UNVERIFIED | Gemstone parameter/orientation metadata exists; carat remains declared metadata not appearance inference. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.04 | MAPPED / UNVERIFIED | Physical material/density metadata separate from appearance; source/units/expert qualification pending. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.05 | MAPPED / UNVERIFIED | Configurable precision/validation source exists; manufacturing tolerance policy requires approval/expert review. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.06 | MAPPED / UNVERIFIED | Component relations/attachment contracts exist; real assembled connection validation unproven. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.07 | MAPPED / UNVERIFIED | GeometryValidation severity/warnings source exists; not manufacturing certification. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.08 | MAPPED / UNVERIFIED | Ring template parameter/version metadata exists; complete jewellery library schema-version audit pending. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.09 | MAPPED / UNVERIFIED | New deterministic ring-size fixtures not executed; realistic examples and expert approval pending. Source anchors: Domain/RingSize.cs; Domain/RingStudio/RingSizeStandard.cs; Domain/Manufacturing/JewelleryMaterial.cs. |
+| 021.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 022 — Ring design library
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 022.01 | MAPPED / UNVERIFIED | Ring profile/shank schema source exists; all supported schema inputs need regressions. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.02 | MAPPED / UNVERIFIED | Library and standard ring parameter source exists; template geometry remains unverified. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.03 | MAPPED / UNVERIFIED | Comfort/flat variant coverage must be checked against real editable native geometry. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.04 | MAPPED / UNVERIFIED | Taper/split/bypass construction source exists; each native variant acceptance pending. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.05 | MAPPED / UNVERIFIED | Signet/cathedral variants not certified from names or enum entries; real templates/geometry checks pending. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.06 | MAPPED / UNVERIFIED | RingSize conversion/table tests added; no invented international equivalence or extrapolation. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.07 | MAPPED / UNVERIFIED | Search/category/preview-note metadata exists; actual thumbnail asset coverage unverified. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.08 | MAPPED / UNVERIFIED | RingDesignTemplateLibrary supports save/get/search; full insert/edit/duplicate/persistence UI/native workflow needs tests. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.09 | MAPPED / UNVERIFIED | Every-template units/validity/editability acceptance remains unrun; no whole-library pass claim. Source anchors: Domain/RingDesignParameters.cs; Domain/RingDesignTemplate.cs; Application/Services/RingDesignTemplateLibrary.cs. |
+| 022.10 | BLOCKED | Scope/source gaps mapped; local static checks only. Relevant build/regression/native/expert gates pending; no phase complete. |
+
+## Phase 023 — Prong and setting component library
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 023.01 | MAPPED / UNVERIFIED | SettingConfigurations.cs/SettingEnums.cs define prong schema/style; full input/native coverage pending |
+| 023.02 | MAPPED / UNVERIFIED | ProngSettingGenerator/ProngLayoutResolver implement bounded styles; every template real geometry unverified |
+| 023.03 | MAPPED / UNVERIFIED | Prong parameter count/dimension/placement validation source exists; engagement not proven from schema |
+| 023.04 | MAPPED / UNVERIFIED | Basket/gallery construction source in setting generators; actual connected solid/contact checks pending |
+| 023.05 | MAPPED / UNVERIFIED | BezelSettingGenerator and BezelStyle cover full/partial families; native per-variant QA pending |
+| 023.06 | MAPPED / UNVERIFIED | ChannelSettingGenerator and ChannelStoneRun source exists; bar-template completeness not established |
+| 023.07 | MAPPED / UNVERIFIED | StoneSeatEngine/StoneSeatParameters source exists; tolerances/clearance require geometry fixtures and expert review |
+| 023.08 | MAPPED / UNVERIFIED | SettingDefinition metadata and customer editable controls exist; complete preview/category workflow unverified |
+| 023.09 | MAPPED / UNVERIFIED | Pave finite-data/clearance guards hardened in this batch; full stone contact/prong engagement/manufacturability remains unverified |
+| 023.10 | BLOCKED | Static scope review only; new C# checks and native/expert gates unrun. See consolidated pending check. |
+
+## Phase 024 — Gemstone and diamond library
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 024.01 | MAPPED / UNVERIFIED | GemstoneDefinition/GemstoneDimensions define shapes and dimensions; direct record construction can bypass factory validation: audit pending |
+| 024.02 | MAPPED / UNVERIFIED | GemstoneOutline and RhinoGemstoneGeometryEngine source exists; full fancy-shape dimension fidelity pending |
+| 024.03 | MAPPED / UNVERIFIED | Catalogue/reference source labels present; current source-attributed calibrated dimension-table verification pending |
+| 024.04 | MAPPED / UNVERIFIED | Gemstone pose/cut conventions source exists; table/culet/orientation native fixtures pending |
+| 024.05 | MAPPED / UNVERIFIED | Preview mesh/material source exists; actual native preview geometry/display QA pending |
+| 024.06 | MAPPED / UNVERIFIED | Placement/rotation/spacing controls source present; manual edit and transform runtime tests pending |
+| 024.07 | MAPPED / UNVERIFIED | Custom definition/outline source exists; persistence/corrupt input/UI acceptance pending |
+| 024.08 | IMPLEMENTED / UNRUN | FIX: unknown Other species cannot use placeholder density for estimates; explicit sourced density required; recorded weight unchanged |
+| 024.09 | MAPPED / UNVERIFIED | Added sourced-density/approximation tests unrun; all size tables/unit conversions/native placements still require verification |
+| 024.10 | BLOCKED | Static scope review only; new C# checks and native/expert gates unrun. See consolidated pending check. |
+
+## Phase 025 — Pavé, channel and repeated stone layouts
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 025.01 | MAPPED / UNVERIFIED | PaveFieldLayout and SettingConfigurations define bounded layout parameters; all advertised patterns not certified |
+| 025.02 | MAPPED / UNVERIFIED | Build provides rows/staggering/rotation/curvature; complete grid/irregular layout variants not established |
+| 025.03 | IMPLEMENTED / UNRUN | FIX: ChannelStoneRun refuses negative/nonfinite spacing and nonfinite elevation; arc chord/end-girdle constraints still pending |
+| 025.04 | MAPPED / UNVERIFIED | BuildBeads shared neighbour source exists; actual bead engagement and parent metal connectivity unverified |
+| 025.05 | IMPLEMENTED / UNRUN | FIX: collision/clearance entry points reject NaN/negative gaps invalid coordinates/radii/indices and over-budget inputs |
+| 025.06 | MAPPED / UNVERIFIED | Irregular boundary clipping/edge inset not established; no silent incomplete-layout acceptance |
+| 025.07 | MAPPED / UNVERIFIED | Count/spacing parameters and previews source exists; all insert/edit/native controls need UI QA |
+| 025.08 | MAPPED / UNVERIFIED | Stone sets capped at 480; pair checks still quadratic; native large-layout benchmarking pending |
+| 025.09 | MAPPED / UNVERIFIED | SettingCatalogueChecks adds malformed data and spacing refusal fixtures; curved/irregular/variable-stone native tests pending |
+| 025.10 | BLOCKED | Static scope review only; new C# checks and native/expert gates unrun. See consolidated pending check. |
+
+## Phase 026 — Pendant, necklace and chain library and Earring and bracelet library
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 026.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 026.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 027 — Jewellery library manager and content pipeline
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 027.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 027.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 028 — AI provider abstraction and credentials
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 028.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 028.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 029 — OpenAI provider integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 029.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 029.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 030 — Google Gemini and Gemma integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 030.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 030.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 031 — Anthropic Claude integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 031.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 031.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 032 — DeepSeek integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 032.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 032.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 033 — Grok integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 033.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 033.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 034 — OpenRouter integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 034.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 034.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 035 — Cloudflare Workers AI integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 035.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 035.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 036 — Hugging Face integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 036.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 036.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 037 — Generic OpenAI-compatible and local endpoints
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 037.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 037.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 038 — Model registry and automatic discovery
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 038.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 038.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 039 — Model capability and task router
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 039.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 039.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 040 — 3D model generation adapter framework
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 040.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 040.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 041 — Microsoft TRELLIS family integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 041.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 041.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 042 — Hunyuan3D integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 042.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 042.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 043 — Stable Fast 3D and TripoSR integration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 043.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 043.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 044 — InstantMesh and additional 3D model evaluation
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 044.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 044.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 045 — Hosted 3D generation service adapters
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 045.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 045.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 046 — 3D asset import, inspection and normalisation
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 046.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 046.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 047 — AI multimodal workspace shell
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 047.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 047.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 048 — AI conversation and context manager
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 048.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 048.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 049 — Multi-image and reference ingestion
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 049.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 049.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 050 — PDF and document ingestion
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 050.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 050.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 051 — 3DM, STL, OBJ and STEP ingestion
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 051.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 051.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 052 — ZIP and project package ingestion
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 052.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 052.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 053 — Prompt composer and design brief
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 053.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 053.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 054 — Design understanding and reference analysis
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 054.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 054.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 055 — Measurement extraction and unit intelligence
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 055.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 055.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 056 — Jewellery design planning engine
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 056.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 056.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 057 — Task execution scheduler and state machine
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 057.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 057.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 058 — AI tool schema and Rhino command mapping
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 058.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 058.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 059 — AI-generated code and script safety
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 059.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 059.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 060 — Automatic ring construction workflow
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 060.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 060.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 061 — Automatic diamond and gemstone placement
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 061.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 061.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 062 — Automatic prong and stone-seat construction
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 062.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 062.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 063 — Bezel, channel and pavé automation
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 063.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 063.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 064 — Parametric modelling and dependency graph
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 064.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 064.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 065 — Boolean, surface and solid refinement workflow
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 065.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 065.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 066 — Geometry validation and manufacturing checks
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 066.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 066.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 067 — Error diagnosis and automatic repair
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 067.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 067.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 068 — User correction and collaborative refinement
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 068.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 068.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 069 — Model synchronisation and change detection
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 069.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 069.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 070 — Design versioning and project history
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 070.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 070.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 071 — AI workspace provider settings UI
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 071.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 071.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 072 — Free-model discovery and eligibility filters
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 072.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 072.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 073 — AI usage, budget and rate-limit manager
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 073.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 073.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 074 — AI fallback and multi-agent orchestration
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 074.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 074.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 075 — AI response streaming and conversation UX
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 075.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 075.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 076 — Project management and workspace persistence
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 076.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 076.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 077 — File storage, upload queue and cache
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 077.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 077.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 078 — Supabase schema and migrations
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 078.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 078.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 079 — Supabase authentication and account lifecycle
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 079.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 079.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 080 — Supabase storage and backend API
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 080.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 080.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 081 — Owner application shell and authentication
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 081.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 081.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 082 — Owner dashboard and customer management
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 082.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 082.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 083 — Plan and entitlement management
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 083.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 083.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 084 — Licence generation and secure key lifecycle
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 084.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 084.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 085 — Machine fingerprint and device binding
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 085.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 085.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 086 — Online licence verification and entitlements
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 086.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 086.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 087 — Offline signed entitlement and clock rollback policy
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 087.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 087.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 088 — Renewal, suspension, revocation and audit
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 088.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 088.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 089 — Owner reporting, support and contact
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 089.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 089.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 090 — Security threat model and risk register
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 090.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 090.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 091 — Application and backend security hardening
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 091.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 092 — Privacy, consent and data retention
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 092.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 093 — Performance and resource management
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 093.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 094 — Reliability, crash recovery and diagnostics
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 094.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 095 — Automated unit and contract testing
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 095.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 096 — Rhino integration and CAD regression testing
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 096.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 096.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 097 — UI, accessibility and end-to-end testing
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 097.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 097.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 098 — Installer and update infrastructure
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 098.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 098.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 099 — Documentation and onboarding
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 099.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 099.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+
+## Phase 100 — Release readiness and production deployment
+
+| Task | Status | Evidence / next step |
+| --- | --- | --- |
+| 100.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 100.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+

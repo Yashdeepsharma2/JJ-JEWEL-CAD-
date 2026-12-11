@@ -113,7 +113,7 @@ public static class PaveFieldLayout
     public static IReadOnlyList<PaveBeadPosition> BuildBeads(
         IReadOnlyList<PaveStonePosition> stones, double beadDiameterMillimeters, bool useBeads)
     {
-        if (stones is null) throw new ArgumentNullException(nameof(stones));
+        ValidateStones(stones);
         if (!useBeads || stones.Count < 2) return Array.Empty<PaveBeadPosition>();
         if (!Guard.IsFiniteValue(beadDiameterMillimeters) || beadDiameterMillimeters <= 0d)
             throw new DomainValidationException("A bead requires a positive diameter.", nameof(beadDiameterMillimeters));
@@ -157,6 +157,8 @@ public static class PaveFieldLayout
     public static IReadOnlyList<GeometryValidationIssue> CheckStoneCollisions(
         IReadOnlyList<PaveStonePosition> stones, double minimumGapMillimeters)
     {
+        ValidateStones(stones);
+        ValidateGap(minimumGapMillimeters);
         var issues = new List<GeometryValidationIssue>();
         for (var first = 0; first < stones.Count; first++)
         {
@@ -182,6 +184,16 @@ public static class PaveFieldLayout
     public static IReadOnlyList<GeometryValidationIssue> CheckBeadClearance(
         IReadOnlyList<PaveStonePosition> stones, IReadOnlyList<PaveBeadPosition> beads, double minimumGapMillimeters)
     {
+        ValidateStones(stones);
+        ValidateGap(minimumGapMillimeters);
+        if (beads is null) throw new ArgumentNullException(nameof(beads));
+        if (beads.Count > MaximumStones * (MaximumStones - 1) / 2)
+            throw new DomainValidationException("Pavé bead set exceeds the bounded pair budget.");
+        foreach (var bead in beads)
+            if (bead is null || !Guard.IsFiniteValue(bead.X) || !Guard.IsFiniteValue(bead.Y) ||
+                !Guard.IsFiniteValue(bead.Z) || !Guard.IsFiniteValue(bead.RadiusMillimeters) || bead.RadiusMillimeters <= 0d ||
+                bead.StoneA < 0 || bead.StoneA >= stones.Count || bead.StoneB < 0 || bead.StoneB >= stones.Count || bead.StoneA == bead.StoneB)
+                throw new DomainValidationException("Pavé bead coordinates, radius and distinct neighbour indices must be valid.");
         var issues = new List<GeometryValidationIssue>();
         for (var beadIndex = 0; beadIndex < beads.Count; beadIndex++)
         {
@@ -202,4 +214,23 @@ public static class PaveFieldLayout
         }
         return issues.AsReadOnly();
     }
+
+    private static void ValidateGap(double minimumGapMillimeters)
+    {
+        if (!Guard.IsFiniteValue(minimumGapMillimeters) || minimumGapMillimeters < 0d)
+            throw new DomainValidationException("Pavé minimum clearance must be finite and non-negative.");
+    }
+
+    private static void ValidateStones(IReadOnlyList<PaveStonePosition> stones)
+    {
+        if (stones is null) throw new ArgumentNullException(nameof(stones));
+        if (stones.Count > MaximumStones)
+            throw new DomainValidationException("Pavé stone set exceeds the bounded layout budget.");
+        foreach (var stone in stones)
+            if (stone is null || !Guard.IsFiniteValue(stone.X) || !Guard.IsFiniteValue(stone.Y) || !Guard.IsFiniteValue(stone.Z) ||
+                !Guard.IsFiniteValue(stone.DiameterMillimeters) || stone.DiameterMillimeters <= 0d || stone.DiameterMillimeters > 6d ||
+                !Guard.IsFiniteValue(stone.SurfaceNormalX) || !Guard.IsFiniteValue(stone.SurfaceNormalY) || !Guard.IsFiniteValue(stone.SurfaceNormalZ))
+                throw new DomainValidationException("Pavé stones require finite coordinates/normals and diameters in (0, 6] mm.");
+    }
+
 }

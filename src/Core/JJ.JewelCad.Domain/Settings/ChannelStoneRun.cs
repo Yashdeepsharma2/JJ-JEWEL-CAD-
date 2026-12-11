@@ -29,6 +29,8 @@ public static class ChannelStoneRun
         int stoneCount, double firstDiameterMillimeters, double lastDiameterMillimeters, double spacingMillimeters, double z)
     {
         ValidateCount(stoneCount);
+        if (!Guard.IsFiniteValue(spacingMillimeters) || spacingMillimeters < 0d || !Guard.IsFiniteValue(z))
+            throw new DomainValidationException("Channel spacing must be finite/non-negative and elevation must be finite.");
         var diameters = Taper(stoneCount, firstDiameterMillimeters, lastDiameterMillimeters);
         var positions = new List<ChannelStonePosition>(stoneCount);
         var cursor = 0d;
@@ -51,6 +53,8 @@ public static class ChannelStoneRun
         double spacingMillimeters, double arcRadiusMillimeters, double arcDegrees, double z)
     {
         ValidateCount(stoneCount);
+        if (!Guard.IsFiniteValue(spacingMillimeters) || spacingMillimeters < 0d || !Guard.IsFiniteValue(z))
+            throw new DomainValidationException("Channel spacing must be finite/non-negative and elevation must be finite.");
         if (!Guard.IsFiniteValue(arcRadiusMillimeters) || arcRadiusMillimeters <= 0d)
             throw new DomainValidationException("A curved channel requires a positive arc radius.", nameof(arcRadiusMillimeters));
         if (!Guard.IsFiniteValue(arcDegrees) || arcDegrees <= 0d || arcDegrees > 360d)

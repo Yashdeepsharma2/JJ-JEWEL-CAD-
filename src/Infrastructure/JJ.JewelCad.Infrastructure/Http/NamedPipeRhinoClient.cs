@@ -1309,6 +1309,7 @@ public sealed partial class NamedPipeRhinoClient : IRhinoDocumentSessionService,
         try
         {
             await pipe.ReadExactlyAsync(responseBytes, cancellationToken).ConfigureAwait(false);
+            JJ.JewelCad.Ipc.IpcJsonFrameValidator.Validate(responseBytes);
             return JsonSerializer.Deserialize<TMessage>(responseBytes, JsonOptions);
         }
         finally { CryptographicOperations.ZeroMemory(responseBytes); }
