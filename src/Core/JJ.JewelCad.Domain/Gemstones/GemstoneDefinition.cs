@@ -74,12 +74,14 @@ public sealed record GemstoneDefinition(
         if (!Enum.IsDefined(typeof(GemstoneCut), cut))
             throw new DomainValidationException("The gemstone cut is unsupported.", nameof(cut));
 
+        if (dimensions is null) throw new DomainValidationException("Gemstone dimensions are required.", nameof(dimensions));
+        _ = GemstoneDimensions.FromMillimeters(dimensions.LengthMillimeters, dimensions.WidthMillimeters, dimensions.HeightMillimeters);
         var outline = customOutline;
         if (shape == GemstoneShape.Custom)
         {
             if (outline is null)
                 throw new DomainValidationException("A custom outline is required for the Custom shape.", nameof(customOutline));
-            outline = GemstoneOutline.ValidateCustom(outline);
+            outline = Array.AsReadOnly(GemstoneOutline.ValidateCustom(outline).ToArray());
         }
         else if (outline is not null)
         {
@@ -103,6 +105,23 @@ public sealed record GemstoneDefinition(
     public GeometryValidationResult Validate()
     {
         var issues = new List<GeometryValidationIssue>();
+        // Positional records and deserialization can bypass Create; validate before dereferencing.
+        void Invalid(string field) => issues.Add(new GeometryValidationIssue("gemstone.structure.invalid",
+            "Gemstone definition contains a missing, unsupported or out-of-range field.", GeometryValidationSeverity.Error, field));
+        if (string.IsNullOrWhiteSpace(Id) || Id.Length > 160) Invalid(nameof(Id));
+        if (string.IsNullOrWhiteSpace(Name) || Name.Length > 120 || Name.Any(char.IsControl)) Invalid(nameof(Name));
+        if (!Enum.IsDefined(typeof(GemstoneCategory), Category)) Invalid(nameof(Category));
+        if (!Enum.IsDefined(typeof(GemstoneShape), Shape)) Invalid(nameof(Shape));
+        if (!Enum.IsDefined(typeof(GemstoneCut), Cut)) Invalid(nameof(Cut));
+        if (Notes is { Length: > 4000 } || MaterialPresetId is { Length: > 160 }) Invalid(nameof(Notes));
+        if (Dimensions is null) Invalid(nameof(Dimensions));
+        else
+        {
+            try { _ = GemstoneDimensions.FromMillimeters(Dimensions.LengthMillimeters, Dimensions.WidthMillimeters, Dimensions.HeightMillimeters); }
+            catch (DomainValidationException) { Invalid(nameof(Dimensions)); }
+        }
+        if (CutParameters is null || CutParameters.Facets is null) Invalid(nameof(CutParameters));
+        if (issues.Count != 0) return new GeometryValidationResult(issues);
         var profile = GemstoneCutProfiles.For(Cut);
 
         void Range(double value, double min, double max, string field, string code)
@@ -120,7 +139,7 @@ public sealed record GemstoneDefinition(
         Range(CutParameters.GirdleThicknessPercentage, profile.GirdleThicknessPercentageMin, profile.GirdleThicknessPercentageMax, nameof(CutParameters.GirdleThicknessPercentage), "gemstone.cut.girdle_out_of_range");
         Range(CutParameters.CuletPercentage, profile.CuletPercentageMin, profile.CuletPercentageMax, nameof(CutParameters.CuletPercentage), "gemstone.cut.culet_out_of_range");
 
-        if (CutParameters.TotalDepthPercentage < profile.TotalDepthPercentageMin || CutParameters.TotalDepthPercentage > profile.TotalDepthPercentageMax)
+        if (!Guard.IsFiniteValue(CutParameters.TotalDepthPercentage) || CutParameters.TotalDepthPercentage < profile.TotalDepthPercentageMin || CutParameters.TotalDepthPercentage > profile.TotalDepthPercentageMax)
             issues.Add(new GeometryValidationIssue("gemstone.cut.total_depth_out_of_range",
                 $"Overall depth ({CutParameters.TotalDepthPercentage:0.#}%) must be within [{profile.TotalDepthPercentageMin}, {profile.TotalDepthPercentageMax}] for a {Cut} cut.",
                 GeometryValidationSeverity.Error, nameof(CutParameters.TotalDepthPercentage)));

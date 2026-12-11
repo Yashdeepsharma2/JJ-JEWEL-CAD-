@@ -98,3 +98,5 @@ await ProviderProtocolChecks.RunAsync();
 await HostedProviderChecks.RunAsync();
 
 AiPlanBoundaryChecks.Run();
+
+GemstonePersistenceChecks.Run();

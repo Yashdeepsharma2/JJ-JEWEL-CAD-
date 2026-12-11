@@ -23,6 +23,7 @@
     <Compile Include="../../src/Desktop/JJ.JewelCad.Presentation/SingleInstanceLease.cs" Link="SingleInstanceLease.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/JsonFileGemstoneCatalogueStore.cs" Link="Files/JsonFileGemstoneCatalogueStore.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/AiProviderOptions.cs" Link="Providers/AiProviderOptions.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderWireProtocol.cs" Link="Providers/AiProviderWireProtocol.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderWireProtocol.Hosted.cs" Link="Providers/AiProviderWireProtocol.Hosted.cs" />
