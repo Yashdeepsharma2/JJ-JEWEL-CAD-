@@ -1302,3 +1302,11 @@ claim native save fidelity. The coordinator retains unsaved-change, overwrite, c
 checks. `python3 tools/ci/Check-NativeFileMenu.py` checks structural wiring only; native interactive
 save/open/round-trip validation is still required. New CAD documents and recent-file workflows remain
 separate pending work; “New planning session” is not advertised as Rhino New.
+
+
+Native command search also opens ten already registered JJ panel types through closed typed actions:
+CAD files, properties, setting review, component library, patterns, rendering, manufacturing preparation,
+viewport/layers, native history review and surface workshop. Labels describe panel opening/review rather
+than claiming instant geometry creation, Undo or manufacturing success. Other unsupported catalog actions
+remain disabled. Panel tools retain their own document/target/approval guards. The structural checker
+verifies panel registration and dispatch mapping; it does not compile or exercise the Rhino plugin.

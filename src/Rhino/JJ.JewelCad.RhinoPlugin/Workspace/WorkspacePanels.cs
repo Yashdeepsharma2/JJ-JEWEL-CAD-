@@ -122,6 +122,16 @@ public sealed class JewelleryPropertiesPanel : LiveWorkspacePanel
                 if (document is null) return;
                 switch (entry.Action)
                 {
+                    case WorkspaceAction.OpenFileWorkspace: Panels.OpenPanel(typeof(CadFileWorkspacePanel).GUID); break;
+                    case WorkspaceAction.OpenProperties: Panels.OpenPanel(typeof(JewelleryPropertiesPanel).GUID); break;
+                    case WorkspaceAction.OpenSettings: Panels.OpenPanel(typeof(IntelligentSettingPanel).GUID); break;
+                    case WorkspaceAction.OpenComponents: Panels.OpenPanel(typeof(SmartComponentLibraryPanel).GUID); break;
+                    case WorkspaceAction.OpenPatterns: Panels.OpenPanel(typeof(PatternDesignerPanel).GUID); break;
+                    case WorkspaceAction.OpenRendering: Panels.OpenPanel(typeof(JewelleryRenderingPanel).GUID); break;
+                    case WorkspaceAction.OpenManufacturing: Panels.OpenPanel(typeof(JewelleryManufacturingPanel).GUID); break;
+                    case WorkspaceAction.OpenLayers: Panels.OpenPanel(typeof(ViewportLayersPanel).GUID); break;
+                    case WorkspaceAction.OpenHistory: Panels.OpenPanel(typeof(OperationHistoryPanel).GUID); break;
+                    case WorkspaceAction.OpenSurface: Panels.OpenPanel(typeof(SurfaceWorkshopPanel).GUID); break;
                     case WorkspaceAction.Redraw: document.Views.Redraw(); break;
                     case WorkspaceAction.ZoomExtents:
                         document.Views.ActiveView?.ActiveViewport.ZoomExtents();
@@ -132,7 +142,7 @@ public sealed class JewelleryPropertiesPanel : LiveWorkspacePanel
                         document.Views.Redraw();
                         break;
                 }
-                _commandStatus.Text = "Typed host action invoked. Runtime behaviour requires Rhino verification.";
+                _commandStatus.Text = "Typed host action/panel requested. Opening a panel does not execute its tools or certify native results.";
             };
             _commands.Items.Add(button);
         }

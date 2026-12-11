@@ -108,7 +108,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 007.02 | GAP / UNVERIFIED | Customer MainWindow.xaml lacks full Edit undo/redo menu acceptance; cannot count native Rhino menu alone |
 | 007.03 | SOURCE REVIEWED | MainWindow.xaml View plus embedded view controls; advertised viewport actions require native QA |
 | 007.04 | GAP / UNVERIFIED | WorkspaceCommandCatalog.cs Surface/Solid entries unavailable; full Curve/Surface/Solid/Transform routing not complete |
-| 007.05 | GAP / UNVERIFIED | WorkspaceCommandCatalog.cs jewellery categories include null actions; disabled entries are not working tools |
+| 007.05 | GAP / UNVERIFIED | WorkspaceCommandCatalog.cs now routes ten registered review/browser panels with truthful labels; unsupported geometry creation entries remain disabled; native panel interaction pending |
 | 007.06 | SOURCE REVIEWED | Customer MainWindow.xaml AI planning commands; provider-to-native real execution pending |
 | 007.07 | SOURCE REVIEWED | MainWindow.xaml shortcuts and NativeCadCommandCatalog.cs; full CanExecute/context coverage pending |
 | 007.08 | SOURCE REVIEWED | MainWindow.xaml ApplicationCommands.Find and WorkspaceCommandCatalog.cs; search is not arbitrary command execution |
@@ -122,7 +122,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 008.01 | SOURCE REVIEWED | Customer App.xaml toolbar styles and MainWindow.xaml; full jewellery ribbon tabs/groups need acceptance |
 | 008.02 | SOURCE REVIEWED | MainWindow.xaml ToolPaletteButton controls; latest user left AI/right controls takes precedence over PDF |
 | 008.03 | SOURCE REVIEWED | App.xaml IconButton/ToolbarButton sizing; complete label/tooltip/keyboard audit pending |
-| 008.04 | PARTIAL | MainWindow.xaml command search present; durable favourites coverage not established |
+| 008.04 | PARTIAL | Command search now routes ten registered review/browser panels as well as typed native actions; durable favourites and native interaction coverage pending |
 | 008.05 | SOURCE REVIEWED | Viewmodel command states and WorkspaceCommandCatalog.cs Availability; all native context-state cases pending |
 | 008.06 | GAP / UNVERIFIED | User-customisable toolbar arrangement not demonstrated; no dummy customization UI added |
 | 008.07 | PARTIAL | WindowPlacementStore.cs persists panels not complete toolbar layout; toolbar reset/persistence remains |

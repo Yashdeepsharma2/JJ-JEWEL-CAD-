@@ -32,7 +32,18 @@ def main():
     assert 'e.CanExecute = false;' in guard and '#if EXPERIMENTAL_RHINO_INSIDE' in guard
     assert '!_allowClose && !_closeSaveInProgress' in guard
     assert '_embeddedRhino.SaveDocument(e.Command == ApplicationCommands.SaveAs);' in shell
-    print('PASS: native Open/Save/SaveAs menu/shortcut/guard/coordinator wiring. Structural evidence only.')
+    plugin = ROOT / 'src/Rhino/JJ.JewelCad.RhinoPlugin'
+    catalog = (plugin / 'Workspace/WorkspaceCommandCatalog.cs').read_text()
+    dispatcher = (plugin / 'Workspace/WorkspacePanels.cs').read_text()
+    registration = (plugin / 'JJJewelCadPlugin.cs').read_text()
+    import re
+    routes = re.findall(r'case WorkspaceAction\.(Open\w+): Panels.OpenPanel\(typeof\((\w+)\).GUID\); break;', dispatcher)
+    assert len(routes) == 10 and len({action for action, _ in routes}) == 10
+    for action, panel in routes:
+        assert 'WorkspaceAction.' + action in catalog
+        assert 'typeof(' + panel + ')' in registration, 'Panel must be registered, not an invented target'
+        assert (plugin / 'Workspace' / (panel + '.cs')).exists() or panel in (plugin / 'Workspace/WorkspacePanels.cs').read_text()
+    print('PASS: native file/menu shortcuts and 10 registered panel routes. Structural evidence only.')
 
 
 if __name__ == '__main__':

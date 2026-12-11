@@ -94,3 +94,12 @@ command strings or artificial save success are introduced. Structural menu/short
 pass locally and are wired into offline CI. Desktop compilation and native interaction evidence
 must be evaluated for this increment separately from the earlier `40223fa` run. File New, recent
 files, full menu/ribbon wiring, native save fidelity and recovery remain open.
+
+
+The same closure batch wires ten fixed command-search panel routes to existing registered panels.
+Former unavailable entries now accurately offer opening/review, not automatic geometry creation.
+Native Undo/Redo search opens the existing history review panel rather than executing immediately.
+Unsupported creation/export actions remain disabled. Static checks confirm the ten dispatch targets
+are actual registered panel classes; plugin compilation/interaction is still blocked by the native
+verification environment. Initial menu increment `173d1dd` passed offline run 48710049969; its Windows
+run 48710050850 was still pending when recorded. Later route-source changes need their own checks.
