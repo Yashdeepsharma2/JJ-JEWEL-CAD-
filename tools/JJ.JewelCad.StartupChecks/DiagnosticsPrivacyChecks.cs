@@ -15,6 +15,21 @@ internal static class DiagnosticsPrivacyChecks
         try
         {
             const string secret = "private-design-and-proof-not-for-diagnostics";
+            var failures = Path.Combine(directory, "failure-fixtures");
+            Directory.CreateDirectory(Path.Combine(failures, "Customer"));
+            await File.WriteAllTextAsync(Path.Combine(failures, "Customer", "session.open"), "stale fixture");
+            using (var capture = new JJ.JewelCad.Diagnostics.ProcessFailureCapture("Customer", failures))
+            {
+                capture.Record("ui-unhandled", new InvalidOperationException(secret));
+                capture.Record(secret, new InvalidOperationException(secret));
+                var receipt = await File.ReadAllTextAsync(Path.Combine(failures, "Customer", "failures.jsonl"));
+                if (receipt.Contains(secret, StringComparison.Ordinal) || !receipt.Contains("previous-session-not-closed", StringComparison.Ordinal)) throw new InvalidOperationException("Failure receipt privacy/interruption contract changed.");
+            }
+            if (File.Exists(Path.Combine(failures, "Customer", "session.open"))) throw new InvalidOperationException("Clean shutdown left interruption marker.");
+            // Simulate an unusable diagnostics root: original failure must not be masked.
+            var blockedRoot = Path.Combine(directory, "not-a-directory"); await File.WriteAllTextAsync(blockedRoot, "fixture");
+            using (var capture = new JJ.JewelCad.Diagnostics.ProcessFailureCapture("Customer", blockedRoot)) capture.Record("ui-unhandled", new IOException(secret));
+
             var options = new DiagnosticOptions { LogDirectory = directory, MaximumLogFileBytes = 65_536 };
             var timer = Stopwatch.StartNew();
             using (var provider = new RedactedJsonLoggerProvider(options, new SensitiveDataRedactor(), "JJ-JEWEL-CAD"))
@@ -49,7 +64,8 @@ internal static class DiagnosticsPrivacyChecks
             var original = await File.ReadAllBytesAsync(target);
             try { await exporter.ExportAsync(target, CancellationToken.None); throw new InvalidOperationException("Existing export overwritten."); }
             catch (IOException) { }
-            if (!original.SequenceEqual(await File.ReadAllBytesAsync(target))) throw new InvalidOperationException("Existing export changed.");
+            var afterRefusal = await File.ReadAllBytesAsync(target);
+            if (!original.SequenceEqual(afterRefusal)) throw new InvalidOperationException("Existing export changed.");
             using var canceled = new CancellationTokenSource(); canceled.Cancel();
             var canceledTarget = Path.Combine(directory, "canceled.zip");
             try { await exporter.ExportAsync(canceledTarget, canceled.Token); throw new InvalidOperationException("Canceled export published."); }

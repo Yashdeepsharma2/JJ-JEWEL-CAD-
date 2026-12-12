@@ -9,10 +9,13 @@ public sealed class ProcessFailureCapture : IDisposable
     private readonly string _directory;
     private readonly string _marker;
     private bool _disposed;
-    public ProcessFailureCapture(string component)
+    public ProcessFailureCapture(string component) : this(component, Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "JJ-JEWEL-CAD", "Logs", "Failures")) { }
+
+    internal ProcessFailureCapture(string component, string root)
     {
         if (component is not ("Customer" or "Owner" or "RhinoPlugin")) throw new ArgumentOutOfRangeException(nameof(component));
-        _directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "JJ-JEWEL-CAD", "Logs", "Failures", component);
+        _directory = Path.Combine(root, component);
         _marker = Path.Combine(_directory, "session.open");
         try
         {
