@@ -143,6 +143,92 @@ internal static class ProjectPersistenceChecks
             if (!Directory.EnumerateFiles(detailsFolder).OrderBy(p => p, StringComparer.Ordinal).SequenceEqual(expectedMetadataFiles) ||
                 new FileInfo(detailsPath + ".jjlock").Length != 0)
                 throw new Exception("Metadata edit created unexpected files or wrote private data into its lock.");
+            // Real temporary opaque files: asset relink preserves identity/bytes, not CAD/content validity.
+            var assetFolder = Path.Combine(root, "asset-relink"); Directory.CreateDirectory(assetFolder);
+            var assetPath = Path.Combine(assetFolder, ProjectMetadataFile.FileName);
+            var beforeFile = Path.Combine(assetFolder, "before.bin"); var afterFile = Path.Combine(assetFolder, "after.bin");
+            var siblingFile = Path.Combine(assetFolder, "sibling.bin"); var nativeFile = Path.Combine(assetFolder, "native.3dm");
+            File.WriteAllBytes(beforeFile, new byte[] { 7, 8 }); File.WriteAllBytes(afterFile, new byte[] { 9, 10 });
+            File.WriteAllBytes(siblingFile, new byte[] { 11 }); File.WriteAllBytes(nativeFile, new byte[] { 12 });
+            var assetProject = new CadProject(Guid.NewGuid(), original.OwnerId, "Asset fixture", "native.3dm", now,
+                now.AddDays(2), JewelleryCategory.Custom, "Description", new[] { "tag" }, new[] {
+                    new ProjectAssetReference("exact-target", ProjectAssetKind.ReferenceDocument, "before.bin", false),
+                    new ProjectAssetReference("sibling-target", ProjectAssetKind.Other, "sibling.bin", true) }, "Client", "Collection", false, "Fixture");
+            ProjectMetadataFile.Create(assetPath, assetProject);
+            var assetEntry = ProjectWorkspaceStore.Read(assetPath, original.OwnerId);
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, "wrong-machine", "exact-target", afterFile));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "invented", afterFile));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "EXACT-TARGET", afterFile));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "before.bin", afterFile));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", beforeFile));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", siblingFile));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", nativeFile));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", assetPath));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", Path.Combine(root, "conversation.json")));
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", Path.Combine(assetFolder, "missing.bin")));
+            var internalFile = Path.Combine(assetFolder, ".jj-edit-fixture"); File.WriteAllText(internalFile, "fixture");
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", internalFile));
+            var lockAssetFile = Path.Combine(assetFolder, "internal.jjlock"); File.WriteAllText(lockAssetFile, "fixture");
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", lockAssetFile));
+            using (var canceledRelink = new CancellationTokenSource())
+            {
+                canceledRelink.Cancel();
+                try { ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", afterFile, canceledRelink.Token); throw new Exception("Canceled asset relink committed."); }
+                catch (OperationCanceledException) { }
+            }
+            if (ProjectMetadataFile.Fingerprint(assetPath) != assetEntry.Sha256) throw new Exception("Refused relink modified metadata.");
+            var assetRelinked = ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", afterFile);
+            var r = assetRelinked.Project;
+            if (r.Id != assetProject.Id || r.OwnerId != assetProject.OwnerId || r.CreatedAt != assetProject.CreatedAt ||
+                r.ModifiedAt < assetProject.ModifiedAt || r.Name != assetProject.Name || r.DocumentPath != assetProject.DocumentPath ||
+                r.Category != assetProject.Category || r.CustomCategoryName != assetProject.CustomCategoryName || r.Description != assetProject.Description ||
+                r.ClientReference != assetProject.ClientReference || r.Collection != assetProject.Collection || r.Archived != assetProject.Archived ||
+                !r.Tags.SequenceEqual(assetProject.Tags) || r.Assets.Count != 2 || r.Assets[0].Id != "exact-target" ||
+                r.Assets[0].Kind != ProjectAssetKind.ReferenceDocument || r.Assets[0].Required || r.Assets[0].RelativePath != "after.bin" ||
+                r.Assets[1].Id != "sibling-target" || r.Assets[1].RelativePath != "sibling.bin" || r.Assets[1].Kind != ProjectAssetKind.Other || !r.Assets[1].Required)
+                throw new Exception("Asset relink changed unrelated metadata/identity/required state/order.");
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(assetEntry, original.OwnerId, "exact-target", beforeFile));
+            // Missing old source is repairable without recreating/deleting that source.
+            var heldAfter = afterFile + ".held"; File.Move(afterFile, heldAfter);
+            var repaired = ProjectWorkspaceStore.RelinkAsset(assetRelinked, original.OwnerId, "exact-target", beforeFile);
+            if (repaired.Project.Assets[0].RelativePath != "before.bin" || File.Exists(afterFile)) throw new Exception("Missing-old-file relink fabricated source bytes.");
+            MustFail(() => ProjectWorkspaceStore.SetAssetRequired(repaired, "wrong-machine", "exact-target", true));
+            MustFail(() => ProjectWorkspaceStore.SetAssetRequired(repaired, original.OwnerId, "EXACT-TARGET", true));
+            MustFail(() => ProjectWorkspaceStore.SetAssetRequired(repaired, original.OwnerId, "invented", true));
+            MustFail(() => ProjectWorkspaceStore.SetAssetRequired(repaired, original.OwnerId, "exact-target", false));
+            using (var canceledRequired = new CancellationTokenSource())
+            {
+                canceledRequired.Cancel();
+                try { ProjectWorkspaceStore.SetAssetRequired(repaired, original.OwnerId, "exact-target", true, canceledRequired.Token); throw new Exception("Canceled required change committed."); }
+                catch (OperationCanceledException) { }
+            }
+            if (ProjectMetadataFile.Fingerprint(assetPath) != repaired.Sha256) throw new Exception("Rejected tracking edit changed metadata.");
+            // Missing files may explicitly become required; the metadata operation must not fabricate them.
+            File.Move(beforeFile, beforeFile + ".held");
+            var requiredAsset = ProjectWorkspaceStore.SetAssetRequired(repaired, original.OwnerId, "exact-target", true);
+            if (!requiredAsset.Project.Assets[0].Required || File.Exists(beforeFile) ||
+                requiredAsset.Project.Assets[0].Id != "exact-target" || requiredAsset.Project.Assets[0].RelativePath != "before.bin" ||
+                requiredAsset.Project.Assets[0].Kind != ProjectAssetKind.ReferenceDocument ||
+                requiredAsset.Project.Assets[1].Id != "sibling-target" || !requiredAsset.Project.Assets[1].Required ||
+                requiredAsset.Project.DocumentPath != repaired.Project.DocumentPath || requiredAsset.Project.Id != repaired.Project.Id ||
+                requiredAsset.Project.OwnerId != repaired.Project.OwnerId || requiredAsset.Project.CreatedAt != repaired.Project.CreatedAt ||
+                requiredAsset.Project.ModifiedAt < repaired.Project.ModifiedAt || requiredAsset.Project.Name != repaired.Project.Name ||
+                requiredAsset.Project.Category != repaired.Project.Category || requiredAsset.Project.CustomCategoryName != repaired.Project.CustomCategoryName ||
+                requiredAsset.Project.Description != repaired.Project.Description || requiredAsset.Project.Collection != repaired.Project.Collection ||
+                requiredAsset.Project.ClientReference != repaired.Project.ClientReference || !requiredAsset.Project.Tags.SequenceEqual(repaired.Project.Tags))
+                throw new Exception("Required tracking edit changed unrelated fields or source bytes.");
+            var previousTracking = repaired;
+            MustFail(() => ProjectWorkspaceStore.SetAssetRequired(previousTracking, original.OwnerId, "exact-target", true));
+            repaired = ProjectWorkspaceStore.SetAssetRequired(requiredAsset, original.OwnerId, "exact-target", false);
+            if (repaired.Project.Assets[0].Required) throw new Exception("Explicit optional tracking was not saved.");
+            File.Move(beforeFile + ".held", beforeFile);
+            var archivedAsset = ProjectWorkspaceStore.EditDetails(repaired, original.OwnerId, r.Name, r.Category, r.CustomCategoryName,
+                r.Description, r.Tags, r.ClientReference, r.Collection, true);
+            MustFail(() => ProjectWorkspaceStore.RelinkAsset(archivedAsset, original.OwnerId, "exact-target", heldAfter));
+            MustFail(() => ProjectWorkspaceStore.SetAssetRequired(archivedAsset, original.OwnerId, "exact-target", true));
+            if (!File.ReadAllBytes(beforeFile).SequenceEqual(new byte[] { 7, 8 }) || !File.ReadAllBytes(heldAfter).SequenceEqual(new byte[] { 9, 10 }) ||
+                !File.ReadAllBytes(siblingFile).SequenceEqual(new byte[] { 11 }) || !File.ReadAllBytes(nativeFile).SequenceEqual(new byte[] { 12 }))
+                throw new Exception("Metadata-only relink modified original/replacement/sibling/native bytes.");
             MustFail(() => ProjectWorkspaceStore.SaveConversation(relinked, original.OwnerId, transcript)); // archived project
             using var cancel = new CancellationTokenSource(); cancel.Cancel();
             try { new ProjectSnapshotStore().Duplicate(relinked, original.OwnerId, Path.Combine(root, "cancelled"), "Cancelled fixture", cancel.Token); throw new Exception("Cancelled copy accepted."); }

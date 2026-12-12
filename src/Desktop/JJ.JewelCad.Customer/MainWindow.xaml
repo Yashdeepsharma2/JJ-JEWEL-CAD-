@@ -2861,6 +2861,9 @@
                                     <TextBlock Text="Linked asset (unlink never deletes source bytes)" Style="{StaticResource MutedText}" />
                                     <ComboBox ItemsSource="{Binding LinkedLocalAssets}" SelectedItem="{Binding SelectedLinkedLocalAsset}" DisplayMemberPath="RelativePath"
                                               AutomationProperties.Name="Selected linked local asset" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="{Binding SelectedLocalAssetSummary}" TextWrapping="Wrap" Style="{StaticResource MutedText}" AutomationProperties.Name="Selected asset tracking details" />
+                                    <Button AutomationProperties.AutomationId="ToggleLocalAssetRequired" Content="Toggle selected asset required tracking" Command="{Binding ToggleLocalAssetRequiredCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button AutomationProperties.AutomationId="RelinkLocalAsset" Content="Relink selected asset · keep identity" Command="{Binding RelinkLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
                                     <Button AutomationProperties.AutomationId="UnlinkLocalAsset" Content="Unlink selected asset · keep file" Command="{Binding UnlinkLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
                                     <Button AutomationProperties.AutomationId="ClearLocalProjectSession" Content="Clear private project UI session" Command="{Binding ClearLocalProjectSessionCommand}" Style="{StaticResource ToolbarButton}" />
                                     <TextBlock Text="Project search in chosen folder + immediate children" Style="{StaticResource MutedText}" />

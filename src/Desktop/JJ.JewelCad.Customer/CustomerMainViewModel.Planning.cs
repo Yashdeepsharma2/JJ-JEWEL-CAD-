@@ -45,7 +45,7 @@ public sealed partial class CustomerMainViewModel
     }
     private void RaisePlanningCommands()
     {
-        UnlinkLocalAssetCommand?.RaiseCanExecuteChanged(); ClearLocalProjectSessionCommand?.RaiseCanExecuteChanged();
+        ToggleLocalAssetRequiredCommand?.RaiseCanExecuteChanged(); RelinkLocalAssetCommand?.RaiseCanExecuteChanged(); UnlinkLocalAssetCommand?.RaiseCanExecuteChanged(); ClearLocalProjectSessionCommand?.RaiseCanExecuteChanged();
         SaveProjectConversationCommand?.RaiseCanExecuteChanged(); BrowseLocalProjectsCommand?.RaiseCanExecuteChanged(); DuplicateLocalProjectCommand?.RaiseCanExecuteChanged(); RelinkLocalDocumentCommand?.RaiseCanExecuteChanged(); AssociateLocalAssetCommand?.RaiseCanExecuteChanged(); LoadSelectedLocalProjectCommand?.RaiseCanExecuteChanged();
         CreateLocalProjectCommand?.RaiseCanExecuteChanged(); LoadLocalProjectCommand?.RaiseCanExecuteChanged(); SaveLocalProjectCommand?.RaiseCanExecuteChanged(); BackupLocalProjectCommand?.RaiseCanExecuteChanged(); RestoreLocalProjectCommand?.RaiseCanExecuteChanged();
         LoadPlanEditorCommand.RaiseCanExecuteChanged(); ApplyPlanEditsCommand.RaiseCanExecuteChanged(); RejectPlanCommand.RaiseCanExecuteChanged();

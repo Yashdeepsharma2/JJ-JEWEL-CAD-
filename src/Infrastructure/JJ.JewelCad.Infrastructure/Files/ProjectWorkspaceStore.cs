@@ -103,6 +103,55 @@ public static class ProjectWorkspaceStore
         return Save(current, new CadProject(p.Id, p.OwnerId, p.Name, p.DocumentPath, p.CreatedAt, Now(p), p.Category,
             p.Description, p.Tags, p.Assets.Append(asset), p.ClientReference, p.Collection, p.Archived, p.CustomCategoryName));
     }
+    /// <summary>Relink one observed asset to an existing in-project file, without moving/importing bytes.
+    /// Preserves the exact asset ID, kind, required flag and ordering; no content-equivalence claim.</summary>
+    public static LocalProjectEntry RelinkAsset(LocalProjectEntry entry, string owner, string assetId, string file,
+        CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        var current = Unchanged(entry, owner);
+        var p = current.Project;
+        if (p.Archived) throw new InvalidDataException("Unarchive the project before changing asset links.");
+        var observed = p.Assets.SingleOrDefault(a => string.Equals(a.Id, assetId, StringComparison.Ordinal))
+            ?? throw new InvalidDataException("Select an exact existing asset identity.");
+        var relative = RelativeExistingFile(Path.GetDirectoryName(current.MetadataPath)!, file);
+        var full = Path.GetFullPath(file);
+        var leaf = Path.GetFileName(full);
+        if (string.Equals(full, current.MetadataPath, StringComparison.OrdinalIgnoreCase) ||
+            leaf.EndsWith(".jjlock", StringComparison.OrdinalIgnoreCase) ||
+            leaf.StartsWith(".jj-edit-", StringComparison.OrdinalIgnoreCase) ||
+            leaf.StartsWith(".jj-metadata-", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Project metadata, locks and temporary publication files are not assets.");
+        if (string.Equals(relative, observed.RelativePath, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Choose a different asset path; no metadata change was made.");
+        // CadProject rejects collision with the native document or another asset, case-insensitively.
+        var assets = p.Assets.Select(a => string.Equals(a.Id, observed.Id, StringComparison.Ordinal)
+            ? new ProjectAssetReference(a.Id, a.Kind, relative, a.Required) : a);
+        var replacement = new CadProject(p.Id, p.OwnerId, p.Name, p.DocumentPath, p.CreatedAt, Now(p), p.Category,
+            p.Description, p.Tags, assets, p.ClientReference, p.Collection, p.Archived, p.CustomCategoryName);
+        token.ThrowIfCancellationRequested();
+        return Save(current, replacement);
+    }
+
+    /// <summary>Explicitly change only required-file tracking, not content validity or snapshot completeness.</summary>
+    public static LocalProjectEntry SetAssetRequired(LocalProjectEntry entry, string owner, string assetId, bool required,
+        CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        var current = Unchanged(entry, owner);
+        var p = current.Project;
+        if (p.Archived) throw new InvalidDataException("Unarchive the project before changing asset tracking.");
+        var observed = p.Assets.SingleOrDefault(a => string.Equals(a.Id, assetId, StringComparison.Ordinal))
+            ?? throw new InvalidDataException("Select an exact existing asset identity.");
+        if (observed.Required == required) throw new InvalidDataException("Required-file tracking already has this value.");
+        var assets = p.Assets.Select(a => string.Equals(a.Id, observed.Id, StringComparison.Ordinal)
+            ? new ProjectAssetReference(a.Id, a.Kind, a.RelativePath, required) : a);
+        var replacement = new CadProject(p.Id, p.OwnerId, p.Name, p.DocumentPath, p.CreatedAt, Now(p), p.Category,
+            p.Description, p.Tags, assets, p.ClientReference, p.Collection, p.Archived, p.CustomCategoryName);
+        token.ThrowIfCancellationRequested();
+        return Save(current, replacement);
+    }
+
     /// <summary>Remove one exact observed asset ID from metadata only, even if its file is missing.
     /// Never deletes/moves/opens source bytes, the native document, snapshots or external copies.</summary>
     public static LocalProjectEntry Unlink(LocalProjectEntry entry, string owner, string assetId, CancellationToken token = default)

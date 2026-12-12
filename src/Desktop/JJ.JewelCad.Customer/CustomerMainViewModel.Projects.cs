@@ -10,7 +10,7 @@ namespace JJ.JewelCad.Customer;
 public sealed partial class CustomerMainViewModel
 {
     private bool CanUseLocalProjects => IsPlanningInputEnabled && !HasRunningOperation;
-    private bool IsLocalProjectBusy => (UnlinkLocalAssetCommand?.IsRunning ?? false) || (SaveProjectConversationCommand?.IsRunning ?? false) || (BrowseLocalProjectsCommand?.IsRunning ?? false) || (DuplicateLocalProjectCommand?.IsRunning ?? false) || (RelinkLocalDocumentCommand?.IsRunning ?? false) || (AssociateLocalAssetCommand?.IsRunning ?? false) || (CreateLocalProjectCommand?.IsRunning ?? false) || (LoadLocalProjectCommand?.IsRunning ?? false) || (SaveLocalProjectCommand?.IsRunning ?? false) || (BackupLocalProjectCommand?.IsRunning ?? false) || (RestoreLocalProjectCommand?.IsRunning ?? false);
+    private bool IsLocalProjectBusy => (ToggleLocalAssetRequiredCommand?.IsRunning ?? false) || (RelinkLocalAssetCommand?.IsRunning ?? false) || (UnlinkLocalAssetCommand?.IsRunning ?? false) || (SaveProjectConversationCommand?.IsRunning ?? false) || (BrowseLocalProjectsCommand?.IsRunning ?? false) || (DuplicateLocalProjectCommand?.IsRunning ?? false) || (RelinkLocalDocumentCommand?.IsRunning ?? false) || (AssociateLocalAssetCommand?.IsRunning ?? false) || (CreateLocalProjectCommand?.IsRunning ?? false) || (LoadLocalProjectCommand?.IsRunning ?? false) || (SaveLocalProjectCommand?.IsRunning ?? false) || (BackupLocalProjectCommand?.IsRunning ?? false) || (RestoreLocalProjectCommand?.IsRunning ?? false);
     private CadProject? _localProject;
     private string? _localProjectPath, _localProjectHash;
     private string _localProjectName = string.Empty, _localProjectSummary = "No project metadata loaded. Local-only by default; no automatic cloud sync or document switch.";
@@ -63,6 +63,8 @@ public sealed partial class CustomerMainViewModel
     public AsyncRelayCommand DuplicateLocalProjectCommand { get; private set; } = null!;
     public AsyncRelayCommand RelinkLocalDocumentCommand { get; private set; } = null!;
     public AsyncRelayCommand AssociateLocalAssetCommand { get; private set; } = null!;
+    public AsyncRelayCommand ToggleLocalAssetRequiredCommand { get; private set; } = null!;
+    public AsyncRelayCommand RelinkLocalAssetCommand { get; private set; } = null!;
     public AsyncRelayCommand UnlinkLocalAssetCommand { get; private set; } = null!;
     public RelayCommand ClearLocalProjectSessionCommand { get; private set; } = null!;
     public ObservableCollection<ProjectAssetReference> LinkedLocalAssets { get; } = new();
@@ -70,8 +72,14 @@ public sealed partial class CustomerMainViewModel
     public ProjectAssetReference? SelectedLinkedLocalAsset
     {
         get => _selectedLinkedLocalAsset;
-        set { if (SetProperty(ref _selectedLinkedLocalAsset, value)) UnlinkLocalAssetCommand?.RaiseCanExecuteChanged(); }
+        set { if (SetProperty(ref _selectedLinkedLocalAsset, value))
+            { UnlinkLocalAssetCommand?.RaiseCanExecuteChanged(); RelinkLocalAssetCommand?.RaiseCanExecuteChanged(); ToggleLocalAssetRequiredCommand?.RaiseCanExecuteChanged();
+                RaisePropertyChanged(nameof(SelectedLocalAssetSummary)); } }
     }
+
+    public string SelectedLocalAssetSummary => SelectedLinkedLocalAsset is { } asset
+        ? $"{asset.Kind} · required: {asset.Required} · ID: {asset.Id}\n{asset.RelativePath}\nMetadata only; file existence is not content validity."
+        : "No linked asset selected.";
 
     public RelayCommand LoadSelectedLocalProjectCommand { get; private set; } = null!;
     public RelayCommand CancelLocalProjectCommand { get; private set; } = null!;
@@ -79,6 +87,8 @@ public sealed partial class CustomerMainViewModel
     private void Adopt(LocalProjectEntry entry) => AdoptLocalProject(entry.MetadataPath, entry.Project, entry.Sha256);
     private void InitializeProjects()
     {
+        ToggleLocalAssetRequiredCommand = new AsyncRelayCommand(ToggleLocalAssetRequiredAsync, () => CanUseLocalProjects && _localProject is { Archived: false } && SelectedLinkedLocalAsset is not null);
+        RelinkLocalAssetCommand = new AsyncRelayCommand(RelinkLocalAssetAsync, () => CanUseLocalProjects && _localProject is { Archived: false } && SelectedLinkedLocalAsset is not null);
         UnlinkLocalAssetCommand = new AsyncRelayCommand(UnlinkLocalAssetAsync, () => CanUseLocalProjects && _localProject is { Archived: false } && SelectedLinkedLocalAsset is not null);
         ClearLocalProjectSessionCommand = new RelayCommand(ClearLocalProjectSession, () => CanUseLocalProjects);
         SaveProjectConversationCommand = new AsyncRelayCommand(SaveProjectConversationAsync, () => CanUseLocalProjects && _localProject is not null);
@@ -105,7 +115,7 @@ public sealed partial class CustomerMainViewModel
         foreach (var command in LocalProjectCommands)
             command.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Local project operation refused/failed. Reload stale metadata, verify linked files and choose a new backup/restore folder. No CAD opened/replaced or cloud upload attempted.");
     }
-    private IEnumerable<AsyncRelayCommand> LocalProjectCommands => new[] { CreateLocalProjectCommand, LoadLocalProjectCommand, SaveLocalProjectCommand, BackupLocalProjectCommand, RestoreLocalProjectCommand, SaveProjectConversationCommand, BrowseLocalProjectsCommand, DuplicateLocalProjectCommand, RelinkLocalDocumentCommand, AssociateLocalAssetCommand, UnlinkLocalAssetCommand };
+    private IEnumerable<AsyncRelayCommand> LocalProjectCommands => new[] { CreateLocalProjectCommand, LoadLocalProjectCommand, SaveLocalProjectCommand, BackupLocalProjectCommand, RestoreLocalProjectCommand, SaveProjectConversationCommand, BrowseLocalProjectsCommand, DuplicateLocalProjectCommand, RelinkLocalDocumentCommand, AssociateLocalAssetCommand, UnlinkLocalAssetCommand, RelinkLocalAssetCommand, ToggleLocalAssetRequiredCommand };
     private string LocalProjectOwner() => _machineLicensing.MachineId ?? throw new InvalidOperationException("Actual machine identity unavailable; no anonymous/synthetic owner substituted.");
     private void AdoptLocalProject(string path, CadProject project, string hash)
     {
@@ -223,6 +233,35 @@ public sealed partial class CustomerMainViewModel
         if (picker.ShowDialog() != true) return;
         var updated = await Task.Run(() => ProjectWorkspaceStore.Associate(entry, owner, picker.FileName, kind), token).ConfigureAwait(true);
         Adopt(updated);
+    }
+
+    private async Task ToggleLocalAssetRequiredAsync(CancellationToken token)
+    {
+        var entry = CurrentLocalEntry(); var owner = LocalProjectOwner();
+        var selected = SelectedLinkedLocalAsset ?? throw new InvalidOperationException("Select an asset link.");
+        var required = !selected.Required;
+        if (System.Windows.MessageBox.Show($"Set required-file tracking to {required} for {selected.RelativePath}?\nMaking optional stops missing-required warnings for this link. This does NOT prove a complete backup, valid content or manufacturing readiness. No source file is created/deleted or uploaded. Existing backups/session attachments are unchanged. Unsaved project-detail edits will be replaced by saved metadata.",
+            "Confirm required-file tracking change", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes) return;
+        var updated = await Task.Run(() => ProjectWorkspaceStore.SetAssetRequired(entry, owner, selected.Id, required, token), token).ConfigureAwait(true);
+        Adopt(updated);
+        LocalProjectSummary += "\nRequired-file tracking changed explicitly. No content validity/backup completeness implied; committed metadata is not rolled back by later cancellation.";
+    }
+
+    private async Task RelinkLocalAssetAsync(CancellationToken token)
+    {
+        var entry = CurrentLocalEntry(); var owner = LocalProjectOwner();
+        var selected = SelectedLinkedLocalAsset ?? throw new InvalidOperationException("Select an asset link.");
+        var picker = new OpenFileDialog
+        {
+            Title = "Relink selected asset to an existing file INSIDE this project; no move/import/upload",
+            Filter = "Local files (*.*)|*.*", CheckFileExists = true, InitialDirectory = Path.GetDirectoryName(entry.MetadataPath)
+        };
+        if (picker.ShowDialog() != true) return;
+        if (System.Windows.MessageBox.Show($"Change only the path for {selected.Kind} link {selected.Id}?\nFrom: {selected.RelativePath}\nTo: {picker.FileName}\nRequired: {selected.Required}. ID, kind and required flag stay unchanged. Neither file is moved/deleted. This does not verify content equivalence, restore a plan/approval, change existing session attachments or send anything to a provider. Unsaved project-detail edits will be replaced by saved metadata.",
+            "Confirm metadata-only asset relink", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes) return;
+        var updated = await Task.Run(() => ProjectWorkspaceStore.RelinkAsset(entry, owner, selected.Id, picker.FileName, token), token).ConfigureAwait(true);
+        Adopt(updated);
+        LocalProjectSummary += "\nSelected asset path relinked only. Original/new bytes unchanged; content validity/equivalence not established. Prior session attachments unchanged. Cancellation after publication is not rollback.";
     }
 
     private async Task UnlinkLocalAssetAsync(CancellationToken token)
