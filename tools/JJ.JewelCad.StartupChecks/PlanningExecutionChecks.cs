@@ -16,6 +16,25 @@ internal static class PlanningExecutionChecks
         try
         {
             var guard = new FilePlanExecutionGuard(root); var geometry = new Geometry();
+            var linkedTarget = Path.Combine(root, "linked-target"); Directory.CreateDirectory(linkedTarget);
+            var linkedRoot = Path.Combine(root, "observed-link");
+            try
+            {
+                if (OperatingSystem.IsWindows())
+                {
+                    var start = new System.Diagnostics.ProcessStartInfo("cmd.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                    foreach (var argument in new[] { "/c", "mklink", "/J", linkedRoot, linkedTarget }) start.ArgumentList.Add(argument);
+                    using var process = System.Diagnostics.Process.Start(start) ?? throw new IOException("Cannot create isolated junction fixture.");
+                    if (!process.WaitForExit(5000)) { process.Kill(true); throw new IOException("Junction fixture timeout."); }
+                    if (process.ExitCode != 0) throw new IOException("Isolated junction fixture creation failed.");
+                }
+                else Directory.CreateSymbolicLink(linkedRoot, linkedTarget);
+                Refuse(() => new FilePlanExecutionGuard(Path.Combine(linkedRoot, "journal")).Acquire(
+                    new DesignPlan("linked-attempt", "linked-doc", "r1", "fixture", new[] { new DesignPlanStep("a", GeometryOperation.CreatePoint(0, 0, 0)) }), "fixture-approval"));
+                if (Directory.Exists(Path.Combine(linkedTarget, "journal"))) throw new IOException("Linked journal ancestor was followed before refusal.");
+            }
+            finally { if (Directory.Exists(linkedRoot)) Directory.Delete(linkedRoot); }
+
             var service = new DesignPlanService(geometry, new DesignPlanValidationService(), new Audit(), guard);
             DesignPlan Plan(string id, string doc = "doc-a") => new(id, doc, "revision-0", "synthetic-actor", new[] {
                 new DesignPlanStep("second", GeometryOperation.CreateSphere(1, 2, 3, 1), new[] { "first" }),

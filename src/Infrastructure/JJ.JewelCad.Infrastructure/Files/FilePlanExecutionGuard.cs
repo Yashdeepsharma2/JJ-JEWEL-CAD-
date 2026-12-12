@@ -24,7 +24,7 @@ public sealed class FilePlanExecutionGuard : IPlanExecutionGuard
         try
         {
             var lockPath = Path.Combine(_root, "document-" + Hash(plan.DocumentId) + ".lock");
-            if (File.Exists(lockPath) && (File.GetAttributes(lockPath) & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked execution lock refused.");
+            if (new FileInfo(lockPath).LinkTarget is not null || (File.Exists(lockPath) && (File.GetAttributes(lockPath) & FileAttributes.ReparsePoint) != 0)) throw new IOException("Linked execution lock refused.");
             documentLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
         catch (IOException) { throw new InvalidOperationException("Document execution lock unavailable; no request queued or submitted."); }
@@ -67,7 +67,7 @@ public sealed class FilePlanExecutionGuard : IPlanExecutionGuard
     private static void RejectLinkedAncestors(string path)
     {
         for (DirectoryInfo? directory = new DirectoryInfo(path); directory is not null; directory = directory.Parent)
-            if (directory.Exists && (directory.Attributes & FileAttributes.ReparsePoint) != 0)
+            if (directory.LinkTarget is not null || (directory.Exists && (directory.Attributes & FileAttributes.ReparsePoint) != 0))
                 throw new IOException("Execution journal directory/ancestor must not be a reparse point.");
     }
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
