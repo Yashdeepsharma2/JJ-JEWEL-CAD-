@@ -1,6 +1,8 @@
 # JJ-JEWEL-CAD
 
-AI-assisted jewellery CAD for Windows with a genuine Rhino 8 workspace and a separate owner application.
+AI-assisted jewellery CAD for Windows, targeting a genuine same-process Rhino 8 workspace and a separate owner application. **Development only: native/product acceptance remains incomplete.**
+
+Start here: [installation, Customer/Owner onboarding, developer/native setup, rollback and release NO-GO gates](docs/setup-and-release.md).
 
 ## Windows setup EXEs
 
@@ -11,8 +13,7 @@ The CI workflow now builds **two separate Windows x64 installers**, not product 
 | `JJ-JEWEL-CAD-Setup.exe` | Customer application (`JJ-JEWEL-CAD.exe`) | [Customer Setup EXE](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases/latest/download/JJ-JEWEL-CAD-Setup.exe) |
 | `JJ-JEWEL-OWNER-Setup.exe` | Owner application (`JJ-JEWEL-OWNER.exe`) | [Owner Setup EXE](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases/latest/download/JJ-JEWEL-OWNER-Setup.exe) |
 
-Latest published downloads may be older than this branch. The new licensing UI requires a successful
-merge-to-main build/release before those links update. Do not assume that a merged PR or a compiled EXE
+The `/releases/latest` links above may point to older stable assets. New automatic development publications are **prereleases**, not latest stable: use [All releases](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases) and download each Setup EXE directly from the matching development release. No manually entered tag is required. A branch change does not publish a release. Do not assume that a merged PR or a compiled EXE
 means every CAD/backend workflow has been verified.
 
 [Windows installer workflow](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/workflows/windows-release.yml) · [All releases](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/releases)
@@ -22,7 +23,7 @@ means every CAD/backend workflow has been verified.
 - The owner installer does **not** grant server-side owner privileges. Backend authorization and configuration remain required.
 - **Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are not included.**
 - Setups are unsigned development builds, not production-certified installers. Windows may show an unknown-publisher warning. No signing certificate/private key is embedded.
-- CI uploads only the two setup EXEs and `SHA256SUMS.txt` as the product artifact. GitHub Actions itself wraps artifact downloads in a ZIP; that is a GitHub transport limitation, not a product ZIP installer. Published GitHub Release assets will download directly as `.exe` files.
+- CI uploads the two setup EXEs, `SHA256SUMS.txt` and a source-bound `release-readiness.json` as the product artifact. GitHub Actions itself wraps artifact downloads in a ZIP; that is a GitHub transport limitation, not a product ZIP installer. Published GitHub Release assets will download directly as `.exe` files.
 
 ## Build and publish
 

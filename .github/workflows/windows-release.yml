@@ -12,7 +12,7 @@ on:
         default: false
         type: boolean
       release_tag:
-        description: 'New release tag (e.g. v0.1.0-dev.1). Leave empty for build artifacts only.'
+        description: 'Development-only tag (e.g. v0.1.0-dev.1). Leave empty for build artifacts only; production publication is disabled.'
         required: false
         type: string
 
@@ -193,6 +193,18 @@ jobs:
             $process = Invoke-InstallerProcess -File $setup -Arguments $arguments -Stage "$($app.Key) install/reinstall"
             if ($process.ExitCode -ne 0) { throw 'Upgrade install failed' }
             if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Upgrade overwrote user configuration' }
+            # Synthetic registry-only newer-version marker; never install an unqualified old binary over it.
+            $productId = if ($app.Key -eq 'Customer') { 'D916BE02-1350-4B50-A702-9B348777C292' } else { '907823E9-BC81-43B7-B590-78A249BA5B2F' }
+            $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\${productId}_is1"
+            $installedVersion = (Get-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion).DisplayVersion
+            try {
+              Set-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion -Value '9.9.9'
+              $denied = Start-Process -FilePath $setup -ArgumentList $arguments -PassThru
+              if (!$denied.WaitForExit(60000)) { $denied.Kill($true); throw 'Downgrade denial timed out' }
+              if ($denied.ExitCode -eq 0) { throw 'Synthetic downgrade was not refused' }
+              if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Denied downgrade modified configuration' }
+              if ((Get-FileHash "$dir/$($app.Exe).exe" -Algorithm SHA256).Hash -ne $expected) { throw 'Denied downgrade modified executable' }
+            } finally { Set-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion -Value $installedVersion }
             $process = Invoke-InstallerProcess -File "$dir/unins000.exe" -Arguments @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Stage "$($app.Key) uninstall"
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
