@@ -37,8 +37,8 @@ node tools/ci/Check-LocalBackendHttp.mjs "$private/status.json"
 echo 'Rehearsing a private local database dump/restore into a NEW database (not a production backup).'
 container='supabase_db_jj-jewel-cad'
 docker exec "$container" pg_dump -U postgres -Fc -d postgres >"$private/local.dump" 2>"$private/dump.log"
-docker exec "$container" createdb -U postgres jj_contract_restore
-if ! docker exec -i "$container" pg_restore -U postgres -d jj_contract_restore --exit-on-error <"$private/local.dump" >"$private/restore.log" 2>&1; then
+docker exec "$container" createdb -U postgres -T template0 jj_contract_restore
+if ! docker exec -i "$container" pg_restore -U postgres -d jj_contract_restore --clean --if-exists --exit-on-error <"$private/local.dump" >"$private/restore.log" 2>&1; then
   grep -E '^pg_restore: error:' "$private/restore.log" | head -5 || true
   echo 'Disposable database restore failed. No production fallback or automatic repair attempted.'; exit 1
 fi
