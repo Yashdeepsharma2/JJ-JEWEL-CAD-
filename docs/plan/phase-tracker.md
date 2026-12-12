@@ -1453,6 +1453,8 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 095.09 | IN PROGRESS | Deterministic boundary-test policy; no sleeps/speed gate or invented coverage; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 | 095.10 | IN PROGRESS | Completeness/current-source CI/local backend/coverage exits remain open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 
+**096–100 current source evidence:** `dd7cf56`, [Windows 48948402851](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48948402851) ingestion-regression **SUCCESS**: release-policy tests/1,000-task integrity, retained portable/WPF regressions, mocked Edge checks and independent Customer/Owner Release compilation. Changed 14-case native TRX-policy synthetic step PASS, **not native runtime evidence**. Full publish/installer/UIA/downgrade job still in progress; native/manual/production gates open. [Onboarding and release NO-GO checklist](../setup-and-release.md).
+
 ## Phase 096 — Rhino integration and CAD regression testing
 
 | Task | Status | Evidence / next step |
