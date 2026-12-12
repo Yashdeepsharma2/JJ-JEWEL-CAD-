@@ -23,7 +23,7 @@ means every CAD/backend workflow has been verified.
 - The owner installer does **not** grant server-side owner privileges. Backend authorization and configuration remain required.
 - **Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are not included.**
 - Setups are unsigned development builds, not production-certified installers. Windows may show an unknown-publisher warning. No signing certificate/private key is embedded.
-- CI uploads the two setup EXEs, `SHA256SUMS.txt` and a source-bound `release-readiness.json` as the product artifact. GitHub Actions itself wraps artifact downloads in a ZIP; that is a GitHub transport limitation, not a product ZIP installer. Published GitHub Release assets will download directly as `.exe` files.
+- CI uploads the two setup EXEs, `SHA256SUMS.txt`, source-bound `release-readiness.json` and a hash/version/source `release-manifest.json` as the product artifact. GitHub Actions itself wraps artifact downloads in a ZIP; that is a GitHub transport limitation, not a product ZIP installer. Published GitHub Release assets will download directly as `.exe` files.
 
 ## Build and publish
 
