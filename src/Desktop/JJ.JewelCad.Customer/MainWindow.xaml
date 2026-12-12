@@ -2831,11 +2831,21 @@
                                 <StackPanel>
                                     <TextBlock Text="Name (metadata only; not a document rename)" Style="{StaticResource MutedText}" />
                                     <TextBox Text="{Binding LocalProjectName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Category / custom category (metadata only)" Style="{StaticResource MutedText}" />
+                                    <ComboBox ItemsSource="{Binding LocalProjectCategories}" SelectedItem="{Binding LocalProjectCategory}" AutomationProperties.Name="Local project category" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBox Text="{Binding LocalProjectCustomCategory, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" AutomationProperties.Name="Custom local project category" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Description · local plaintext, never automatically sent to AI" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectDescription, UpdateSourceTrigger=PropertyChanged}" MaxLength="8000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="45" MaxHeight="120" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Local project description" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Tags · one per line, up to 64 tags / 64 characters each" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectTags, UpdateSourceTrigger=PropertyChanged}" MaxLength="8192" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="35" MaxHeight="100" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Local project tags" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Client reference / collection · optional private metadata" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectClientReference, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" AutomationProperties.Name="Local project client reference" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBox Text="{Binding LocalProjectCollection, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" AutomationProperties.Name="Local project collection" IsEnabled="{Binding IsPlanningInputEnabled}" />
                                     <CheckBox Content="Archived in metadata (no file deletion)" IsChecked="{Binding LocalProjectArchived}" IsEnabled="{Binding IsPlanningInputEnabled}" />
                                     <WrapPanel>
                                         <Button Content="Create from .3dm" Command="{Binding CreateLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
                                         <Button Content="Load metadata" Command="{Binding LoadLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
-                                        <Button Content="Save name/archive" Command="{Binding SaveLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Save project details" Command="{Binding SaveLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
                                         <Button Content="Closed-file backup" Command="{Binding BackupLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
                                         <Button Content="Restore separate copy" Command="{Binding RestoreLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
                                     </WrapPanel>
@@ -2855,6 +2865,11 @@
                                     <Button AutomationProperties.AutomationId="ClearLocalProjectSession" Content="Clear private project UI session" Command="{Binding ClearLocalProjectSessionCommand}" Style="{StaticResource ToolbarButton}" />
                                     <TextBlock Text="Project search in chosen folder + immediate children" Style="{StaticResource MutedText}" />
                                     <TextBox Text="{Binding LocalProjectSearch, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <CheckBox Content="Filter by category" IsChecked="{Binding FilterLocalProjectCategory}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <ComboBox ItemsSource="{Binding LocalProjectCategories}" SelectedItem="{Binding LocalProjectCategoryFilter}" AutomationProperties.Name="Project search category" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Exact tag filter (optional) / sort order" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectTagFilter, UpdateSourceTrigger=PropertyChanged}" MaxLength="64" AutomationProperties.Name="Project search exact tag" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <ComboBox ItemsSource="{Binding LocalProjectSorts}" SelectedItem="{Binding LocalProjectSort}" AutomationProperties.Name="Project search sort order" IsEnabled="{Binding IsPlanningInputEnabled}" />
                                     <CheckBox Content="Include archived metadata" IsChecked="{Binding IncludeArchivedProjects}" IsEnabled="{Binding IsPlanningInputEnabled}" />
                                     <Button Content="Choose folder and search" Command="{Binding BrowseLocalProjectsCommand}" Style="{StaticResource ToolbarButton}" />
                                     <ComboBox ItemsSource="{Binding LocalProjectResults}" SelectedItem="{Binding SelectedLocalProject}" DisplayMemberPath="Project.Name" IsEnabled="{Binding IsPlanningInputEnabled}" />

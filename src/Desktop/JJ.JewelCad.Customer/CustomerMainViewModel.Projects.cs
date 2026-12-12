@@ -18,16 +18,44 @@ public sealed partial class CustomerMainViewModel
     public string LocalProjectName { get => _localProjectName; set => SetProperty(ref _localProjectName, value ?? string.Empty); }
     public bool LocalProjectArchived { get => _localProjectArchived; set => SetProperty(ref _localProjectArchived, value); }
     public string LocalProjectSummary { get => _localProjectSummary; private set => SetProperty(ref _localProjectSummary, value); }
+    private string _localProjectDescription = string.Empty, _localProjectTags = string.Empty,
+        _localProjectClientReference = string.Empty, _localProjectCollection = string.Empty,
+        _localProjectCustomCategory = "User-defined jewellery";
+    private JewelleryCategory _localProjectCategory = JewelleryCategory.Custom;
+    public JewelleryCategory[] LocalProjectCategories { get; } = Enum.GetValues<JewelleryCategory>();
+    public JewelleryCategory LocalProjectCategory { get => _localProjectCategory; set => SetProperty(ref _localProjectCategory, value); }
+    public string LocalProjectCustomCategory { get => _localProjectCustomCategory; set => SetProperty(ref _localProjectCustomCategory, value ?? string.Empty); }
+    public string LocalProjectDescription { get => _localProjectDescription; set => SetProperty(ref _localProjectDescription, value ?? string.Empty); }
+    // One tag per line; commas are valid tag characters. Domain validation bounds count/length, never silently drops tags.
+    public string LocalProjectTags { get => _localProjectTags; set => SetProperty(ref _localProjectTags, value ?? string.Empty); }
+    public string LocalProjectClientReference { get => _localProjectClientReference; set => SetProperty(ref _localProjectClientReference, value ?? string.Empty); }
+    public string LocalProjectCollection { get => _localProjectCollection; set => SetProperty(ref _localProjectCollection, value ?? string.Empty); }
+    private string[] LocalTags() => LocalProjectTags.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    private void ClearProjectSearchResults() { LocalProjectResults.Clear(); SelectedLocalProject = null; }
     public AsyncRelayCommand CreateLocalProjectCommand { get; private set; } = null!;
     public AsyncRelayCommand LoadLocalProjectCommand { get; private set; } = null!;
     public AsyncRelayCommand SaveLocalProjectCommand { get; private set; } = null!;
     public AsyncRelayCommand BackupLocalProjectCommand { get; private set; } = null!;
     public AsyncRelayCommand RestoreLocalProjectCommand { get; private set; } = null!;
     public ObservableCollection<LocalProjectEntry> LocalProjectResults { get; } = new();
-    public LocalProjectEntry? SelectedLocalProject { get; set; }
+    private LocalProjectEntry? _selectedLocalProject;
+    public LocalProjectEntry? SelectedLocalProject
+    {
+        get => _selectedLocalProject;
+        set { if (SetProperty(ref _selectedLocalProject, value)) LoadSelectedLocalProjectCommand?.RaiseCanExecuteChanged(); }
+    }
     private string _localProjectSearch = string.Empty;
     public string LocalProjectSearch { get => _localProjectSearch; set => SetProperty(ref _localProjectSearch, value ?? string.Empty); }
-    public bool IncludeArchivedProjects { get; set; }
+    private bool _includeArchivedProjects, _filterLocalProjectCategory;
+    private string _localProjectTagFilter = string.Empty;
+    private JewelleryCategory _localProjectCategoryFilter = JewelleryCategory.Rings;
+    private ProjectSort _localProjectSort = ProjectSort.ModifiedNewest;
+    public bool IncludeArchivedProjects { get => _includeArchivedProjects; set => SetProperty(ref _includeArchivedProjects, value); }
+    public bool FilterLocalProjectCategory { get => _filterLocalProjectCategory; set => SetProperty(ref _filterLocalProjectCategory, value); }
+    public JewelleryCategory LocalProjectCategoryFilter { get => _localProjectCategoryFilter; set => SetProperty(ref _localProjectCategoryFilter, value); }
+    public string LocalProjectTagFilter { get => _localProjectTagFilter; set => SetProperty(ref _localProjectTagFilter, value ?? string.Empty); }
+    public ProjectSort[] LocalProjectSorts { get; } = Enum.GetValues<ProjectSort>();
+    public ProjectSort LocalProjectSort { get => _localProjectSort; set => SetProperty(ref _localProjectSort, value); }
     public ProjectAssetKind[] LocalAssetKinds { get; } = new[] { ProjectAssetKind.ReferenceDocument, ProjectAssetKind.Conversation, ProjectAssetKind.DesignPlan, ProjectAssetKind.Other };
     public ProjectAssetKind SelectedLocalAssetKind { get; set; } = ProjectAssetKind.ReferenceDocument;
     public AsyncRelayCommand SaveProjectConversationCommand { get; private set; } = null!;
@@ -60,9 +88,10 @@ public sealed partial class CustomerMainViewModel
         AssociateLocalAssetCommand = new AsyncRelayCommand(AssociateLocalAssetAsync, () => CanUseLocalProjects && _localProject is not null);
         LoadSelectedLocalProjectCommand = new RelayCommand(() =>
         {
-            try { if (SelectedLocalProject is not null && ConfirmProjectSwitch()) Adopt(ProjectWorkspaceStore.Read(SelectedLocalProject.MetadataPath, LocalProjectOwner())); }
+            var observed = SelectedLocalProject;
+            try { if (observed is not null && ConfirmProjectSwitch()) Adopt(ProjectWorkspaceStore.Unchanged(observed, LocalProjectOwner())); }
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException or JJ.JewelCad.Domain.DomainValidationException) { ReportFailure(e, "Project selection refused. Reload actual same-machine metadata; no document opened."); }
-        }, () => CanUseLocalProjects);
+        }, () => CanUseLocalProjects && SelectedLocalProject is not null);
         CancelLocalProjectCommand = new RelayCommand(() =>
         {
             foreach (var command in LocalProjectCommands) command.Cancel();
@@ -87,6 +116,10 @@ public sealed partial class CustomerMainViewModel
         SelectedLinkedLocalAsset = null; LinkedLocalAssets.Clear();
         foreach (var asset in project.Assets) LinkedLocalAssets.Add(asset);
         LocalProjectName = project.Name; LocalProjectArchived = project.Archived;
+        LocalProjectCategory = project.Category; LocalProjectCustomCategory = project.CustomCategoryName;
+        LocalProjectDescription = project.Description; LocalProjectTags = string.Join(Environment.NewLine, project.Tags);
+        LocalProjectClientReference = project.ClientReference; LocalProjectCollection = project.Collection;
+        ClearProjectSearchResults(); // Metadata writes/load invalidate previous directory observations.
         var root = Path.GetDirectoryName(path)!;
         var missing = new[] { project.DocumentPath }.Concat(project.Assets.Where(a => a.Required).Select(a => a.RelativePath)).Where(p => !File.Exists(Path.Combine(root, p))).ToArray();
         LocalProjectSummary = $"Local project {project.Id}; {project.Name}; archived: {project.Archived}; required missing files: {missing.Length}.\n{string.Join("\n", missing)}\nMetadata hash: {hash}. Existence is not CAD validity. Project load never opens a document, restores approval or uploads private files.";
@@ -102,7 +135,8 @@ public sealed partial class CustomerMainViewModel
         if (picker.ShowDialog() != true) return;
         ProjectWorkspaceStore.RelativeExistingFile(Path.GetDirectoryName(picker.FileName)!, picker.FileName);
         var now = DateTimeOffset.UtcNow;
-        var project = new CadProject(Guid.NewGuid(), owner, LocalProjectName, Path.GetFileName(picker.FileName), now, now, JewelleryCategory.Custom, customCategoryName: "User-defined jewellery");
+        var project = new CadProject(Guid.NewGuid(), owner, LocalProjectName, Path.GetFileName(picker.FileName), now, now, LocalProjectCategory, LocalProjectDescription, LocalTags(),
+            clientReference: LocalProjectClientReference, collection: LocalProjectCollection, archived: LocalProjectArchived, customCategoryName: LocalProjectCustomCategory);
         var path = Path.Combine(Path.GetDirectoryName(picker.FileName)!, ProjectMetadataFile.FileName);
         await Task.Run(() => ProjectMetadataFile.Create(path, project), token).ConfigureAwait(true);
         AdoptLocalProject(path, project, ProjectMetadataFile.Fingerprint(path));
@@ -118,12 +152,14 @@ public sealed partial class CustomerMainViewModel
     }
     private async Task SaveLocalProjectAsync(CancellationToken token)
     {
-        var original = _localProject ?? throw new InvalidOperationException("Load a project.");
-        var path = _localProjectPath!; var hash = _localProjectHash!;
-        var replacement = new CadProject(original.Id, original.OwnerId, LocalProjectName, original.DocumentPath, original.CreatedAt, DateTimeOffset.UtcNow,
-            original.Category, original.Description, original.Tags, original.Assets, original.ClientReference, original.Collection, LocalProjectArchived, original.CustomCategoryName);
-        await Task.Run(() => ProjectMetadataFile.Update(path, hash, replacement), token).ConfigureAwait(true);
-        AdoptLocalProject(path, replacement, ProjectMetadataFile.Fingerprint(path));
+        var entry = CurrentLocalEntry(); var owner = LocalProjectOwner();
+        // Capture UI inputs before leaving dispatcher. Store verifies machine/ID/hash and uses CAS publication.
+        var name = LocalProjectName; var category = LocalProjectCategory; var custom = LocalProjectCustomCategory;
+        var description = LocalProjectDescription; var tags = LocalTags(); var client = LocalProjectClientReference;
+        var collection = LocalProjectCollection; var archived = LocalProjectArchived;
+        var updated = await Task.Run(() => ProjectWorkspaceStore.EditDetails(entry, owner, name, category, custom,
+            description, tags, client, collection, archived, token), token).ConfigureAwait(true);
+        Adopt(updated);
     }
     private async Task BackupLocalProjectAsync(CancellationToken token)
     {
@@ -152,7 +188,9 @@ public sealed partial class CustomerMainViewModel
         var owner = LocalProjectOwner();
         var picker = new OpenFolderDialog { Title = "Search selected directory and up to 256 immediate child folders only" };
         if (picker.ShowDialog() != true) return;
-        var query = new ProjectQuery(owner) { Search = LocalProjectSearch, IncludeArchived = IncludeArchivedProjects };
+        var query = new ProjectQuery(owner) { Search = LocalProjectSearch, IncludeArchived = IncludeArchivedProjects,
+            Category = FilterLocalProjectCategory ? LocalProjectCategoryFilter : null,
+            Tag = LocalProjectTagFilter.Trim(), Sort = LocalProjectSort };
         var scan = await Task.Run(() => ProjectWorkspaceStore.Scan(picker.FolderName, query, token), token).ConfigureAwait(true);
         token.ThrowIfCancellationRequested(); LocalProjectResults.Clear(); SelectedLocalProject = null;
         foreach (var entry in scan.Entries) LocalProjectResults.Add(entry);
@@ -194,8 +232,6 @@ public sealed partial class CustomerMainViewModel
         if (System.Windows.MessageBox.Show($"Remove only the selected {selected.Kind} metadata link?\n{selected.RelativePath}\nOriginal file, native document, backups and provider copies remain unchanged. Required-file tracking for this link stops. Separately attached session inputs are not removed. No disk deletion or secure erase.", "Unlink metadata only", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes) return;
         var updated = await Task.Run(() => ProjectWorkspaceStore.Unlink(entry, owner, selected.Id, token), token).ConfigureAwait(true);
         Adopt(updated);
-        // Do not leave an older search observation selectable after our metadata mutation.
-        LocalProjectResults.Clear(); SelectedLocalProject = null; RaisePropertyChanged(nameof(SelectedLocalProject));
         LocalProjectSummary += "\nSelected link removed. Source bytes and backups remain; this is not file deletion or provider recall. A completed metadata write is not undone by a later cancellation.";
     }
     private void ClearLocalProjectSession()
@@ -207,7 +243,10 @@ public sealed partial class CustomerMainViewModel
         SelectedLinkedLocalAsset = null; LinkedLocalAssets.Clear();
         LocalProjectResults.Clear(); SelectedLocalProject = null; RaisePropertyChanged(nameof(SelectedLocalProject));
         LocalProjectName = string.Empty; LocalProjectArchived = false; LocalProjectSearch = string.Empty;
-        IncludeArchivedProjects = false; RaisePropertyChanged(nameof(IncludeArchivedProjects));
+        LocalProjectCategory = JewelleryCategory.Custom; LocalProjectCustomCategory = "User-defined jewellery";
+        LocalProjectDescription = LocalProjectTags = LocalProjectClientReference = LocalProjectCollection = string.Empty;
+        IncludeArchivedProjects = false; FilterLocalProjectCategory = false; LocalProjectCategoryFilter = JewelleryCategory.Rings;
+        LocalProjectTagFilter = string.Empty; LocalProjectSort = ProjectSort.ModifiedNewest;
         LocalProjectSummary = "Private UI session cleared. Files, backups, credentials, machine identity, journals and active Rhino document remain unchanged. No secure erase or provider recall.";
         RaisePlanningCommands();
     }

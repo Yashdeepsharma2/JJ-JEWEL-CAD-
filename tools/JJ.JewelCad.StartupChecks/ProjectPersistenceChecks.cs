@@ -95,6 +95,50 @@ internal static class ProjectPersistenceChecks
             if (missingUnlinked.Project.Assets.Count != 0 || !File.ReadAllBytes(held).SequenceEqual(transcriptBytes)) throw new Exception("Missing-link repair touched source/sibling bytes.");
             File.Move(held, transcriptFile);
             if (ProjectMetadataFile.Fingerprint(path) != relinked.Sha256) throw new Exception("Independent unlink changed original project metadata.");
+            // Metadata editing is source-linked to the Customer form; a future timestamp must not move backwards.
+            var detailsFolder = Path.Combine(root, "details"); Directory.CreateDirectory(detailsFolder);
+            var detailsPath = Path.Combine(detailsFolder, ProjectMetadataFile.FileName);
+            var detailsProject = new CadProject(Guid.NewGuid(), original.OwnerId, "Before details", "not-opened.3dm", now,
+                now.AddDays(2), JewelleryCategory.Rings, assets: new[] { new ProjectAssetReference("observed-reference", ProjectAssetKind.Other, "not-opened.bin") });
+            ProjectMetadataFile.Create(detailsPath, detailsProject);
+            var detailsEntry = ProjectWorkspaceStore.Read(detailsPath, original.OwnerId);
+            LocalProjectEntry EditDetails(LocalProjectEntry observed, string owner, string name = "After details",
+                JewelleryCategory category = JewelleryCategory.Custom, string custom = "Original custom category",
+                string[]? tags = null, CancellationToken token = default) =>
+                ProjectWorkspaceStore.EditDetails(observed, owner, name, category, custom, "Private description",
+                    tags ?? new[] { "handmade", "HANDMADE", "comma, stays" }, "Private client", "Collection A", true, token);
+            MustFail(() => EditDetails(detailsEntry, "wrong-machine"));
+            MustFail(() => EditDetails(detailsEntry, original.OwnerId, name: ""));
+            MustFail(() => EditDetails(detailsEntry, original.OwnerId, category: (JewelleryCategory)999));
+            MustFail(() => EditDetails(detailsEntry, original.OwnerId, custom: ""));
+            MustFail(() => EditDetails(detailsEntry, original.OwnerId, tags: Enumerable.Range(0, 65).Select(n => "tag" + n).ToArray()));
+            MustFail(() => EditDetails(detailsEntry, original.OwnerId, tags: new[] { new string('x', 65) }));
+            using (var canceledDetails = new CancellationTokenSource())
+            {
+                canceledDetails.Cancel();
+                try { EditDetails(detailsEntry, original.OwnerId, token: canceledDetails.Token); throw new Exception("Canceled details edit committed."); }
+                catch (OperationCanceledException) { }
+            }
+            if (ProjectMetadataFile.Fingerprint(detailsPath) != detailsEntry.Sha256) throw new Exception("Refused details edit changed metadata.");
+            var details = EditDetails(detailsEntry, original.OwnerId);
+            var d = details.Project;
+            if (d.Id != detailsProject.Id || d.OwnerId != original.OwnerId || d.CreatedAt != detailsProject.CreatedAt ||
+                d.ModifiedAt < detailsProject.ModifiedAt || d.DocumentPath != detailsProject.DocumentPath ||
+                d.Assets.Count != 1 || d.Assets[0].Id != "observed-reference" || d.Assets[0].RelativePath != "not-opened.bin" || !d.Assets[0].Required ||
+                d.Name != "After details" || d.Category != JewelleryCategory.Custom || d.CustomCategoryName != "Original custom category" ||
+                d.Description != "Private description" || d.ClientReference != "Private client" || d.Collection != "Collection A" || !d.Archived ||
+                !d.Tags.SequenceEqual(new[] { "handmade", "comma, stays" })) throw new Exception("Details edit lost requested/preserved fields.");
+            MustFail(() => ProjectWorkspaceStore.Unchanged(detailsEntry, original.OwnerId)); // Directory selection must reject changed observations.
+            MustFail(() => EditDetails(detailsEntry, original.OwnerId));
+            var detailsQuery = new ProjectQuery(original.OwnerId) { IncludeArchived = true, Search = "Private client", Tag = "HANDMADE", Category = JewelleryCategory.Custom };
+            var detailsScan = ProjectWorkspaceStore.Scan(detailsFolder, detailsQuery);
+            if (detailsScan.Entries.Length != 1 || detailsScan.Entries[0].Sha256 != details.Sha256) throw new Exception("Edited details not searchable by client/category/tag.");
+            if (ProjectWorkspaceStore.Scan(detailsFolder, new ProjectQuery(original.OwnerId)).Entries.Length != 0) throw new Exception("Archived details escaped default filtering.");
+            var unarchived = ProjectWorkspaceStore.EditDetails(details, original.OwnerId, d.Name, d.Category, d.CustomCategoryName,
+                d.Description, d.Tags, d.ClientReference, d.Collection, false);
+            if (unarchived.Project.Archived || ProjectWorkspaceStore.Scan(detailsFolder, new ProjectQuery(original.OwnerId)).Entries.Length != 1)
+                throw new Exception("Explicit unarchive did not restore search visibility.");
+            if (Directory.EnumerateFiles(detailsFolder).Count() != 1) throw new Exception("Metadata-only edit created native/reference files.");
             MustFail(() => ProjectWorkspaceStore.SaveConversation(relinked, original.OwnerId, transcript)); // archived project
             using var cancel = new CancellationTokenSource(); cancel.Cancel();
             try { new ProjectSnapshotStore().Duplicate(relinked, original.OwnerId, Path.Combine(root, "cancelled"), "Cancelled fixture", cancel.Token); throw new Exception("Cancelled copy accepted."); }

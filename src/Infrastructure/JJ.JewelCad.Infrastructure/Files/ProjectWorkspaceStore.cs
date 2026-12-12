@@ -72,6 +72,20 @@ public static class ProjectWorkspaceStore
         RequireFile(root, relative);
         return relative;
     }
+    /// <summary>Explicit local metadata edit. Preserves native document/asset identity and never opens source files.</summary>
+    public static LocalProjectEntry EditDetails(LocalProjectEntry entry, string owner, string name,
+        JewelleryCategory category, string customCategoryName, string description, IEnumerable<string> tags,
+        string clientReference, string collection, bool archived, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        var current = Unchanged(entry, owner);
+        var p = current.Project;
+        var replacement = new CadProject(p.Id, p.OwnerId, name, p.DocumentPath, p.CreatedAt, Now(p), category,
+            description, tags, p.Assets, clientReference, collection, archived, customCategoryName);
+        token.ThrowIfCancellationRequested();
+        return Save(current, replacement);
+    }
+
     public static LocalProjectEntry RelinkDocument(LocalProjectEntry entry, string owner, string file)
     {
         var current = Unchanged(entry, owner);
