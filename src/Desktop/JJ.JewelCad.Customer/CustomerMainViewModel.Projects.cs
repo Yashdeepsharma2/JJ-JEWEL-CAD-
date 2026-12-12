@@ -9,6 +9,7 @@ namespace JJ.JewelCad.Customer;
 
 public sealed partial class CustomerMainViewModel
 {
+    private bool CanUseLocalProjects => IsPlanningInputEnabled && !HasRunningOperation;
     private bool IsLocalProjectBusy => (SaveProjectConversationCommand?.IsRunning ?? false) || (BrowseLocalProjectsCommand?.IsRunning ?? false) || (DuplicateLocalProjectCommand?.IsRunning ?? false) || (RelinkLocalDocumentCommand?.IsRunning ?? false) || (AssociateLocalAssetCommand?.IsRunning ?? false) || (CreateLocalProjectCommand?.IsRunning ?? false) || (LoadLocalProjectCommand?.IsRunning ?? false) || (SaveLocalProjectCommand?.IsRunning ?? false) || (BackupLocalProjectCommand?.IsRunning ?? false) || (RestoreLocalProjectCommand?.IsRunning ?? false);
     private CadProject? _localProject;
     private string? _localProjectPath, _localProjectHash;
@@ -40,26 +41,26 @@ public sealed partial class CustomerMainViewModel
     private void Adopt(LocalProjectEntry entry) => AdoptLocalProject(entry.MetadataPath, entry.Project, entry.Sha256);
     private void InitializeProjects()
     {
-        SaveProjectConversationCommand = new AsyncRelayCommand(SaveProjectConversationAsync, () => IsPlanningInputEnabled && _localProject is not null);
-        BrowseLocalProjectsCommand = new AsyncRelayCommand(BrowseLocalProjectsAsync, () => IsPlanningInputEnabled);
-        DuplicateLocalProjectCommand = new AsyncRelayCommand(DuplicateLocalProjectAsync, () => IsPlanningInputEnabled && _localProject is not null);
-        RelinkLocalDocumentCommand = new AsyncRelayCommand(RelinkLocalDocumentAsync, () => IsPlanningInputEnabled && _localProject is not null);
-        AssociateLocalAssetCommand = new AsyncRelayCommand(AssociateLocalAssetAsync, () => IsPlanningInputEnabled && _localProject is not null);
+        SaveProjectConversationCommand = new AsyncRelayCommand(SaveProjectConversationAsync, () => CanUseLocalProjects && _localProject is not null);
+        BrowseLocalProjectsCommand = new AsyncRelayCommand(BrowseLocalProjectsAsync, () => CanUseLocalProjects);
+        DuplicateLocalProjectCommand = new AsyncRelayCommand(DuplicateLocalProjectAsync, () => CanUseLocalProjects && _localProject is not null);
+        RelinkLocalDocumentCommand = new AsyncRelayCommand(RelinkLocalDocumentAsync, () => CanUseLocalProjects && _localProject is not null);
+        AssociateLocalAssetCommand = new AsyncRelayCommand(AssociateLocalAssetAsync, () => CanUseLocalProjects && _localProject is not null);
         LoadSelectedLocalProjectCommand = new RelayCommand(() =>
         {
             try { if (SelectedLocalProject is not null && ConfirmProjectSwitch()) Adopt(ProjectWorkspaceStore.Read(SelectedLocalProject.MetadataPath, LocalProjectOwner())); }
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException or JJ.JewelCad.Domain.DomainValidationException) { ReportFailure(e, "Project selection refused. Reload actual same-machine metadata; no document opened."); }
-        }, () => IsPlanningInputEnabled);
+        }, () => CanUseLocalProjects);
         CancelLocalProjectCommand = new RelayCommand(() =>
         {
             foreach (var command in LocalProjectCommands) command.Cancel();
             LocalProjectSummary = "Cancellation requested. No success assumed; inspect destination. Failed staging directories stay quarantined, never auto-opened or recursively deleted.";
         });
-        CreateLocalProjectCommand = new AsyncRelayCommand(CreateLocalProjectAsync, () => IsPlanningInputEnabled);
-        LoadLocalProjectCommand = new AsyncRelayCommand(LoadLocalProjectAsync, () => IsPlanningInputEnabled);
-        SaveLocalProjectCommand = new AsyncRelayCommand(SaveLocalProjectAsync, () => IsPlanningInputEnabled && _localProject is not null);
-        BackupLocalProjectCommand = new AsyncRelayCommand(BackupLocalProjectAsync, () => IsPlanningInputEnabled && _localProject is not null);
-        RestoreLocalProjectCommand = new AsyncRelayCommand(RestoreLocalProjectAsync, () => IsPlanningInputEnabled && _localProject is not null);
+        CreateLocalProjectCommand = new AsyncRelayCommand(CreateLocalProjectAsync, () => CanUseLocalProjects);
+        LoadLocalProjectCommand = new AsyncRelayCommand(LoadLocalProjectAsync, () => CanUseLocalProjects);
+        SaveLocalProjectCommand = new AsyncRelayCommand(SaveLocalProjectAsync, () => CanUseLocalProjects && _localProject is not null);
+        BackupLocalProjectCommand = new AsyncRelayCommand(BackupLocalProjectAsync, () => CanUseLocalProjects && _localProject is not null);
+        RestoreLocalProjectCommand = new AsyncRelayCommand(RestoreLocalProjectAsync, () => CanUseLocalProjects && _localProject is not null);
         foreach (var command in LocalProjectCommands)
             command.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Local project operation refused/failed. Reload stale metadata, verify linked files and choose a new backup/restore folder. No CAD opened/replaced or cloud upload attempted.");
     }
@@ -69,7 +70,7 @@ public sealed partial class CustomerMainViewModel
     {
         if (project.OwnerId != LocalProjectOwner()) throw new UnauthorizedAccessException("Project belongs to a different recorded machine. No automatic adoption.");
         var switchProject = _localProject is null || _localProject.Id != project.Id || !string.Equals(_localProjectPath, path, StringComparison.OrdinalIgnoreCase);
-        if (switchProject) StartNewConversation(); // Never carry private old-project prompt/images/conversation into another project.
+        if (switchProject) ResetForProjectSwitch(); // Never carry private old-project prompt/images/conversation into another project.
         _localProject = project; _localProjectPath = path; _localProjectHash = hash;
         LocalProjectName = project.Name; LocalProjectArchived = project.Archived;
         var root = Path.GetDirectoryName(path)!;
@@ -85,6 +86,7 @@ public sealed partial class CustomerMainViewModel
         var owner = LocalProjectOwner();
         var picker = new OpenFileDialog { Title = "Associate an existing saved Rhino document; original remains unchanged", Filter = "Rhino document (*.3dm)|*.3dm", CheckFileExists = true };
         if (picker.ShowDialog() != true) return;
+        ProjectWorkspaceStore.RelativeExistingFile(Path.GetDirectoryName(picker.FileName)!, picker.FileName);
         var now = DateTimeOffset.UtcNow;
         var project = new CadProject(Guid.NewGuid(), owner, LocalProjectName, Path.GetFileName(picker.FileName), now, now, JewelleryCategory.Custom, customCategoryName: "User-defined jewellery");
         var path = Path.Combine(Path.GetDirectoryName(picker.FileName)!, ProjectMetadataFile.FileName);
@@ -96,8 +98,9 @@ public sealed partial class CustomerMainViewModel
         if (!ConfirmProjectSwitch()) return;
         var picker = new OpenFileDialog { Title = "Load private local project metadata (not CAD restore)", Filter = "Project metadata (*.json)|*.json", CheckFileExists = true };
         if (picker.ShowDialog() != true) return;
-        var loaded = await Task.Run(() => { var hash = ProjectMetadataFile.Fingerprint(picker.FileName); var project = ProjectMetadataFile.Load(picker.FileName); if (hash != ProjectMetadataFile.Fingerprint(picker.FileName)) throw new IOException("Project changed while loading."); return (project, hash); }, token).ConfigureAwait(true);
-        token.ThrowIfCancellationRequested(); AdoptLocalProject(picker.FileName, loaded.project, loaded.hash);
+        var owner = LocalProjectOwner();
+        var loaded = await Task.Run(() => ProjectWorkspaceStore.Read(picker.FileName, owner), token).ConfigureAwait(true);
+        token.ThrowIfCancellationRequested(); Adopt(loaded);
     }
     private async Task SaveLocalProjectAsync(CancellationToken token)
     {
@@ -170,6 +173,18 @@ public sealed partial class CustomerMainViewModel
         Adopt(updated);
     }
 
+    private void ResetForProjectSwitch()
+    {
+        StartNewConversation();
+        BriefMetal = BriefSize = BriefStones = BriefSetting = BriefFreeText = string.Empty;
+        InvalidateBrief(); RingDimensionSource = string.Empty; InvalidateRingWorkflow();
+        ResetPlanEditor(); _responseDisplayRequest = Guid.NewGuid(); _responseDisplayCharacters = 0;
+        PlanResponsePreview = "New private project session; no retained provider stream/context or approval restored.";
+        PlanExecutionProgressText = "Project metadata switched only. Active Rhino document/earlier native outcomes unchanged; reconcile through retained attempt history.";
+        _reviewedExecutionHistory = null;
+        ExecutionHistorySummary = "No retained attempt selected for this project session. History is not checkpoint/restore authority.";
+        ExportExecutionHistoryCommand.RaiseCanExecuteChanged();
+    }
     private bool ConfirmProjectSwitch() => System.Windows.MessageBox.Show("Loading a different project starts a fresh private planning session. Existing prompt, displayed conversation, attachments, findings, plan and consent will be cleared on success. Export/save the conversation first if needed. No active Rhino document is switched. Continue?", "Confirm local project switch", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) == System.Windows.MessageBoxResult.Yes;
     private async Task SaveProjectConversationAsync(CancellationToken token)
     {

@@ -51,6 +51,9 @@ internal static class ProjectPersistenceChecks
             var copied = ProjectWorkspaceStore.Read(Path.Combine(independent, ProjectMetadataFile.FileName), original.OwnerId);
             if (manifest.ProjectId == original.Id || copied.Project.Id != manifest.ProjectId || copied.Project.Archived || copied.Project.Assets.Count != 1) throw new Exception("Independent copy identity/assets invalid.");
             if (ProjectMetadataFile.Fingerprint(path) != relinked.Sha256) throw new Exception("Duplication modified original metadata.");
+            var quarantined = Path.Combine(root, ".jj-stage-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(quarantined);
+            File.Copy(copied.MetadataPath, Path.Combine(quarantined, ProjectMetadataFile.FileName));
+            MustFail(() => ProjectWorkspaceStore.Read(Path.Combine(quarantined, ProjectMetadataFile.FileName), original.OwnerId));
             var scan = ProjectWorkspaceStore.Scan(root, new ProjectQuery(original.OwnerId) { Search = "Independent" });
             if (scan.Entries.Length != 1 || scan.Entries[0].Project.Id != copied.Project.Id || scan.Refused == 0) throw new Exception("Owner-filtered search/duplicate-ID exclusion failed.");
             if (File.Exists(Path.Combine(independent, ProjectSnapshotStore.ManifestName))) throw new Exception("Editable duplicate falsely retained immutable snapshot manifest.");

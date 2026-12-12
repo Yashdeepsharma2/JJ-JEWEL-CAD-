@@ -11,6 +11,7 @@ public static class ProjectWorkspaceStore
     public const int MaximumFolders = 256;
     public static LocalProjectEntry Read(string metadataPath, string owner)
     {
+        RequireDirectory(Path.GetDirectoryName(Path.GetFullPath(metadataPath))!);
         var hash = ProjectMetadataFile.Fingerprint(metadataPath);
         var project = ProjectMetadataFile.Load(metadataPath);
         if (project.OwnerId != owner) throw new UnauthorizedAccessException("Project owner does not match this machine.");
@@ -40,6 +41,7 @@ public static class ProjectWorkspaceStore
         {
             token.ThrowIfCancellationRequested();
             if (++count > MaximumFolders) { truncated = true; break; }
+            if (Path.GetFileName(directory).StartsWith(".jj-stage-", StringComparison.OrdinalIgnoreCase)) continue;
             Inspect(directory);
         }
         var selected = query.Apply(entries.Select(e => e.Project)).Select(p => p.Id).ToHashSet();
@@ -55,6 +57,7 @@ public static class ProjectWorkspaceStore
         var parts = ProjectPaths.RequireRelativeFile(relative).Split('/');
         for (var i = 0; i < parts.Length; i++)
         {
+            if (parts[i].StartsWith(".jj-stage-", StringComparison.OrdinalIgnoreCase)) throw new IOException("Quarantined staging sources refused.");
             current = Path.Combine(current, parts[i]);
             if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked project sources refused.");
             if (i < parts.Length - 1 && !Directory.Exists(current)) throw new IOException("Expected project source directory.");
@@ -122,7 +125,10 @@ public static class ProjectWorkspaceStore
         var info = new DirectoryInfo(Path.GetFullPath(path));
         if (!info.Exists) throw new DirectoryNotFoundException(info.FullName);
         for (DirectoryInfo? current = info; current is not null; current = current.Parent)
+        {
+            if (current.Name.StartsWith(".jj-stage-", StringComparison.OrdinalIgnoreCase)) throw new IOException("Quarantined staging directories are not projects.");
             if ((current.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked project directories refused.");
+        }
         return info.FullName;
     }
 }
