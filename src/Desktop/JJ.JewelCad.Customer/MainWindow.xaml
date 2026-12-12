@@ -2845,6 +2845,7 @@
                                     </WrapPanel>
                                     <TextBlock Text="Reference kind (links only; never executes copied plans)" Style="{StaticResource MutedText}" />
                                     <ComboBox ItemsSource="{Binding LocalAssetKinds}" SelectedItem="{Binding SelectedLocalAssetKind}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <Button Content="Save displayed conversation in project" Command="{Binding SaveProjectConversationCommand}" Style="{StaticResource ToolbarButton}" />
                                     <Button Content="Associate local reference / conversation / plan" Command="{Binding AssociateLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
                                     <TextBlock Text="Project search in chosen folder + immediate children" Style="{StaticResource MutedText}" />
                                     <TextBox Text="{Binding LocalProjectSearch, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />

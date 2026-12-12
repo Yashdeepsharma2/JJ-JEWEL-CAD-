@@ -216,7 +216,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private IEnumerable<AsyncRelayCommand> AsyncCommands => new[]
     {
         CreateLocalProjectCommand, LoadLocalProjectCommand, SaveLocalProjectCommand, BackupLocalProjectCommand, RestoreLocalProjectCommand,
-        BrowseLocalProjectsCommand, DuplicateLocalProjectCommand, RelinkLocalDocumentCommand, AssociateLocalAssetCommand,
+        SaveProjectConversationCommand, BrowseLocalProjectsCommand, DuplicateLocalProjectCommand, RelinkLocalDocumentCommand, AssociateLocalAssetCommand,
         AttachImagesCommand,
         AnalyzeImagesCommand,
         InspectMeshAssetCommand,
@@ -1093,7 +1093,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
         }, isExpanded: true),
         new ToolCategoryViewModel("AI plan workspace", "Reviewable typed operations only", new[]
         {
-            new ToolItemViewModel("Create typed design plan", "Requires sign-in, connected Rhino, a saved key, consent, and a brief.", "AI plan generate structured model", CreatePlanCommand),
+            new ToolItemViewModel("Create typed design plan", "Requires a verified machine plan, connected Rhino, provider credentials where required, consent, and a brief.", "AI plan generate structured model", CreatePlanCommand),
             new ToolItemViewModel("Attach text notes", "Attach up to four UTF-8 .txt, .md, or .csv notes locally.", "attach notes text file brief", AttachTextFilesCommand)
         }),
         new ToolCategoryViewModel("Jewellery plan templates", "Prefill a brief; no CAD change is made", new[]

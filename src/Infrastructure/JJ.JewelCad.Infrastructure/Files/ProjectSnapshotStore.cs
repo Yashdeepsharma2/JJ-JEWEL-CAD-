@@ -25,6 +25,13 @@ public sealed class ProjectSnapshotStore
     public ProjectSnapshotManifest Create(string projectRoot, CadProject project, string destination, string name, CancellationToken token = default)
         => CreateCore(projectRoot, project, destination, name, token, null);
 
+    public ProjectSnapshotManifest Create(LocalProjectEntry source, string owner, string destination, string name, CancellationToken token = default)
+    {
+        var current = ProjectWorkspaceStore.Unchanged(source, owner);
+        return CreateCore(Path.GetDirectoryName(current.MetadataPath)!, current.Project, destination, name, token,
+            () => ProjectWorkspaceStore.Unchanged(current, owner));
+    }
+
     /// <summary>Independent closed-file project, new identity, same owner. Does not replay conversations/plans or approve copied content.</summary>
     public ProjectSnapshotManifest Duplicate(LocalProjectEntry source, string owner, string destination, string name, CancellationToken token = default)
     {
@@ -33,9 +40,9 @@ public sealed class ProjectSnapshotStore
         var copy = new CadProject(Guid.NewGuid(), owner, name, p.DocumentPath, now, now, p.Category,
             p.Description, p.Tags, p.Assets, p.ClientReference, p.Collection, false, p.CustomCategoryName);
         return CreateCore(Path.GetDirectoryName(current.MetadataPath)!, copy, destination, name, token,
-            () => ProjectWorkspaceStore.Unchanged(current, owner));
+            () => ProjectWorkspaceStore.Unchanged(current, owner), keepManifest: false);
     }
-    private ProjectSnapshotManifest CreateCore(string projectRoot, CadProject project, string destination, string name, CancellationToken token, Action? verifySource)
+    private ProjectSnapshotManifest CreateCore(string projectRoot, CadProject project, string destination, string name, CancellationToken token, Action? verifySource, bool keepManifest = true)
     {
         ArgumentNullException.ThrowIfNull(project);
         if (string.IsNullOrWhiteSpace(name) || name.Length > 120)
@@ -82,6 +89,8 @@ public sealed class ProjectSnapshotStore
                 output.Flush(flushToDisk: true);
             }
             Verify(stage, token); verifySource?.Invoke(); token.ThrowIfCancellationRequested();
+            // Independent project is editable, not an immutable backup. Remove only our own stage manifest.
+            if (!keepManifest) File.Delete(Path.Combine(stage, ManifestName));
             return manifest;
         });
     }

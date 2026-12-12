@@ -86,6 +86,22 @@ public static class ProjectWorkspaceStore
         return Save(current, new CadProject(p.Id, p.OwnerId, p.Name, p.DocumentPath, p.CreatedAt, Now(p), p.Category,
             p.Description, p.Tags, p.Assets.Append(asset), p.ClientReference, p.Collection, p.Archived, p.CustomCategoryName));
     }
+    public static LocalProjectEntry SaveConversation(LocalProjectEntry entry, string owner, byte[] transcript, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(transcript);
+        _ = ConversationHistoryFile.Read(transcript); // exact export schema; no arbitrary provider/plan payload
+        var current = Unchanged(entry, owner);
+        if (current.Project.Archived || current.Project.Assets.Count >= CadProject.MaximumAssets) throw new InvalidDataException("Unarchive project/free an asset slot before saving a transcript.");
+        var root = Path.GetDirectoryName(current.MetadataPath)!;
+        var path = Path.Combine(root, "conversation-" + Guid.NewGuid().ToString("N") + ".json");
+        token.ThrowIfCancellationRequested();
+        // Never overwrite. A later metadata conflict can leave this explicit private transcript unassociated;
+        // do not recursively delete or claim a multi-file transaction/secure erase.
+        using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        { output.Write(transcript); output.Flush(true); }
+        return Associate(current, owner, path, ProjectAssetKind.Conversation);
+    }
+
     public static LocalProjectEntry Unchanged(LocalProjectEntry entry, string owner)
     {
         var current = Read(entry.MetadataPath, owner);
@@ -97,7 +113,10 @@ public static class ProjectWorkspaceStore
         ProjectMetadataFile.Update(entry.MetadataPath, entry.Sha256, replacement);
         return Read(entry.MetadataPath, replacement.OwnerId);
     }
-    private static DateTimeOffset Now(CadProject p) => DateTimeOffset.UtcNow < p.ModifiedAt ? p.ModifiedAt : DateTimeOffset.UtcNow;
+    private static DateTimeOffset Now(CadProject p)
+    {
+        var now = DateTimeOffset.UtcNow; return now < p.ModifiedAt ? p.ModifiedAt : now;
+    }
     private static string RequireDirectory(string path)
     {
         var info = new DirectoryInfo(Path.GetFullPath(path));
