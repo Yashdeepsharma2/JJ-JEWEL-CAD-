@@ -3,6 +3,14 @@ using JJ.JewelCad.Domain.Projects;
 namespace JJ.JewelCad.Infrastructure.Files;
 
 public sealed record LocalProjectEntry(string MetadataPath, CadProject Project, string Sha256);
+public enum ProjectLinkState { Available, Missing, Refused }
+public sealed record ProjectLinkCheck(string Id, string RelativePath, bool Required, ProjectLinkState State);
+public sealed record ProjectLinkReview(ProjectLinkCheck[] Links)
+{
+    public int MissingRequired => Links.Count(l => l.Required && l.State == ProjectLinkState.Missing);
+    public int Refused => Links.Count(l => l.State == ProjectLinkState.Refused);
+}
+
 public sealed record LocalProjectScan(LocalProjectEntry[] Entries, int Refused, bool Truncated);
 
 /// <summary>Explicitly selected local directory only. No recursive scan, cloud upload, document opening or approval restore.</summary>
@@ -51,6 +59,31 @@ public static class ProjectWorkspaceStore
         var rows = entries.Where(e => selected.Contains(e.Project.Id) && !duplicates.Contains(e.Project.Id)).ToDictionary(e => e.Project.Id);
         return new LocalProjectScan(query.Apply(rows.Values.Select(e => e.Project)).Select(p => rows[p.Id]).ToArray(), refused, truncated);
     }
+    /// <summary>Observe link availability without reading file contents. Not a CAD/content/backup validity check.</summary>
+    public static ProjectLinkReview ReviewLinks(LocalProjectEntry entry, string owner, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        var current = Unchanged(entry, owner);
+        var root = Path.GetDirectoryName(current.MetadataPath)!;
+        var links = new List<ProjectLinkCheck>();
+        void Inspect(string id, string relative, bool required)
+        {
+            token.ThrowIfCancellationRequested();
+            ProjectLinkState state;
+            try { RequireFile(root, relative); state = ProjectLinkState.Available; }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { state = ProjectLinkState.Missing; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JJ.JewelCad.Domain.DomainValidationException)
+            { state = ProjectLinkState.Refused; }
+            links.Add(new ProjectLinkCheck(id, relative, required, state));
+        }
+        Inspect("native-document", current.Project.DocumentPath, true);
+        foreach (var asset in current.Project.Assets) Inspect(asset.Id, asset.RelativePath, asset.Required);
+        token.ThrowIfCancellationRequested();
+        // Never publish a report belonging to metadata that changed during its bounded traversal.
+        Unchanged(current, owner);
+        return new ProjectLinkReview(links.ToArray());
+    }
+
     public static string RequireFile(string root, string relative)
     {
         var current = RequireDirectory(root);
@@ -62,6 +95,7 @@ public static class ProjectWorkspaceStore
             if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked project sources refused.");
             if (i < parts.Length - 1 && !Directory.Exists(current)) throw new IOException("Expected project source directory.");
         }
+        if (Directory.Exists(current)) throw new IOException("Expected a project file, not a directory.");
         if (!File.Exists(current)) throw new FileNotFoundException("Project source file is missing.");
         return current;
     }

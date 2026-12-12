@@ -229,6 +229,39 @@ internal static class ProjectPersistenceChecks
             if (!File.ReadAllBytes(beforeFile).SequenceEqual(new byte[] { 7, 8 }) || !File.ReadAllBytes(heldAfter).SequenceEqual(new byte[] { 9, 10 }) ||
                 !File.ReadAllBytes(siblingFile).SequenceEqual(new byte[] { 11 }) || !File.ReadAllBytes(nativeFile).SequenceEqual(new byte[] { 12 }))
                 throw new Exception("Metadata-only relink modified original/replacement/sibling/native bytes.");
+            var reviewFolder = Path.Combine(root, "link-review"); Directory.CreateDirectory(reviewFolder);
+            Directory.CreateDirectory(Path.Combine(reviewFolder, "is-directory.bin"));
+            var reviewData = Path.Combine(reviewFolder, "available.bin"); File.WriteAllBytes(reviewData, new byte[] { 21, 22 });
+            var reviewPath = Path.Combine(reviewFolder, ProjectMetadataFile.FileName);
+            ProjectMetadataFile.Create(reviewPath, new CadProject(Guid.NewGuid(), original.OwnerId, "Review fixture", "missing-native.3dm",
+                now, now, JewelleryCategory.Rings, assets: new[] {
+                    new ProjectAssetReference("present", ProjectAssetKind.Other, "available.bin"),
+                    new ProjectAssetReference("optional", ProjectAssetKind.Other, "missing.bin", false),
+                    new ProjectAssetReference("refused", ProjectAssetKind.Other, "is-directory.bin") }));
+            var reviewEntry = ProjectWorkspaceStore.Read(reviewPath, original.OwnerId);
+            var linkReview = ProjectWorkspaceStore.ReviewLinks(reviewEntry, original.OwnerId);
+            if (linkReview.Links.Length != 4 || linkReview.MissingRequired != 1 || linkReview.Refused != 1 ||
+                linkReview.Links[0].State != ProjectLinkState.Missing || !linkReview.Links[0].Required ||
+                linkReview.Links[1].Id != "present" || linkReview.Links[1].State != ProjectLinkState.Available ||
+                linkReview.Links[2].State != ProjectLinkState.Missing || linkReview.Links[2].Required ||
+                linkReview.Links[3].State != ProjectLinkState.Refused)
+                throw new Exception("Link review conflated missing/optional/refused/available paths.");
+            MustFail(() => ProjectWorkspaceStore.ReviewLinks(reviewEntry, "wrong-machine"));
+            using (var canceledReview = new CancellationTokenSource())
+            {
+                canceledReview.Cancel();
+                try { ProjectWorkspaceStore.ReviewLinks(reviewEntry, original.OwnerId, canceledReview.Token); throw new Exception("Canceled review returned success."); }
+                catch (OperationCanceledException) { }
+            }
+            if (ProjectMetadataFile.Fingerprint(reviewPath) != reviewEntry.Sha256 ||
+                !File.ReadAllBytes(reviewData).SequenceEqual(new byte[] { 21, 22 }) || File.Exists(Path.Combine(reviewFolder, "missing.bin")))
+                throw new Exception("Read-only link review wrote metadata/source bytes.");
+            var reviewedProject = reviewEntry.Project;
+            var archivedReview = ProjectWorkspaceStore.EditDetails(reviewEntry, original.OwnerId, reviewedProject.Name, reviewedProject.Category,
+                reviewedProject.CustomCategoryName, reviewedProject.Description, reviewedProject.Tags, reviewedProject.ClientReference, reviewedProject.Collection, true);
+            MustFail(() => ProjectWorkspaceStore.ReviewLinks(reviewEntry, original.OwnerId));
+            if (ProjectWorkspaceStore.ReviewLinks(archivedReview, original.OwnerId).Links.Length != 4)
+                throw new Exception("Read-only archived link review was disabled.");
             MustFail(() => ProjectWorkspaceStore.SaveConversation(relinked, original.OwnerId, transcript)); // archived project
             using var cancel = new CancellationTokenSource(); cancel.Cancel();
             try { new ProjectSnapshotStore().Duplicate(relinked, original.OwnerId, Path.Combine(root, "cancelled"), "Cancelled fixture", cancel.Token); throw new Exception("Cancelled copy accepted."); }

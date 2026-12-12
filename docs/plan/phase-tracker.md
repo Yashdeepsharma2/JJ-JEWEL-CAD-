@@ -1556,3 +1556,7 @@ Added confirmed, exact-ID, metadata-only selected-asset relink with same-machine
 ### Connected selected-asset controls — verified subset / open exit
 
 The relink batch also adds confirmed required/optional tracking with visible current identity/kind/state, no-op/exact-ID/owner/stale/archive/cancel guards and missing-file/preservation regressions. This changes metadata warnings only, not content validity, snapshot completeness, native state or source bytes. Source `3841f37`, **Windows 48961426267 ingestion-regression SUCCESS** (2m29s): new relink/tracking negative/preservation/missing-source fixtures, retained portable/WPF and independent desktop compilation passed. Full shared-bridge/installer build still running; no native/interactive/cloud or full-phase completion claimed. This supersedes earlier pending-execution labels for these compiled checks only.
+
+### Explicit link review continuation — executable verification pending
+
+Added cancellable metadata-owner/hash-guarded link availability review, including mandatory native document and optional/required assets; UI has distinct missing/refused/available states, all-link counts and bounded display. It reads no file content or native document and makes no CAD/backup-validity claim. New temporary-file negative/read-only fixtures added. Current-source C# verification pending; previous **48961426267 full Windows SUCCESS** confirms the earlier relink/tracking subset only. All full phase exits remain open.

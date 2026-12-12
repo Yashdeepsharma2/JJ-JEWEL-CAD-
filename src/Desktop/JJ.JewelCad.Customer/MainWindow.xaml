@@ -2877,6 +2877,8 @@
                                     <Button Content="Choose folder and search" Command="{Binding BrowseLocalProjectsCommand}" Style="{StaticResource ToolbarButton}" />
                                     <ComboBox ItemsSource="{Binding LocalProjectResults}" SelectedItem="{Binding SelectedLocalProject}" DisplayMemberPath="Project.Name" IsEnabled="{Binding IsPlanningInputEnabled}" />
                                     <Button Content="Load selected metadata only" Command="{Binding LoadSelectedLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button AutomationProperties.AutomationId="ReviewLocalProjectLinks" Content="Check linked files · no content read" Command="{Binding ReviewLocalProjectLinksCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <TextBlock Text="{Binding LocalProjectLinkReview}" TextWrapping="Wrap" Style="{StaticResource MutedText}" />
                                     <TextBlock Text="{Binding LocalProjectSummary}" TextWrapping="Wrap" Style="{StaticResource MutedText}" />
                                 </StackPanel>
                             </Expander>

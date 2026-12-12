@@ -10,7 +10,7 @@ namespace JJ.JewelCad.Customer;
 public sealed partial class CustomerMainViewModel
 {
     private bool CanUseLocalProjects => IsPlanningInputEnabled && !HasRunningOperation;
-    private bool IsLocalProjectBusy => (ToggleLocalAssetRequiredCommand?.IsRunning ?? false) || (RelinkLocalAssetCommand?.IsRunning ?? false) || (UnlinkLocalAssetCommand?.IsRunning ?? false) || (SaveProjectConversationCommand?.IsRunning ?? false) || (BrowseLocalProjectsCommand?.IsRunning ?? false) || (DuplicateLocalProjectCommand?.IsRunning ?? false) || (RelinkLocalDocumentCommand?.IsRunning ?? false) || (AssociateLocalAssetCommand?.IsRunning ?? false) || (CreateLocalProjectCommand?.IsRunning ?? false) || (LoadLocalProjectCommand?.IsRunning ?? false) || (SaveLocalProjectCommand?.IsRunning ?? false) || (BackupLocalProjectCommand?.IsRunning ?? false) || (RestoreLocalProjectCommand?.IsRunning ?? false);
+    private bool IsLocalProjectBusy => (ReviewLocalProjectLinksCommand?.IsRunning ?? false) || (ToggleLocalAssetRequiredCommand?.IsRunning ?? false) || (RelinkLocalAssetCommand?.IsRunning ?? false) || (UnlinkLocalAssetCommand?.IsRunning ?? false) || (SaveProjectConversationCommand?.IsRunning ?? false) || (BrowseLocalProjectsCommand?.IsRunning ?? false) || (DuplicateLocalProjectCommand?.IsRunning ?? false) || (RelinkLocalDocumentCommand?.IsRunning ?? false) || (AssociateLocalAssetCommand?.IsRunning ?? false) || (CreateLocalProjectCommand?.IsRunning ?? false) || (LoadLocalProjectCommand?.IsRunning ?? false) || (SaveLocalProjectCommand?.IsRunning ?? false) || (BackupLocalProjectCommand?.IsRunning ?? false) || (RestoreLocalProjectCommand?.IsRunning ?? false);
     private CadProject? _localProject;
     private string? _localProjectPath, _localProjectHash;
     private string _localProjectName = string.Empty, _localProjectSummary = "No project metadata loaded. Local-only by default; no automatic cloud sync or document switch.";
@@ -63,6 +63,9 @@ public sealed partial class CustomerMainViewModel
     public AsyncRelayCommand DuplicateLocalProjectCommand { get; private set; } = null!;
     public AsyncRelayCommand RelinkLocalDocumentCommand { get; private set; } = null!;
     public AsyncRelayCommand AssociateLocalAssetCommand { get; private set; } = null!;
+    public AsyncRelayCommand ReviewLocalProjectLinksCommand { get; private set; } = null!;
+    private string _localProjectLinkReview = "No explicit link check in this session.";
+    public string LocalProjectLinkReview { get => _localProjectLinkReview; private set => SetProperty(ref _localProjectLinkReview, value); }
     public AsyncRelayCommand ToggleLocalAssetRequiredCommand { get; private set; } = null!;
     public AsyncRelayCommand RelinkLocalAssetCommand { get; private set; } = null!;
     public AsyncRelayCommand UnlinkLocalAssetCommand { get; private set; } = null!;
@@ -87,6 +90,7 @@ public sealed partial class CustomerMainViewModel
     private void Adopt(LocalProjectEntry entry) => AdoptLocalProject(entry.MetadataPath, entry.Project, entry.Sha256);
     private void InitializeProjects()
     {
+        ReviewLocalProjectLinksCommand = new AsyncRelayCommand(ReviewLocalProjectLinksAsync, () => CanUseLocalProjects && _localProject is not null);
         ToggleLocalAssetRequiredCommand = new AsyncRelayCommand(ToggleLocalAssetRequiredAsync, () => CanUseLocalProjects && _localProject is { Archived: false } && SelectedLinkedLocalAsset is not null);
         RelinkLocalAssetCommand = new AsyncRelayCommand(RelinkLocalAssetAsync, () => CanUseLocalProjects && _localProject is { Archived: false } && SelectedLinkedLocalAsset is not null);
         UnlinkLocalAssetCommand = new AsyncRelayCommand(UnlinkLocalAssetAsync, () => CanUseLocalProjects && _localProject is { Archived: false } && SelectedLinkedLocalAsset is not null);
@@ -115,7 +119,7 @@ public sealed partial class CustomerMainViewModel
         foreach (var command in LocalProjectCommands)
             command.ExecutionFailed += (_, e) => ReportFailure(e.Exception, "Local project operation refused/failed. Reload stale metadata, verify linked files and choose a new backup/restore folder. No CAD opened/replaced or cloud upload attempted.");
     }
-    private IEnumerable<AsyncRelayCommand> LocalProjectCommands => new[] { CreateLocalProjectCommand, LoadLocalProjectCommand, SaveLocalProjectCommand, BackupLocalProjectCommand, RestoreLocalProjectCommand, SaveProjectConversationCommand, BrowseLocalProjectsCommand, DuplicateLocalProjectCommand, RelinkLocalDocumentCommand, AssociateLocalAssetCommand, UnlinkLocalAssetCommand, RelinkLocalAssetCommand, ToggleLocalAssetRequiredCommand };
+    private IEnumerable<AsyncRelayCommand> LocalProjectCommands => new[] { CreateLocalProjectCommand, LoadLocalProjectCommand, SaveLocalProjectCommand, BackupLocalProjectCommand, RestoreLocalProjectCommand, SaveProjectConversationCommand, BrowseLocalProjectsCommand, DuplicateLocalProjectCommand, RelinkLocalDocumentCommand, AssociateLocalAssetCommand, UnlinkLocalAssetCommand, RelinkLocalAssetCommand, ToggleLocalAssetRequiredCommand, ReviewLocalProjectLinksCommand };
     private string LocalProjectOwner() => _machineLicensing.MachineId ?? throw new InvalidOperationException("Actual machine identity unavailable; no anonymous/synthetic owner substituted.");
     private void AdoptLocalProject(string path, CadProject project, string hash)
     {
@@ -123,6 +127,7 @@ public sealed partial class CustomerMainViewModel
         var switchProject = _localProject is null || _localProject.Id != project.Id || !string.Equals(_localProjectPath, path, StringComparison.OrdinalIgnoreCase);
         if (switchProject) ResetForProjectSwitch(); // Never carry private old-project prompt/images/conversation into another project.
         _localProject = project; _localProjectPath = path; _localProjectHash = hash;
+        LocalProjectLinkReview = "Metadata adopted/changed. Run Check linked files for a fresh observation.";
         SelectedLinkedLocalAsset = null; LinkedLocalAssets.Clear();
         foreach (var asset in project.Assets) LinkedLocalAssets.Add(asset);
         LocalProjectName = project.Name; LocalProjectArchived = project.Archived;
@@ -235,6 +240,18 @@ public sealed partial class CustomerMainViewModel
         Adopt(updated);
     }
 
+    private async Task ReviewLocalProjectLinksAsync(CancellationToken token)
+    {
+        var entry = CurrentLocalEntry(); var owner = LocalProjectOwner();
+        LocalProjectLinkReview = "Checking observed links; previous report invalidated.";
+        var review = await Task.Run(() => ProjectWorkspaceStore.ReviewLinks(entry, owner, token), token).ConfigureAwait(true);
+        token.ThrowIfCancellationRequested();
+        LocalProjectLinkReview = $"Observed {review.Links.Length} links; missing required: {review.MissingRequired}; refused/unsafe/unavailable: {review.Refused}.\n" +
+            string.Join("\n", review.Links.Take(128).Select(l => $"{l.State} · required: {l.Required} · {l.RelativePath}")) +
+            (review.Links.Length > 128 ? "\nDisplay limited to first 128 links; totals include all links." : "") +
+            "\nPoint-in-time filesystem observation only. Available does not mean readable/valid CAD, complete backup or manufacturing readiness. No content read/upload or native document switch.";
+    }
+
     private async Task ToggleLocalAssetRequiredAsync(CancellationToken token)
     {
         var entry = CurrentLocalEntry(); var owner = LocalProjectOwner();
@@ -279,6 +296,7 @@ public sealed partial class CustomerMainViewModel
         if (System.Windows.MessageBox.Show("Clear the loaded project and search results from this UI session, together with prompt, conversation, attachments, findings, plan and consent? Export/save first if needed. Files, backups, credentials, machine binding, journal and active Rhino document are NOT deleted or changed. Memory/native/clipboard copies are not securely erased.", "Clear private UI session", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning) != System.Windows.MessageBoxResult.Yes) return;
         ResetForProjectSwitch();
         _localProject = null; _localProjectPath = null; _localProjectHash = null;
+        LocalProjectLinkReview = "No explicit link check in this session.";
         SelectedLinkedLocalAsset = null; LinkedLocalAssets.Clear();
         LocalProjectResults.Clear(); SelectedLocalProject = null; RaisePropertyChanged(nameof(SelectedLocalProject));
         LocalProjectName = string.Empty; LocalProjectArchived = false; LocalProjectSearch = string.Empty;
