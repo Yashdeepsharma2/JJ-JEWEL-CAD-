@@ -31,6 +31,8 @@ jobs:
       - name: Check phase traceability and production release policy
         shell: pwsh
         run: |
+          python tools/ci/ReleaseAssetsTests.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release asset contract tests failed' }
           python tools/ci/Check-ReleaseReadinessTests.py
           if ($LASTEXITCODE -ne 0) { throw 'Release policy tests failed' }
           python tools/ci/Check-ReleaseReadiness.py
@@ -194,6 +196,18 @@ jobs:
             } finally {
               if (!$gui.HasExited) { $gui.Kill($true); $gui.WaitForExit(10000) | Out-Null }
             }
+            # Synthetic data, deliberately not a valid 3DM/DPAPI proof. Never claim native reopen coverage.
+            $preserved = @{
+              (Join-Path $dir 'UserProjects/nested/preservation.txt') = 'synthetic-private-project-sentinel'
+              (Join-Path $dir 'user-setting.local.json') = '{"syntheticSetting":"preserve"}'
+              (Join-Path $env:RUNNER_TEMP "JJ-External-$($app.Key)/project-metadata.json") = '{"syntheticProject":"preserve"}'
+            }
+            $preservedHashes = @{}
+            foreach ($path in $preserved.Keys) {
+              New-Item -ItemType Directory -Force (Split-Path $path -Parent) | Out-Null
+              Set-Content -LiteralPath $path -Value $preserved[$path] -Encoding utf8
+              $preservedHashes[$path] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            }
             # A valid JSON whitespace change stands in for deployment edits; upgrades must preserve it.
             Add-Content "$dir/appsettings.json" "`n "
             $configHash = (Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash
@@ -205,16 +219,22 @@ jobs:
             $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\${productId}_is1"
             $installedVersion = (Get-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion).DisplayVersion
             try {
-              Set-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion -Value '9.9.9'
-              $denied = Start-Process -FilePath $setup -ArgumentList $arguments -PassThru
-              if (!$denied.WaitForExit(60000)) { $denied.Kill($true); throw 'Downgrade denial timed out' }
-              if ($denied.ExitCode -eq 0) { throw 'Synthetic downgrade was not refused' }
-              if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Denied downgrade modified configuration' }
-              if ((Get-FileHash "$dir/$($app.Exe).exe" -Algorithm SHA256).Hash -ne $expected) { throw 'Denied downgrade modified executable' }
+              foreach ($unsafeVersion in @('9.9.9', "$installedVersion.1", 'not-a-version', '0..0', '0.0.-1')) {
+                Set-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion -Value $unsafeVersion
+                $denied = Start-Process -FilePath $setup -ArgumentList $arguments -PassThru
+                if (!$denied.WaitForExit(60000)) { $denied.Kill($true); throw 'Downgrade denial timed out' }
+                if ($denied.ExitCode -eq 0) { throw 'Synthetic unsafe-version install was not refused' }
+                if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Denied downgrade modified configuration' }
+                if ((Get-FileHash "$dir/$($app.Exe).exe" -Algorithm SHA256).Hash -ne $expected) { throw 'Denied downgrade modified executable' }
+              }
             } finally { Set-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion -Value $installedVersion }
             $process = Invoke-InstallerProcess -File "$dir/unins000.exe" -Arguments @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Stage "$($app.Key) uninstall"
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
+            if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Uninstall changed retained configuration' }
+            foreach ($path in $preservedHashes.Keys) {
+              if (!(Test-Path -LiteralPath $path -PathType Leaf) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $preservedHashes[$path]) { throw 'Install/reinstall/refused-downgrade/uninstall changed a retained synthetic user file' }
+            }
             Write-Output "::notice title=Verified $($app.Key) setup::Silent install, Customer workspace and Owner password window startup, same-version reinstall and uninstall passed. Full desktop activation, Owner edits and Rhino not tested end-to-end."
           }
       - name: Verify deployed licensing requires machine proof and Owner authorization
@@ -233,6 +253,8 @@ jobs:
       - name: Validate release policy and record outstanding production gates
         shell: pwsh
         run: |
+          python tools/ci/ReleaseAssetsTests.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release asset contract tests failed' }
           python tools/ci/Check-ReleaseReadinessTests.py
           if ($LASTEXITCODE -ne 0) { throw 'Release policy regressions failed' }
           python tools/ci/Check-ReleaseReadiness.py --output artifacts/release-readiness.json
@@ -240,10 +262,8 @@ jobs:
       - name: Compute installer download checksums
         shell: pwsh
         run: |
-          Get-ChildItem artifacts -Filter '*-Setup.exe' | ForEach-Object {
-            $hash = Get-FileHash $_.FullName -Algorithm SHA256
-            "$($hash.Hash.ToLower())  $($_.Name)"
-          } | Set-Content artifacts/SHA256SUMS.txt
+          python tools/ci/ReleaseAssets.py create --source $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Development artifact manifest/checksum contract failed' }
       - name: Retain full publish logs including warnings
         if: always()
         uses: actions/upload-artifact@v6
@@ -272,6 +292,7 @@ jobs:
       group: windows-installer-release
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/download-artifact@v7
         with:
           name: JJ-JEWEL-Windows-Installers-x64
@@ -293,11 +314,8 @@ jobs:
               echo 'Skipping superseded main build; the current main build will publish.'
               exit 0
             fi
-            RELEASE_TAG="v0.1.0-dev.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+            version=$(python tools/ci/ReleaseAssets.py version --source "$SOURCE_SHA")
+            RELEASE_TAG="v${version}-dev.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
           fi
-          for asset in JJ-JEWEL-CAD-Setup.exe JJ-JEWEL-OWNER-Setup.exe SHA256SUMS.txt release-readiness.json; do
-            test -s "artifacts/$asset" || { echo "Missing release asset: $asset"; exit 1; }
-          done
-          (cd artifacts && tr -d '\r' < SHA256SUMS.txt | sha256sum --check)
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-dev\.[A-Za-z0-9.]+$ ]] || { echo 'Invalid release tag'; exit 1; }
+          python tools/ci/ReleaseAssets.py verify --source "$SOURCE_SHA" --tag "$RELEASE_TAG"
           gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --prerelease --latest=false --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/accountless machine-plan shell startup/same-version reinstall/uninstall checks passed; accountless Customer machine-plan shell and Owner password window launch passed; licensed CAD access is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. Portable C# and bounded WPF regression checks passed; full workspace interaction and Rhino runtime verification were NOT performed. Binaries are unsigned. Source: $SOURCE_SHA."

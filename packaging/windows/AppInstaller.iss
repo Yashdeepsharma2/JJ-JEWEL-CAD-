@@ -73,6 +73,26 @@ begin
   Result := StrToIntDef(Part, -1);
 end;
 
+function IsComparableVersion(Value: String): Boolean;
+var
+  Index, Digits, Dots: Integer;
+begin
+  Result := False;
+  Digits := 0;
+  Dots := 0;
+  for Index := 1 to Length(Value) do begin
+    if Value[Index] = '.' then begin
+      if (Digits < 1) or (Digits > 4) then Exit;
+      Dots := Dots + 1;
+      Digits := 0;
+    end else begin
+      if (Value[Index] < '0') or (Value[Index] > '9') then Exit;
+      Digits := Digits + 1;
+    end;
+  end;
+  Result := (Dots = 2) and (Digits >= 1) and (Digits <= 4);
+end;
+
 function InitializeSetup(): Boolean;
 var
   Installed, Incoming: String;
@@ -83,7 +103,9 @@ begin
       'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#ProductId}_is1',
       'DisplayVersion', Installed) then Exit;
   Incoming := '{#ProductVersion}';
-  for Index := 1 to 3 do begin
+  if not IsComparableVersion(Installed) or not IsComparableVersion(Incoming) then
+    Result := False;
+  if Result then for Index := 1 to 3 do begin
     OldPart := NextVersionPart(Installed);
     NewPart := NextVersionPart(Incoming);
     if (OldPart < 0) or (NewPart < 0) then begin
