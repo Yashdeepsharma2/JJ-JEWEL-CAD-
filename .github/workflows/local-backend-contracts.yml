@@ -1,0 +1,38 @@
+name: Disposable local backend contracts
+on:
+  push:
+    branches: [main, 'arena/**']
+    paths: ['supabase/**', 'tools/ci/Run-LocalBackendChecks.sh', 'tools/ci/Check-LocalBackendHttp.mjs', '.github/workflows/local-backend-contracts.yml']
+  pull_request:
+    paths: ['supabase/**', 'tools/ci/Run-LocalBackendChecks.sh', 'tools/ci/Check-LocalBackendHttp.mjs', '.github/workflows/local-backend-contracts.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install reviewed pinned local CLI (not deployed with desktop)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/jj-supabase-cli"
+          cd "$RUNNER_TEMP/jj-supabase-cli"
+          gh release download v2.67.1 --repo supabase/cli --pattern supabase_linux_amd64.tar.gz --pattern supabase_2.67.1_checksums.txt
+          grep -E '  supabase_linux_amd64.tar.gz$' supabase_2.67.1_checksums.txt | sha256sum --check --strict
+          tar -xzf supabase_linux_amd64.tar.gz supabase
+          echo "$RUNNER_TEMP/jj-supabase-cli" >> "$GITHUB_PATH"
+      - name: Bootstrap all migrations and execute local SQL and HTTP contracts
+        env:
+          JJ_LOCAL_BACKEND_DISPOSABLE: '1'
+        run: bash tools/ci/Run-LocalBackendChecks.sh
+      - name: Stop disposable stack without retaining database/credentials
+        if: always()
+        run: supabase stop --no-backup

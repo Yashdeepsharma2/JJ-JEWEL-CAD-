@@ -11,3 +11,23 @@ verify_jwt = true
 [functions.project-api]
 # Service-only RPC validates existing machine proof and an active, unbanned entitlement.
 verify_jwt = false
+
+# Explicit reproducible disposable test ports; never a production project link.
+[api]
+port = 54321
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[analytics]
+enabled = false
+
+[studio]
+enabled = false
+
+[inbucket]
+enabled = false
