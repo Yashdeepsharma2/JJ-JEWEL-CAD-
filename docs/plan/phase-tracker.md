@@ -1376,11 +1376,13 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 090.09 | IN PROGRESS | Reviewed scope, implemented subset and remaining acceptance: [phase 090 evidence](../architecture/licensing-security-operations.md) |
 | 090.10 | IN PROGRESS | Completeness/build/native/live/security exit gates remain open; [phase 090 evidence](../architecture/licensing-security-operations.md) |
 
+**091–095 current source evidence:** `426a227`, [Windows 48947303440](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48947303440) ingestion-regression **SUCCESS**: retained/new portable checks, WPF regression checks, mocked Edge checks and independent Customer/Owner Release compilation. Initial test await/span and shared-file System.IO compilation errors were fixed. Separate full installer job pending. Direct/transitive NuGet high/critical audit run 48946914841 SUCCESS at `a16751e`; offline inspector run 48947149844 SUCCESS at `f58c287`. This supersedes pending compilation labels below for these tested subsets only; phase exits remain open.
+
 ## Phase 091 — Application and backend security hardening
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 091.01 | IN PROGRESS | Nullable/analyzers and Release warning gate retained; current-source compilation pending; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.01 | IN PROGRESS | Nullable/analyzers and Release warning gate retained; independent EXE compilation PASS at 426a227; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 | 091.02 | IN PROGRESS | Existing typed guards retained; exhaustive payload fuzz/HTTP acceptance open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 | 091.03 | IN PROGRESS | Existing service RPC/session/RLS guards; full permission matrix open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 | 091.04 | IN PROGRESS | Existing DPAPI protection retained; same-user/admin limitations documented; [evidence/limits](../architecture/privacy-reliability-testing.md) |
@@ -1388,7 +1390,7 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 | 091.06 | IN PROGRESS | Process-local admission only; distributed API abuse controls remain open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 | 091.07 | IN PROGRESS | Metadata-only production desktop logs; bounded sanitized legacy export; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 | 091.08 | IN PROGRESS | New direct/transitive NuGet high-critical audit PASS at a16751e/run 48946914841; broader audit remains open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
-| 091.09 | IN PROGRESS | Privacy/security fixtures added; current-source CI and high-risk remediation open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.09 | IN PROGRESS | Privacy/security fixtures PASS at 426a227; broader high-risk remediation open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 | 091.10 | IN PROGRESS | Completeness/security/native/build exit gates remain open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 
 ## Phase 092 — Privacy, consent and data retention
