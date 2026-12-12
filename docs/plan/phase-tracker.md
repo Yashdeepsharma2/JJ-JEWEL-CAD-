@@ -2,7 +2,7 @@
 
 Updated 2026-12-01. Source: root 100-phase PDF. This tracks the current baseline pass, not historical implementation completion. No phase is certified complete. Planned test IDs are not passing-test evidence.
 
-Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–050: IN PROGRESS, bounded import/document inspection, workspace review/export and conversation/reference state; [scope and open gates](../architecture/ingestion-workspace.md). Phases 051–055: IN PROGRESS, [CAD reference/package/brief/measurement subset and open gates](../architecture/brief-packages.md). Phases 056–060: IN PROGRESS, [typed planning/execution/ring workflow subset and open gates](../architecture/planning-execution.md). Phases 061–065: IN PROGRESS, [automation/parametric/refinement subset and open task gates](../architecture/setting-parametric-refinement.md). Phases 066–068/070: IN PROGRESS, [validation/correction/history subset and open gates](../architecture/validation-recovery-history.md). Phase 069: HELD pending complete 068. Phases 071–075: IN PROGRESS, [provider controls/free API/admission/SSE subset and open gates](../architecture/provider-controls-streaming.md). Phases 076–080: IN PROGRESS; [private projects/accountless backend subset and open gates](../architecture/projects-storage-backend.md). Phases 081–085: IN PROGRESS; [Owner review/licensing safety subset and remaining gates](../architecture/owner-lifecycle-security.md). Phases 086–090: IN PROGRESS; [verification/lifecycle/support/threat model and open exits](../architecture/licensing-security-operations.md). Phases 091–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
+Phase 001: **IN PROGRESS / awaiting approval and exit evidence**. [Baseline and blockers](../requirements/phase-001-baseline.md); [traceability](../requirements/traceability.csv). Phase 002: **IN PROGRESS / native compatibility and exit evidence pending**; [architecture decisions](../architecture/phase-002-decisions.md). Phases 003–012: **IN PROGRESS**, source review plus bounded fixes below. Phases 013–022: **IN PROGRESS**, scope/source mapping and measurement-scaling fix below. Phases 023–025: **IN PROGRESS**, setting/gemstone/layout source review and validation fixes. Phases 026–030: IN PROGRESS; bounded ornament/library and OpenAI/Gemini adapter increments with [protocol documentation](../architecture/provider-protocols.md). Phases 031–035: IN PROGRESS, explicit hosted protocol subsets and mocked regressions; see provider protocol documentation. Phases 036–040: IN PROGRESS, bounded HF/local transport, reviewed registry/router and synthetic 3D job framework; see provider protocol documentation. Phases 041–045: IN PROGRESS, pinned family review/readiness and opt-in appearance normalization; [limits and remaining gates](../architecture/generation-models.md). Phases 046–050: IN PROGRESS, bounded import/document inspection, workspace review/export and conversation/reference state; [scope and open gates](../architecture/ingestion-workspace.md). Phases 051–055: IN PROGRESS, [CAD reference/package/brief/measurement subset and open gates](../architecture/brief-packages.md). Phases 056–060: IN PROGRESS, [typed planning/execution/ring workflow subset and open gates](../architecture/planning-execution.md). Phases 061–065: IN PROGRESS, [automation/parametric/refinement subset and open task gates](../architecture/setting-parametric-refinement.md). Phases 066–068/070: IN PROGRESS, [validation/correction/history subset and open gates](../architecture/validation-recovery-history.md). Phase 069: HELD pending complete 068. Phases 071–075: IN PROGRESS, [provider controls/free API/admission/SSE subset and open gates](../architecture/provider-controls-streaming.md). Phases 076–080: IN PROGRESS; [private projects/accountless backend subset and open gates](../architecture/projects-storage-backend.md). Phases 081–085: IN PROGRESS; [Owner review/licensing safety subset and remaining gates](../architecture/owner-lifecycle-security.md). Phases 086–090: IN PROGRESS; [verification/lifecycle/support/threat model and open exits](../architecture/licensing-security-operations.md). Phases 091–095: IN PROGRESS; [security/privacy/performance/recovery/testing evidence and open gates](../architecture/privacy-reliability-testing.md). Phases 096–100 remain NOT REVIEWED, outside this request. [Consolidated Phase 001–025 pending check](phase-001-025-pending.md). Batch 003–012 evidence: added stable SDK policy/review conventions; duplicate-safe JSON guard at both IPC ends and startup regression cases; corrected primary-button hover contrast and added offline CI check; added production layout/envelope/frame boundary checks. Local static checks passed, but C# checks/builds, interactive WPF and licensed Rhino remain unrun (no local SDK/Windows/Rhino). Source presence is not completeness or runtime proof. Phase 001 approval and Phase 002 native compatibility blockers carry forward.
 
 Latest verification: `3f96de7` Windows run 48707883630 passed startup regression/build/publish steps (full job pending at recording); offline run 48707883621 succeeded. Follow-up source adds chord/end-margin channel checks, species/dimension guards, exclusive customer instance lease and persisted panel reset. Native compile-only dispatch on this branch refused HTTP 403. [Current commit-specific evidence and remaining backlog](phase-001-025-pending.md#latest-closure-increment-2026-12-01). No native/UI/expert gate is waived.
 
@@ -10,13 +10,13 @@ Latest verification: `3f96de7` Windows run 48707883630 passed startup regression
 
 Phase 026–030 source `7c6b157`: Windows run 48712451828 SUCCESS, including new production-linked mock HTTP/library safety checks, desktop publish and installer/shell/denial checks. All five phase exit gates remain pending native/UI/live/feature-completeness work; mock fixtures are not API access evidence.
 
-**Earlier closure scope: pending work within 001–050.** Subsequent requests authorized 051–055 and now 056–060 below; 061–065 now authorized; 066–070 now authorized subject to 068→069 gate; 071–075 now authorized; 076–080 now authorized; 081–085 now authorized; 086–090 now authorized; 091+ remains outside scope. Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Source **106d86d**, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS**: startup/ingestion/WPF regressions, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Earlier unrun/pending labels are superseded for these retained checks only. Source eac61f5 adds independent Customer compilation; run 48753166580 pending at recording. Native/live/feature-completeness gates stay open.
+**Earlier closure scope: pending work within 001–050.** Subsequent requests authorized 051–055 and now 056–060 below; 061–065 now authorized; 066–070 now authorized subject to 068→069 gate; 071–075 now authorized; 076–080 now authorized; 081–085 now authorized; 086–090 now authorized; 091–095 now authorized; 096+ remains outside scope. Latest source closure increment `d0908e6` adds Customer multi-image picker/drop/preview/order/notes and consented read-only vision analysis, local mesh inspection UI, independent WPF regression job, export-workspace routing/availability fixes and bounded conversation/logging guards. [Implementation and remaining gates](../architecture/ingestion-workspace.md#001050-pending-work-closure-increment-source-d0908e6-and-follow-up). No 001–050 full phase exit is asserted. Source **106d86d**, [Windows 48752590195](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48752590195), **SUCCESS**: startup/ingestion/WPF regressions, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Earlier unrun/pending labels are superseded for these retained checks only. Source eac61f5 adds independent Customer compilation; run 48753166580 pending at recording. Native/live/feature-completeness gates stay open.
 
 **051–055 latest verified subset:** source **b96ec15**, [Windows 48755061704](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48755061704), **SUCCESS** for retained/new startup, ZIP/brief/measurement/reference evidence and WPF tests, independent Customer compile, shared bridge compile, both desktop publishes, two setups and lifecycle/denial checks. Local pinned offline 3DM inventory: 8 synthetic tests PASS. This supersedes pending-execution labels for those checks only; all five full exits remain open. [Remaining scope](../architecture/brief-packages.md).
 
 **056–060 latest verified subset:** source **a30ff5e**, [Windows 48757492931](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48757492931), **SUCCESS**: dependency/replay/locking/pause/cancellation/schema/ring-review regressions, WPF checks, independent Customer compile, shared bridge, both desktop publishes, two setup EXEs and lifecycle/denial checks. Offline 48757492955 SUCCESS. These are compiled/synthetic gates only; no native/full-phase acceptance. [Open scope and guard limits](../architecture/planning-execution.md).
 
-**Active closure request: all pending work within 051–075 (250 task IDs).** Cumulative source **f190c5e**, [Windows 48776517418 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48776517418), compiles/executes retained 061–075 fixtures plus ZIP CRC/retention, unknown-not-zero evidence, read-only history/parser and WPF checks; independent Customer/shared bridge/publishes/two installers/lifecycle/denial pass. Initial 268abf6 nullable measurement failure fixed in 57f6d8b. Later structured vision evidence, supplied size-table UI, incremental stream preview and exact authoring lineage await final current-source CI. Earlier uncompiled labels are historical, not blanket current status. **No full phase .10 exit claimed; 069 HELD pending complete 068.** Native STEP/Rhino geometry/Undo/connectivity/fit, full jewellery planning/corrections, monetary budgets, settings/agent orchestration and native/live/manual acceptance remain open. See closure additions in existing linked architecture documents; 076–080 now authorized; 081–085 now authorized; 086–090 now authorized; 091+ remains outside scope.
+**Active closure request: all pending work within 051–075 (250 task IDs).** Cumulative source **f190c5e**, [Windows 48776517418 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48776517418), compiles/executes retained 061–075 fixtures plus ZIP CRC/retention, unknown-not-zero evidence, read-only history/parser and WPF checks; independent Customer/shared bridge/publishes/two installers/lifecycle/denial pass. Initial 268abf6 nullable measurement failure fixed in 57f6d8b. Later structured vision evidence, supplied size-table UI, incremental stream preview and exact authoring lineage await final current-source CI. Earlier uncompiled labels are historical, not blanket current status. **No full phase .10 exit claimed; 069 HELD pending complete 068.** Native STEP/Rhino geometry/Undo/connectivity/fit, full jewellery planning/corrections, monetary budgets, settings/agent orchestration and native/live/manual acceptance remain open. See closure additions in existing linked architecture documents; 076–080 now authorized; 081–085 now authorized; 086–090 now authorized; 091–095 now authorized; 096+ remains outside scope.
 
 **Final compiled/synthetic closure evidence:** executable source **0b50d8b**, [Windows 48777385123 SUCCESS](https://github.com/Yashdeepsharma2/JJ-JEWEL-CAD-/actions/runs/48777385123). New CRC/retention/region/confidence/supplied-size/history/streaming/lineage and retained 051–075 fixtures, WPF checks, independent Customer/shared net8 bridge, both publishes/two installers/lifecycle/licensing-denial PASS. Supersedes the earlier pending-current-source/uncompiled labels below for these paths only. Documentation-only follow-up has no executable changes. No licensed native/live-provider acceptance; every full-phase .10 exit remains OPEN and 069 is HELD.
 
@@ -1380,76 +1380,76 @@ Task numbers reference the exact numbered tasks in the PDF. Dependencies and pla
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 091.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 091.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 091.01 | IN PROGRESS | Nullable/analyzers and Release warning gate retained; current-source compilation pending; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.02 | IN PROGRESS | Existing typed guards retained; exhaustive payload fuzz/HTTP acceptance open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.03 | IN PROGRESS | Existing service RPC/session/RLS guards; full permission matrix open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.04 | IN PROGRESS | Existing DPAPI protection retained; same-user/admin limitations documented; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.05 | IN PROGRESS | Existing endpoint policy retained; full redirect/TLS runtime matrix open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.06 | IN PROGRESS | Process-local admission only; distributed API abuse controls remain open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.07 | IN PROGRESS | Metadata-only production desktop logs; bounded sanitized legacy export; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.08 | IN PROGRESS | New direct/transitive NuGet high-critical audit PASS at a16751e/run 48946914841; broader audit remains open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.09 | IN PROGRESS | Privacy/security fixtures added; current-source CI and high-risk remediation open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 091.10 | IN PROGRESS | Completeness/security/native/build exit gates remain open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 
 ## Phase 092 — Privacy, consent and data retention
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 092.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 092.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 092.01 | IN PROGRESS | Visible privacy notice beside consent and data-flow/retention table; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.02 | IN PROGRESS | Existing selected provider/model disclosure; notice clarifies actual payload; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.03 | IN PROGRESS | Existing per-action consent/reset guards retained; privacy regression suite partial; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.04 | IN PROGRESS | Local inspection separated from provider call; endpoint operator trust explicit; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.05 | IN PROGRESS | Diagnostic rotation/cleanup and explicit data-class retention/limits documented; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.06 | IN PROGRESS | Sanitized bounded metadata export; full project/remote deletion remains open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.07 | IN PROGRESS | No new usage upload; metadata-only logs and minimal failure receipt; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.08 | IN PROGRESS | Provider terms unknown/account-dependent; no zero-retention/training promise; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.09 | IN PROGRESS | New legacy-log sanitization/privacy/cancellation fixtures; full UI/isolation open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 092.10 | IN PROGRESS | Completeness/privacy/provider-term/deletion acceptance remains open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 
 ## Phase 093 — Performance and resource management
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 093.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 093.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 093.01 | IN PROGRESS | Provisional startup/UI targets documented, not measured achievements; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.02 | IN PROGRESS | Viewport/UI profiling requires reference Windows/Rhino hardware; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.03 | IN PROGRESS | Large 3DM/mesh profiling remains open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.04 | IN PROGRESS | Existing background/dispatch guards retained; synchronous logging limit explicit; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.05 | IN PROGRESS | Existing context/image caps; remove duplicate normalized PNG allocation; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.06 | IN PROGRESS | Reuse thumbnail PNG snapshot; full cache profiling remains open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.07 | IN PROGRESS | Existing mesh limits retained; actual GPU memory qualification open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.08 | IN PROGRESS | Existing bounded admission retained; orchestration benchmark open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.09 | IN PROGRESS | Synthetic logging measurement fixture added; no fabricated benchmark result; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 093.10 | IN PROGRESS | Completeness/workstation/performance exits remain open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 
 ## Phase 094 — Reliability, crash recovery and diagnostics
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 094.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 094.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 094.01 | IN PROGRESS | Shared metadata-only global hooks in both EXEs/plugin; no fatal recovery claim; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.02 | IN PROGRESS | Existing journal/backup subset; receipt is not a geometry checkpoint; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.03 | IN PROGRESS | Interruption marker and explicit no-replay recovery policy; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.04 | IN PROGRESS | Same-process fatal Rhino failure requires restart, not separate-process reconnect; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.05 | IN PROGRESS | Existing cancellation/failure guards retained; server commit uncertainty documented; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.06 | IN PROGRESS | Rotated metadata logging and bounded sanitized bundle; no raw log copying; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.07 | IN PROGRESS | Session receipt is not health proof; complete subsystem health checks open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.08 | IN PROGRESS | Cancellation/corrupt-log tests added; power-loss/native termination tests open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.09 | IN PROGRESS | Recovery checklist and fail-closed UI error shutdown; unsaved loss possible; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 094.10 | IN PROGRESS | Completeness/destructive recovery/native/health exits remain open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 
 ## Phase 095 — Automated unit and contract testing
 
 | Task | Status | Evidence / next step |
 | --- | --- | --- |
-| 095.01 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.02 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.03 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.04 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.05 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.06 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.07 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.08 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.09 | NOT REVIEWED | Review PDF task and map evidence when authorized |
-| 095.10 | NOT REVIEWED | Review PDF task and map evidence when authorized |
+| 095.01 | IN PROGRESS | Existing domain fixture lane retained; comprehensive business-rule sweep open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.02 | IN PROGRESS | Existing dimension/ring-standard fixtures retained; full coverage open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.03 | IN PROGRESS | Existing typed request/response fixture lane retained; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.04 | IN PROGRESS | Existing registry/routing fixtures retained; local/live separation explicit; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.05 | IN PROGRESS | Existing nonce/signature/replay/clock fixtures retained; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.06 | IN PROGRESS | Existing bounded IPC/schema/revision fixtures retained; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.07 | IN PROGRESS | Existing file/archive fixtures plus diagnostic size/path/data allowlists; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.08 | IN PROGRESS | Live rollback SQL is not local Supabase; local contract setup remains open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.09 | IN PROGRESS | Deterministic boundary-test policy; no sleeps/speed gate or invented coverage; [evidence/limits](../architecture/privacy-reliability-testing.md) |
+| 095.10 | IN PROGRESS | Completeness/current-source CI/local backend/coverage exits remain open; [evidence/limits](../architecture/privacy-reliability-testing.md) |
 
 ## Phase 096 — Rhino integration and CAD regression testing
 

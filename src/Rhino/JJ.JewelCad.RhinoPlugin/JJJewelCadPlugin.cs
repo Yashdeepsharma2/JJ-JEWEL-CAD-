@@ -126,6 +126,7 @@ public sealed class JJJewelCadPlugin : PlugIn
             if (!Version.TryParse(versionText, out var version) || version.Major != 8)
             {
                 errorMessage = "JJ-JEWEL-CAD requires a Rhino 8 host. The plugin did not start.";
+                _failures?.Dispose();
                 return LoadReturnCode.ErrorShowDialog;
             }
 
