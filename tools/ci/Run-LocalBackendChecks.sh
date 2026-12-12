@@ -56,6 +56,11 @@ fi
 # definition/owner rather than suppressing failed ACL restore or inventing a stub.
 stage='managed-wrapper-backup'
 docker exec -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d postgres -X -Atq -v ON_ERROR_STOP=1 -c "select pg_get_functiondef(oid) || E'\nALTER FUNCTION graphql_public.graphql(text,text,jsonb,jsonb) OWNER TO ' || quote_ident(pg_get_userbyid(proowner)) || ';' from pg_proc where oid='graphql_public.graphql(text,text,jsonb,jsonb)'::regprocedure;" >"$private/managed-graphql.sql"
+docker exec -i -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d postgres -X -Atq -v ON_ERROR_STOP=1 >>"$private/managed-graphql.sql" <<'SQL'
+select 'DO $member$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_depend WHERE classid=''pg_proc''::regclass AND objid=''graphql_public.graphql(text,text,jsonb,jsonb)''::regprocedure AND refclassid=''pg_extension''::regclass AND deptype=''e'') THEN ALTER EXTENSION ' || quote_ident(e.extname) || ' ADD FUNCTION graphql_public.graphql(text,text,jsonb,jsonb); END IF; END $member$;'
+from pg_depend d join pg_extension e on e.oid=d.refobjid
+where d.classid='pg_proc'::regclass and d.objid='graphql_public.graphql(text,text,jsonb,jsonb)'::regprocedure and d.refclassid='pg_extension'::regclass and d.deptype='e';
+SQL
 [[ -s "$private/managed-graphql.sql" ]] || { echo '::error::Actual managed GraphQL wrapper backup missing'; exit 1; }
 stage='new-restore-database'
 docker exec -e PGPASSWORD=postgres "$container" createdb -h 127.0.0.1 -U supabase_admin -T template0 jj_contract_restore
@@ -83,6 +88,9 @@ for table in jj_owner_security jj_license_principals jj_machine_credentials jj_l
   restored=$(psql "$RESTORED" -X -v ON_ERROR_STOP=1 -Atq -c "$query")
   [[ "$original" == "$restored" ]] || { echo 'Restored logical rows differ from local snapshot'; exit 1; }
 done
+stage='restored-managed-wrapper-parity'
+query="select md5(pg_get_functiondef(p.oid)||pg_get_userbyid(p.proowner)||coalesce((select e.extname from pg_depend d join pg_extension e on e.oid=d.refobjid where d.classid='pg_proc'::regclass and d.objid=p.oid and d.refclassid='pg_extension'::regclass and d.deptype='e'),'')) from pg_proc p where p.oid='graphql_public.graphql(text,text,jsonb,jsonb)'::regprocedure;"
+[[ "$(psql "$DB" -X -v ON_ERROR_STOP=1 -Atq -c "$query")" == "$(psql "$RESTORED" -X -v ON_ERROR_STOP=1 -Atq -c "$query")" ]] || { echo '::error::Restored actual GraphQL wrapper/owner/extension membership differs'; exit 1; }
 for fixture in supabase/tests/*.sql; do
   stage="restored-sql-$(basename "$fixture")"
   echo "Restored-database transactional contract: $(basename "$fixture")"
