@@ -2838,6 +2838,20 @@
                                         <Button Content="Closed-file backup" Command="{Binding BackupLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
                                         <Button Content="Restore separate copy" Command="{Binding RestoreLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
                                     </WrapPanel>
+                                    <WrapPanel>
+                                        <Button Content="Independent duplicate" Command="{Binding DuplicateLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Relink moved .3dm" Command="{Binding RelinkLocalDocumentCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Cancel file work" Command="{Binding CancelLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                    </WrapPanel>
+                                    <TextBlock Text="Reference kind (links only; never executes copied plans)" Style="{StaticResource MutedText}" />
+                                    <ComboBox ItemsSource="{Binding LocalAssetKinds}" SelectedItem="{Binding SelectedLocalAssetKind}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <Button Content="Associate local reference / conversation / plan" Command="{Binding AssociateLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <TextBlock Text="Project search in chosen folder + immediate children" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectSearch, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <CheckBox Content="Include archived metadata" IsChecked="{Binding IncludeArchivedProjects}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <Button Content="Choose folder and search" Command="{Binding BrowseLocalProjectsCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <ComboBox ItemsSource="{Binding LocalProjectResults}" SelectedItem="{Binding SelectedLocalProject}" DisplayMemberPath="Project.Name" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <Button Content="Load selected metadata only" Command="{Binding LoadSelectedLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
                                     <TextBlock Text="{Binding LocalProjectSummary}" TextWrapping="Wrap" Style="{StaticResource MutedText}" />
                                 </StackPanel>
                             </Expander>

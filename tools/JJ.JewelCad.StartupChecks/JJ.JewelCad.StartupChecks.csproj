@@ -54,6 +54,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ProjectMetadataFile.cs" Link="Files/ProjectMetadataFile.cs" />
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ProjectWorkspaceStore.cs" Link="Files/ProjectWorkspaceStore.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Files/ProjectSnapshotStore.cs" Link="Files/ProjectSnapshotStore.cs" />
   </ItemGroup>
   <ItemGroup>

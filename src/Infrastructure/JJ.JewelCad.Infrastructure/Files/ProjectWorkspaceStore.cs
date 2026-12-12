@@ -1,0 +1,109 @@
+using JJ.JewelCad.Domain.Projects;
+
+namespace JJ.JewelCad.Infrastructure.Files;
+
+public sealed record LocalProjectEntry(string MetadataPath, CadProject Project, string Sha256);
+public sealed record LocalProjectScan(LocalProjectEntry[] Entries, int Refused, bool Truncated);
+
+/// <summary>Explicitly selected local directory only. No recursive scan, cloud upload, document opening or approval restore.</summary>
+public static class ProjectWorkspaceStore
+{
+    public const int MaximumFolders = 256;
+    public static LocalProjectEntry Read(string metadataPath, string owner)
+    {
+        var hash = ProjectMetadataFile.Fingerprint(metadataPath);
+        var project = ProjectMetadataFile.Load(metadataPath);
+        if (project.OwnerId != owner) throw new UnauthorizedAccessException("Project owner does not match this machine.");
+        if (hash != ProjectMetadataFile.Fingerprint(metadataPath)) throw new IOException("Project changed while loading.");
+        return new LocalProjectEntry(Path.GetFullPath(metadataPath), project, hash);
+    }
+    public static LocalProjectScan Scan(string root, ProjectQuery query, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        root = RequireDirectory(root);
+        var entries = new List<LocalProjectEntry>(); int refused = 0; bool truncated = false;
+        void Inspect(string directory)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                RequireDirectory(directory);
+                var path = Path.Combine(directory, ProjectMetadataFile.FileName);
+                if (File.Exists(path)) entries.Add(Read(path, query.OwnerId));
+            }
+            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or System.Text.Json.JsonException or JJ.JewelCad.Domain.DomainValidationException) { refused++; }
+        }
+        Inspect(root);
+        int count = 0;
+        // Enumerate rather than materialize an unbounded directory listing. Reparse children are never entered.
+        foreach (var directory in Directory.EnumerateDirectories(root))
+        {
+            token.ThrowIfCancellationRequested();
+            if (++count > MaximumFolders) { truncated = true; break; }
+            Inspect(directory);
+        }
+        var selected = query.Apply(entries.Select(e => e.Project)).Select(p => p.Id).ToHashSet();
+        // Duplicate IDs indicate copied rather than independent projects; do not silently select one path as canonical.
+        var duplicates = entries.GroupBy(e => e.Project.Id).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        refused += entries.Count(e => duplicates.Contains(e.Project.Id));
+        var rows = entries.Where(e => selected.Contains(e.Project.Id) && !duplicates.Contains(e.Project.Id)).ToDictionary(e => e.Project.Id);
+        return new LocalProjectScan(query.Apply(rows.Values.Select(e => e.Project)).Select(p => rows[p.Id]).ToArray(), refused, truncated);
+    }
+    public static string RequireFile(string root, string relative)
+    {
+        var current = RequireDirectory(root);
+        var parts = ProjectPaths.RequireRelativeFile(relative).Split('/');
+        for (var i = 0; i < parts.Length; i++)
+        {
+            current = Path.Combine(current, parts[i]);
+            if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked project sources refused.");
+            if (i < parts.Length - 1 && !Directory.Exists(current)) throw new IOException("Expected project source directory.");
+        }
+        if (!File.Exists(current)) throw new FileNotFoundException("Project source file is missing.");
+        return current;
+    }
+    public static string RelativeExistingFile(string root, string file)
+    {
+        root = RequireDirectory(root);
+        var relative = ProjectPaths.RequireRelativeFile(Path.GetRelativePath(root, Path.GetFullPath(file)));
+        RequireFile(root, relative);
+        return relative;
+    }
+    public static LocalProjectEntry RelinkDocument(LocalProjectEntry entry, string owner, string file)
+    {
+        var current = Unchanged(entry, owner);
+        var relative = RelativeExistingFile(Path.GetDirectoryName(entry.MetadataPath)!, file);
+        var p = current.Project;
+        return Save(current, new CadProject(p.Id, p.OwnerId, p.Name, relative, p.CreatedAt, Now(p), p.Category,
+            p.Description, p.Tags, p.Assets, p.ClientReference, p.Collection, p.Archived, p.CustomCategoryName));
+    }
+    public static LocalProjectEntry Associate(LocalProjectEntry entry, string owner, string file, ProjectAssetKind kind)
+    {
+        var current = Unchanged(entry, owner);
+        var relative = RelativeExistingFile(Path.GetDirectoryName(entry.MetadataPath)!, file);
+        var p = current.Project;
+        var asset = new ProjectAssetReference(Guid.NewGuid().ToString("N"), kind, relative);
+        return Save(current, new CadProject(p.Id, p.OwnerId, p.Name, p.DocumentPath, p.CreatedAt, Now(p), p.Category,
+            p.Description, p.Tags, p.Assets.Append(asset), p.ClientReference, p.Collection, p.Archived, p.CustomCategoryName));
+    }
+    public static LocalProjectEntry Unchanged(LocalProjectEntry entry, string owner)
+    {
+        var current = Read(entry.MetadataPath, owner);
+        if (current.Project.Id != entry.Project.Id || current.Sha256 != entry.Sha256) throw new IOException("Stale project; reload before proceeding.");
+        return current;
+    }
+    private static LocalProjectEntry Save(LocalProjectEntry entry, CadProject replacement)
+    {
+        ProjectMetadataFile.Update(entry.MetadataPath, entry.Sha256, replacement);
+        return Read(entry.MetadataPath, replacement.OwnerId);
+    }
+    private static DateTimeOffset Now(CadProject p) => DateTimeOffset.UtcNow < p.ModifiedAt ? p.ModifiedAt : DateTimeOffset.UtcNow;
+    private static string RequireDirectory(string path)
+    {
+        var info = new DirectoryInfo(Path.GetFullPath(path));
+        if (!info.Exists) throw new DirectoryNotFoundException(info.FullName);
+        for (DirectoryInfo? current = info; current is not null; current = current.Parent)
+            if ((current.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked project directories refused.");
+        return info.FullName;
+    }
+}
