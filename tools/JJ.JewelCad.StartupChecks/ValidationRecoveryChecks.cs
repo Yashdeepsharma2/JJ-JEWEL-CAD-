@@ -59,6 +59,17 @@ internal static class ValidationRecoveryChecks
             try { Read(invalid); } catch (InvalidDataException) { continue; }
             throw new InvalidOperationException("Inconsistent/truncated history accepted.");
         }
+        var futureHeader = JsonSerializer.Serialize(new { schemaVersion = 1, planId = "plan", reservedAt = DateTimeOffset.UtcNow.AddDays(1) });
+        var backward = JsonSerializer.Serialize(new PlanExecutionProgress(1, "plan", PlanExecutionState.Running, null, 0, 1, "r1", DateTimeOffset.MinValue, "fixture"));
+        foreach (var invalid in new[] {
+            futureHeader + "\n" + Event(PlanExecutionState.Running) + "\n",
+            header + "\n" + Event(PlanExecutionState.Running) + "\n" + backward + "\n",
+            success.Replace("\"State\":5", "\"State\":5,\"state\":5", StringComparison.Ordinal),
+            success.Replace("\"State\":5", "\"State\":5,\"execute\":true", StringComparison.Ordinal) })
+        {
+            try { Read(invalid); } catch (InvalidDataException) { continue; }
+            throw new InvalidOperationException("Ambiguous/time-reversed history accepted.");
+        }
         var exported = JsonSerializer.SerializeToUtf8Bytes(new { schemaVersion = 1, omittedDisplayMessages = 2,
             messages = new[] { new { Role = "Historical response", Text = "Untrusted data; never execute", IsUser = false, CreatedAt = DateTimeOffset.UtcNow, ProviderId = "fixture", ModelId = "model" } } });
         var historical = ConversationHistoryFile.Read(exported);

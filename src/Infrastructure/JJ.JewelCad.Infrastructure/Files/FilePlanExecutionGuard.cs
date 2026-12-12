@@ -16,11 +16,17 @@ public sealed class FilePlanExecutionGuard : IPlanExecutionGuard
     {
         ArgumentNullException.ThrowIfNull(plan);
         if (string.IsNullOrWhiteSpace(approvalId) || approvalId.Length > 160 || approvalId.Any(char.IsControl)) throw new DomainValidationException("Bounded approval identity required.");
+        RejectLinkedAncestors(_root);
         Directory.CreateDirectory(_root);
-        if ((File.GetAttributes(_root) & FileAttributes.ReparsePoint) != 0) throw new IOException("Execution journal root must not be a reparse point.");
+        RejectLinkedAncestors(_root);
         if (Directory.EnumerateFiles(_root).Take(4097).Count() > 4096) throw new IOException("Execution journal capacity reached. Reconcile/archive history explicitly; no marker eviction/retry.");
         FileStream documentLock;
-        try { documentLock = new FileStream(Path.Combine(_root, "document-" + Hash(plan.DocumentId) + ".lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+        try
+        {
+            var lockPath = Path.Combine(_root, "document-" + Hash(plan.DocumentId) + ".lock");
+            if (File.Exists(lockPath) && (File.GetAttributes(lockPath) & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked execution lock refused.");
+            documentLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
         catch (IOException) { throw new InvalidOperationException("Document execution lock unavailable; no request queued or submitted."); }
         try
         {
@@ -57,6 +63,12 @@ public sealed class FilePlanExecutionGuard : IPlanExecutionGuard
             Part(step.DependsOn.Count.ToString(CultureInfo.InvariantCulture)); foreach (var dependency in step.DependsOn) Part(dependency);
         }
         return Hash(builder.ToString());
+    }
+    private static void RejectLinkedAncestors(string path)
+    {
+        for (DirectoryInfo? directory = new DirectoryInfo(path); directory is not null; directory = directory.Parent)
+            if (directory.Exists && (directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Execution journal directory/ancestor must not be a reparse point.");
     }
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
     private sealed class Lease(FileStream documentLock, FileStream stream, string planId) : IPlanExecutionLease
