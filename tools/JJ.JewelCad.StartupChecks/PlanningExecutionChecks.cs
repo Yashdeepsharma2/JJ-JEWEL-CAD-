@@ -29,8 +29,11 @@ internal static class PlanningExecutionChecks
                     if (process.ExitCode != 0) throw new IOException("Isolated junction fixture creation failed.");
                 }
                 else Directory.CreateSymbolicLink(linkedRoot, linkedTarget);
-                Refuse(() => new FilePlanExecutionGuard(Path.Combine(linkedRoot, "journal")).Acquire(
-                    new DesignPlan("linked-attempt", "linked-doc", "r1", "fixture", new[] { new DesignPlanStep("a", GeometryOperation.CreatePoint(0, 0, 0)) }), "fixture-approval"));
+                Refuse(() =>
+                {
+                    using var unexpectedLease = new FilePlanExecutionGuard(Path.Combine(linkedRoot, "journal")).Acquire(
+                        new DesignPlan("linked-attempt", "linked-doc", "r1", "fixture", new[] { new DesignPlanStep("a", GeometryOperation.CreatePoint(0, 0, 0)) }), "fixture-approval");
+                });
                 if (Directory.Exists(Path.Combine(linkedTarget, "journal"))) throw new IOException("Linked journal ancestor was followed before refusal.");
             }
             finally { if (Directory.Exists(linkedRoot)) Directory.Delete(linkedRoot); }

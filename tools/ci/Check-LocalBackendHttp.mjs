@@ -75,6 +75,14 @@ assert.equal((await rpc('jj_project_dispatch',{p_action:'project-list',p_body:a}
 const active=await rpc('jj_owner_lifecycle_dispatch',{p_action:'owner-reactivate',p_body:{deviceId:a.deviceId,revision:revision+2,reason:'Synthetic local reactivate'},p_owner_token:ownerToken});
 assert.equal(active.accepted,true);
 assert.equal(sql(`select expires_at from public.jj_license_devices where device_id='${a.deviceId}';`),expiry,'Suspend/reactivate extended calendar time');
+const banned=await rpc('jj_machine_owner_dispatch',{p_action:'owner-ban',p_body:{deviceId:a.deviceId,revision:revision+3,reason:'Synthetic local ban'},p_owner_token:ownerToken});
+assert.equal(banned.accepted,true);
+assert.equal((await rpc('jj_project_dispatch',{p_action:'project-list',p_body:a})).error,'license.active_required');
+const unbanned=await rpc('jj_machine_owner_dispatch',{p_action:'owner-unban',p_body:{deviceId:a.deviceId,revision:revision+4,reason:'Synthetic local unban'},p_owner_token:ownerToken});
+assert.equal(unbanned.accepted,true);
+const afterUnban=await rpc('jj_machine_license_dispatch',{p_action:'license-status',p_body:a});
+assert.equal(afterUnban.claims,undefined,'Unban silently reactivated a revoked plan');
+assert.equal((await rpc('jj_project_dispatch',{p_action:'project-list',p_body:a})).error,'license.active_required');
 const owner=await rpc('jj_machine_owner_dispatch',{p_action:'owner-list',p_body:{},p_owner_token:null});
 assert.equal(owner.error,'owner.session_required');
 // Actual tiny private Storage object, not an invented CAD asset or customer-upload implementation.
@@ -87,10 +95,14 @@ for (const token of [config.ANON_KEY,authenticated]) {
   assert.ok([400,401,403,404].includes(read.status),'Client read private storage object');
   const write=await call(`/storage/v1/object/jj-private-projects/local-contract/${randomUUID()}.json`,token,{method:'POST',body:content});
   assert.ok([400,401,403,404].includes(write.status),'Client wrote private storage object');
+  const sign=await call(`/storage/v1/object/sign/jj-private-projects/${object}`,token,{method:'POST',body:JSON.stringify({expiresIn:60})});
+  assert.ok([400,401,403,404].includes(sign.status),'Client minted a private-object signed URL');
   const list=await call('/storage/v1/object/list/jj-private-projects',token,{method:'POST',body:JSON.stringify({prefix:'local-contract',limit:100})});
   if (list.ok) assert.deepEqual(await list.json(),[],'Private storage listing exposed object');
   else assert.ok([400,401,403,404].includes(list.status),'Unexpected storage listing result');
 }
+const publicRead=await call(`/storage/v1/object/public/jj-private-projects/${object}`,config.ANON_KEY);
+assert.ok([400,401,403,404].includes(publicRead.status),'Private bucket exposed public-object URL');
 const reread=await call(`/storage/v1/object/jj-private-projects/${object}`,config.SERVICE_ROLE_KEY);
 assert.equal(reread.status,200); assert.equal(await reread.text(),content);
 console.log('PASS: actual local anon/authenticated HTTP table/RPC/storage isolation, private service byte roundtrip, accountless trial/reuse and project proof/cross-machine contracts. No remote project or Customer signup used.');
