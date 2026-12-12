@@ -28,6 +28,9 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
+      - name: Verify bounded native process runner
+        shell: pwsh
+        run: ./tools/ci/Check-BoundedProcess.ps1
       - name: Check phase traceability and production release policy
         shell: pwsh
         run: |
@@ -89,7 +92,8 @@ jobs:
       - name: Compile shared native AI bridge without starting Rhino
         timeout-minutes: 8
         shell: pwsh
-        run: dotnet build src/AI/JJ.JewelCad.AI.RhinoBridge/JJ.JewelCad.AI.RhinoBridge.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
+        run: |
+          ./tools/ci/Invoke-BoundedProcess.ps1 -FilePath (Get-Command dotnet -CommandType Application).Source -Arguments @('build', 'src/AI/JJ.JewelCad.AI.RhinoBridge/JJ.JewelCad.AI.RhinoBridge.csproj', '-c', 'Release', '--disable-build-servers', '-p:UseSharedCompilation=false', '-m:1', '-nr:false', '-v:minimal', '-bl:out/shared-bridge.binlog') -LogPrefix out/shared-bridge -TimeoutSeconds 360
       - name: Build ornament template regression checks
         timeout-minutes: 5
         shell: pwsh
@@ -102,6 +106,7 @@ jobs:
           dotnet tools/JJ.JewelCad.StartupChecks/bin/Release/net10.0/JJ.JewelCad.StartupChecks.dll 2>&1 | Tee-Object -FilePath out/startup-check-run.log
           if ($LASTEXITCODE -ne 0) { throw 'Built-in ornament template regression checks failed; see startup-check-run.log' }
       - name: Publish customer and owner applications
+        timeout-minutes: 14
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -110,27 +115,14 @@ jobs:
             @{ Project='Customer'; Exe='JJ-JEWEL-CAD' },
             @{ Project='Owner'; Exe='JJ-JEWEL-OWNER' }
           )
-          $failed = @()
           foreach ($app in $apps) {
             $out = "out/$($app.Project)"
-            dotnet publish "src/Desktop/JJ.JewelCad.$($app.Project)/JJ.JewelCad.$($app.Project).csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o $out > "out/publish-$($app.Project).log" 2>&1
-            if ($LASTEXITCODE -ne 0) {
-              $errors = @(Get-Content "out/publish-$($app.Project).log" | Where-Object { $_ -match ': error ' } | ForEach-Object {
-                $_.Replace("$env:GITHUB_WORKSPACE\", '').Replace('\', '/') -replace ' \[.*$', '' -replace '\([0-9]+,[0-9]+\)', ''
-              } | Select-Object -Unique -First 60)
-              for ($i = 0; $i -lt $errors.Count; $i += 6) {
-                $chunk = ($errors[$i..([Math]::Min($i + 5, $errors.Count - 1))] -join "`n").Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
-                Write-Output "::notice title=Publish compiler diagnostics ${i}::$chunk"
-              }
-              $failed += $app.Project
-              continue
-            }
+            ./tools/ci/Invoke-BoundedProcess.ps1 -FilePath (Get-Command dotnet -CommandType Application).Source -Arguments @('publish', "src/Desktop/JJ.JewelCad.$($app.Project)/JJ.JewelCad.$($app.Project).csproj", '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '--disable-build-servers', '-p:UseSharedCompilation=false', '-m:1', '-nr:false', '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:PublishTrimmed=false', '-p:DebugType=None', '-p:DebugSymbols=false', '-o', $out) -LogPrefix "out/publish-$($app.Project)" -TimeoutSeconds 360
             $exe = "$out/$($app.Exe).exe"
             if (!(Test-Path $exe) -or (Get-Item $exe).Length -lt 1MB) { throw "Missing/invalid executable: $exe" }
             Write-Output "::notice title=Published $($app.Project) executable::$exe ($((Get-Item $exe).Length) bytes); compile/publish only, not runtime verification."
             Copy-Item LICENSE,LICENSES-AND-THIRD-PARTY-NOTICES.md,README.md $out/
           }
-          if ($failed.Count -gt 0) { throw "Publish failed for: $($failed -join ', ')" }
       - name: Compile two Windows setup EXEs with Inno Setup
         shell: pwsh
         run: ./packaging/windows/Build-Installers.ps1
@@ -272,6 +264,8 @@ jobs:
           path: |
             out/startup-check-*.log
             out/startup-check-build.binlog
+            out/shared-bridge*.log
+            out/shared-bridge.binlog
             out/publish-*.log
             out/install-*.log
           if-no-files-found: ignore
