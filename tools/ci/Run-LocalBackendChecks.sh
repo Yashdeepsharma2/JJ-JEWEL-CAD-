@@ -65,14 +65,23 @@ SQL
 stage='new-restore-database'
 docker exec -e PGPASSWORD=postgres "$container" createdb -h 127.0.0.1 -U supabase_admin -T template0 jj_contract_restore
 stage='private-database-restore'
-# Restore in dependency order, including the source-derived managed wrapper before ACLs.
+# pg_dump stores extension-member ACLs in the pre-data section too. Restore every
+# definition/data object first, reconstruct the ACTUAL wrapper, then apply ALL ACLs.
+# No failed ACL is ignored and no privilege is invented to make this lane pass.
 restore_failed=0
-for section in pre-data data post-data; do
-  if ! docker exec -i -e PGPASSWORD=postgres "$container" pg_restore -h 127.0.0.1 -U supabase_admin -d jj_contract_restore --section="$section" --exit-on-error <"$private/local.dump" >>"$private/restore.log" 2>&1; then restore_failed=1; break; fi
-  if [[ "$section" == pre-data ]]; then
-    if ! docker exec -i -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d jj_contract_restore -X -q -v ON_ERROR_STOP=1 <"$private/managed-graphql.sql" >>"$private/restore.log" 2>&1; then restore_failed=1; break; fi
-  fi
-done
+if ! docker exec -i -e PGPASSWORD=postgres "$container" pg_restore -h 127.0.0.1 -U supabase_admin -d jj_contract_restore --no-acl --exit-on-error <"$private/local.dump" >>"$private/restore.log" 2>&1; then restore_failed=1; fi
+if [[ "$restore_failed" == 0 ]]; then
+  if ! docker exec -i -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d jj_contract_restore -X -q -v ON_ERROR_STOP=1 <"$private/managed-graphql.sql" >>"$private/restore.log" 2>&1; then restore_failed=1; fi
+fi
+if [[ "$restore_failed" == 0 ]]; then
+  if ! docker exec -i "$container" pg_restore --list <"$private/local.dump" >"$private/archive.list" 2>>"$private/restore.log"; then restore_failed=1; fi
+  awk '/^[0-9]+; [0-9]+ [0-9]+ (ACL|DEFAULT ACL) / {print}' "$private/archive.list" >"$private/acl.list"
+  [[ -s "$private/acl.list" ]] || restore_failed=1
+fi
+if [[ "$restore_failed" == 0 ]]; then
+  docker cp "$private/acl.list" "$container:/tmp/jj-contract-restore-acl.list" >>"$private/restore.log" 2>&1
+  if ! docker exec -i -e PGPASSWORD=postgres "$container" pg_restore -h 127.0.0.1 -U supabase_admin -d jj_contract_restore --use-list=/tmp/jj-contract-restore-acl.list --exit-on-error <"$private/local.dump" >>"$private/restore.log" 2>&1; then restore_failed=1; fi
+fi
 if [[ "$restore_failed" == 1 ]]; then
   diagnostic=$(grep -E '^pg_restore: error:|^ERROR:|^Command was: (CREATE|ALTER|DROP|GRANT|REVOKE|COMMENT|SECURITY LABEL)' "$private/restore.log" | head -3 | cut -c1-300 || true)
   diagnostic=${diagnostic//%/%25}; diagnostic=${diagnostic//$'\r'/%0D}; diagnostic=${diagnostic//$'\n'/%0A}
