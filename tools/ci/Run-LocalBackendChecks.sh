@@ -43,7 +43,13 @@ node tools/ci/Check-LocalBackendHttp.mjs "$private/status.json"
 echo 'Rehearsing a private local database dump/restore into a NEW database (not a production backup).'
 container='supabase_db_jj-jewel-cad'
 stage='private-database-dump'
-docker exec "$container" pg_dump -U supabase_admin -Fc -d postgres >"$private/local.dump" 2>"$private/dump.log"
+if ! docker exec "$container" pg_dump -U supabase_admin -Fc -d postgres >"$private/local.dump" 2>"$private/dump.log"; then
+  # Only fixed local tool error lines, never dump contents, SQL row values or status credentials.
+  diagnostic=$(grep -E '^pg_dump: (error|detail):|^Error response from daemon:|^OCI runtime' "$private/dump.log" | head -3 | cut -c1-300 || true)
+  diagnostic=${diagnostic//%/%25}; diagnostic=${diagnostic//$'\r'/%0D}; diagnostic=${diagnostic//$'\n'/%0A}
+  echo "::error title=Local pg_dump prerequisite failure::$diagnostic"
+  exit 1
+fi
 stage='new-restore-database'
 docker exec "$container" createdb -U supabase_admin -T template0 jj_contract_restore
 stage='private-database-restore'
