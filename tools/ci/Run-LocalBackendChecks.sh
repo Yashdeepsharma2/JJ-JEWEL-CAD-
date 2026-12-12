@@ -55,7 +55,7 @@ fi
 # ACL but extension installation alone does not recreate it. Back up the ACTUAL local
 # definition/owner rather than suppressing failed ACL restore or inventing a stub.
 stage='managed-wrapper-backup'
-docker exec -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d postgres -X -Atq -v ON_ERROR_STOP=1 -c "select pg_get_functiondef(oid) || E'\nALTER FUNCTION graphql_public.graphql(text,text,jsonb,jsonb) OWNER TO ' || quote_ident(pg_get_userbyid(proowner)) || ';' from pg_proc where oid='graphql_public.graphql(text,text,jsonb,jsonb)'::regprocedure;" >"$private/managed-graphql.sql"
+docker exec -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d postgres -X -Atq -v ON_ERROR_STOP=1 -c "select pg_get_functiondef(oid) || E';\nALTER FUNCTION graphql_public.graphql(text,text,jsonb,jsonb) OWNER TO ' || quote_ident(pg_get_userbyid(proowner)) || ';' from pg_proc where oid='graphql_public.graphql(text,text,jsonb,jsonb)'::regprocedure;" >"$private/managed-graphql.sql"
 docker exec -i -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d postgres -X -Atq -v ON_ERROR_STOP=1 >>"$private/managed-graphql.sql" <<'SQL'
 select 'DO $member$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_depend WHERE classid=''pg_proc''::regclass AND objid=''graphql_public.graphql(text,text,jsonb,jsonb)''::regprocedure AND refclassid=''pg_extension''::regclass AND deptype=''e'') THEN ALTER EXTENSION ' || quote_ident(e.extname) || ' ADD FUNCTION graphql_public.graphql(text,text,jsonb,jsonb); END IF; END $member$;'
 from pg_depend d join pg_extension e on e.oid=d.refobjid
