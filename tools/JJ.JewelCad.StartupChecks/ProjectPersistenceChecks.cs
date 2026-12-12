@@ -138,7 +138,11 @@ internal static class ProjectPersistenceChecks
                 d.Description, d.Tags, d.ClientReference, d.Collection, false);
             if (unarchived.Project.Archived || ProjectWorkspaceStore.Scan(detailsFolder, new ProjectQuery(original.OwnerId)).Entries.Length != 1)
                 throw new Exception("Explicit unarchive did not restore search visibility.");
-            if (Directory.EnumerateFiles(detailsFolder).Count() != 1) throw new Exception("Metadata-only edit created native/reference files.");
+            // CAS intentionally retains its cooperating-writer lock file; it is not a native/reference asset.
+            var expectedMetadataFiles = new[] { detailsPath, detailsPath + ".jjlock" }.OrderBy(p => p, StringComparer.Ordinal).ToArray();
+            if (!Directory.EnumerateFiles(detailsFolder).OrderBy(p => p, StringComparer.Ordinal).SequenceEqual(expectedMetadataFiles) ||
+                new FileInfo(detailsPath + ".jjlock").Length != 0)
+                throw new Exception("Metadata edit created unexpected files or wrote private data into its lock.");
             MustFail(() => ProjectWorkspaceStore.SaveConversation(relinked, original.OwnerId, transcript)); // archived project
             using var cancel = new CancellationTokenSource(); cancel.Cancel();
             try { new ProjectSnapshotStore().Duplicate(relinked, original.OwnerId, Path.Combine(root, "cancelled"), "Cancelled fixture", cancel.Token); throw new Exception("Cancelled copy accepted."); }
