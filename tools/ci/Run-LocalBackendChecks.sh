@@ -51,11 +51,25 @@ if ! docker exec -e PGPASSWORD=postgres "$container" pg_dump -h 127.0.0.1 -U sup
   echo "::error title=Local pg_dump prerequisite failure::$diagnostic"
   exit 1
 fi
+# Supabase attaches a generated GraphQL wrapper to its extension; pg_dump retains its
+# ACL but extension installation alone does not recreate it. Back up the ACTUAL local
+# definition/owner rather than suppressing failed ACL restore or inventing a stub.
+stage='managed-wrapper-backup'
+docker exec -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d postgres -X -Atq -v ON_ERROR_STOP=1 -c "select pg_get_functiondef(oid) || E'\nALTER FUNCTION graphql_public.graphql(text,text,jsonb,jsonb) OWNER TO ' || quote_ident(pg_get_userbyid(proowner)) || ';' from pg_proc where oid='graphql_public.graphql(text,text,jsonb,jsonb)'::regprocedure;" >"$private/managed-graphql.sql"
+[[ -s "$private/managed-graphql.sql" ]] || { echo '::error::Actual managed GraphQL wrapper backup missing'; exit 1; }
 stage='new-restore-database'
 docker exec -e PGPASSWORD=postgres "$container" createdb -h 127.0.0.1 -U supabase_admin -T template0 jj_contract_restore
 stage='private-database-restore'
-if ! docker exec -i -e PGPASSWORD=postgres "$container" pg_restore -h 127.0.0.1 -U supabase_admin -d jj_contract_restore --exit-on-error <"$private/local.dump" >"$private/restore.log" 2>&1; then
-  diagnostic=$(grep -E '^pg_restore: error:|^Command was: (CREATE|ALTER|DROP|GRANT|REVOKE|COMMENT|SECURITY LABEL)' "$private/restore.log" | head -3 | cut -c1-300 || true)
+# Restore in dependency order, including the source-derived managed wrapper before ACLs.
+restore_failed=0
+for section in pre-data data post-data; do
+  if ! docker exec -i -e PGPASSWORD=postgres "$container" pg_restore -h 127.0.0.1 -U supabase_admin -d jj_contract_restore --section="$section" --exit-on-error <"$private/local.dump" >>"$private/restore.log" 2>&1; then restore_failed=1; break; fi
+  if [[ "$section" == pre-data ]]; then
+    if ! docker exec -i -e PGPASSWORD=postgres "$container" psql -h 127.0.0.1 -U supabase_admin -d jj_contract_restore -X -q -v ON_ERROR_STOP=1 <"$private/managed-graphql.sql" >>"$private/restore.log" 2>&1; then restore_failed=1; break; fi
+  fi
+done
+if [[ "$restore_failed" == 1 ]]; then
+  diagnostic=$(grep -E '^pg_restore: error:|^ERROR:|^Command was: (CREATE|ALTER|DROP|GRANT|REVOKE|COMMENT|SECURITY LABEL)' "$private/restore.log" | head -3 | cut -c1-300 || true)
   diagnostic=${diagnostic//%/%25}; diagnostic=${diagnostic//$'\r'/%0D}; diagnostic=${diagnostic//$'\n'/%0A}
   echo "::error title=Local restore failed::$diagnostic"
   echo 'Disposable database restore failed. No production fallback or automatic repair attempted.'; exit 1
