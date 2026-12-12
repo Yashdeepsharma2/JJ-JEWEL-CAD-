@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:JJ.JewelCad.Customer.Controls"
         xmlns:vm="clr-namespace:JJ.JewelCad.Customer"
         xmlns:local="clr-namespace:JJ.JewelCad.Customer"
+        AutomationProperties.AutomationId="CustomerWorkspace"
         Title="JJ-JEWEL-CAD · Customer Workspace"
         Width="1380" Height="820" WindowState="Maximized" MinWidth="960" MinHeight="650"
         WindowStartupLocation="CenterScreen"

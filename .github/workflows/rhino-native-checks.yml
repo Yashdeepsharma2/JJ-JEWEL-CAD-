@@ -127,6 +127,7 @@ jobs:
           name: Rhino8-native-check-results
           path: |
             out/rhino-checks/sdk-provenance.json
+            out/rhino-checks/run-environment.json
             out/rhino-checks/*.trx
             out/rhino-compat/compatibility.json
             out/rhino-compat/compat-stdout.log

@@ -20,6 +20,22 @@ try {
     $result = Join-Path $root 'out/rhino-checks'
     New-Item -ItemType Directory -Force $result | Out-Null
     $trx = Join-Path $result 'rhino-checks.trx'
+    $assemblies = foreach ($file in @('RhinoCommon.dll', 'RhinoWindows.dll', 'RhinoLibrary.dll')) {
+        $path = Join-Path $RhinoSystemDir $file
+        [ordered]@{ file = $file; version = [Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileVersion; sha256 = (Get-FileHash $path -Algorithm SHA256).Hash }
+    }
+    $sourceSha = (& git rev-parse HEAD).Trim()
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot bind native evidence to source revision.' }
+    [ordered]@{
+        schema = 1; sourceSha = $sourceSha; sourceModified = [bool](& git status --porcelain)
+        requestedAtUtc = [DateTimeOffset]::UtcNow.ToString('O'); compileOnly = [bool]$CompileOnly
+        runtimeRequested = [bool]$AcknowledgeLicensedRuntime; outcome = 'requested-not-yet-verified'
+        os = [Runtime.InteropServices.RuntimeInformation]::OSDescription
+        architecture = [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()
+        processors = [Environment]::ProcessorCount; dotnet = @(& dotnet --list-sdks); assemblies = @($assemblies)
+        scope = 'Synthetic native fixtures; not same-EXE UI/IPC or manufacturing acceptance. No host name, username, credentials or model paths.'
+    } | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $result 'run-environment.json')
+
     # Invalidate previous runtime evidence before compilation, including compile-only requests.
     if (Test-Path $trx) { Remove-Item -LiteralPath $trx -Force }
     # Build/discovery prerequisites are checked before any native test process is launched.

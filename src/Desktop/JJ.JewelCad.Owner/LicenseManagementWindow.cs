@@ -50,6 +50,9 @@ public sealed class LicenseManagementWindow : Window
     {
         _options = options.Value;
         Title = "JJ-JEWEL-OWNER";
+        System.Windows.Automation.AutomationProperties.SetAutomationId(this, "OwnerConsole");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(_password, "OwnerPassword");
+        System.Windows.Automation.AutomationProperties.SetName(_password, "Owner password");
         SetResourceReference(BackgroundProperty, "SurfaceBrush");
         SetResourceReference(ForegroundProperty, "TextBrush");
         FontFamily = new System.Windows.Media.FontFamily("Segoe UI");

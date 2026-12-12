@@ -14,7 +14,9 @@
 #else
   #error Unsupported AppKey
 #endif
-#define ProductVersion "0.1.0"
+#ifndef ProductVersion
+  #error ProductVersion must be supplied by Build-Installers.ps1 from Directory.Build.props
+#endif
 
 [Setup]
 AppId={#ProductId}
@@ -39,7 +41,7 @@ RestartApplications=no
 DisableProgramGroupPage=yes
 SetupLogging=yes
 SetupIconFile=icons\{#AppKey}.ico
-VersionInfoVersion=0.1.0.0
+VersionInfoVersion={#ProductVersion}.0
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
@@ -53,3 +55,47 @@ Source: "{#PublishDir}\appsettings.json"; DestDir: "{app}"; Flags: onlyifdoesnte
 Name: "{group}\{#ProductName}"; Filename: "{app}\{#ProductName}.exe"; WorkingDir: "{app}"
 Name: "{group}\Uninstall {#ProductName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#ProductName}"; Filename: "{app}\{#ProductName}.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+
+[Code]
+function NextVersionPart(var Value: String): Integer;
+var
+  Separator: Integer;
+  Part: String;
+begin
+  Separator := Pos('.', Value);
+  if Separator = 0 then begin
+    Part := Value;
+    Value := '';
+  end else begin
+    Part := Copy(Value, 1, Separator - 1);
+    Delete(Value, 1, Separator);
+  end;
+  Result := StrToIntDef(Part, -1);
+end;
+
+function InitializeSetup(): Boolean;
+var
+  Installed, Incoming: String;
+  OldPart, NewPart, Index: Integer;
+begin
+  Result := True;
+  if not RegQueryStringValue(HKCU,
+      'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#ProductId}_is1',
+      'DisplayVersion', Installed) then Exit;
+  Incoming := '{#ProductVersion}';
+  for Index := 1 to 3 do begin
+    OldPart := NextVersionPart(Installed);
+    NewPart := NextVersionPart(Incoming);
+    if (OldPart < 0) or (NewPart < 0) then begin
+      Result := False;
+      Break;
+    end;
+    if NewPart > OldPart then Exit;
+    if NewPart < OldPart then begin
+      Result := False;
+      Break;
+    end;
+  end;
+  if not Result then
+    SuppressibleMsgBox('An installed version is newer or cannot be safely compared. Downgrade is blocked. Back up your projects/settings and follow the documented rollback procedure; do not overwrite a newer installation.', mbError, MB_OK, IDOK);
+end;

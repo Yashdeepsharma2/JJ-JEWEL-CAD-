@@ -15,6 +15,7 @@ function Assert-JJNativeTestResults {
     $ns.AddNamespace('t', 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010')
     $expected = @{
         'NativeDocumentChecks.LoadedRuntimeIsRhino8' = 1
+        'NativeDocumentChecks.SyntheticClosedMeshHasExpectedVolume' = 1
         'NativeDocumentChecks.SyntheticAnnulusBooleanHasExpectedVolume' = 1
         'NativeDocumentChecks.NativeWriteAndReadRetainIdentityLayerUnitsAndGeometry' = 1
         'NativeExportSelectionChecks.OriginallyEmptySelectionIsRestoredToEmpty' = 1
@@ -28,7 +29,7 @@ function Assert-JJNativeTestResults {
     $counters = $document.SelectSingleNode('/t:TestRun/t:ResultSummary/t:Counters', $ns)
     if (!$summary -or !$counters -or $summary.GetAttribute('outcome') -ne 'Completed') { throw 'Missing/failed native result summary.' }
     foreach ($key in @('total', 'executed', 'passed')) {
-        if ($counters.GetAttribute($key) -cne '13') { throw 'All 13 expected native cases must execute and pass.' }
+        if ($counters.GetAttribute($key) -cne '14') { throw 'All 14 expected native cases must execute and pass.' }
     }
     foreach ($key in @('failed', 'error', 'timeout', 'aborted', 'inconclusive', 'notExecuted', 'notRunnable', 'disconnected', 'warning', 'pending')) {
         if ($counters.HasAttribute($key) -and $counters.GetAttribute($key) -cne '0') { throw 'Native counters include non-passing results.' }
@@ -45,11 +46,11 @@ function Assert-JJNativeTestResults {
         if (!$expected.ContainsKey($key)) { throw 'Unexpected native fixture/method.' }
         $definitions[$id] = $key
     }
-    if ($definitions.Count -ne 13) { throw 'Expected 13 unique native test definitions.' }
+    if ($definitions.Count -ne 14) { throw 'Expected 14 unique native test definitions.' }
     $seen = @{}
     $counts = @{}
     $results = $document.SelectNodes('/t:TestRun/t:Results/t:UnitTestResult', $ns)
-    if ($results.Count -ne 13) { throw 'Expected 13 individual native test results.' }
+    if ($results.Count -ne 14) { throw 'Expected 14 individual native test results.' }
     foreach ($result in $results) {
         $id = $result.GetAttribute('testId')
         if (!$definitions.ContainsKey($id) -or $seen.ContainsKey($id) -or $result.GetAttribute('outcome') -ne 'Passed') {
