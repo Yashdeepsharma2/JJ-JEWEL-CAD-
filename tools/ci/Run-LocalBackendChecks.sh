@@ -42,8 +42,9 @@ stage='local-http-role-storage-lifecycle'
 node tools/ci/Check-LocalBackendHttp.mjs "$private/status.json"
 echo 'Rehearsing a private local database dump/restore into a NEW database (not a production backup).'
 container='supabase_db_jj-jewel-cad'
+# The CLI's disposable local cluster uses the fixed local-only postgres password; never a production secret.
 stage='private-database-dump'
-if ! docker exec "$container" pg_dump -U supabase_admin -Fc -d postgres >"$private/local.dump" 2>"$private/dump.log"; then
+if ! docker exec -e PGPASSWORD=postgres "$container" pg_dump -h 127.0.0.1 -U supabase_admin -Fc -d postgres >"$private/local.dump" 2>"$private/dump.log"; then
   # Only fixed local tool error lines, never dump contents, SQL row values or status credentials.
   diagnostic=$(grep -E '^pg_dump: (error|detail):|^Error response from daemon:|^OCI runtime' "$private/dump.log" | head -3 | cut -c1-300 || true)
   diagnostic=${diagnostic//%/%25}; diagnostic=${diagnostic//$'\r'/%0D}; diagnostic=${diagnostic//$'\n'/%0A}
@@ -51,9 +52,9 @@ if ! docker exec "$container" pg_dump -U supabase_admin -Fc -d postgres >"$priva
   exit 1
 fi
 stage='new-restore-database'
-docker exec "$container" createdb -U supabase_admin -T template0 jj_contract_restore
+docker exec -e PGPASSWORD=postgres "$container" createdb -h 127.0.0.1 -U supabase_admin -T template0 jj_contract_restore
 stage='private-database-restore'
-if ! docker exec -i "$container" pg_restore -U supabase_admin -d jj_contract_restore --clean --if-exists --exit-on-error <"$private/local.dump" >"$private/restore.log" 2>&1; then
+if ! docker exec -i -e PGPASSWORD=postgres "$container" pg_restore -h 127.0.0.1 -U supabase_admin -d jj_contract_restore --clean --if-exists --exit-on-error <"$private/local.dump" >"$private/restore.log" 2>&1; then
   grep -E '^pg_restore: error:' "$private/restore.log" | head -5 || true
   echo '::error title=Local restore failed::Inspect approved private restore diagnostics; no production fallback or automatic repair.'
   echo 'Disposable database restore failed. No production fallback or automatic repair attempted.'; exit 1
