@@ -282,9 +282,13 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
+  release-backend-contracts:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    uses: ./.github/workflows/local-backend-contracts.yml
+
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
-    needs: [build, ingestion-regression]
+    needs: [build, ingestion-regression, release-backend-contracts]
     runs-on: ubuntu-latest
     permissions:
       contents: write

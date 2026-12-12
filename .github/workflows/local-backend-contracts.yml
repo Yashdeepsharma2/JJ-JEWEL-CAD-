@@ -6,6 +6,7 @@ on:
   pull_request:
     paths: ['supabase/**', 'tools/ci/Run-LocalBackendChecks.sh', 'tools/ci/Check-LocalBackendHttp.mjs', '.github/workflows/local-backend-contracts.yml']
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
