@@ -119,3 +119,6 @@ catch (Exception error)
     Console.WriteLine("::error title=Synthetic model-framework regression::" + detail);
     throw;
 }
+
+try { await MachineVerificationChecks.RunAsync(); }
+catch (Exception e) { Console.WriteLine("::error::Machine verification regression: " + e.GetType().Name + ": " + e.Message.Replace("\r", " ").Replace("\n", " ")); throw; }

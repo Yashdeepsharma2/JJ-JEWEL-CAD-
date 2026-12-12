@@ -12,6 +12,7 @@ public sealed class LicenseAccessWindow : Window
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 12) };
     private readonly TextBlock _device = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel _actions = new();
+    private readonly CancellationTokenSource _lifetime = new();
     private bool _busy;
     private bool _closed;
 
@@ -34,7 +35,7 @@ public sealed class LicenseAccessWindow : Window
         AddAction("Refresh machine plan", CheckAsync);
         AddAction("Start first-time 1-day trial on this PC", async () =>
         {
-            await _machine.RequestAsync("license-trial", null, CancellationToken.None);
+            await _machine.RequestAsync("license-trial", null, _lifetime.Token);
             await CheckAsync();
         });
         _actions.Children.Add(new TextBlock { Text = "Single-use activation key", Margin = new Thickness(0, 10, 0, 0) });
@@ -43,12 +44,13 @@ public sealed class LicenseAccessWindow : Window
         {
             var key = _activation.Password.Trim();
             _activation.Clear();
-            await _machine.RequestAsync("license-activate", key, CancellationToken.None);
+            await _machine.RequestAsync("license-activate", key, _lifetime.Token);
             await CheckAsync();
         });
+        AddAction("Export redacted support diagnostics", ExportDiagnosticsAsync);
         panel.Children.Add(new TextBlock
         {
-            Text = "Support: yashdeep.sharma2@gmail.com\nPhone / WhatsApp: +919509695161\nPlans: first-time 1-day trial; 1, 3, 6 or 12 calendar months.\nPlan provisioning is server-controlled; no plan is granted by this screen.",
+            Text = "Support: yashdeep.sharma2@gmail.com\nPhone / WhatsApp: +919509695161\nPlans: first-time 1-day trial; 1, 3, 6 or 12 calendar months.\nPlan provisioning is server-controlled; no plan is granted by this screen. Verification refreshes about every 15 seconds. No long offline grace or restart access: a short signed lease is at most 60 seconds; failed verification locks licensed commands. An existing lease cannot be revoked instantly while disconnected.",
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0)
         });
         Loaded += async (_, _) => await RunAsync(async () =>
@@ -56,7 +58,7 @@ public sealed class LicenseAccessWindow : Window
             if (Environment.GetCommandLineArgs().Contains("--startup-smoke", StringComparer.Ordinal))
             {
                 // Read real host identity but never enroll an ephemeral CI machine or grant a plan.
-                var snapshot = await hardware.ReadAsync(CancellationToken.None);
+                var snapshot = await hardware.ReadAsync(_lifetime.Token);
                 _device.Text = "Automatic PC ID: " + snapshot.MachineId;
                 if (snapshot.Fingerprints.Count < 2) throw new InvalidOperationException("hardware.insufficient_identifiers");
                 Title += " · identity-ready";
@@ -65,7 +67,7 @@ public sealed class LicenseAccessWindow : Window
             }
             await CheckAsync();
         });
-        Closed += (_, _) => _closed = true;
+        Closed += (_, _) => { _closed = true; _activation.Clear(); _lifetime.Cancel(); };
     }
 
     public DateTimeOffset VerifiedUntil { get; private set; }
@@ -73,9 +75,9 @@ public sealed class LicenseAccessWindow : Window
 
     private async Task CheckAsync()
     {
-        var plan = await _machine.RequestAsync("license-status", null, CancellationToken.None);
+        var plan = await _machine.RequestAsync("license-status", null, _lifetime.Token);
         _device.Text = "Automatic PC ID: " + _machine.MachineId;
-        if (plan is null || !plan.IsUsable(DateTimeOffset.UtcNow, _machine.MachineId!))
+        if (plan is null || !_machine.HasVerifiedPlan)
         {
             _status.Text = "No verified active plan for this PC. CAD locked.";
             return;
@@ -83,6 +85,17 @@ public sealed class LicenseAccessWindow : Window
         VerifiedUntil = plan.VerificationExpiresAt is { } lease && lease < plan.ExpiresAt ? lease : plan.ExpiresAt;
         _status.Text = $"Plan: {plan.PlanId} · expires {MachineLicenseClient.FormatIst(plan.ExpiresAt)}";
         if (!_closed) AccessVerified?.Invoke(this, EventArgs.Empty);
+    }
+
+    private Task ExportDiagnosticsAsync()
+    {
+        if (MessageBox.Show(this, "Export allowlisted licensing diagnostics? No activation key, machine ID, hardware hashes, proof, paths or session tokens are included. Inspect before sharing.", "Redacted support export", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes) return Task.CompletedTask;
+        var picker = new Microsoft.Win32.SaveFileDialog { Title = "New redacted support JSON", FileName = "jewel-licensing-support.json", Filter = "JSON (*.json)|*.json" };
+        if (picker.ShowDialog(this) != true || _closed) return Task.CompletedTask;
+        var data = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { schemaVersion = 1, application = "JJ-JEWEL-CAD", version = typeof(LicenseAccessWindow).Assembly.GetName().Version?.ToString(), outcome = _machine.LastOutcome, hasUsableLease = _machine.HasVerifiedPlan, lastTrustedServerTime = _machine.LastTrustedServerTime, policy = "Online-only startup; at most 60-second in-process lease; verification failure locks; no cached restart access", support = "yashdeep.sharma2@gmail.com / +919509695161" }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        using (var output = new System.IO.FileStream(picker.FileName, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write, System.IO.FileShare.None)) { output.Write(data); output.Flush(true); }
+        _status.Text = "Redacted diagnostics exported to a new local file. No upload attempted; report is diagnostic, not entitlement authority.";
+        return Task.CompletedTask;
     }
 
     private void AddAction(string label, Func<Task> action)

@@ -15,6 +15,7 @@ public partial class App : System.Windows.Application
     private JJ.JewelCad.Presentation.SingleInstanceLease? _instanceLease;
     private LicenseAccessWindow? _planWindow;
     private System.Windows.Threading.DispatcherTimer? _licenseTimer;
+    private readonly CancellationTokenSource _licenseLifetime = new();
     private string _themePreference = "System";
 
     public void ApplyTheme(string preference)
@@ -91,17 +92,18 @@ public partial class App : System.Windows.Application
             window.Show();
             _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             var checking = false;
-            var nextRefresh = DateTimeOffset.MinValue;
+            var refreshClock = Stopwatch.StartNew();
+            var nextRefresh = TimeSpan.Zero;
             _licenseTimer.Tick += async (_, _) =>
             {
                 var machine = _host.Services.GetRequiredService<JJ.JewelCad.Licensing.MachineLicenseClient>();
                 var viewModel = _host.Services.GetRequiredService<CustomerMainViewModel>();
                 viewModel.UpdateLicenseState();
-                if (checking || DateTimeOffset.UtcNow < nextRefresh ||
+                if (checking || machine.IsChecking || refreshClock.Elapsed < nextRefresh ||
                     e.Args.Contains("--startup-smoke", StringComparer.Ordinal)) return;
                 checking = true;
-                nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
-                try { await machine.RequestAsync("license-status", null, CancellationToken.None); }
+                nextRefresh = refreshClock.Elapsed + TimeSpan.FromSeconds(15);
+                try { await machine.RequestAsync("license-status", null, _licenseLifetime.Token); }
                 catch { /* Workspace remains open; licensed commands remain unavailable. */ }
                 finally { checking = false; viewModel.UpdateLicenseState(); }
             };
@@ -128,7 +130,7 @@ public partial class App : System.Windows.Application
 
     protected override async void OnExit(ExitEventArgs e)
     {
-        _licenseTimer?.Stop();
+        _licenseTimer?.Stop(); _licenseLifetime.Cancel();
         SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
         if (_host is not null)
         {

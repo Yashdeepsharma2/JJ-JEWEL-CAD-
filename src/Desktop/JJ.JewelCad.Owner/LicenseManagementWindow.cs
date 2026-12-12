@@ -19,6 +19,8 @@ public sealed class LicenseManagementWindow : Window
     private readonly ComboBox _filter = new() { ItemsSource = new[] { "All", "Active", "Expired", "Revoked", "Suspended", "Banned" }, SelectedIndex = 0 };
     private readonly TextBlock _summary = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBox _detail = new() { IsReadOnly = true, AcceptsReturn = true, Height = 200, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private readonly TextBox _report = new() { IsReadOnly = true, AcceptsReturn = true, Height = 150, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private JJ.JewelCad.Licensing.OwnerPageExpirySummary? _expiryReport;
     private readonly TextBox _plans = new() { IsReadOnly = true, AcceptsReturn = true, Height = 200, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private DateTimeOffset? _lastRefresh;
     private int _totalDevices;
@@ -67,6 +69,7 @@ public sealed class LicenseManagementWindow : Window
         var review = new StackPanel();
         Label(review, "Selected PC activity (latest 100) · server audit, not device telemetry or last successful customer sync");
         review.Children.Add(_detail);
+        Label(review, "Expiry report · displayed PC page only, next 7 days; no customer usage/last-sync inference"); review.Children.Add(_report);
         Label(review, "Supported fixed plans · immutable definitions; no feature, price or active-entitlement edits");
         review.Children.Add(_plans);
         Button(review, "Review supported plans", async () => { var result = await RequestAsync("owner-plans", new { }); _plans.Text = FormatReview(result); });
@@ -139,6 +142,10 @@ public sealed class LicenseManagementWindow : Window
         Button(_management, "Next 100 matching PCs", async () => { if (_pageOffset + 100 >= _totalDevices) return; _pageOffset = Math.Min(1000000, _pageOffset + 100); await RefreshAsync(); });
         Label(_management, "Plan duration in calendar months"); _management.Children.Add(_months);
         Label(_management, "Required audit reason"); _management.Children.Add(_reason);
+        Label(_management, "Renewal extends from later of NOW/current expiry in IST. Suspension consumes calendar time; it is not a billing pause.");
+        Button(_management, "Renew selected PC without discarding remaining time", () => DeviceActionAsync("owner-renew"));
+        Button(_management, "Suspend selected active PC plan (not a ban)", () => DeviceActionAsync("owner-suspend"));
+        Button(_management, "Reactivate selected suspended plan (original expiry)", () => DeviceActionAsync("owner-reactivate"));
         Button(_management, "Activate / replace selected PC plan", () => DeviceActionAsync("owner-grant"));
         Label(_management, "Expiry edit (IST by default; ISO 8601, optional explicit offset)"); _management.Children.Add(_expiry);
         Button(_management, "Edit selected PC expiry", () => DeviceActionAsync("owner-edit-expiry"));
@@ -193,7 +200,7 @@ public sealed class LicenseManagementWindow : Window
     {
         _pageOffset = 0; _keyOffset = 0;
         _session.Lock(); _loginTicket = null; _keyExpires = null; _lastRefresh = null; _totalDevices = 0;
-        _reason.Clear(); _search.Clear(); _filter.SelectedIndex = 0; _detail.Clear(); _plans.Clear(); _summary.Text = "Locked";
+        _reason.Clear(); _search.Clear(); _filter.SelectedIndex = 0; _detail.Clear(); _plans.Clear(); _report.Clear(); _expiryReport = null; _summary.Text = "Locked";
         _generated.Clear(); _password.Clear(); _current.Clear(); _newPassword.Clear(); _confirm.Clear();
         _login.Visibility = Visibility.Visible;
         _console.Visibility = Visibility.Collapsed;
@@ -227,12 +234,16 @@ public sealed class LicenseManagementWindow : Window
         _totalDevices = result.GetProperty("total").GetInt32();
         _lastRefresh = result.GetProperty("observedAt").GetDateTimeOffset();
         _summary.Text = $"Matching PCs: {_totalDevices}; page {_pageOffset / 100 + 1}; observed {JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(_lastRefresh.Value)}. Keys are separately unfiltered, page {_keyOffset / 100 + 1}. Not customer-sync telemetry.";
-        _devices.ItemsSource = result.GetProperty("devices").EnumerateArray().Select(row => new DeviceRow(
+        var deviceRows = result.GetProperty("devices").EnumerateArray().Select(row => new DeviceRow(
             row.GetProperty("device_id").GetString()!, row.GetProperty("user_id").GetString()!,
             row.GetProperty("plan_id").GetString(), row.GetProperty("status").GetString()!,
             row.GetProperty("expires_at").ValueKind == JsonValueKind.Null ? null : JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(row.GetProperty("expires_at").GetDateTimeOffset()),
             row.GetProperty("banned").GetBoolean(), row.GetProperty("trial_used").GetBoolean(), row.GetProperty("revision").GetInt64(),
-            row.TryGetProperty("updated_at", out var updated) ? JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(updated.GetDateTimeOffset()) : "Unknown")).ToArray();
+            row.TryGetProperty("updated_at", out var updated) ? JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(updated.GetDateTimeOffset()) : "Unknown",
+            row.GetProperty("expires_at").ValueKind == JsonValueKind.Null ? null : row.GetProperty("expires_at").GetDateTimeOffset())).ToArray();
+        _devices.ItemsSource = deviceRows;
+        _expiryReport = JJ.JewelCad.Licensing.OwnerExpiryReport.Build(deviceRows.Select(r => new JJ.JewelCad.Licensing.OwnerPlanObservation(Enum.Parse<JJ.JewelCad.Domain.EntitlementStatus>(r.Status), r.Banned, r.ExpiryUtc)), _lastRefresh.Value, DateTimeOffset.UtcNow);
+        _report.Text = JsonSerializer.Serialize(_expiryReport, new JsonSerializerOptions { WriteIndented = true });
         _keys.ItemsSource = legacy.GetProperty("keys").EnumerateArray().Select(row => new KeyRow(
             row.GetProperty("id").GetString()!, row.GetProperty("months").GetInt32(), row.GetProperty("disabled").GetBoolean(), row.GetProperty("redeemed_at").ValueKind == JsonValueKind.Null ? "Unused" : JJ.JewelCad.Licensing.MachineLicenseClient.FormatIst(row.GetProperty("redeemed_at").GetDateTimeOffset()))).ToArray();
         var audit = System.Text.Json.Nodes.JsonNode.Parse(legacy.GetProperty("audit").GetRawText());
@@ -249,7 +260,7 @@ public sealed class LicenseManagementWindow : Window
     private bool ConfirmAction(string action, DeviceRow? row)
     {
         var reason = RequiredReason();
-        return MessageBox.Show($"{action}\nPC: {row?.DeviceId ?? "Not device-specific"}\nCurrent plan: {row?.Plan ?? "None"}; status: {row?.Status ?? "N/A"}; revision: {row?.Revision.ToString() ?? "N/A"}\nDuration selection: {_months.SelectedItem} calendar month(s). Replacement grant starts NOW, not after the old expiry.\nExpiry input (used only by expiry edit): {_expiry.Text}\nReason: {reason}\n\nRecovery/rebind is a 15-minute support window, not identity verification. A ban/remove stops subsequent online verification; an existing signed response may remain valid until its verification expiry. Continue?", "Confirm server-audited action", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        return MessageBox.Show($"{action}\nPC: {row?.DeviceId ?? "Not device-specific"}\nCurrent plan: {row?.Plan ?? "None"}; status: {row?.Status ?? "N/A"}; revision: {row?.Revision.ToString() ?? "N/A"}\nDuration selection: {_months.SelectedItem} calendar month(s). Renewal extends from later of NOW/expiry. Replacement grant starts NOW; suspension does not pause calendar time.\nExpiry input (used only by expiry edit): {_expiry.Text}\nReason: {reason}\n\nRecovery/rebind is a 15-minute support window, not identity verification. A ban/remove stops subsequent online verification; an existing signed response may remain valid until its verification expiry. Continue?", "Confirm server-audited action", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
     private static string FormatReview(JsonElement result)
     {
@@ -276,7 +287,7 @@ public sealed class LicenseManagementWindow : Window
         var picker = new Microsoft.Win32.SaveFileDialog { Title = "Export to a NEW private JSON file", FileName = "owner-pc-page.json", Filter = "JSON (*.json)|*.json", DefaultExt = ".json" };
         if (picker.ShowDialog() != true) return Task.CompletedTask;
         _session.Check(ticket, DateTimeOffset.UtcNow, true);
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(new { schema = 1, observedAt = _lastRefresh, exportedAt = DateTimeOffset.UtcNow, offset = _pageOffset, matchingTotal = _totalDevices, scope = "Displayed page only; not live sync or proof of entitlement", devices = rows }, new JsonSerializerOptions { WriteIndented = true });
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(new { schema = 1, observedAt = _lastRefresh, exportedAt = DateTimeOffset.UtcNow, offset = _pageOffset, matchingTotal = _totalDevices, scope = "Displayed page only; not live sync or proof of entitlement", expirySummary = _expiryReport, devices = rows }, new JsonSerializerOptions { WriteIndented = true });
         using (var output = new System.IO.FileStream(picker.FileName, System.IO.FileMode.CreateNew, System.IO.FileAccess.Write, System.IO.FileShare.None)) { output.Write(bytes); output.Flush(true); }
         _status.Text = "Displayed PC page exported. No secrets, hardware hashes or full audit payloads included.";
         return Task.CompletedTask;
@@ -355,6 +366,6 @@ public sealed class LicenseManagementWindow : Window
     }
 
     private static void Label(Panel panel, string text) => panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 4) });
-    private sealed record DeviceRow(string DeviceId, string BindingId, string? Plan, string Status, string? ExpiresAt, bool Banned, bool TrialUsed, long Revision, string LastServerChange);
+    private sealed record DeviceRow(string DeviceId, string BindingId, string? Plan, string Status, string? ExpiresAt, bool Banned, bool TrialUsed, long Revision, string LastServerChange, DateTimeOffset? ExpiryUtc);
     private sealed record KeyRow(string Id, int Months, bool Disabled, string RedeemedAt);
 }

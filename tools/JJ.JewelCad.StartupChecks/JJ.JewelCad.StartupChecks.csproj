@@ -61,4 +61,13 @@
     <Compile Include="../../src/Licensing/JJ.JewelCad.Licensing/OwnerSessionGate.cs" Link="Licensing/OwnerSessionGate.cs" />
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Security.Windows/MachineFingerprintInput.cs" Link="Licensing/MachineFingerprintInput.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Licensing/JJ.JewelCad.Licensing/LicenseOptions.cs" Link="Licensing/LicenseOptions.cs" />
+    <Compile Include="../../src/Licensing/JJ.JewelCad.Licensing/ISignedEntitlementVerifier.cs" Link="Licensing/ISignedEntitlementVerifier.cs" />
+    <Compile Include="../../src/Licensing/JJ.JewelCad.Licensing/EcdsaEntitlementVerifier.cs" Link="Licensing/EcdsaEntitlementVerifier.cs" />
+    <Compile Include="../../src/Licensing/JJ.JewelCad.Licensing/MachineLeaseClock.cs" Link="Licensing/MachineLeaseClock.cs" />
+    <Compile Include="../../src/Licensing/JJ.JewelCad.Licensing/MachineLicenseClient.cs" Link="Licensing/MachineLicenseClient.cs" />
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/SupabaseOptions.cs" Link="Licensing/SupabaseOptions.cs" />
+  </ItemGroup>
+  <ItemGroup><Compile Include="../../src/Licensing/JJ.JewelCad.Licensing/OwnerExpiryReport.cs" Link="Licensing/OwnerExpiryReport.cs" /></ItemGroup>
 </Project>
