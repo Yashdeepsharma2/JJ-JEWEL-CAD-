@@ -62,6 +62,39 @@ internal static class ProjectPersistenceChecks
             var transcriptLink = saved.Project.Assets.Last();
             var history = ConversationHistoryFile.Read(File.ReadAllBytes(Path.Combine(independent, transcriptLink.RelativePath)));
             if (transcriptLink.Kind != ProjectAssetKind.Conversation || history.Messages.Count != 1 || history.Messages[0].Text != "Synthetic private transcript fixture") throw new Exception("Project transcript persistence failed.");
+            var retainedLink = saved.Project.Assets.First();
+            var retainedFile = Path.Combine(independent, retainedLink.RelativePath);
+            var retainedBytes = File.ReadAllBytes(retainedFile);
+            var transcriptFile = Path.Combine(independent, transcriptLink.RelativePath);
+            var transcriptBytes = File.ReadAllBytes(transcriptFile);
+            MustFail(() => ProjectWorkspaceStore.Unlink(saved, "other-owner", retainedLink.Id));
+            MustFail(() => ProjectWorkspaceStore.Unlink(saved, original.OwnerId, "invented-asset-id"));
+            MustFail(() => ProjectWorkspaceStore.Unlink(saved, original.OwnerId, retainedLink.RelativePath));
+            using (var canceledUnlink = new CancellationTokenSource())
+            {
+                canceledUnlink.Cancel();
+                try { ProjectWorkspaceStore.Unlink(saved, original.OwnerId, retainedLink.Id, canceledUnlink.Token); throw new Exception("Canceled unlink committed."); }
+                catch (OperationCanceledException) { }
+            }
+            if (ProjectMetadataFile.Fingerprint(saved.MetadataPath) != saved.Sha256) throw new Exception("Refused unlink changed metadata.");
+            var unlinked = ProjectWorkspaceStore.Unlink(saved, original.OwnerId, retainedLink.Id);
+            if (unlinked.Project.Id != saved.Project.Id || unlinked.Project.OwnerId != saved.Project.OwnerId ||
+                unlinked.Project.CreatedAt != saved.Project.CreatedAt || unlinked.Project.DocumentPath != saved.Project.DocumentPath ||
+                unlinked.Project.Name != saved.Project.Name || unlinked.Project.Archived != saved.Project.Archived ||
+                unlinked.Project.Description != saved.Project.Description || unlinked.Project.Category != saved.Project.Category ||
+                unlinked.Project.CustomCategoryName != saved.Project.CustomCategoryName || unlinked.Project.ClientReference != saved.Project.ClientReference ||
+                unlinked.Project.Collection != saved.Project.Collection || !unlinked.Project.Tags.SequenceEqual(saved.Project.Tags) ||
+                unlinked.Project.Assets.Count != 1 || unlinked.Project.Assets[0].Id != transcriptLink.Id || !unlinked.Project.Assets[0].Required)
+                throw new Exception("Unlink modified unrelated project fields/links.");
+            if (!File.ReadAllBytes(retainedFile).SequenceEqual(retainedBytes) || !File.ReadAllBytes(transcriptFile).SequenceEqual(transcriptBytes)) throw new Exception("Metadata unlink changed private source bytes.");
+            MustFail(() => ProjectWorkspaceStore.Unlink(saved, original.OwnerId, transcriptLink.Id)); // stale observation
+            MustFail(() => ProjectWorkspaceStore.Unlink(relinked, original.OwnerId, associated.Project.Assets[0].Id)); // archived original
+            var held = transcriptFile + ".held";
+            File.Move(transcriptFile, held); // Explicitly missing required fixture; never a customer file.
+            var missingUnlinked = ProjectWorkspaceStore.Unlink(unlinked, original.OwnerId, transcriptLink.Id);
+            if (missingUnlinked.Project.Assets.Count != 0 || !File.ReadAllBytes(held).SequenceEqual(transcriptBytes)) throw new Exception("Missing-link repair touched source/sibling bytes.");
+            File.Move(held, transcriptFile);
+            if (ProjectMetadataFile.Fingerprint(path) != relinked.Sha256) throw new Exception("Independent unlink changed original project metadata.");
             MustFail(() => ProjectWorkspaceStore.SaveConversation(relinked, original.OwnerId, transcript)); // archived project
             using var cancel = new CancellationTokenSource(); cancel.Cancel();
             try { new ProjectSnapshotStore().Duplicate(relinked, original.OwnerId, Path.Combine(root, "cancelled"), "Cancelled fixture", cancel.Token); throw new Exception("Cancelled copy accepted."); }

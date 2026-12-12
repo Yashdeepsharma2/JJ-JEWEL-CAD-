@@ -216,7 +216,7 @@ public sealed partial class CustomerMainViewModel : ObservableObject
     private IEnumerable<AsyncRelayCommand> AsyncCommands => new[]
     {
         CreateLocalProjectCommand, LoadLocalProjectCommand, SaveLocalProjectCommand, BackupLocalProjectCommand, RestoreLocalProjectCommand,
-        SaveProjectConversationCommand, BrowseLocalProjectsCommand, DuplicateLocalProjectCommand, RelinkLocalDocumentCommand, AssociateLocalAssetCommand,
+        SaveProjectConversationCommand, BrowseLocalProjectsCommand, DuplicateLocalProjectCommand, RelinkLocalDocumentCommand, AssociateLocalAssetCommand, UnlinkLocalAssetCommand,
         AttachImagesCommand,
         AnalyzeImagesCommand,
         InspectMeshAssetCommand,

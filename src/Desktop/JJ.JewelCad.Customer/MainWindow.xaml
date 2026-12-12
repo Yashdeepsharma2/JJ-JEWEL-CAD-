@@ -2827,7 +2827,7 @@
                             </StackPanel>
 
                             <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,11" />
-                            <Expander Header="Private local project · closed-file backup" Margin="0,5">
+                            <Expander AutomationProperties.AutomationId="LocalProjectPanel" Header="Private local project · closed-file backup" Margin="0,5">
                                 <StackPanel>
                                     <TextBlock Text="Name (metadata only; not a document rename)" Style="{StaticResource MutedText}" />
                                     <TextBox Text="{Binding LocalProjectName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />
@@ -2848,6 +2848,11 @@
                                     <ComboBox ItemsSource="{Binding LocalAssetKinds}" SelectedItem="{Binding SelectedLocalAssetKind}" IsEnabled="{Binding IsPlanningInputEnabled}" />
                                     <Button Content="Save displayed conversation in project" Command="{Binding SaveProjectConversationCommand}" Style="{StaticResource ToolbarButton}" />
                                     <Button Content="Associate local reference / conversation / plan" Command="{Binding AssociateLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <TextBlock Text="Linked asset (unlink never deletes source bytes)" Style="{StaticResource MutedText}" />
+                                    <ComboBox ItemsSource="{Binding LinkedLocalAssets}" SelectedItem="{Binding SelectedLinkedLocalAsset}" DisplayMemberPath="RelativePath"
+                                              AutomationProperties.Name="Selected linked local asset" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <Button AutomationProperties.AutomationId="UnlinkLocalAsset" Content="Unlink selected asset · keep file" Command="{Binding UnlinkLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button AutomationProperties.AutomationId="ClearLocalProjectSession" Content="Clear private project UI session" Command="{Binding ClearLocalProjectSessionCommand}" Style="{StaticResource ToolbarButton}" />
                                     <TextBlock Text="Project search in chosen folder + immediate children" Style="{StaticResource MutedText}" />
                                     <TextBox Text="{Binding LocalProjectSearch, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />
                                     <CheckBox Content="Include archived metadata" IsChecked="{Binding IncludeArchivedProjects}" IsEnabled="{Binding IsPlanningInputEnabled}" />

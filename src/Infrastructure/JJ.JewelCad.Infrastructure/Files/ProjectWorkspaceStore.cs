@@ -89,6 +89,23 @@ public static class ProjectWorkspaceStore
         return Save(current, new CadProject(p.Id, p.OwnerId, p.Name, p.DocumentPath, p.CreatedAt, Now(p), p.Category,
             p.Description, p.Tags, p.Assets.Append(asset), p.ClientReference, p.Collection, p.Archived, p.CustomCategoryName));
     }
+    /// <summary>Remove one exact observed asset ID from metadata only, even if its file is missing.
+    /// Never deletes/moves/opens source bytes, the native document, snapshots or external copies.</summary>
+    public static LocalProjectEntry Unlink(LocalProjectEntry entry, string owner, string assetId, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        var current = Unchanged(entry, owner);
+        var p = current.Project;
+        if (p.Archived) throw new InvalidDataException("Unarchive the project before changing its asset links.");
+        if (string.IsNullOrWhiteSpace(assetId) || !p.Assets.Any(a => string.Equals(a.Id, assetId, StringComparison.Ordinal)))
+            throw new InvalidDataException("Select an exact existing asset identity; paths and invented IDs are not accepted.");
+        var replacement = new CadProject(p.Id, p.OwnerId, p.Name, p.DocumentPath, p.CreatedAt, Now(p), p.Category,
+            p.Description, p.Tags, p.Assets.Where(a => !string.Equals(a.Id, assetId, StringComparison.Ordinal)),
+            p.ClientReference, p.Collection, p.Archived, p.CustomCategoryName);
+        token.ThrowIfCancellationRequested();
+        return Save(current, replacement);
+    }
+
     public static LocalProjectEntry SaveConversation(LocalProjectEntry entry, string owner, byte[] transcript, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(transcript);
