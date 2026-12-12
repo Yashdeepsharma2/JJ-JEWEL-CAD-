@@ -14,7 +14,7 @@ if ($Mode -eq 'success') {
     exit 0
 }
 if ($Mode -eq 'volume') {
-    for ($i = 0; $i -lt 4000; $i++) {
+    for ($i = 0; $i -lt 5000; $i++) {
         [Console]::Out.WriteLine(('o' * 256))
         [Console]::Error.WriteLine(('e' * 256))
     }
