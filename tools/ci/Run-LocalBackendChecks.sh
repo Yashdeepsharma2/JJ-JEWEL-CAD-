@@ -55,8 +55,9 @@ stage='new-restore-database'
 docker exec -e PGPASSWORD=postgres "$container" createdb -h 127.0.0.1 -U supabase_admin -T template0 jj_contract_restore
 stage='private-database-restore'
 if ! docker exec -i -e PGPASSWORD=postgres "$container" pg_restore -h 127.0.0.1 -U supabase_admin -d jj_contract_restore --clean --if-exists --exit-on-error <"$private/local.dump" >"$private/restore.log" 2>&1; then
-  grep -E '^pg_restore: error:' "$private/restore.log" | head -5 || true
-  echo '::error title=Local restore failed::Inspect approved private restore diagnostics; no production fallback or automatic repair.'
+  diagnostic=$(grep -E '^pg_restore: error:' "$private/restore.log" | head -3 | cut -c1-300 || true)
+  diagnostic=${diagnostic//%/%25}; diagnostic=${diagnostic//$'\r'/%0D}; diagnostic=${diagnostic//$'\n'/%0A}
+  echo "::error title=Local restore failed::$diagnostic"
   echo 'Disposable database restore failed. No production fallback or automatic repair attempted.'; exit 1
 fi
 RESTORED='postgresql://postgres:postgres@127.0.0.1:54322/jj_contract_restore'
