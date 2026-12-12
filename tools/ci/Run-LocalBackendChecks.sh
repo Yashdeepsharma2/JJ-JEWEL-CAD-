@@ -11,15 +11,18 @@ private=$(mktemp -d)
 chmod 700 "$private"
 trap 'rm -rf "$private"' EXIT
 # CLI status/start can print ephemeral service tokens; never forward their output or upload logs.
+echo 'Starting disposable local stack (private startup output suppressed).'
 if ! supabase start --exclude studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime >"$private/start.log" 2>&1; then
   echo 'Local stack startup failed; no production fallback. Private CLI output intentionally not uploaded.'; exit 1
 fi
+echo 'Local services started; bootstrapping all migrations from an empty local database.'
 if ! supabase db reset --local --no-seed >"$private/reset.log" 2>&1; then
   # Migration errors contain source SQL, not customer data; return only error-category lines.
   grep -E 'ERROR:|SQLSTATE|failed to' "$private/reset.log" | head -10 || true
   echo 'Clean local migration bootstrap failed; no migration repair or remote fallback attempted.'; exit 1
 fi
 # This loopback URL is intentionally fixed, never taken from environment/deployment defaults.
+echo 'Clean local migration bootstrap succeeded; running transactional fixtures.'
 DB='postgresql://postgres:postgres@127.0.0.1:54322/postgres'
 psql "$DB" -X -v ON_ERROR_STOP=1 -q <<'SQL'
 insert into public.jj_owner_security(singleton,password_hash,must_change)

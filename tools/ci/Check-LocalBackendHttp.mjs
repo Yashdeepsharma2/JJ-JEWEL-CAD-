@@ -61,6 +61,20 @@ const isolated=await rpc('jj_project_dispatch',{p_action:'project-get',p_body:{.
 assert.equal(isolated.error,'project.not_found');
 const wrong=await rpc('jj_project_dispatch',{p_action:'project-list',p_body:{...a,deviceSecret:b.deviceSecret}});
 assert.equal(wrong.error,'device.proof_invalid');
+// Two real concurrent Owner renewals with the same observed revision: exactly one may commit.
+const ownerToken=randomBytes(32).toString('hex');
+sql(`insert into public.jj_owner_sessions(token_hash,generation,expires_at) select encode(extensions.digest('${ownerToken}','sha256'),'hex'),generation,now()+interval '5 minutes' from public.jj_owner_security where singleton;`);
+const revision=Number(sql(`select revision from public.jj_license_devices where device_id='${a.deviceId}';`));
+const renewals=await Promise.all([1,2].map(()=>rpc('jj_owner_lifecycle_dispatch',{p_action:'owner-renew',p_body:{deviceId:a.deviceId,revision,months:1,reason:'Synthetic local concurrent renewal'},p_owner_token:ownerToken})));
+assert.equal(renewals.filter(r=>r.accepted===true).length,1,'Concurrent stale renewal committed twice');
+assert.equal(renewals.filter(r=>r.error==='revision.stale').length,1,'Concurrent losing renewal was not stale');
+const expiry=sql(`select expires_at from public.jj_license_devices where device_id='${a.deviceId}';`);
+const suspended=await rpc('jj_owner_lifecycle_dispatch',{p_action:'owner-suspend',p_body:{deviceId:a.deviceId,revision:revision+1,reason:'Synthetic local suspend'},p_owner_token:ownerToken});
+assert.equal(suspended.accepted,true);
+assert.equal((await rpc('jj_project_dispatch',{p_action:'project-list',p_body:a})).error,'license.active_required');
+const active=await rpc('jj_owner_lifecycle_dispatch',{p_action:'owner-reactivate',p_body:{deviceId:a.deviceId,revision:revision+2,reason:'Synthetic local reactivate'},p_owner_token:ownerToken});
+assert.equal(active.accepted,true);
+assert.equal(sql(`select expires_at from public.jj_license_devices where device_id='${a.deviceId}';`),expiry,'Suspend/reactivate extended calendar time');
 const owner=await rpc('jj_machine_owner_dispatch',{p_action:'owner-list',p_body:{},p_owner_token:null});
 assert.equal(owner.error,'owner.session_required');
 // Actual tiny private Storage object, not an invented CAD asset or customer-upload implementation.
