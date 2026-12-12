@@ -54,20 +54,22 @@ public sealed record GemstoneCatalogueEntry(
 
         var density = densityGramsPerCubicCentimeter;
         var source = densitySource;
-        if (density is null || (source is null || string.IsNullOrWhiteSpace(source)))
+        if (density is not null)
         {
-            var reference = GemstoneReferenceData.For(definition.Category);
-            density ??= reference.DensityGramsPerCubicCentimeter;
-            source ??= reference.DensitySource;
+            if (!Guard.IsFiniteValue(density.Value) || density.Value <= 0d || density.Value > 25d || string.IsNullOrWhiteSpace(source))
+                throw new DomainValidationException("An explicit density requires a finite (0,25] value and its own recorded source; no reference-source substitution.");
         }
         else
         {
-            if (!Guard.IsFiniteValue(density.Value) || density.Value <= 0d || density.Value > 25d)
-                throw new DomainValidationException("Density must be finite and within (0, 25] g/cm³.", nameof(densityGramsPerCubicCentimeter));
+            if (definition.Category == GemstoneCategory.Other)
+                throw new DomainValidationException("Other gemstone species requires explicit sourced density; no placeholder material density assumed.");
+            var reference = GemstoneReferenceData.For(definition.Category);
+            density = reference.DensityGramsPerCubicCentimeter;
+            source = reference.DensitySource;
         }
 
         var now = DateTimeOffset.UtcNow;
-        return new GemstoneCatalogueEntry(
+        var entry = new GemstoneCatalogueEntry(
             Guid.NewGuid().ToString("D"),
             CurrentVersion,
             definition,
@@ -82,6 +84,26 @@ public sealed record GemstoneCatalogueEntry(
             (catalogueNotes is null || string.IsNullOrWhiteSpace(catalogueNotes)) ? null : catalogueNotes.Trim(),
             now,
             now);
+        entry.ValidateForCatalogue();
+        return entry;
+    }
+
+    /// <summary>Validation at persistence/use boundaries, including callers that bypass the factory.</summary>
+    public void ValidateForCatalogue()
+    {
+        if (!Guid.TryParse(Id, out var id) || id == Guid.Empty || Version != CurrentVersion || Definition is null || !Definition.Validate().IsValid)
+            throw new DomainValidationException("Catalogue identity/version/definition is invalid.");
+        if (KnownCaratWeight is { } weight && (!Guard.IsFiniteValue(weight) || weight <= 0 || weight > 300))
+            throw new DomainValidationException("Recorded carat weight is outside (0,300].");
+        if (!Guard.IsFiniteValue(DensityGramsPerCubicCentimeter) || DensityGramsPerCubicCentimeter <= 0 || DensityGramsPerCubicCentimeter > 25 ||
+            string.IsNullOrWhiteSpace(DensitySource) || DensitySource.Length > 2000)
+            throw new DomainValidationException("Catalogue density requires a finite (0,25] value and bounded recorded source.");
+        if (RefractiveIndex is { } ri && (!Guard.IsFiniteValue(ri) || ri <= 1 || ri > 4 || string.IsNullOrWhiteSpace(RefractiveIndexSource)))
+            throw new DomainValidationException("Catalogue refractive index requires a finite (1,4] value and recorded source.");
+        if (Colour is { Length: > 80 } || Transparency is { Length: > 80 } || RefractiveIndexSource is { Length: > 2000 } || CatalogueNotes is { Length: > 4000 })
+            throw new DomainValidationException("Catalogue metadata exceeds its supported bounds.");
+        if (CreatedUtc == default || UpdatedUtc == default || UpdatedUtc < CreatedUtc)
+            throw new DomainValidationException("Catalogue timestamps are missing or out of order.");
     }
 
     public GemstoneCatalogueEntry Touch() => this with { UpdatedUtc = DateTimeOffset.UtcNow };

@@ -10,6 +10,9 @@ public static class AiServiceCollectionExtensions
     {
         services.TryAddSingleton<IAiProviderService, AiPlanService>();
         services.TryAddSingleton<JewelleryProposalService>();
+        services.TryAddSingleton<MeshGenerationCoordinator>();
+        services.TryAddSingleton<ProjectConversationWorkspace>();
+        services.TryAddSingleton<JJ.JewelCad.Application.Services.AiModelRegistry>();
         services.TryAddSingleton<IAiModelCatalog, AiModelCatalog>();
         services.TryAddSingleton<IAiConversationService, InMemoryAiConversationService>();
         return services;

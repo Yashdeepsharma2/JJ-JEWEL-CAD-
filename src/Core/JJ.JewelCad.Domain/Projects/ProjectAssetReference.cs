@@ -3,7 +3,7 @@ namespace JJ.JewelCad.Domain.Projects;
 public enum ProjectAssetKind
 {
     Material, Gemstone, Component, Animation, RenderingScene, ManufacturingProfile,
-    ExportConfiguration, Texture, Thumbnail, Other
+    ExportConfiguration, Texture, Thumbnail, Other, ReferenceDocument, Conversation, DesignPlan
 }
 
 /// <summary>A file-backed asset inside the project folder. An ID alone does not restore an asset.</summary>

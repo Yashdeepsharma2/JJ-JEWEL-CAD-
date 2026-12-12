@@ -34,6 +34,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'license-api deployment failed.' }
     & supabase functions deploy publish-component --project-ref $ProjectRef
     if ($LASTEXITCODE -ne 0) { throw 'publish-component deployment failed.' }
+    & supabase functions deploy project-api --project-ref $ProjectRef
+    if ($LASTEXITCODE -ne 0) { throw 'project-api deployment failed.' }
     Write-Host 'Schema and function deployment commands completed. Signing secret, public client config, RLS and end-to-end license verification still require separate validation.'
 }
 finally {

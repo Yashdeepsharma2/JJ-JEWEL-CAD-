@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:JJ.JewelCad.Customer.Controls"
         xmlns:vm="clr-namespace:JJ.JewelCad.Customer"
         xmlns:local="clr-namespace:JJ.JewelCad.Customer"
+        AutomationProperties.AutomationId="CustomerWorkspace"
         Title="JJ-JEWEL-CAD · Customer Workspace"
         Width="1380" Height="820" WindowState="Maximized" MinWidth="960" MinHeight="650"
         WindowStartupLocation="CenterScreen"
@@ -36,7 +37,9 @@
     </Window.Resources>
 
     <Window.InputBindings>
-        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveSettingsCommand}" />
+        <KeyBinding Key="S" Modifiers="Control" Command="{x:Static ApplicationCommands.Save}" />
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{x:Static ApplicationCommands.SaveAs}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{x:Static ApplicationCommands.Open}" />
         <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
         <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding CreatePlanCommand}" />
         <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewConversationCommand}" />
@@ -52,6 +55,9 @@
         <KeyBinding Key="D5" Modifiers="Control" Command="{Binding ShowDesignWorkspaceCommand}" />
     </Window.InputBindings>
     <Window.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.Open}" CanExecute="NativeFile_CanExecute" Executed="NativeFile_Executed" />
+        <CommandBinding Command="{x:Static ApplicationCommands.Save}" CanExecute="NativeFile_CanExecute" Executed="NativeFile_Executed" />
+        <CommandBinding Command="{x:Static ApplicationCommands.SaveAs}" CanExecute="NativeFile_CanExecute" Executed="NativeFile_Executed" />
         <CommandBinding Command="{x:Static ApplicationCommands.Find}"
                         CanExecute="FindTools_CanExecute" Executed="FindTools_Executed" />
     </Window.CommandBindings>
@@ -69,8 +75,15 @@
               BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
               AutomationProperties.Name="Application menu">
             <MenuItem Header="_File">
+                <MenuItem Header="_Open Rhino document…" Command="{x:Static ApplicationCommands.Open}" InputGestureText="Ctrl+O"
+                          ToolTip="Open a .3dm in the embedded Rhino host, with unsaved-change review. Requires the native host." />
+                <MenuItem Header="_Save Rhino document" Command="{x:Static ApplicationCommands.Save}" InputGestureText="Ctrl+S"
+                          ToolTip="Save the active native document; this does not save application preferences." />
+                <MenuItem Header="Save Rhino document _as…" Command="{x:Static ApplicationCommands.SaveAs}" InputGestureText="Ctrl+Shift+S"
+                          ToolTip="Choose a .3dm path and review overwrite before saving." />
+                <Separator />
                 <MenuItem Header="_New planning session" Command="{Binding NewConversationCommand}" InputGestureText="Ctrl+N" />
-                <MenuItem Header="_Save preferences" Command="{Binding SaveSettingsCommand}" InputGestureText="Ctrl+S" />
+                <MenuItem Header="Save _preferences" Command="{Binding SaveSettingsCommand}" />
                 <Separator />
                 <MenuItem Header="E_xit" Click="Exit_Click" InputGestureText="Alt+F4" />
             </MenuItem>
@@ -79,6 +92,8 @@
                 <MenuItem Header="Tool library" IsCheckable="True" IsChecked="{Binding ShowToolsPanel, Mode=TwoWay}" />
                 <MenuItem Header="AI plan workspace" IsCheckable="True" IsChecked="{Binding ShowAiPanel, Mode=TwoWay}" />
                 <MenuItem Header="Find a tool…" Command="{x:Static ApplicationCommands.Find}" InputGestureText="Ctrl+K" />
+                <MenuItem Header="Reset workspace layout" Click="ResetLayout_Click"
+                          ToolTip="Restore default panel widths and visibility without changing the CAD document." />
                 <Separator />
                 <MenuItem Header="_Theme">
                     <MenuItem Header="System" Command="{Binding SetThemeCommand}" CommandParameter="System" />
@@ -130,7 +145,14 @@
             </DockPanel>
         </Border>
 
-        <controls:CadRibbon Grid.Row="2" />
+        <StackPanel Grid.Row="2">
+            <controls:CadRibbon />
+            <Border Background="{DynamicResource PanelRaisedBrush}" Padding="12,6">
+                <TextBlock x:Name="NativeHostNotice" TextWrapping="Wrap" Foreground="{DynamicResource WarningBrush}"
+                           AutomationProperties.Name="Native host availability"
+                           Text="Embedded native Rhino has not started. No separate Rhino process is launched automatically. Native file menus remain unavailable until the embedded host is active; design editors are not a substitute viewport." />
+            </Border>
+        </StackPanel>
 
         <Grid Grid.Row="3" Margin="12,10,12,10" ClipToBounds="True">
             <Grid.ColumnDefinitions>
@@ -359,6 +381,23 @@
                                 </StackPanel>
 
                                 <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,8" />
+                                <Expander Header="Review native ring construction workflow">
+                                    <StackPanel>
+                                        <TextBlock Text="Enter source for exact ring dimensions. No manufacturing certificate; shank only, no implied joined head/basket." TextWrapping="Wrap" FontSize="10" />
+                                        <Expander Header="Explicit ring-size convention · supplied table only">
+                                            <StackPanel>
+                                                <Button Content="Load sourced size table…" Command="{Binding LoadRingSizeTableCommand}" />
+                                                <TextBlock Text="{Binding RingSizeTableNotice}" TextWrapping="Wrap" FontSize="10" />
+                                                <ComboBox ItemsSource="{Binding RingSizeLabels}" SelectedItem="{Binding SelectedRingSizeLabel}" IsEnabled="{Binding IsPlanningInputEnabled}" AutomationProperties.Name="Exact supplied ring size label" />
+                                                <Button Content="Use selected diameter (review required)" Command="{Binding ApplyRingSizeLabelCommand}" />
+                                            </StackPanel>
+                                        </Expander>
+                                        <TextBox Text="{Binding RingDimensionSource, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Ring dimension source" />
+                                        <Button Content="Review shank stages against active document" Command="{Binding ReviewRingWorkflowCommand}" />
+                                        <TextBlock Text="{Binding RingWorkflowReviewText}" TextWrapping="Wrap" FontSize="10" />
+                                        <CheckBox IsChecked="{Binding RingWorkflowReviewed}" Content="I reviewed these exact dimensions, profile, source and document context" />
+                                    </StackPanel>
+                                </Expander>
                                 <TextBlock Text="{Binding RingLastResult}" TextWrapping="Wrap"
                                            FontSize="10" Foreground="{DynamicResource MutedTextBrush}"
                                            AutomationProperties.Name="Last ring band operation result" />
@@ -2687,10 +2726,12 @@
                                 BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
                                 Height="760"
                                 Visibility="{Binding IsRenderingWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <StackPanel>
-                                <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
-                                <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
-                            </StackPanel>
+                            <local:RenderingWorkspaceView DataContext="{Binding RenderingWorkspace}" />
+                        </Border>
+                        <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,14,0,0"
+                                Visibility="{Binding IsExportWorkspaceVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <local:ExportWorkspaceView DataContext="{Binding ExportWorkspace}" />
                         </Border>
                     </StackPanel>
                     </ScrollViewer>
@@ -2720,7 +2761,11 @@
                         <DockPanel LastChildFill="True">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button Content="Attach" Command="{Binding AttachTextFilesCommand}"
-                                        Style="{StaticResource ToolbarButton}" ToolTip="Attach up to four text notes" />
+                                        Style="{StaticResource ToolbarButton}" ToolTip="Attach up to four UTF-8 TXT/MD/CSV or DOCX documents; review extracted text locally. PDF/OCR unsupported." />
+                                <Button Content="Load history" Command="{Binding LoadConversationHistoryCommand}" Style="{StaticResource ToolbarButton}"
+                                        ToolTip="Load an explicit local export as untrusted display-only history. Does not restore plans, consent, context uploads or CAD." />
+                                <Button Content="Export" Click="ExportSessionHistory_Click" Style="{StaticResource ToolbarButton}"
+                                        ToolTip="Save displayed session history as private local JSON. Attachments/credentials excluded." />
                                 <Button Content="New" Command="{Binding NewConversationCommand}"
                                         Style="{StaticResource ToolbarButton}" ToolTip="Clear this session's local history" />
                             </StackPanel>
@@ -2754,11 +2799,19 @@
                                 </TextBlock.Style>
                             </TextBlock>
 
+                            <TextBlock Text="{Binding AiUsageSummary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="{Binding ConversationRetentionNotice}" TextWrapping="Wrap" Margin="0,0,0,8" />
                             <TextBlock Text="MODEL" Style="{StaticResource EyebrowText}" />
                             <ComboBox ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel}"
                                       IsEnabled="{Binding IsPlanningInputEnabled}"
                                       DisplayMemberPath="DisplayName" AutomationProperties.Name="AI model"
                                       Margin="0,4,0,9" />
+
+                            <CheckBox Content="Only reviewed free hosted API models" IsChecked="{Binding FreeOnlyModels}"
+                                      IsEnabled="{Binding IsPlanningInputEnabled}" Margin="0,0,0,8"
+                                      ToolTip="Requires a current dated free-hosted API review. Trial credits, free weights and self-hosting do not qualify. Quota availability is not guaranteed." />
+                            <Button Content="Review / refresh model metadata…" Command="{Binding RefreshModelMetadataCommand}"
+                                    ToolTip="Asks before a metadata-only connection. Does not send a design prompt, enable discovered models, or verify pricing/licensing." Margin="0,0,0,8" />
 
                             <TextBlock Text="PROVIDER CREDENTIAL" Style="{StaticResource EyebrowText}" />
                             <PasswordBox x:Name="ProviderApiKeyBox" IsEnabled="{Binding CanEditProviderCredentials}"
@@ -2774,6 +2827,98 @@
                             </StackPanel>
 
                             <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,11" />
+                            <Expander AutomationProperties.AutomationId="LocalProjectPanel" Header="Private local project · closed-file backup" Margin="0,5">
+                                <StackPanel>
+                                    <TextBlock Text="Name (metadata only; not a document rename)" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Category / custom category (metadata only)" Style="{StaticResource MutedText}" />
+                                    <ComboBox ItemsSource="{Binding LocalProjectCategories}" SelectedItem="{Binding LocalProjectCategory}" AutomationProperties.Name="Local project category" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBox Text="{Binding LocalProjectCustomCategory, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" AutomationProperties.Name="Custom local project category" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Description · local plaintext, never automatically sent to AI" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectDescription, UpdateSourceTrigger=PropertyChanged}" MaxLength="8000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="45" MaxHeight="120" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Local project description" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Tags · one per line, up to 64 tags / 64 characters each" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectTags, UpdateSourceTrigger=PropertyChanged}" MaxLength="8192" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="35" MaxHeight="100" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Local project tags" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Client reference / collection · optional private metadata" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectClientReference, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" AutomationProperties.Name="Local project client reference" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBox Text="{Binding LocalProjectCollection, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" AutomationProperties.Name="Local project collection" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <CheckBox Content="Archived in metadata (no file deletion)" IsChecked="{Binding LocalProjectArchived}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <WrapPanel>
+                                        <Button Content="Create from .3dm" Command="{Binding CreateLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Load metadata" Command="{Binding LoadLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Save project details" Command="{Binding SaveLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Closed-file backup" Command="{Binding BackupLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Restore separate copy" Command="{Binding RestoreLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                    </WrapPanel>
+                                    <WrapPanel>
+                                        <Button Content="Independent duplicate" Command="{Binding DuplicateLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Relink moved .3dm" Command="{Binding RelinkLocalDocumentCommand}" Style="{StaticResource ToolbarButton}" />
+                                        <Button Content="Cancel file work" Command="{Binding CancelLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                    </WrapPanel>
+                                    <TextBlock Text="Reference kind (links only; never executes copied plans)" Style="{StaticResource MutedText}" />
+                                    <ComboBox ItemsSource="{Binding LocalAssetKinds}" SelectedItem="{Binding SelectedLocalAssetKind}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <Button Content="Save displayed conversation in project" Command="{Binding SaveProjectConversationCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button Content="Associate local reference / conversation / plan" Command="{Binding AssociateLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <TextBlock Text="Linked asset (unlink never deletes source bytes)" Style="{StaticResource MutedText}" />
+                                    <ComboBox ItemsSource="{Binding LinkedLocalAssets}" SelectedItem="{Binding SelectedLinkedLocalAsset}" DisplayMemberPath="RelativePath"
+                                              AutomationProperties.Name="Selected linked local asset" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="{Binding SelectedLocalAssetSummary}" TextWrapping="Wrap" Style="{StaticResource MutedText}" AutomationProperties.Name="Selected asset tracking details" />
+                                    <Button AutomationProperties.AutomationId="ToggleLocalAssetRequired" Content="Toggle selected asset required tracking" Command="{Binding ToggleLocalAssetRequiredCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button AutomationProperties.AutomationId="RelinkLocalAsset" Content="Relink selected asset · keep identity" Command="{Binding RelinkLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button AutomationProperties.AutomationId="UnlinkLocalAsset" Content="Unlink selected asset · keep file" Command="{Binding UnlinkLocalAssetCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button AutomationProperties.AutomationId="ClearLocalProjectSession" Content="Clear private project UI session" Command="{Binding ClearLocalProjectSessionCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <TextBlock Text="Project search in chosen folder + immediate children" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectSearch, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <CheckBox Content="Filter by category" IsChecked="{Binding FilterLocalProjectCategory}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <ComboBox ItemsSource="{Binding LocalProjectCategories}" SelectedItem="{Binding LocalProjectCategoryFilter}" AutomationProperties.Name="Project search category" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <TextBlock Text="Exact tag filter (optional) / sort order" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding LocalProjectTagFilter, UpdateSourceTrigger=PropertyChanged}" MaxLength="64" AutomationProperties.Name="Project search exact tag" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <ComboBox ItemsSource="{Binding LocalProjectSorts}" SelectedItem="{Binding LocalProjectSort}" AutomationProperties.Name="Project search sort order" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <CheckBox Content="Include archived metadata" IsChecked="{Binding IncludeArchivedProjects}" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <Button Content="Choose folder and search" Command="{Binding BrowseLocalProjectsCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <ComboBox ItemsSource="{Binding LocalProjectResults}" SelectedItem="{Binding SelectedLocalProject}" DisplayMemberPath="Project.Name" IsEnabled="{Binding IsPlanningInputEnabled}" />
+                                    <Button Content="Load selected metadata only" Command="{Binding LoadSelectedLocalProjectCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button AutomationProperties.AutomationId="ReviewLocalProjectLinks" Content="Check linked files · no content read" Command="{Binding ReviewLocalProjectLinksCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <TextBlock Text="{Binding LocalProjectLinkReview}" TextWrapping="Wrap" Style="{StaticResource MutedText}" />
+                                    <TextBlock Text="{Binding LocalProjectSummary}" TextWrapping="Wrap" Style="{StaticResource MutedText}" />
+                                </StackPanel>
+                            </Expander>
+                            <Expander Header="Structured brief · local review first" IsEnabled="{Binding IsPlanningInputEnabled}" Margin="0,5">
+                                <StackPanel>
+                                    <TextBlock Text="No default dimensions. Blank fields remain unknown. A brief is not a geometry capability or manufacturing approval." TextWrapping="Wrap" FontSize="10" />
+                                    <ComboBox ItemsSource="{Binding BriefProducts}" SelectedItem="{Binding BriefProduct}" AutomationProperties.Name="Brief product template" />
+                                    <TextBlock Text="Metal / alloy / purity (user-specified)" FontSize="10" />
+                                    <TextBox Text="{Binding BriefMetal, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Brief metal" />
+                                    <TextBlock Text="Size and critical dimensions: use label: value unit; ring sizes require a sourced standard" TextWrapping="Wrap" FontSize="10" />
+                                    <TextBox Text="{Binding BriefSize, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Brief explicit size and units" />
+                                    <TextBlock Text="Stones: count, dimensions, shape (or explicit none)" TextWrapping="Wrap" FontSize="10" />
+                                    <TextBox Text="{Binding BriefStones, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Brief stones" />
+                                    <TextBlock Text="Setting style / requirements (or explicit none)" FontSize="10" />
+                                    <TextBox Text="{Binding BriefSetting, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AutomationProperties.Name="Brief setting" />
+                                    <TextBox Text="{Binding BriefFreeText, UpdateSourceTrigger=PropertyChanged}" MaxLength="8000" AcceptsReturn="True" TextWrapping="Wrap"
+                                             MinHeight="60" MaxHeight="160" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Brief additional instructions" />
+                                    <WrapPanel>
+                                        <Button Content="Review missing fields / units" Command="{Binding ReviewBriefCommand}" />
+                                        <Button Content="Save brief…" Command="{Binding SaveBriefCommand}" />
+                                        <Button Content="Load brief…" Command="{Binding LoadBriefCommand}" />
+                                    </WrapPanel>
+                                    <TextBox Text="{Binding BriefReview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Brief assumptions and measurement review" />
+                                    <CheckBox IsChecked="{Binding BriefReviewed}" Content="I reviewed missing fields, assumptions and explicit length candidates" />
+                                    <Button Content="Use reviewed brief in prompt editor" Command="{Binding UseBriefCommand}" />
+                                </StackPanel>
+                            </Expander>
+                            <Expander Header="ZIP reference package · review before extraction" Margin="0,5">
+                                <StackPanel>
+                                    <TextBlock Text="Local only: 50 MiB ZIP, 200 entries, 100 MiB expanded, 100:1 per-file ratio, 8 path segments. No automatic opening/analysis/upload. Unknown formats stay inert." TextWrapping="Wrap" FontSize="10" />
+                                    <Button Content="Review ZIP contents…" Command="{Binding ReviewPackageCommand}" />
+                                    <TextBox Text="{Binding PackageSummary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="ZIP contents and safety review" />
+                                    <CheckBox IsChecked="{Binding PackageExtractionApproved}" IsEnabled="{Binding IsPlanningInputEnabled}" Content="Approve local extraction of this reviewed ZIP only" />
+                                    <WrapPanel>
+                                        <Button Content="Extract reviewed package" Command="{Binding ExtractPackageCommand}" />
+                                        <Button Content="Clear temporary package" Command="{Binding ClearPackageCommand}" />
+                                    <Button Content="Clean expired packages (24h)" Command="{Binding CleanupExpiredPackagesCommand}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Expander>
                             <DockPanel Margin="0,0,0,4">
                                 <TextBlock Text="DESIGN BRIEF" Style="{StaticResource EyebrowText}" />
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding ProviderPromptLength}"
@@ -2801,6 +2946,10 @@
                                                     <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="10"
                                                                TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource MutedText}" FontSize="9" />
+                                                    <Expander Header="Review extracted text" AutomationProperties.Name="Review local attachment text before consent">
+                                                        <TextBox Text="{Binding Content, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                                                 MaxHeight="180" VerticalScrollBarVisibility="Auto" />
+                                                    </Expander>
                                                 </StackPanel>
                                             </DockPanel>
                                         </Border>
@@ -2808,15 +2957,82 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
+                            <Expander Header="Image references · local until Analyze" Margin="0,8,0,4"
+                                      AllowDrop="True" Drop="ReferenceImages_Drop" IsEnabled="{Binding IsPlanningInputEnabled}"
+                                      AutomationProperties.Name="Local image reference picker and drop area">
+                                <StackPanel>
+                                    <TextBlock Text="PNG/JPEG only: up to 3 images, 2 MiB each, 4096 pixels/side, 8 MP; normalized total 4 MiB. Drop files here or use Add. Originals retained in memory for this session only."
+                                               TextWrapping="Wrap" FontSize="10" />
+                                    <Button Content="Add image references…" Command="{Binding AttachImagesCommand}" Margin="0,5" />
+                                    <ItemsControl ItemsSource="{Binding ImageReferences}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,5">
+                                                    <Image Source="{Binding Thumbnail}" Width="96" Height="80" Stretch="Uniform" HorizontalAlignment="Left"
+                                                           AutomationProperties.Name="Local reference thumbnail" />
+                                                    <TextBlock Text="{Binding FileName}" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Metadata}" TextWrapping="Wrap" FontSize="9" />
+                                                    <TextBox Text="{Binding Reference.Id, Mode=OneWay}" IsReadOnly="True" ToolTip="Exact local reference ID for manually linking findings" />
+                                                    <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" AutomationProperties.Name="Reference label" />
+                                                    <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" AcceptsReturn="True"
+                                                             MaxHeight="90" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Reference notes (untrusted design data)" />
+                                                    <WrapPanel>
+                                                        <Button Content="Up" Command="{Binding MoveUpCommand}" />
+                                                        <Button Content="Down" Command="{Binding MoveDownCommand}" />
+                                                        <Button Content="Remove" Command="{Binding RemoveCommand}" />
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Expander>
+                            <Button Content="Analyze selected image references" Command="{Binding AnalyzeImagesCommand}" Margin="0,4"
+                                    ToolTip="Sends selected decoded PNG references, brief, notes and attached text only with consent. Requires reviewed vision support. Analysis only; no geometry execution." />
+                            <Expander Header="Read-only image analysis" Margin="0,4">
+                                <TextBox Text="{Binding ReferenceAnalysis, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                         MaxHeight="250" VerticalScrollBarVisibility="Auto" />
+                            </Expander>
+                            <Expander Header="Editable reference findings · estimates stay estimates" IsEnabled="{Binding IsPlanningInputEnabled}" Margin="0,4">
+                                <StackPanel>
+                                    <TextBlock Text="AI observations are not verified facts. Confidence/regions remain unknown when not supplied. Optional image ID must match a supplied reference; editing clears review." TextWrapping="Wrap" FontSize="10" />
+                                    <ItemsControl ItemsSource="{Binding ReferenceFindings}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,5">
+                                                    <TextBlock Text="{Binding Attribution}" TextWrapping="Wrap" FontSize="9" />
+                                                    <TextBlock Text="{Binding RegionDescription}" TextWrapping="Wrap" FontSize="9" />
+                                                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000" TextWrapping="Wrap" AcceptsReturn="True"
+                                                             MaxHeight="100" VerticalScrollBarVisibility="Auto" ToolTip="{Binding OriginalText}" AutomationProperties.Name="Editable unverified reference finding" />
+                                                    <TextBox Text="{Binding ReferenceId, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Optional exact supplied reference ID (blank is unlinked)" />
+                                                    <CheckBox IsChecked="{Binding UserReviewed}" Content="Reviewed, not independently verified" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="Copy reviewed findings to structured brief notes" Command="{Binding CopyReviewedFindingsCommand}" />
+                                </StackPanel>
+                            </Expander>
+                            <Expander Header="Local mesh inspection · no CAD changes" Margin="0,4">
+                                <StackPanel>
+                                    <Button Content="Inspect OBJ / binary STL…" Command="{Binding InspectMeshAssetCommand}" />
+                                    <TextBox Text="{Binding AssetInspection, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                             MaxHeight="250" VerticalScrollBarVisibility="Auto" />
+                                </StackPanel>
+                            </Expander>
+                            <Expander Header="Privacy and retention · review before sharing" Margin="0,4">
+                                <TextBlock Text="The selected provider/model receives the reviewed prompt, attached text and, only for Analyze, decoded images/notes. Create plan includes active-document metadata. Providers may retain inputs under their own terms; no zero-retention or training exclusion is promised. Local-only inspection does not call a provider. Conversations, exports and project backups can contain private designs and are not automatically erased. Diagnostic logs now store event metadata only; old logs may still contain prose. Delete/export controls do not recall provider copies or securely erase backups. No telemetry upload is added. Licensing separately sends machine hashes and proof to the licensing service. Support: yashdeep.sharma2@gmail.com, +919509695161."
+                                           TextWrapping="Wrap" FontSize="10" />
+                            </Expander>
                             <CheckBox IsChecked="{Binding HasAiConsent}" IsEnabled="{Binding IsPlanningInputEnabled}"
                                       Margin="0,7,0,4"
                                       AutomationProperties.Name="Consent to send the brief, attachments, and document metadata">
-                                <TextBlock Text="For this request, I consent to send the brief, attached text contents, and active-document metadata to the selected provider. Attachments stay local until I create the plan."
+                                <TextBlock Text="For the next selected action, I consent to send the brief and attached text to this provider/model. Analyze also sends the selected decoded reference images and notes; Create plan sends active-document metadata. Inputs stay local until that action. Consent resets when inputs/provider/model change."
                                            TextWrapping="Wrap" FontSize="10" />
                             </CheckBox>
                             <Button Content="Create typed plan" Command="{Binding CreatePlanCommand}"
                                     Style="{StaticResource PrimaryButton}" Margin="0,5,0,4"
-                                    ToolTip="Returns only supported typed geometry operations; nothing is executed yet." />
+                                    ToolTip="Text-only typed plan; remove image references first so they are never silently ignored. No geometry executed yet." />
                             <ProgressBar IsIndeterminate="True" Visibility="{Binding IsAiBusy, Converter={StaticResource BooleanToVisibilityConverter}}"
                                          AutomationProperties.Name="AI plan request in progress" Margin="0,5,0,4" />
 
@@ -2824,7 +3040,7 @@
                                     BorderThickness="1" CornerRadius="6" Padding="9" Margin="0,9,0,0">
                                 <StackPanel>
                                     <TextBlock Text="SESSION HISTORY" Style="{StaticResource EyebrowText}" />
-                                    <TextBlock Text="History is session-only. A plan result is shown only after a real provider response; no chat text is fabricated."
+                                    <TextBlock Text="History is session-only, display-limited to 200 messages / 256,000 characters; oldest display entries may be removed. It is not automatically sent as provider context. Results require real provider responses."
                                                Style="{StaticResource MutedText}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,5" />
                                     <ScrollViewer x:Name="ConversationScrollViewer" MaxHeight="170"
                                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -2853,7 +3069,7 @@
                                 <StackPanel>
                                     <DockPanel>
                                         <TextBlock Text="PLAN REVIEW" Style="{StaticResource EyebrowText}" />
-                                        <TextBlock DockPanel.Dock="Right" Text="NO CAD CHANGES YET"
+                                        <TextBlock DockPanel.Dock="Right" Text="SEE EXECUTION STATUS BELOW"
                                                    Style="{StaticResource MutedText}" FontSize="9" />
                                     </DockPanel>
                                     <TextBox Text="{Binding PlanPreview, Mode=OneWay}" IsReadOnly="True" IsReadOnlyCaretVisible="True"
@@ -2861,6 +3077,25 @@
                                              FontSize="10" MaxHeight="150" VerticalScrollBarVisibility="Auto"
                                              Background="{DynamicResource PanelRaisedBrush}" Margin="0,6,0,4"
                                              AutomationProperties.Name="Typed design plan review" />
+                                    <Expander Header="Provider text stream · untrusted preview, not execution">
+                                        <TextBox Text="{Binding PlanResponsePreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="180" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Untrusted provider stream preview; not a plan or CAD execution" />
+                                    </Expander>
+                                    <Expander Header="Edit/reorder typed plan · fresh approval required">
+                                        <StackPanel>
+                                            <TextBlock Text="Point/sphere schema only; dependency order is validated. No raw code or arbitrary Rhino commands. Edits get a new plan identity." TextWrapping="Wrap" FontSize="10" />
+                                            <Button Content="Load plan into typed editor" Command="{Binding LoadPlanEditorCommand}" />
+                                            <TextBox Text="{Binding PlanEditorJson, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsPlanningInputEnabled}" AcceptsReturn="True" MaxLength="256000" TextWrapping="Wrap" MaxHeight="220" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Typed plan JSON editor (not executable code)" />
+                                            <WrapPanel><Button Content="Apply typed edits" Command="{Binding ApplyPlanEditsCommand}" /><Button Content="Reject plan" Command="{Binding RejectPlanCommand}" /></WrapPanel>
+                                        </StackPanel>
+                                    </Expander>
+                                    <Expander Header="Retained execution history · read-only / no replay">
+                                        <StackPanel>
+                                            <WrapPanel><Button Content="Review retained attempt…" Command="{Binding ReviewExecutionHistoryCommand}" /><Button Content="Export minimized review…" Command="{Binding ExportExecutionHistoryCommand}" /></WrapPanel>
+                                            <TextBox Text="{Binding ExecutionHistorySummary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="180" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Read-only execution history review; not restore authority" />
+                                        </StackPanel>
+                                    </Expander>
+                                    <TextBlock Text="{Binding PlanExecutionProgressText}" TextWrapping="Wrap" FontSize="10" />
+                                    <WrapPanel><Button Content="Pause after current step" Command="{Binding PausePlanCommand}" /><Button Content="Resume approved steps" Command="{Binding ResumePlanCommand}" /></WrapPanel>
                                     <CheckBox IsChecked="{Binding ApprovalConfirmed}" IsEnabled="{Binding HasCurrentPlan}"
                                               Margin="0,4,0,4" AutomationProperties.Name="Approve the reviewed typed plan">
                                         <TextBlock Text="I reviewed this exact plan for the active Rhino document and approve execution."

@@ -1,0 +1,29 @@
+name: Dependency security audit
+on:
+  push:
+    branches: [main, 'arena/**']
+    paths: ['Directory.Packages.props', '**/*.csproj', 'NuGet.Config', '.github/workflows/dependency-security.yml']
+  pull_request:
+    paths: ['Directory.Packages.props', '**/*.csproj', 'NuGet.Config', '.github/workflows/dependency-security.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '19 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  nuget-audit:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Audit direct and transitive packages; high and critical findings fail
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($project in @('src/Desktop/JJ.JewelCad.Customer/JJ.JewelCad.Customer.csproj', 'src/Desktop/JJ.JewelCad.Owner/JJ.JewelCad.Owner.csproj', 'src/Rhino/JJ.JewelCad.RhinoPlugin/JJ.JewelCad.RhinoPlugin.csproj', 'tools/JJ.JewelCad.RhinoChecks/JJ.JewelCad.RhinoChecks.csproj')) {
+            dotnet restore $project --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=high '-p:WarningsAsErrors=NU1900%3BNU1903%3BNU1904'
+            if ($LASTEXITCODE -ne 0) { throw "Security audit failed or advisory data unavailable for $project. Do not suppress findings to release." }
+          }

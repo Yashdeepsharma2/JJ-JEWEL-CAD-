@@ -9,16 +9,16 @@ namespace JJ.JewelCad.Infrastructure.Logging;
 public sealed class RedactedJsonLoggerProvider : ILoggerProvider
 {
     private readonly DiagnosticOptions _options;
-    private readonly SensitiveDataRedactor _redactor;
     private readonly string _applicationName;
-    private readonly LoggerExternalScopeProvider _scopeProvider = new();
     private readonly object _gate = new();
     private bool _disposed;
+    private DateTime _nextMaintenance;
+    private string? _currentPath;
 
     public RedactedJsonLoggerProvider(DiagnosticOptions options, SensitiveDataRedactor redactor, string applicationName)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
-        _redactor = redactor ?? throw new ArgumentNullException(nameof(redactor));
+        ArgumentNullException.ThrowIfNull(redactor);
         _applicationName = SanitizeFileName(applicationName);
     }
 
@@ -29,60 +29,40 @@ public sealed class RedactedJsonLoggerProvider : ILoggerProvider
         lock (_gate) _disposed = true;
     }
 
-    private void Write(
-        string category,
-        LogLevel level,
-        EventId eventId,
-        string message,
-        Exception? exception,
-        IEnumerable<KeyValuePair<string, object?>>? state)
+    private void Write(LogLevel level, EventId eventId, Exception? exception)
     {
-        var safeProperties = ExtractProperties(state);
-        foreach (var property in state ?? Array.Empty<KeyValuePair<string, object?>>())
-        {
-            if (!_redactor.IsSensitiveKey(property.Key) || property.Value is null) continue;
-            var raw = Convert.ToString(property.Value, CultureInfo.InvariantCulture);
-            if (!string.IsNullOrEmpty(raw)) message = message.Replace(raw, "[REDACTED]", StringComparison.Ordinal);
-        }
-
-        var safeScopes = new List<Dictionary<string, object?>>();
-        _scopeProvider.ForEachScope((scope, target) =>
-        {
-            var properties = ExtractProperties(scope as IEnumerable<KeyValuePair<string, object?>>);
-            if (properties.Count > 0) target.Add(properties);
-        }, safeScopes);
-
+        // Diagnostics are metadata-only: regex redaction cannot make arbitrary prose,
+        // exception messages, scope values or model output safe to persist.
         var record = new Dictionary<string, object?>
         {
             ["timestamp"] = DateTimeOffset.UtcNow,
             ["level"] = level.ToString(),
-            ["category"] = _redactor.Redact(category),
             ["eventId"] = eventId.Id,
-            ["message"] = _redactor.Redact(message),
-            ["properties"] = safeProperties,
-            ["scopes"] = safeScopes,
             ["traceId"] = Activity.Current?.TraceId.ToString(),
-            ["spanId"] = Activity.Current?.SpanId.ToString(),
-            ["exception"] = exception is null ? null : _redactor.Redact(exception.ToString())
+            ["exceptionPresent"] = exception is not null
         };
         var line = JsonSerializer.Serialize(record);
 
         lock (_gate)
         {
             if (_disposed) return;
-            var directory = ResolveLogDirectory();
-            if (directory is null)
-            {
-                Fallback(line);
-                return;
-            }
-
             try
             {
+                var directory = ResolveLogDirectory();
+                if (directory is null) { Fallback(line); return; }
                 Directory.CreateDirectory(directory);
-                DeleteExpired(directory);
-                var path = SelectLogPath(directory);
-                File.AppendAllText(path, line + Environment.NewLine);
+                if (DateTime.UtcNow >= _nextMaintenance)
+                {
+                    DeleteExpired(directory);
+                    _nextMaintenance = DateTime.UtcNow.AddMinutes(1);
+                }
+                if (_currentPath is null || !File.Exists(_currentPath) ||
+                    new FileInfo(_currentPath).Length >= Math.Clamp(_options.MaximumLogFileBytes, 65_536, 100L * 1024 * 1024))
+                {
+                    DeleteExpired(directory);
+                    _currentPath = SelectLogPath(directory);
+                }
+                File.AppendAllText(_currentPath, line + Environment.NewLine);
                 if (_options.EnableConsole) Fallback(line);
             }
             catch
@@ -92,30 +72,6 @@ public sealed class RedactedJsonLoggerProvider : ILoggerProvider
             }
         }
     }
-
-    private Dictionary<string, object?> ExtractProperties(IEnumerable<KeyValuePair<string, object?>>? state)
-    {
-        var result = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (state is null) return result;
-        foreach (var property in state)
-        {
-            if (string.Equals(property.Key, "{OriginalFormat}", StringComparison.Ordinal)) continue;
-            var key = _redactor.Redact(property.Key);
-            result[key] = _redactor.IsSensitiveKey(property.Key) ? "[REDACTED]" : SafeValue(property.Value);
-        }
-        return result;
-    }
-
-    private object? SafeValue(object? value) => value switch
-    {
-        null => null,
-        string text => _redactor.Redact(text),
-        byte[] => "[binary omitted]",
-        bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or decimal => value,
-        DateTime or DateTimeOffset or TimeSpan or Guid => value,
-        Enum => value.ToString(),
-        _ => "[structured value omitted]"
-    };
 
     private string? ResolveLogDirectory()
     {
@@ -132,7 +88,7 @@ public sealed class RedactedJsonLoggerProvider : ILoggerProvider
         {
             var suffix = index == 0 ? string.Empty : $"-{index:000}";
             var path = Path.Combine(directory, $"{_applicationName}-{date}{suffix}.jsonl");
-            if (!File.Exists(path) || new FileInfo(path).Length < Math.Max(64 * 1024, _options.MaximumLogFileBytes)) return path;
+            if (!File.Exists(path) || new FileInfo(path).Length < Math.Clamp(_options.MaximumLogFileBytes, 65_536, 100L * 1024 * 1024)) return path;
         }
 
         return Path.Combine(directory, $"{_applicationName}-{Guid.NewGuid():N}.jsonl");
@@ -142,11 +98,15 @@ public sealed class RedactedJsonLoggerProvider : ILoggerProvider
     {
         var retention = Math.Clamp(_options.RetentionDays, 1, 365);
         var threshold = DateTime.UtcNow.AddDays(-retention);
-        foreach (var path in Directory.EnumerateFiles(directory, _applicationName + "-*.jsonl"))
+        var files = Directory.EnumerateFiles(directory, _applicationName + "-*.jsonl")
+            .Select(p => new FileInfo(p)).OrderByDescending(f => f.LastWriteTimeUtc).ToArray();
+        long retainedBytes = 0;
+        foreach (var file in files)
         {
             try
             {
-                if (File.GetLastWriteTimeUtc(path) < threshold) File.Delete(path);
+                retainedBytes += file.Length;
+                if (file.LastWriteTimeUtc < threshold || retainedBytes > 64L * 1024 * 1024) file.Delete();
             }
             catch
             {
@@ -167,25 +127,19 @@ public sealed class RedactedJsonLoggerProvider : ILoggerProvider
     private sealed class RedactedJsonLogger : ILogger
     {
         private readonly RedactedJsonLoggerProvider _provider;
-        private readonly string _category;
 
         public RedactedJsonLogger(RedactedJsonLoggerProvider provider, string category)
         {
             _provider = provider;
-            _category = category;
         }
 
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => _provider._scopeProvider.Push(state);
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
         public bool IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None;
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
             if (!IsEnabled(logLevel) || formatter is null) return;
-            string message;
-            try { message = formatter(state, exception); }
-            catch { message = "A log message could not be formatted."; }
-            var properties = state as IEnumerable<KeyValuePair<string, object?>>;
-            _provider.Write(_category, logLevel, eventId, message, exception, properties);
+            _provider.Write(logLevel, eventId, exception);
         }
     }
 }

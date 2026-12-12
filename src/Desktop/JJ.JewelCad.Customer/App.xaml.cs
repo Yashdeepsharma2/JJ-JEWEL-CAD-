@@ -12,8 +12,11 @@ namespace JJ.JewelCad.Customer;
 public partial class App : System.Windows.Application
 {
     private IHost? _host;
+    private JJ.JewelCad.Diagnostics.ProcessFailureCapture? _failures;
+    private JJ.JewelCad.Presentation.SingleInstanceLease? _instanceLease;
     private LicenseAccessWindow? _planWindow;
     private System.Windows.Threading.DispatcherTimer? _licenseTimer;
+    private readonly CancellationTokenSource _licenseLifetime = new();
     private string _themePreference = "System";
 
     public void ApplyTheme(string preference)
@@ -43,11 +46,23 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        _failures = new JJ.JewelCad.Diagnostics.ProcessFailureCapture("Customer");
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
         try
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var userDirectory = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (string.IsNullOrWhiteSpace(userDirectory)) throw new InvalidOperationException("The per-user application directory is unavailable.");
+            _instanceLease = JJ.JewelCad.Presentation.SingleInstanceLease.TryAcquire(
+                System.IO.Path.Combine(userDirectory, "JJ-JEWEL-CAD", "customer.instance"));
+            if (_instanceLease is null)
+            {
+                MessageBox.Show("JJ-JEWEL-CAD is already running, or its process lease is unavailable. Use the existing workspace; no second Rhino session was started.",
+                    "JJ-JEWEL-CAD", MessageBoxButton.OK, MessageBoxImage.Information);
+                Shutdown();
+                return;
+            }
             if (!JJ.JewelCad.Presentation.StartupConfiguration.EnsureConfigured("JJ-JEWEL-CAD"))
             {
                 Shutdown();
@@ -79,17 +94,18 @@ public partial class App : System.Windows.Application
             window.Show();
             _licenseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             var checking = false;
-            var nextRefresh = DateTimeOffset.MinValue;
+            var refreshClock = Stopwatch.StartNew();
+            var nextRefresh = TimeSpan.Zero;
             _licenseTimer.Tick += async (_, _) =>
             {
                 var machine = _host.Services.GetRequiredService<JJ.JewelCad.Licensing.MachineLicenseClient>();
                 var viewModel = _host.Services.GetRequiredService<CustomerMainViewModel>();
                 viewModel.UpdateLicenseState();
-                if (checking || DateTimeOffset.UtcNow < nextRefresh ||
+                if (checking || machine.IsChecking || refreshClock.Elapsed < nextRefresh ||
                     e.Args.Contains("--startup-smoke", StringComparer.Ordinal)) return;
                 checking = true;
-                nextRefresh = DateTimeOffset.UtcNow.AddSeconds(15);
-                try { await machine.RequestAsync("license-status", null, CancellationToken.None); }
+                nextRefresh = refreshClock.Elapsed + TimeSpan.FromSeconds(15);
+                try { await machine.RequestAsync("license-status", null, _licenseLifetime.Token); }
                 catch { /* Workspace remains open; licensed commands remain unavailable. */ }
                 finally { checking = false; viewModel.UpdateLicenseState(); }
             };
@@ -97,6 +113,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception exception)
         {
+            _failures?.Record("startup-failed", exception);
             MessageBox.Show(JJ.JewelCad.Presentation.StartupConfiguration.DescribeFailure("JJ-JEWEL-CAD", exception), "Startup error", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(-1);
         }
@@ -116,7 +133,7 @@ public partial class App : System.Windows.Application
 
     protected override async void OnExit(ExitEventArgs e)
     {
-        _licenseTimer?.Stop();
+        _licenseTimer?.Stop(); _licenseLifetime.Cancel();
         SystemParameters.StaticPropertyChanged -= OnSystemParametersChanged;
         if (_host is not null)
         {
@@ -124,6 +141,8 @@ public partial class App : System.Windows.Application
             catch { /* Shutdown remains best-effort; the application can still close. */ }
             _host.Dispose();
         }
+        _instanceLease?.Dispose();
+        _failures?.Dispose();
         base.OnExit(e);
     }
 
@@ -151,8 +170,10 @@ public partial class App : System.Windows.Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        _failures?.Record("ui-unhandled", e.Exception);
         e.Handled = true;
-        MessageBox.Show("An unexpected error occurred. The application will remain open if possible; check redacted diagnostics.",
-            "Unexpected error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show("An unexpected UI error occurred. The application will close rather than continue an uncertain operation. Unsaved edits may be lost. Reopen your last saved design; interrupted AI/CAD actions are not replayed automatically.",
+            "Unexpected error", MessageBoxButton.OK, MessageBoxImage.Error);
+        Shutdown(-1);
     }
 }

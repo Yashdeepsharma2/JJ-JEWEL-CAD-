@@ -1098,3 +1098,29 @@ JJ's `tools/inspect_pe.py` is an independently authored header parser: no source
 SDK assembly, binary, XML parser or export-comparison algorithm from these
 repositories is incorporated or redistributed. This note records review provenance,
 not adoption of either upstream tool or a compatibility endorsement.
+
+### Disposable local backend contract tooling (not desktop redistribution)
+
+The opt-in/CI local test lane uses official Supabase CLI **v2.67.1**, checked
+against its publisher's release checksum list. Reviewed pinned CLI root MIT
+license (`LICENSE`), copyright (c) 2021 Supabase, Inc. and contributors. No CLI
+source is copied into JJ and no CLI/container binary is bundled in either EXE.
+The CLI download includes its upstream licence; retain that notice if redistributing
+it. Publisher checksums are integrity checks, not independent signatures.
+
+Connected five-repository root-license screen (not a full source/dependency audit):
+
+| Repository | Root licence | Reviewed licence blob |
+| --- | --- | --- |
+| supabase/cli | MIT | f1802dffa876e2c43f6eeb74540b8afe10e39e68 |
+| supabase/postgres | PostgreSQL | ab15a1ed6a7cc34c8c22305d74c818248ca40ea4 |
+| supabase/storage | Apache-2.0 | 818afbcc49245d1ccf62fe5d56c0a207ac0593a6 |
+| supabase/auth | MIT | 56e5196da51c5c380aaf322bba4bc853e8b68805 |
+| PostgREST/postgrest | MIT | dee1a0687a2ea01e4ab7e816b5a9290223705b65 |
+
+CLI licence at the pinned tag: https://github.com/supabase/cli/blob/v2.67.1/LICENSE.
+Other rows record root licence screening of existing local service technology,
+not adoption/copying of their source or a review of every transitive container
+component. Production/tool updates and any redistribution need separate security,
+licence/notice and compatibility review. The local lane deliberately cannot link
+or deploy a remote Supabase project and uses no production credentials.

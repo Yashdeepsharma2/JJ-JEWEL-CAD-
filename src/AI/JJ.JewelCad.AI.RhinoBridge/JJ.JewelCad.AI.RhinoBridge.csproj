@@ -26,14 +26,21 @@
     <Compile Include="../JJ.JewelCad.AI/CadWorkflowDefinition.cs" Link="Shared/CadWorkflowDefinition.cs" />
     <Compile Include="../JJ.JewelCad.AI/IntelligentCadCommandReview.cs" Link="Shared/IntelligentCadCommandReview.cs" />
     <Compile Include="../JJ.JewelCad.AI/InspectionExplanation.cs" Link="Shared/InspectionExplanation.cs" />
+    <Compile Include="../JJ.JewelCad.AI/JewelleryReferenceFindingsJson.cs" Link="Shared/JewelleryReferenceFindingsJson.cs" />
     <Compile Include="../JJ.JewelCad.AI/JewelleryVision.cs" Link="Shared/JewelleryVision.cs" />
     <Compile Include="../JJ.JewelCad.AI/NativeToolProposal.cs" Link="Shared/NativeToolProposal.cs" />
     <Compile Include="../JJ.JewelCad.AI/JewelleryProposalService.cs" Link="Shared/JewelleryProposalService.cs" />
     <Compile Include="../JJ.JewelCad.AI/JewellerySpecificationJson.cs" Link="Shared/JewellerySpecificationJson.cs" />
     <Compile Include="../JJ.JewelCad.AI/JewelleryShankCommandCompiler.cs" Link="Shared/JewelleryShankCommandCompiler.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Configuration/AiProviderOptions.cs" Link="Shared/AiProviderOptions.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderModelSelection.cs" Link="Shared/AiProviderModelSelection.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderCredentials.cs" Link="Shared/AiProviderCredentials.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderWireProtocol.cs" Link="Shared/AiProviderWireProtocol.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiProviderWireProtocol.Hosted.cs" Link="Shared/AiProviderWireProtocol.Hosted.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpJsonClientFactory.cs" Link="Shared/HttpJsonClientFactory.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpJsonClient.cs" Link="Shared/HttpJsonClient.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/OpenAiTextStream.cs" Link="Shared/OpenAiTextStream.cs" />
+    <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/AiRequestAdmission.cs" Link="Shared/AiRequestAdmission.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Infrastructure/Http/HttpApiException.cs" Link="Shared/HttpApiException.cs" />
     <Compile Include="../../Infrastructure/JJ.JewelCad.Security.Windows/WindowsDpapiSecretStore.cs" Link="Shared/WindowsDpapiSecretStore.cs" />
   </ItemGroup>

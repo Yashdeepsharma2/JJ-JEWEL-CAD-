@@ -11,12 +11,15 @@ assert.equal(base, 'https://bowmmzebrshmqzqopjgb.supabase.co');
 assert.match(config.Supabase.PublicKey, /^sb_publishable_/);
 const headers = { apikey: config.Supabase.PublicKey, 'Content-Type': 'application/json' };
 async function call(action, body = {}, ownerToken) {
+  if (action.startsWith('license-')) body = {...body, requestNonce:randomBytes(32).toString('hex').toUpperCase()};
   const response = await fetch(`${base}/functions/v1/license-api`, {
     method: 'POST', headers, body: JSON.stringify({ action, body, ownerToken }),
     signal: AbortSignal.timeout(25000)
   });
   assert.equal(response.status, 200, `License HTTP status ${response.status}`);
-  return response.json();
+  const result = await response.json();
+  if (result.signedPayload) assert.equal(JSON.parse(Buffer.from(result.signedPayload,'base64').toString('utf8')).requestNonce,body.requestNonce,'Signed request nonce mismatch');
+  return result;
 }
 const missingOwner = await call('owner-list');
 assert.equal(missingOwner.error, 'owner.session_required');

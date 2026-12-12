@@ -21,7 +21,7 @@ namespace JJ.JewelCad.RhinoPlugin;
 /// </summary>
 internal sealed class RhinoMeasurementCommandService
 {
-    private const string MeasurementMethod = "RhinoCommon measurement (rhino-measurement/1.0.0)";
+    private const string MeasurementMethod = "RhinoCommon measurement (rhino-measurement/1.0.1)";
 
     /// <summary>Beyond this many objects in one request the response would be unusable, so it is refused outright.</summary>
     private const int MaximumObjectsPerRequest = RhinoMeasurementRequest.MaximumTargets;
@@ -47,6 +47,20 @@ internal sealed class RhinoMeasurementCommandService
 
         var requestError = request.Validate();
         if (requestError is not null) return (null, requestError.Message);
+
+        var documentUnits = document.ModelUnitSystem.ToString();
+        if (!LengthUnitConverter.TryFromDocumentUnits(documentUnits, out _))
+            return (null, "Document units are unknown or unsupported. Set an explicit supported model scale before measuring; no millimetre values were inferred.");
+        if (double.IsNaN(document.ModelAbsoluteTolerance) || double.IsInfinity(document.ModelAbsoluteTolerance) ||
+            document.ModelAbsoluteTolerance <= 0d)
+            return (null, "Document tolerance must be finite and positive before measuring.");
+
+        double toleranceMillimeters;
+        try { toleranceMillimeters = ToMillimeters(document.ModelAbsoluteTolerance, document.ModelUnitSystem); }
+        catch (DomainValidationException)
+        {
+            return (null, "Document tolerance cannot be represented in millimetres. Nothing was measured.");
+        }
 
         if (request.TargetObjectIds.Count > MaximumObjectsPerRequest)
             return (null, $"At most {MaximumObjectsPerRequest} objects can be measured in one request.");
@@ -94,6 +108,11 @@ internal sealed class RhinoMeasurementCommandService
                         MeasureOne(request.Operation, item, request, measurements, refusals, ref sequence);
                     break;
             }
+
+            // Rhino geometry APIs return model-unit values, not millimetres. Scale area
+            // and volume by the square/cube, preserving certainty and provenance.
+            for (var index = 0; index < measurements.Count; index++)
+                measurements[index] = RhinoMeasurementUnitConversion.FromDocumentUnits(measurements[index], documentUnits);
         }
         catch (Exception exception)
         {
@@ -109,7 +128,6 @@ internal sealed class RhinoMeasurementCommandService
                 "clean result, because an empty result would read as a measurement of zero.");
 
         var units = UnitName(document.ModelUnitSystem);
-        var toleranceMillimeters = ToMillimeters(document.ModelAbsoluteTolerance, document.ModelUnitSystem);
 
         var result = new RhinoMeasurementResult(
             document.RuntimeSerialNumber.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -798,7 +816,7 @@ internal sealed class RhinoMeasurementCommandService
             MeasurementKind.Angle => "°",
             MeasurementKind.Area => "mm²",
             MeasurementKind.Volume => "mm³",
-            MeasurementKind.Count => string.Empty,
+            MeasurementKind.Count => "count",
             MeasurementKind.Mass => "g",
             _ => "mm"
         };
@@ -901,13 +919,6 @@ internal sealed class RhinoMeasurementCommandService
     /// </summary>
     private static double ToMillimeters(double value, Rhino.DocObjects.UnitSystem system)
     {
-        if (!LengthUnitConverter.TryFromDocumentUnits(system.ToString(), out var unit))
-        {
-            // The document uses a unit this build does not recognise. The value is returned unconverted and the result's
-            // Units field carries the unknown name, so a reader can see the figure is not in millimetres.
-            return value;
-        }
-
         return LengthUnitConverter.FromDocumentUnits(value, system.ToString()).In(LengthUnit.Millimeters);
     }
 }

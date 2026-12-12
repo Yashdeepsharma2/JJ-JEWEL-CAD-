@@ -54,9 +54,9 @@ public sealed class ParametricDesignModel
             throw new DomainValidationException("A parametric model must define between one and 256 parameters.", nameof(definitions));
         if (definitionList.Any(definition => definition is null))
             throw new DomainValidationException("Parameter definitions cannot contain null values.", nameof(definitions));
-        _definitions = definitionList.ToDictionary(definition => definition.Name, StringComparer.Ordinal);
-        if (_definitions.Count != definitionList.Length)
+        if (definitionList.Select(definition => definition.Name).Distinct(StringComparer.Ordinal).Count() != definitionList.Length)
             throw new DomainValidationException("Parameter names must be unique.", nameof(definitions));
+        _definitions = definitionList.ToDictionary(definition => definition.Name, StringComparer.Ordinal);
         _dependencyOrder = BuildDependencyOrder(_definitions);
 
         _values = new Dictionary<string, ParametricParameterValue>(StringComparer.Ordinal);
@@ -109,29 +109,38 @@ public sealed class ParametricDesignModel
             ? value
             : throw new DomainValidationException($"Parameter '{name}' is not defined.", nameof(name));
 
-    public ParameterUpdateResult TrySetValue(string name, ParametricParameterValue value)
-    {
-        if (!_definitions.TryGetValue(name, out var definition))
-            return ParameterUpdateResult.Failure($"Parameter '{name}' is not defined.", _revision);
-        if (definition.IsDerived)
-            return ParameterUpdateResult.Failure($"Derived parameter '{name}' cannot be edited directly.", _revision);
-        var validationError = definition.ValidateValue(value);
-        if (validationError is not null) return ParameterUpdateResult.Failure(validationError, _revision);
-        if (_values[name].Equals(value)) return ParameterUpdateResult.Success(Array.Empty<string>(), _revision);
+    public ParameterUpdateResult TrySetValue(string name, ParametricParameterValue value) =>
+        TrySetValues(new Dictionary<string, ParametricParameterValue>(StringComparer.Ordinal) { [name] = value }, _revision);
 
+    /// <summary>Atomic multi-input edit with optimistic revision check. No geometry mutation or thread-safety guarantee.</summary>
+    public ParameterUpdateResult TrySetValues(IReadOnlyDictionary<string, ParametricParameterValue> updates, int expectedRevision)
+    {
+        if (updates is null) throw new ArgumentNullException(nameof(updates));
+        if (expectedRevision != _revision)
+            return ParameterUpdateResult.Failure("Parameter revision changed; review current values before applying edits.", _revision);
+        if (updates.Count > 256)
+            return ParameterUpdateResult.Failure("A parameter edit is limited to 256 inputs.", _revision);
+        var candidate = new Dictionary<string, ParametricParameterValue>(_values, StringComparer.Ordinal);
+        var changed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var pair in updates)
+        {
+            if (!_definitions.TryGetValue(pair.Key, out var definition))
+                return ParameterUpdateResult.Failure($"Parameter '{pair.Key}' is not defined.", _revision);
+            if (definition.IsDerived)
+                return ParameterUpdateResult.Failure($"Derived parameter '{pair.Key}' cannot be edited directly.", _revision);
+            var error = definition.ValidateValue(pair.Value);
+            if (error is not null) return ParameterUpdateResult.Failure(error, _revision);
+            if (_values[pair.Key].Equals(pair.Value)) continue;
+            candidate[pair.Key] = pair.Value;
+            changed.Add(pair.Key);
+        }
+        if (changed.Count == 0) return ParameterUpdateResult.Success(Array.Empty<string>(), _revision);
         if (_revision == int.MaxValue)
             return ParameterUpdateResult.Failure("Parameter revision has reached its supported limit.", _revision);
-
-        var candidate = new Dictionary<string, ParametricParameterValue>(_values, StringComparer.Ordinal)
-        {
-            [name] = value
-        };
-        var changed = new HashSet<string>(StringComparer.Ordinal) { name };
         var recomputed = new Dictionary<string, ParametricParameterValue>(StringComparer.Ordinal);
         var formulaError = RecomputeDerived(candidate, recomputed, changed);
         if (formulaError is not null) return ParameterUpdateResult.Failure(formulaError, _revision);
         foreach (var pair in recomputed) candidate[pair.Key] = pair.Value;
-
         _values = candidate;
         _revision++;
         _updatedAt = DateTimeOffset.UtcNow;

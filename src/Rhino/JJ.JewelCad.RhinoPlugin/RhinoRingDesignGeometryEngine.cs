@@ -5,9 +5,9 @@ using Rhino.Geometry;
 namespace JJ.JewelCad.RhinoPlugin;
 
 /// <summary>
-/// Builds a complete advanced ring (shank, shoulders, head, stones) as one genuine Rhino Brep.
+/// Builds a metal-only advanced ring as one Rhino Brep; stone-bearing requests refuse this legacy contract.
 /// Sections are lofted around the band; heads and stones are revolved/cylindrical solids;
-/// everything is Boolean-unioned and must come out a valid closed solid or the engine refuses.
+/// metal is Boolean-unioned and must come out a valid closed solid or the engine refuses.
 /// This is authored source: no part of it has been executed against a Rhino host.
 /// </summary>
 internal static class RhinoRingDesignGeometryEngine
@@ -23,6 +23,14 @@ internal static class RhinoRingDesignGeometryEngine
     {
         validation = parameters.Validate(precision);
         if (!validation.IsValid) return null;
+        // This legacy return contract has one metal Brep and cannot retain independent gemstones.
+        // Never Boolean-union a gemstone into metal to satisfy a one-solid result.
+        if (parameters.Stones.Kind != StoneArrangementKind.None)
+        {
+            validation = Append(validation, Issue("ring.stone.separate_material_required",
+                "This single-solid route cannot retain separate gemstone objects. Use the reviewed assembly route; no gemstone is fused into metal."));
+            return null;
+        }
 
         var displayUnit = precision.DisplayUnit;
         var innerRadius = parameters.InnerDiameter.In(displayUnit) / 2d;
@@ -83,7 +91,7 @@ internal static class RhinoRingDesignGeometryEngine
                 return null;
             }
 
-            var union = Brep.CreateBooleanUnion(parts, 1e-3);
+            var union = Brep.CreateBooleanUnion(parts, precision.Tolerance.In(displayUnit));
             if (union is null || union.Length != 1)
             {
                 validation = Append(validation, Issue("ring.boolean.union_failed", "Rhino could not union the ring components into one editable solid."));
@@ -99,7 +107,14 @@ internal static class RhinoRingDesignGeometryEngine
                 return null;
             }
 
-            var volume = VolumeMassProperties.Compute(solid);
+            if (solid.SolidOrientation == BrepSolidOrientation.Inward) solid.Flip();
+            if (solid.SolidOrientation != BrepSolidOrientation.Outward)
+            {
+                solid.Dispose();
+                validation = Append(validation, Issue("ring.solid.orientation_invalid", "The ring solid has no verified outward orientation."));
+                return null;
+            }
+            using var volume = VolumeMassProperties.Compute(solid);
             if (volume is null || double.IsNaN(volume.Volume) || double.IsInfinity(volume.Volume) || volume.Volume <= 0d)
             {
                 solid.Dispose();

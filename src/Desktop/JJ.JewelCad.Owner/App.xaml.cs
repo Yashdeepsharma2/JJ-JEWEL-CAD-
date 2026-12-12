@@ -10,10 +10,12 @@ namespace JJ.JewelCad.Owner;
 public partial class App : System.Windows.Application
 {
     private IHost? _host;
+    private JJ.JewelCad.Diagnostics.ProcessFailureCapture? _failures;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        _failures = new JJ.JewelCad.Diagnostics.ProcessFailureCapture("Owner");
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         try
         {
@@ -43,6 +45,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception exception)
         {
+            _failures?.Record("startup-failed", exception);
             MessageBox.Show(JJ.JewelCad.Presentation.StartupConfiguration.DescribeFailure("JJ-JEWEL-OWNER", exception), "Startup error", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(-1);
         }
@@ -56,12 +59,16 @@ public partial class App : System.Windows.Application
             catch { /* Shutdown remains best-effort; the application can still close. */ }
             _host.Dispose();
         }
+        _failures?.Dispose();
         base.OnExit(e);
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        _failures?.Record("ui-unhandled", e.Exception);
         e.Handled = true;
-        MessageBox.Show("An unexpected error occurred. Check redacted diagnostics.", "Unexpected error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show("An unexpected UI error occurred. The application will close rather than continue an uncertain operation. Unsaved edits may be lost. Reopen your last saved design; interrupted AI/CAD actions are not replayed automatically.",
+            "Unexpected error", MessageBoxButton.OK, MessageBoxImage.Error);
+        Shutdown(-1);
     }
 }

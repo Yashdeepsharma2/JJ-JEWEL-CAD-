@@ -15,6 +15,8 @@ public static class OrnamentRepetition
         ValidateCount(count);
         if (!Guard.IsFiniteValue(pitchMillimeters) || pitchMillimeters <= 0d || pitchMillimeters > 500d)
             throw new DomainValidationException("A repetition pitch must be within (0, 500] mm.", nameof(pitchMillimeters));
+        if (!Guard.IsFiniteValue(startMillimeters) || !Guard.IsFiniteValue(staggerMillimeters))
+            throw new DomainValidationException("Repetition origin and stagger must be finite.");
         var placements = new List<OrnamentPlacement>(count);
         for (var index = 0; index < count; index++)
         {
@@ -75,7 +77,7 @@ public static class OrnamentRepetition
     {
         ValidateCount(count);
         if (path is null) throw new ArgumentNullException(nameof(path));
-        if (path.Count < 2)
+        if (path.Count < 2 || path.Count > MaximumInstances || path.Any(p => !Guard.IsFiniteValue(p.X) || !Guard.IsFiniteValue(p.Y)))
             throw new DomainValidationException("A path repetition requires at least two points.", nameof(path));
 
         var lengths = new double[path.Count - 1];
@@ -87,7 +89,7 @@ public static class OrnamentRepetition
             lengths[index] = Math.Sqrt(dx * dx + dy * dy);
             total += lengths[index];
         }
-        if (total <= 1e-9d)
+        if (!Guard.IsFiniteValue(total) || total <= 1e-9d)
             throw new DomainValidationException("The repetition path has zero length.", nameof(path));
 
         var placements = new List<OrnamentPlacement>(count);
@@ -124,7 +126,7 @@ public static class OrnamentRepetition
         string componentId, int columns, int rows, double spacingMillimeters,
         Func<double, double, double>? heightAt = null, Func<double, double, double>? tiltAt = null)
     {
-        if (columns < 1 || rows < 1 || columns * rows > MaximumInstances)
+        if (columns < 1 || rows < 1 || (long)columns * rows > MaximumInstances)
             throw new DomainValidationException($"A surface field supports 1 to {MaximumInstances} instances.", nameof(columns));
         if (!Guard.IsFiniteValue(spacingMillimeters) || spacingMillimeters <= 0d || spacingMillimeters > 200d)
             throw new DomainValidationException("A surface spacing must be within (0, 200] mm.", nameof(spacingMillimeters));
@@ -143,6 +145,8 @@ public static class OrnamentRepetition
                 var y = row * spacingMillimeters - depth * 0.5d;
                 var z = heightAt?.Invoke(x, y) ?? 0d;
                 var tilt = tiltAt?.Invoke(x, y) ?? 0d;
+                if (!Guard.IsFiniteValue(z) || !Guard.IsFiniteValue(tilt))
+                    throw new DomainValidationException("Surface callbacks must return finite positions and rotations.");
                 placements.Add(new OrnamentPlacement(componentId, index++, x, y, z, tilt, false));
             }
         }

@@ -1,6 +1,4 @@
 using System.Management;
-using System.Security.Cryptography;
-using System.Text;
 using JJ.JewelCad.Application.Abstractions;
 
 namespace JJ.JewelCad.Security.Windows;
@@ -18,7 +16,8 @@ public sealed class WindowsMachineIdentityService : IMachineIdentityService
         Add(values, "board", Query("Win32_BaseBoard", "SerialNumber"));
         if (!values.TryGetValue("windows", out var machine))
             throw new InvalidOperationException("Windows machine identity unavailable.");
-        // Incomplete collection must never accidentally grant access; the server requires >=2 IDs.
+        // Match server minimum before enrolling/storing credentials; do not fabricate missing hardware.
+        if (values.Count < 2) throw new InvalidOperationException("At least two usable machine identity inputs are required. Contact support; no substitute ID was generated.");
         return new MachineIdentitySnapshot(machine, values);
     }, cancellationToken);
 
@@ -43,12 +42,7 @@ public sealed class WindowsMachineIdentityService : IMachineIdentityService
 
     private static void Add(IDictionary<string, string> values, string kind, string? raw)
     {
-        var normalized = raw?.Trim().ToUpperInvariant();
-        if (string.IsNullOrWhiteSpace(normalized) || normalized.Length < 4 || normalized.Length > 256) return;
-        var compact = normalized.Replace("-", "").Replace(" ", "");
-        if (compact.All(c => c == '0') || compact.All(c => c == 'F') ||
-            normalized.Contains("TO BE FILLED", StringComparison.Ordinal) || normalized.Contains("DEFAULT", StringComparison.Ordinal) ||
-            normalized is "UNKNOWN" or "NONE" or "NOT SPECIFIED" or "SYSTEM SERIAL NUMBER") return;
-        values[kind] = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("JJ-JEWEL:v3:" + kind + ":" + normalized)));
+        var hash = MachineFingerprintInput.Hash(kind, raw);
+        if (hash is not null) values[kind] = hash;
     }
 }

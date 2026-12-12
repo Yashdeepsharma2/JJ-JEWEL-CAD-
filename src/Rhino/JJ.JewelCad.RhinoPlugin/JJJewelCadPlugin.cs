@@ -13,6 +13,7 @@ namespace JJ.JewelCad.RhinoPlugin;
 [Guid("6C3671F2-0D88-4F98-ADA6-C2F703B62002")]
 public sealed class JJJewelCadPlugin : PlugIn
 {
+    private JJ.JewelCad.Diagnostics.ProcessFailureCapture? _failures;
     private ServiceProvider? _services;
     private RhinoIpcServer? _ipcServer;
     private DocumentRevisionTracker? _revisionTracker;
@@ -118,12 +119,14 @@ public sealed class JJJewelCadPlugin : PlugIn
 
     protected override LoadReturnCode OnLoad(ref string errorMessage)
     {
+        _failures = new JJ.JewelCad.Diagnostics.ProcessFailureCapture("RhinoPlugin");
         try
         {
             var versionText = RhinoApp.Version.ToString();
             if (!Version.TryParse(versionText, out var version) || version.Major != 8)
             {
                 errorMessage = "JJ-JEWEL-CAD requires a Rhino 8 host. The plugin did not start.";
+                _failures?.Dispose();
                 return LoadReturnCode.ErrorShowDialog;
             }
 
@@ -230,6 +233,8 @@ public sealed class JJJewelCadPlugin : PlugIn
         }
         catch (Exception exception)
         {
+            _failures?.Record("startup-failed", exception);
+            _failures?.Dispose();
             _logger?.LogError(new EventId(1001, "PluginLoadFailed"), exception, "JJ-JEWEL-CAD Rhino plugin startup failed.");
             StopServicesBestEffort();
             errorMessage = "JJ-JEWEL-CAD could not start its current-user local IPC service. Check redacted plugin diagnostics.";
@@ -242,6 +247,7 @@ public sealed class JJJewelCadPlugin : PlugIn
         _logger?.LogInformation(new EventId(1002, "PluginShutdown"), "JJ-JEWEL-CAD Rhino plugin lifecycle is stopping.");
         StopServicesBestEffort();
         Instance = null;
+        _failures?.Dispose();
         base.OnShutdown();
     }
 

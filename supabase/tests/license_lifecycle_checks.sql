@@ -1,0 +1,40 @@
+-- Operator-only synthetic fixture. Every insert/mutation below is rolled back. No real device/password is used.
+begin;
+do $$
+declare principal uuid:=gen_random_uuid(); dev text:=upper(encode(extensions.digest(principal::text,'sha256'),'hex'));
+ secret text:=encode(extensions.gen_random_bytes(32),'base64'); owner_token text:=encode(extensions.gen_random_bytes(32),'hex');
+ ids jsonb:=jsonb_build_object('windows',dev,'board',upper(encode(extensions.digest(principal::text||':board','sha256'),'hex')));
+ gen bigint; entitlement uuid; original_expiry timestamptz:=now()+interval '10 days'; expected timestamptz; r jsonb; proof jsonb; audit_id bigint; blocked boolean;
+begin
+ if has_function_privilege('anon','public.jj_owner_lifecycle_dispatch(text,jsonb,text)','EXECUTE') or has_function_privilege('authenticated','public.jj_owner_lifecycle_dispatch(text,jsonb,text)','EXECUTE') then raise exception 'Lifecycle RPC exposed'; end if;
+ if has_table_privilege('service_role','public.jj_license_audit','DELETE') or has_table_privilege('service_role','public.jj_license_audit','UPDATE') then raise exception 'Audit mutation grants remain'; end if;
+ if public.jj_owner_lifecycle_dispatch('owner-renew','{}',null)->>'error' is distinct from 'owner.session_required' then raise exception 'Owner proof missing but accepted'; end if;
+ select generation into gen from public.jj_owner_security where singleton;
+ insert into public.jj_owner_sessions values(encode(extensions.digest(owner_token,'sha256'),'hex'),gen,now()+interval '5 minutes');
+ insert into public.jj_license_principals values(principal);
+ insert into public.jj_machine_credentials(device_id,principal_id,secret_hash,enrollment_ids) values(dev,principal,encode(extensions.digest(secret,'sha256'),'hex'),ids);
+ insert into public.jj_license_devices(device_id,user_id,plan_id,status,expires_at,trial_used) values(dev,principal,'3m','Active',original_expiry,true) returning entitlement_id into entitlement;
+ proof:=jsonb_build_object('deviceId',dev,'deviceSecret',secret,'fingerprints',ids);
+ r:=public.jj_owner_lifecycle_dispatch('owner-renew',jsonb_build_object('deviceId',dev,'revision',1,'months',1,'reason','Synthetic rollback renewal'),owner_token);
+ expected:=((original_expiry at time zone 'Asia/Kolkata')+interval '1 month') at time zone 'Asia/Kolkata';
+ if r->>'accepted' is distinct from 'true' or (r->>'expiresAt')::timestamptz<>expected then raise exception 'Renewal discarded remaining time'; end if;
+ if not exists(select 1 from public.jj_license_devices where device_id=dev and entitlement_id=entitlement and trial_used and revision=2) then raise exception 'Renewal reset identity/trial'; end if;
+ r:=public.jj_owner_lifecycle_dispatch('owner-suspend',jsonb_build_object('deviceId',dev,'revision',2,'reason','Synthetic rollback suspension'),owner_token);
+ if r->>'accepted' is distinct from 'true' or public.jj_machine_license_dispatch('license-status',proof) ? 'claims' then raise exception 'Suspension left online claims'; end if;
+ r:=public.jj_owner_lifecycle_dispatch('owner-reactivate',jsonb_build_object('deviceId',dev,'revision',3,'reason','Synthetic rollback reactivation'),owner_token);
+ if r->>'accepted' is distinct from 'true' or not(public.jj_machine_license_dispatch('license-status',proof) ? 'claims') then raise exception 'Reactivation failed'; end if;
+ if public.jj_owner_lifecycle_dispatch('owner-renew',jsonb_build_object('deviceId',dev,'revision',2,'months',1,'reason','Synthetic stale action'),owner_token)->>'error' is distinct from 'revision.stale' then raise exception 'Stale lifecycle edit accepted'; end if;
+ update public.jj_license_devices set banned=true where device_id=dev;
+ if public.jj_owner_lifecycle_dispatch('owner-reactivate',jsonb_build_object('deviceId',dev,'revision',4,'reason','Synthetic banned action'),owner_token)->>'error' is distinct from 'device.banned' then raise exception 'Ban bypassed'; end if;
+ update public.jj_license_devices set banned=false where device_id=dev;
+ perform public.jj_machine_owner_dispatch('owner-remove',jsonb_build_object('deviceId',dev,'revision',4,'reason','Synthetic rollback removal'),owner_token);
+ if public.jj_machine_license_dispatch('license-status',proof) ? 'claims' then raise exception 'Revocation left online claims'; end if;
+ if public.jj_owner_lifecycle_dispatch('owner-reactivate',jsonb_build_object('deviceId',dev,'revision',5,'reason','Synthetic revoked action'),owner_token)->>'error' is distinct from 'reactivation.not_permitted' then raise exception 'Revocation silently reversed'; end if;
+ if (select count(*) from public.jj_license_audit where device_id=dev)<>4 then raise exception 'Lifecycle audit incomplete'; end if;
+ select id into audit_id from public.jj_license_audit where device_id=dev limit 1;
+ blocked:=false; begin update public.jj_license_audit set reason='Synthetic forbidden edit' where id=audit_id; exception when raise_exception then blocked:=true; end;
+ if not blocked then raise exception 'Audit edit accepted'; end if;
+ blocked:=false; begin delete from public.jj_license_audit where id=audit_id; exception when raise_exception then blocked:=true; end;
+ if not blocked then raise exception 'Audit deletion accepted'; end if;
+end $$;
+rollback;

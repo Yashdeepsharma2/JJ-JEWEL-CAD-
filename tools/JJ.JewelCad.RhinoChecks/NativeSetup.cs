@@ -14,5 +14,6 @@ public sealed class NativeSetup : RhinoSetupFixture
         Assert.That(OperatingSystem.IsWindows(), Is.True, "Native checks require Windows.");
         Assert.That(Environment.Is64BitProcess, Is.True, "Native checks require an x64 test host.");
         base.OneTimeSetup();
+        TestContext.Progress.WriteLine($"Loaded Rhino runtime: {Rhino.RhinoApp.Version}; OS: {System.Runtime.InteropServices.RuntimeInformation.OSDescription}; process: {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}. Synthetic fixtures only.");
     }
 }

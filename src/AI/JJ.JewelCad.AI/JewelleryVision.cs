@@ -22,24 +22,30 @@ public sealed class JewelleryVisionReference
         _png=(byte[])normalizedPng.Clone();Id=id;View=view;
     }
     public string Id{get;}public JewelleryReferenceView View{get;}public int Width{get;}public int Height{get;}
+    public string ContentSha256 => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(_png));
     public int ByteCount=>_png.Length;
     public string DataUrl=>"data:image/png;base64,"+Convert.ToBase64String(_png);
 }
 
 public sealed record JewelleryVisionAnalysis(int SchemaVersion,string[] VisibleFeatures,string[] EstimatedFeatures,
-    string[] HiddenOrUnknown,string[] Questions,string[] UnsupportedFeatures,NativeToolProposal Proposal);
+    string[] HiddenOrUnknown,string[] Questions,string[] UnsupportedFeatures,NativeToolProposal Proposal)
+{
+    public IReadOnlyList<JJ.JewelCad.Domain.Briefs.ReferenceRequirement> Findings { get; init; } = Array.Empty<JJ.JewelCad.Domain.Briefs.ReferenceRequirement>();
+}
 /// <summary>Strict data-only response. Every CAD candidate remains an unapproved approximate interpretation.</summary>
 public static class JewelleryVisionJson
 {
-    public static JewelleryVisionAnalysis Parse(string text)
+    public static JewelleryVisionAnalysis Parse(string text, IReadOnlyCollection<string>? suppliedReferenceIds = null)
     {
         if(string.IsNullOrWhiteSpace(text)||text.Length>48000)throw new JsonException("Bounded vision response required.");
         using var doc=JsonDocument.Parse(text,new JsonDocumentOptions{MaxDepth=14});
         var root=doc.RootElement;var keys=new HashSet<string>(StringComparer.Ordinal);
-        var expected=new[]{"schemaVersion","visibleFeatures","estimatedFeatures","hiddenOrUnknown","questions","unsupportedFeatures","proposal"};
         if(root.ValueKind!=JsonValueKind.Object)throw new JsonException("Vision object required.");
+        if(!root.TryGetProperty("schemaVersion",out var version)||!version.TryGetInt32(out var schema)||schema is not 1 and not 2)throw new JsonException("Supported vision schema required.");
+        var expected=new[]{"schemaVersion","visibleFeatures","estimatedFeatures","hiddenOrUnknown","questions","unsupportedFeatures","proposal"};
+        if(schema==2)expected=expected.Append("findings").ToArray();
         foreach(var p in root.EnumerateObject())if(!keys.Add(p.Name)||!expected.Contains(p.Name))throw new JsonException("Duplicate/unknown vision field.");
-        if(keys.Count!=expected.Length||root.GetProperty("schemaVersion").ValueKind!=JsonValueKind.Number||!root.GetProperty("schemaVersion").TryGetInt32(out var schema)||schema!=1)throw new JsonException("Vision schema1 with every field required.");
+        if(keys.Count!=expected.Length)throw new JsonException("Every field of selected vision schema is required.");
         string[] Notes(string name)
         {
             var node=root.GetProperty(name);if(node.ValueKind!=JsonValueKind.Array||node.GetArrayLength()>24)throw new JsonException("Bounded vision notes required.");
@@ -50,7 +56,8 @@ public static class JewelleryVisionJson
         var assumptions=proposal.Assumptions.Concat(new[]{"Image reconstruction is approximate. All image-derived dimensions are unverified estimates, never exact manufacturing measurements."}).Distinct().ToArray();
         if(assumptions.Length>40)throw new JsonException("Too many image assumptions.");
         proposal=NativeToolProposal.Parse(NativeToolProposal.Serialize(proposal with{Assumptions=assumptions}));
-        return new(1,Notes("visibleFeatures"),Notes("estimatedFeatures"),Notes("hiddenOrUnknown"),Notes("questions"),Notes("unsupportedFeatures"),proposal);
+        var findings = schema == 2 ? JewelleryReferenceFindingsJson.Parse(root.GetProperty("findings"), suppliedReferenceIds ?? throw new JsonException("Exact supplied image identities required for structured findings.")) : Array.Empty<JJ.JewelCad.Domain.Briefs.ReferenceRequirement>();
+        return new(schema,Notes("visibleFeatures"),Notes("estimatedFeatures"),Notes("hiddenOrUnknown"),Notes("questions"),Notes("unsupportedFeatures"),proposal) { Findings = findings };
     }
     public static object[] BuildContent(string prompt,IReadOnlyList<JewelleryVisionReference> images)
     {

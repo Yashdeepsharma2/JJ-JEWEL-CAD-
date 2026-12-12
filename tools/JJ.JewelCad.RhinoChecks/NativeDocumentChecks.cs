@@ -51,6 +51,18 @@ public sealed class NativeDocumentChecks : RhinoTestFixture
     }
 
     [Test]
+    public void SyntheticClosedMeshHasExpectedVolume()
+    {
+        // Explicit synthetic millimetre box: no appearance-derived dimensions or customer data.
+        using var mesh = Mesh.CreateFromBox(new BoundingBox(0, 0, 0, 4, 5, 6), 1, 1, 1);
+        Assert.That(mesh, Is.Not.Null);
+        Assert.That(mesh.IsValid && mesh.IsClosed, Is.True);
+        using var mass = VolumeMassProperties.Compute(mesh);
+        Assert.That(mass, Is.Not.Null);
+        Assert.That(Math.Abs(mass.Volume), Is.EqualTo(120).Within(0.0001));
+    }
+
+    [Test]
     public void NativeWriteAndReadRetainIdentityLayerUnitsAndGeometry()
     {
         // Dedicated headless test document only: never adopt/replace the user's active document.

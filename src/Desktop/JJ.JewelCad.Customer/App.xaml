@@ -75,6 +75,13 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource AppBackgroundBrush}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+                <Style.Triggers>
+                    <!-- The base template switches to SelectionBrush on hover. Its text
+                         must switch too; AppBackgroundBrush has < 2:1 hover contrast. -->
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
             <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                 <Setter Property="Background" Value="Transparent" />

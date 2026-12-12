@@ -108,10 +108,15 @@ public sealed record ValidationMeasurement(
         string quantity, double measured, double? minimum, double? maximum, string unit) =>
         new(quantity, measured, minimum, maximum, unit);
 
-    /// <summary>Whether the measurement sits inside its configured range. A measurement with no bounds always passes.</summary>
-    public bool IsWithinRange =>
-        (!Minimum.HasValue || !Measured.HasValue || Measured.Value >= Minimum.Value - Tolerance) &&
-        (!Maximum.HasValue || !Measured.HasValue || Measured.Value <= Maximum.Value + Tolerance);
+    /// <summary>Missing/nonfinite values and contradictory bounds are unknown/invalid, never passing evidence.</summary>
+    public bool HasValidNumericEvidence => Measured.HasValue && Guard.IsFiniteValue(Measured.Value) &&
+        (!Minimum.HasValue || Guard.IsFiniteValue(Minimum.Value)) &&
+        (!Maximum.HasValue || Guard.IsFiniteValue(Maximum.Value)) &&
+        (!Minimum.HasValue || !Maximum.HasValue || Minimum.Value <= Maximum.Value);
+
+    public bool IsWithinRange => HasValidNumericEvidence &&
+        (!Minimum.HasValue || Measured!.Value >= Minimum.Value - Tolerance) &&
+        (!Maximum.HasValue || Measured!.Value <= Maximum.Value + Tolerance);
 
     /// <summary>
     /// How far outside the range the measurement sits, in the measurement's own unit; zero when inside.
@@ -122,9 +127,10 @@ public sealed record ValidationMeasurement(
     {
         get
         {
-            if (!Measured.HasValue) return 0d;
-            if (Minimum.HasValue && Measured.Value < Minimum.Value) return Minimum.Value - Measured.Value;
-            if (Maximum.HasValue && Measured.Value > Maximum.Value) return Measured.Value - Maximum.Value;
+            if (!HasValidNumericEvidence) return double.NaN;
+            var measured = Measured.GetValueOrDefault(); // HasValidNumericEvidence above establishes a present finite value.
+            if (Minimum.HasValue && measured < Minimum.Value) return Minimum.Value - measured;
+            if (Maximum.HasValue && measured > Maximum.Value) return measured - Maximum.Value;
             return 0d;
         }
     }

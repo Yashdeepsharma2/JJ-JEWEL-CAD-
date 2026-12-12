@@ -17,7 +17,7 @@ public sealed class JewelleryEditingContext
         Values=new ReadOnlyDictionary<string,double>(values.ToDictionary(p=>p.Key,p=>p.Value,StringComparer.Ordinal));
         var other=unaffected?.Take(4097).ToArray()??throw new DomainValidationException("Unaffected boundary required.");
         var deps=dependencies?.Take(33).ToArray()??throw new DomainValidationException("Dependency boundary required.");
-        if(other.Length>4096||deps.Length>32||other.Contains(objectId)||other.Any(g=>g==Guid.Empty)||deps.Any(g=>g==Guid.Empty)||other.Distinct().Count()!=other.Length||deps.Distinct().Count()!=deps.Length)throw new DomainValidationException("Invalid object/dependency boundary.");
+        if(other.Length>4096||deps.Length>32||other.Contains(objectId)||other.Any(g=>g==Guid.Empty)||deps.Any(g=>g==Guid.Empty)||deps.Contains(objectId)||other.Distinct().Count()!=other.Length||deps.Distinct().Count()!=deps.Length)throw new DomainValidationException("Invalid object/dependency boundary.");
         Unaffected=Array.AsReadOnly(other);Dependencies=Array.AsReadOnly(deps);
     }
     public string Document{get;}public string Revision{get;}public Guid ObjectId{get;}public string ComponentId{get;}public string Category{get;}
@@ -48,10 +48,20 @@ public sealed class JewelleryDesignModificationPlan
     public IReadOnlyList<Guid> ExpectedUnaffected=>Context.Unaffected;
     public IReadOnlyList<string> Warnings=>Array.AsReadOnly(new[]{"Only one managed scalar is regenerated; no automatic mating, assembly repair, material certification or exact reference matching.","Prepared Rhino solid validation and local explicit approval are still required."});
     public string RecoveryWarning=>"Host uses checked replacement/undo and baseline preservation. Actual undo/recovery is not runtime verified; uncertain failures require manual inspection.";
+    /// <summary>Read-only conflict review; does not adopt/rebind targets, replay steps or overwrite manual changes.</summary>
+    public bool RequiresFreshReview(JewelleryEditingContext actual)
+    {
+        if(actual is null) return true;
+        return actual.Document!=Context.Document || actual.Revision!=Context.Revision || actual.ObjectId!=Context.ObjectId ||
+            actual.ComponentId!=Context.ComponentId || actual.Category!=Context.Category || actual.Values.Count!=Context.Values.Count ||
+            Context.Values.Any(p=>!actual.Values.TryGetValue(p.Key,out var value)||value!=p.Value) ||
+            !actual.Unaffected.OrderBy(id=>id).SequenceEqual(Context.Unaffected.OrderBy(id=>id)) ||
+            !actual.Dependencies.OrderBy(id=>id).SequenceEqual(Context.Dependencies.OrderBy(id=>id));
+    }
     public void ValidateContext(JewelleryEditingContext actual,bool assumptionsReviewed)
     {
-        if(actual is null||actual.Document!=Context.Document||actual.Revision!=Context.Revision||actual.ObjectId!=Context.ObjectId||actual.ComponentId!=Context.ComponentId||actual.Category!=Context.Category)
-            throw new DomainValidationException("Stale revision, wrong document or unauthorized target identity.");
+        if(RequiresFreshReview(actual))
+            throw new DomainValidationException("Document, manual edits, identity or dependency boundary changed. Existing edits are preserved; discard this proposal and capture/review again. No automatic adoption or rebind.");
         if(actual.Values.Count!=Context.Values.Count||Context.Values.Any(p=>!actual.Values.TryGetValue(p.Key,out var v)||v!=p.Value)||
             !actual.Unaffected.OrderBy(g=>g).SequenceEqual(Context.Unaffected.OrderBy(g=>g))||!actual.Dependencies.OrderBy(g=>g).SequenceEqual(Context.Dependencies.OrderBy(g=>g)))
             throw new DomainValidationException("Baseline, unaffected boundary or dependencies changed.");

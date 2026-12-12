@@ -12,7 +12,7 @@ on:
         default: false
         type: boolean
       release_tag:
-        description: 'New release tag (e.g. v0.1.0-dev.1). Leave empty for build artifacts only.'
+        description: 'Development-only tag (e.g. v0.1.0-dev.1). Leave empty for build artifacts only; production publication is disabled.'
         required: false
         type: string
 
@@ -20,6 +20,44 @@ permissions:
   contents: read
 
 jobs:
+  ingestion-regression:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check phase traceability and production release policy
+        shell: pwsh
+        run: |
+          python tools/ci/ReleaseAssetsTests.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release asset contract tests failed' }
+          python tools/ci/Check-ReleaseReadinessTests.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release policy tests failed' }
+          python tools/ci/Check-ReleaseReadiness.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release tracker integrity failed' }
+      - name: Execute bounded ingestion and workspace regressions independently of native bridge
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet run --project tools/JJ.JewelCad.StartupChecks/JJ.JewelCad.StartupChecks.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { throw 'Portable startup/ingestion/workspace regressions failed.' }
+          dotnet run --project tools/JJ.JewelCad.WpfIngestionChecks/JJ.JewelCad.WpfIngestionChecks.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { throw 'Windows WPF image-ingestion regressions failed.' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check bounded licence API ingress and routing (mocked)
+        run: node --experimental-strip-types tools/ci/Check-LicenseApi.mjs
+      - name: Compile Customer and Owner independently of native bridge
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          dotnet build src/Desktop/JJ.JewelCad.Customer/JJ.JewelCad.Customer.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { throw 'Customer workspace compilation failed.' }
+          dotnet build src/Desktop/JJ.JewelCad.Owner/JJ.JewelCad.Owner.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
+          if ($LASTEXITCODE -ne 0) { throw 'Owner workspace compilation failed; no desktop acceptance claimed.' }
   backend-verification:
     if: github.event_name == 'workflow_dispatch' && inputs.verify_backend
     runs-on: ubuntu-latest
@@ -48,6 +86,10 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
+      - name: Compile shared native AI bridge without starting Rhino
+        timeout-minutes: 8
+        shell: pwsh
+        run: dotnet build src/AI/JJ.JewelCad.AI.RhinoBridge/JJ.JewelCad.AI.RhinoBridge.csproj -c Release --disable-build-servers -p:UseSharedCompilation=false
       - name: Build ornament template regression checks
         timeout-minutes: 5
         shell: pwsh
@@ -141,6 +183,7 @@ jobs:
                 if ($gui.MainWindowTitle -eq 'Startup error') { throw "Application displayed startup error: $($app.Key)" }
               }
               if (!$ready) { throw "Workspace window was not observed: $($app.Key)" }
+              ./tools/ci/Check-DesktopAccessibility.ps1 -ProcessId $gui.Id -Application $app.Key
             } catch {
               $diagnostic = Join-Path $env:LOCALAPPDATA "$($app.Exe)/Diagnostics/startup-error.txt"
               if (Test-Path $diagnostic) {
@@ -153,15 +196,45 @@ jobs:
             } finally {
               if (!$gui.HasExited) { $gui.Kill($true); $gui.WaitForExit(10000) | Out-Null }
             }
+            # Synthetic data, deliberately not a valid 3DM/DPAPI proof. Never claim native reopen coverage.
+            $preserved = @{
+              (Join-Path $dir 'UserProjects/nested/preservation.txt') = 'synthetic-private-project-sentinel'
+              (Join-Path $dir 'user-setting.local.json') = '{"syntheticSetting":"preserve"}'
+              (Join-Path $env:RUNNER_TEMP "JJ-External-$($app.Key)/project-metadata.json") = '{"syntheticProject":"preserve"}'
+            }
+            $preservedHashes = @{}
+            foreach ($path in $preserved.Keys) {
+              New-Item -ItemType Directory -Force (Split-Path $path -Parent) | Out-Null
+              Set-Content -LiteralPath $path -Value $preserved[$path] -Encoding utf8
+              $preservedHashes[$path] = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+            }
             # A valid JSON whitespace change stands in for deployment edits; upgrades must preserve it.
             Add-Content "$dir/appsettings.json" "`n "
             $configHash = (Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash
             $process = Invoke-InstallerProcess -File $setup -Arguments $arguments -Stage "$($app.Key) install/reinstall"
             if ($process.ExitCode -ne 0) { throw 'Upgrade install failed' }
             if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Upgrade overwrote user configuration' }
+            # Synthetic registry-only newer-version marker; never install an unqualified old binary over it.
+            $productId = if ($app.Key -eq 'Customer') { 'D916BE02-1350-4B50-A702-9B348777C292' } else { '907823E9-BC81-43B7-B590-78A249BA5B2F' }
+            $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\${productId}_is1"
+            $installedVersion = (Get-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion).DisplayVersion
+            try {
+              foreach ($unsafeVersion in @('9.9.9', "$installedVersion.1", 'not-a-version', '0..0', '0.0.-1')) {
+                Set-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion -Value $unsafeVersion
+                $denied = Start-Process -FilePath $setup -ArgumentList $arguments -PassThru
+                if (!$denied.WaitForExit(60000)) { $denied.Kill($true); throw 'Downgrade denial timed out' }
+                if ($denied.ExitCode -eq 0) { throw 'Synthetic unsafe-version install was not refused' }
+                if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Denied downgrade modified configuration' }
+                if ((Get-FileHash "$dir/$($app.Exe).exe" -Algorithm SHA256).Hash -ne $expected) { throw 'Denied downgrade modified executable' }
+              }
+            } finally { Set-ItemProperty -LiteralPath $uninstallKey -Name DisplayVersion -Value $installedVersion }
             $process = Invoke-InstallerProcess -File "$dir/unins000.exe" -Arguments @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Stage "$($app.Key) uninstall"
             if ($process.ExitCode -ne 0 -or (Test-Path "$dir/$($app.Exe).exe")) { throw 'Uninstall failed to remove application' }
             if (!(Test-Path "$dir/appsettings.json")) { throw 'Uninstall removed retained user configuration' }
+            if ((Get-FileHash "$dir/appsettings.json" -Algorithm SHA256).Hash -ne $configHash) { throw 'Uninstall changed retained configuration' }
+            foreach ($path in $preservedHashes.Keys) {
+              if (!(Test-Path -LiteralPath $path -PathType Leaf) -or (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $preservedHashes[$path]) { throw 'Install/reinstall/refused-downgrade/uninstall changed a retained synthetic user file' }
+            }
             Write-Output "::notice title=Verified $($app.Key) setup::Silent install, Customer workspace and Owner password window startup, same-version reinstall and uninstall passed. Full desktop activation, Owner edits and Rhino not tested end-to-end."
           }
       - name: Verify deployed licensing requires machine proof and Owner authorization
@@ -170,20 +243,27 @@ jobs:
           $deployment = Get-Content packaging/windows/public-deployment.json -Raw | ConvertFrom-Json
           $uri = "$($deployment.Supabase.ProjectUrl)/functions/v1/license-api"
           $headers = @{ apikey = $deployment.Supabase.PublicKey }
-          $customer = Invoke-WebRequest $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"license-status","body":{"deviceId":"unauthenticated-probe-device"}}' -SkipHttpErrorCheck
+          $customer = Invoke-WebRequest $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"license-status","body":{"deviceId":"unauthenticated-probe-device","requestNonce":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}' -SkipHttpErrorCheck
           if ([int]$customer.StatusCode -ne 200 -or ($customer.Content | ConvertFrom-Json).error -ne 'device.proof_required') { throw 'Customer endpoint did not require device proof' }
           $owner = Invoke-RestMethod $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"owner-list","body":{}}'
           if ($owner.error -ne 'owner.session_required') { throw 'Owner endpoint did not enforce server-side session authorization' }
           $password = Invoke-RestMethod $uri -Method Post -Headers $headers -ContentType 'application/json' -Body '{"action":"owner-password","body":{"newPassword":"unauthorized-probe-only"}}'
           if ($password.error -ne 'owner.session_required') { throw 'Password change endpoint did not enforce authorization' }
           Write-Output '::notice title=Licensing boundary checks::Deployed endpoint required machine proof and rejected unauthorized Owner list/password change; no plan/customer mutations performed.'
+      - name: Validate release policy and record outstanding production gates
+        shell: pwsh
+        run: |
+          python tools/ci/ReleaseAssetsTests.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release asset contract tests failed' }
+          python tools/ci/Check-ReleaseReadinessTests.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release policy regressions failed' }
+          python tools/ci/Check-ReleaseReadiness.py --output artifacts/release-readiness.json
+          if ($LASTEXITCODE -ne 0) { throw 'Tracker integrity failed' }
       - name: Compute installer download checksums
         shell: pwsh
         run: |
-          Get-ChildItem artifacts -Filter '*-Setup.exe' | ForEach-Object {
-            $hash = Get-FileHash $_.FullName -Algorithm SHA256
-            "$($hash.Hash.ToLower())  $($_.Name)"
-          } | Set-Content artifacts/SHA256SUMS.txt
+          python tools/ci/ReleaseAssets.py create --source $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Development artifact manifest/checksum contract failed' }
       - name: Retain full publish logs including warnings
         if: always()
         uses: actions/upload-artifact@v6
@@ -202,9 +282,13 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
+  release-backend-contracts:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    uses: ./.github/workflows/local-backend-contracts.yml
+
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
-    needs: build
+    needs: [build, ingestion-regression, release-backend-contracts]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -212,6 +296,7 @@ jobs:
       group: windows-installer-release
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/download-artifact@v7
         with:
           name: JJ-JEWEL-Windows-Installers-x64
@@ -233,11 +318,8 @@ jobs:
               echo 'Skipping superseded main build; the current main build will publish.'
               exit 0
             fi
-            RELEASE_TAG="v0.1.0-dev.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+            version=$(python tools/ci/ReleaseAssets.py version --source "$SOURCE_SHA")
+            RELEASE_TAG="v${version}-dev.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
           fi
-          for asset in JJ-JEWEL-CAD-Setup.exe JJ-JEWEL-OWNER-Setup.exe SHA256SUMS.txt; do
-            test -s "artifacts/$asset" || { echo "Missing release asset: $asset"; exit 1; }
-          done
-          (cd artifacts && tr -d '\r' < SHA256SUMS.txt | sha256sum --check)
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo 'Invalid release tag'; exit 1; }
-          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --latest --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/accountless machine-plan shell startup/same-version reinstall/uninstall checks passed; accountless Customer machine-plan shell and Owner password window launch passed; licensed CAD access is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. No automated C# tests, workspace interaction or Rhino verification were performed. Binaries are unsigned. Source: $SOURCE_SHA."
+          python tools/ci/ReleaseAssets.py verify --source "$SOURCE_SHA" --tag "$RELEASE_TAG"
+          gh release create "$RELEASE_TAG" artifacts/* --target "$SOURCE_SHA" --prerelease --latest=false --title "JJ-JEWEL development build $RELEASE_TAG" --notes "Experimental Windows x64 desktop build. Not a production-certified release. Two independent per-user Windows setup EXEs with application binaries, default configuration, shortcuts, uninstallers and SHA-256 checksums. No product ZIP bundles. Existing appsettings.json is preserved during upgrade and uninstall. Silent install/accountless machine-plan shell startup/same-version reinstall/uninstall checks passed; accountless Customer machine-plan shell and Owner password window launch passed; licensed CAD access is not verified. Rhino 8 and the separately built/installed Rhino plugin are required for CAD operations and are NOT included. Portable C# and bounded WPF regression checks passed; full workspace interaction and Rhino runtime verification were NOT performed. Binaries are unsigned. Source: $SOURCE_SHA."

@@ -180,9 +180,9 @@ internal sealed class RhinoIpcServer : IDisposable
         {
             _logger.LogInformation(new EventId(2216, "PipeRequestCanceled"), "A disconnected or expired Rhino IPC request was canceled.");
         }
-        catch (JsonException exception)
+        catch (JsonException)
         {
-            _logger.LogWarning(new EventId(2217, "MalformedJsonFrame"), exception, "A malformed JSON frame was dropped without logging its payload.");
+            _logger.LogWarning(new EventId(2217, "MalformedJsonFrame"), "A malformed JSON frame was dropped without logging its payload.");
         }
         catch (InvalidDataException exception)
         {
@@ -209,6 +209,7 @@ internal sealed class RhinoIpcServer : IDisposable
         try
         {
             await stream.ReadExactlyAsync(bytes, cancellationToken).ConfigureAwait(false);
+            JJ.JewelCad.Ipc.IpcJsonFrameValidator.Validate(bytes);
             return JsonSerializer.Deserialize<TMessage>(bytes, JsonOptions);
         }
         finally

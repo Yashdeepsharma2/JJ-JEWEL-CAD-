@@ -31,7 +31,34 @@ public partial class MainWindow : Window
             _ = Dispatcher.BeginInvoke(() => ConversationScrollViewer.ScrollToEnd(), DispatcherPriority.Background);
         Loaded += OnLoaded;
         Closing += OnClosing;
+        Closed += (_, _) => { _viewModel.ClearPrivateReferenceSession(); _viewModel.DisposePackageSession(); };
         UpdatePanelColumns();
+    }
+
+    private async void ReferenceImages_Drop(object sender, DragEventArgs e)
+    {
+        e.Handled = true;
+        if (!_viewModel.IsPlanningInputEnabled || !e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
+        // Route drops through the same command gate/cancellation lifecycle as picker ingestion.
+        await _viewModel.ImportDroppedImagesAsync(paths).ConfigureAwait(true);
+    }
+
+    private async void ExportSessionHistory_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Export private displayed session history (no attachments or keys)",
+            Filter = "JSON history (*.json)|*.json", DefaultExt = ".json", AddExtension = true,
+            FileName = "jewel-session-history.json", OverwritePrompt = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        var snapshot = _viewModel.ExportSessionHistoryJson();
+        try { await System.IO.File.WriteAllTextAsync(dialog.FileName, snapshot, new System.Text.UTF8Encoding(false)).ConfigureAwait(true); }
+        catch (Exception exception) when (exception is System.IO.IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, "History export failed. No upload was attempted. Choose a writable local location and retry.", "Export unavailable", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     public async Task RestoreWindowPlacementAsync(CancellationToken cancellationToken)
@@ -62,8 +89,6 @@ public partial class MainWindow : Window
         {
 #if EXPERIMENTAL_RHINO_INSIDE
             OpenExperimentalEmbeddedRhino();
-#else
-            await LaunchRhinoAsync();
 #endif
         }
         UpdatePanelColumns();
@@ -97,6 +122,8 @@ public partial class MainWindow : Window
             tabs.Items.Add(new System.Windows.Controls.TabItem { Header = "Rhino · experimental", Content = viewport });
             tabs.Items.Add(new System.Windows.Controls.TabItem { Header = "Design studios", Content = studios });
             CenterDesignBorder.Child = tabs;
+            NativeHostNotice.Text = "Experimental same-process Rhino is active. Native file commands use guarded host operations; geometry accuracy, four-view interaction and teardown still require native qualification.";
+            CommandManager.InvalidateRequerySuggested();
             Closed += (_, _) => { _embeddedRhino?.Dispose(); _embeddedRhino = null; };
         }
         catch (Exception exception)
@@ -106,37 +133,6 @@ public partial class MainWindow : Window
         }
     }
 #endif
-
-    private async Task LaunchRhinoAsync()
-    {
-        if (_viewModel.IsRhinoConnected) return;
-        var executable = System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Rhino 8", "System", "Rhino.exe");
-        if (!System.IO.File.Exists(executable)) return; // Do not download or substitute a simulated host.
-        try
-        {
-            var alreadyRunning = Process.GetProcessesByName("Rhino");
-            try
-            {
-                if (alreadyRunning.Length == 0)
-                    Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true });
-            }
-            finally { foreach (var process in alreadyRunning) process.Dispose(); }
-            // Rhino startup/plugin loading is asynchronous. Keep the workspace responsive.
-            for (var attempt = 0; attempt < 12 && IsVisible; attempt++)
-            {
-                if (_viewModel.ConnectRhinoCommand.CanExecute(null))
-                    _viewModel.ConnectRhinoCommand.Execute(null);
-                await Task.Delay(2500);
-                if (_viewModel.IsRhinoConnected) break;
-            }
-        }
-        catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
-        {
-            MessageBox.Show(this, "Rhino 8 could not be started. Open Rhino 8 with the JJ-JEWEL-CAD plugin, then use Connect Rhino. " + exception.Message,
-                "Rhino connection", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-    }
 
     private void Plan_Click(object sender, RoutedEventArgs e) => ((App)System.Windows.Application.Current).ShowMachinePlan();
 
@@ -233,12 +229,62 @@ public partial class MainWindow : Window
     private async void ClearProviderCredential_Click(object sender, RoutedEventArgs e) =>
         await _viewModel.ClearProviderCredentialAsync(CancellationToken.None);
 
+    private async void ResetLayout_Click(object sender, RoutedEventArgs e)
+    {
+        // UI preferences only: no document, tool proposal, provider or entitlement mutation.
+        _viewModel.ToolsPanelWidth = WindowPlacementState.Default.ToolsPanelWidth;
+        _viewModel.AiPanelWidth = WindowPlacementState.Default.AiPanelWidth;
+        _viewModel.ShowToolsPanel = true;
+        _viewModel.ShowAiPanel = true;
+        UpdatePanelColumns();
+        try { await _placementStore.SaveAsync(CapturePlacement(), CancellationToken.None); }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"Layout reset could not be persisted: {exception.GetType().Name}");
+            MessageBox.Show(this, "The panels were reset for this session, but the layout could not be saved. Check access to your local settings folder.",
+                "Workspace layout", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void NativeFile_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = false;
+#if EXPERIMENTAL_RHINO_INSIDE
+        if (!_allowClose && !_closeSaveInProgress && _embeddedRhino is not null)
+            e.CanExecute = e.Command == ApplicationCommands.Open
+                ? _embeddedRhino.CanOpenDocument : _embeddedRhino.CanSaveDocument;
+#endif
+        e.Handled = true;
+    }
+
+    private void NativeFile_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        e.Handled = true;
+#if EXPERIMENTAL_RHINO_INSIDE
+        if (_allowClose || _closeSaveInProgress || _embeddedRhino is null) return;
+        try
+        {
+            if (e.Command == ApplicationCommands.Open && _embeddedRhino.CanOpenDocument)
+                _embeddedRhino.OpenDocument();
+            else if ((e.Command == ApplicationCommands.Save || e.Command == ApplicationCommands.SaveAs) && _embeddedRhino.CanSaveDocument)
+                _embeddedRhino.SaveDocument(e.Command == ApplicationCommands.SaveAs);
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"Native file operation failed: {exception.GetType().Name}");
+            MessageBox.Show(this, "The native file operation did not return a confirmed outcome. Inspect the active Rhino document and destination before retrying. No save or rollback is assumed.",
+                "Rhino file operation", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally { CommandManager.InvalidateRequerySuggested(); }
+#endif
+    }
+
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();
 
     private void About_Click(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(this,
-            $"JJ-JEWEL-CAD Customer Workspace\nEnvironment: {_viewModel.EnvironmentName}\n\nThe genuine Rhino 8 viewport remains in Rhino. AI output is limited to typed geometry plans and requires explicit review and approval before Rhino execution.",
+            $"JJ-JEWEL-CAD Customer Workspace\nEnvironment: {_viewModel.EnvironmentName}\n\nSame-process Rhino embedding is experimental and requires a qualified native build. This application does not launch a separate Rhino process automatically. Opening a panel or creating a plan is not geometry execution; approved typed operations remain required.",
             "About JJ-JEWEL-CAD", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 

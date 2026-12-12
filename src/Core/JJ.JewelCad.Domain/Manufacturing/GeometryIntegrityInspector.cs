@@ -25,7 +25,10 @@ public sealed record GeometryIntegrity(
     /// <summary>True when nothing found would stop the body being manufactured as a solid.</summary>
     public bool IsSound =>
         OpenEdgeCount == 0 && NonManifoldEdgeCount == 0 && DegenerateTriangleCount == 0 &&
-        SelfIntersectionCount == 0 && IsClosedManifold && IsOutwardWound;
+        SelfIntersectionCount == 0 && DuplicateFaceCount == 0 && TriangleCount > 0 && VertexCount >= 4 &&
+        Guard.IsFiniteValue(VolumeCubicMillimeters) && VolumeCubicMillimeters > 0d &&
+        Guard.IsFiniteValue(MinimumDimension) && Guard.IsFiniteValue(MaximumDimension) && MinimumDimension > 0d &&
+        IsClosedManifold && IsOutwardWound;
 
     public double MinimumDimension => Math.Min(BoundingBoxX, Math.Min(BoundingBoxY, BoundingBoxZ));
     public double MaximumDimension => Math.Max(BoundingBoxX, Math.Max(BoundingBoxY, BoundingBoxZ));
@@ -34,6 +37,9 @@ public sealed record GeometryIntegrity(
     public IReadOnlyList<string> Defects()
     {
         var defects = new List<string>();
+        if (SelfIntersectionCount < 0) defects.Add("self-intersections were not fully checked");
+        if (DuplicateFaceCount > 0) defects.Add($"{DuplicateFaceCount} duplicate face candidate(s)");
+        if (!Guard.IsFiniteValue(VolumeCubicMillimeters) || VolumeCubicMillimeters <= 0d) defects.Add("no finite positive signed volume");
         if (!IsClosedManifold) defects.Add("the body is not a closed manifold");
         if (OpenEdgeCount > 0) defects.Add($"{OpenEdgeCount} open edge(s)");
         if (NonManifoldEdgeCount > 0) defects.Add($"{NonManifoldEdgeCount} non-manifold edge(s)");
@@ -144,6 +150,8 @@ public static class GeometryIntegrityInspector
     private static int CountSelfIntersections(
         IReadOnlyList<SettingMesh.Vertex> vertices, IReadOnlyList<int> triangles, int maximumPairs = 2_000_000)
     {
+        if (maximumPairs < 1 || maximumPairs > 2_000_000)
+            throw new DomainValidationException("Self-intersection pair budget must be within [1, 2000000].");
         var count = 0;
         var pairs = 0;
         for (var a = 0; a < triangles.Count; a += 3)
@@ -427,14 +435,15 @@ public static class GeometryIntegrityInspector
         subject.Measure("geometry.openEdgeCount", integrity.OpenEdgeCount)
                .Measure("geometry.nonManifoldEdgeCount", integrity.NonManifoldEdgeCount)
                .Measure("geometry.degenerateTriangleCount", integrity.DegenerateTriangleCount)
-               .Measure("geometry.selfIntersectionCount", Math.Max(0, integrity.SelfIntersectionCount))
                .Measure("geometry.duplicateFaceCount", integrity.DuplicateFaceCount)
                .Measure("geometry.triangleCount", integrity.TriangleCount)
                .Measure("geometry.volumeCubicMillimeters", integrity.VolumeCubicMillimeters)
                .Measure("geometry.minimumDimensionMillimeters", integrity.MinimumDimension)
                .Measure("geometry.maximumDimensionMillimeters", integrity.MaximumDimension);
 
-        if (integrity.SelfIntersectionCount < 0)
+        if (integrity.SelfIntersectionCount >= 0)
+            subject.Measure("geometry.selfIntersectionCount", integrity.SelfIntersectionCount);
+        else
             subject.Label("geometry.selfIntersection", "not checked: pair budget exhausted");
 
         foreach (var finding in ToFindings(integrity, subject.ComponentId))
