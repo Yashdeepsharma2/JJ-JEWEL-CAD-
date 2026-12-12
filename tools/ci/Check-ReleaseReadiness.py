@@ -43,7 +43,7 @@ def review(text, receipt, source):
             for name, gate in sorted(gates.items()):
                 if not isinstance(gate, dict) or gate.get("status") != "passed" or not isinstance(gate.get("evidence"), str) or not gate["evidence"].startswith("https://") or not isinstance(gate.get("reviewer"), str) or not gate["reviewer"].strip():
                     blockers.append(f"Acceptance missing: {name}")
-        if receipt.get("unresolvedHighCritical") != 0 or isinstance(receipt.get("unresolvedHighCritical"), bool):
+        if type(receipt.get("unresolvedHighCritical")) is not int or receipt["unresolvedHighCritical"] != 0:
             blockers.append("Unresolved high/critical defects not explicitly zero")
     return {"schema": 1, "sourceSha": source, "productionReady": not blockers, "taskCount": len(rows), "pendingTaskCount": len(pending), "blockers": blockers, "notice": "Tracker/attestation policy only; does not verify remote evidence, signatures, geometry or runtime. Development artifacts are not production acceptance."}
 
@@ -55,12 +55,17 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    receipt = json.loads(args.receipt.read_text()) if args.receipt else None
-    result = review((ROOT / "docs/plan/phase-tracker.md").read_text(), receipt, source)
+    receipt = json.loads(args.receipt.read_text(encoding="utf-8")) if args.receipt else None
+    result = review((ROOT / "docs/plan/phase-tracker.md").read_text(encoding="utf-8"), receipt, source)
+    modified = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
+    result["sourceModified"] = modified
+    if modified:
+        result["productionReady"] = False
+        result["blockers"].append("Working tree differs from the acceptance source revision")
     rendered = json.dumps(result, indent=2) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(rendered)
+        args.output.write_text(rendered, encoding="utf-8")
     print(rendered, end="")
     return 1 if args.production and not result["productionReady"] else 0
 

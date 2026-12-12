@@ -28,6 +28,13 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
+      - name: Check phase traceability and production release policy
+        shell: pwsh
+        run: |
+          python tools/ci/Check-ReleaseReadinessTests.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release policy tests failed' }
+          python tools/ci/Check-ReleaseReadiness.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release tracker integrity failed' }
       - name: Execute bounded ingestion and workspace regressions independently of native bridge
         shell: pwsh
         run: |
@@ -288,7 +295,7 @@ jobs:
             fi
             RELEASE_TAG="v0.1.0-dev.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
           fi
-          for asset in JJ-JEWEL-CAD-Setup.exe JJ-JEWEL-OWNER-Setup.exe SHA256SUMS.txt; do
+          for asset in JJ-JEWEL-CAD-Setup.exe JJ-JEWEL-OWNER-Setup.exe SHA256SUMS.txt release-readiness.json; do
             test -s "artifacts/$asset" || { echo "Missing release asset: $asset"; exit 1; }
           done
           (cd artifacts && tr -d '\r' < SHA256SUMS.txt | sha256sum --check)
