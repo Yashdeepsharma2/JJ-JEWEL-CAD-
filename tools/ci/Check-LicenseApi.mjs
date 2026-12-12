@@ -1,10 +1,10 @@
 // Run with node --experimental-strip-types. All network/environment dependencies are synthetic stubs.
 import assert from 'node:assert/strict';
-let handler; let lastRpc; let calls = 0; let failBackend = false;
-globalThis.Deno = { serve(fn) { handler = fn; }, env: { get(name) { return ({ SUPABASE_URL: 'https://synthetic.invalid', SUPABASE_SERVICE_ROLE_KEY: 'synthetic-service-not-a-real-key' })[name]; } } };
+let handler; let lastRpc; let calls = 0; let failBackend = false; let signingPkcs8; let claimsReply = false;
+globalThis.Deno = { serve(fn) { handler = fn; }, env: { get(name) { return ({ SUPABASE_URL: 'https://synthetic.invalid', SUPABASE_SERVICE_ROLE_KEY: 'synthetic-service-not-a-real-key', JJ_LICENSE_SIGNING_PKCS8:signingPkcs8 })[name]; } } };
 globalThis.fetch = async (url, options) => {
   calls++; lastRpc = { url, body: JSON.parse(options.body) };
-  return failBackend ? new Response('private backend detail', {status:500}) : Response.json({accepted:true});
+  return failBackend ? new Response('private backend detail', {status:500}) : Response.json(claimsReply ? {claims:{status:'Active',requestNonce:'must-be-overwritten'},machineId:'A'.repeat(64)} : {accepted:true});
 };
 await import('../../supabase/functions/license-api/index.ts');
 const call = (body, method = 'POST') => handler(new Request('https://synthetic.invalid/license-api', {method, ...(method === 'POST' ? {body, headers:{'Content-Type':'application/json'}} : {})}));
@@ -26,6 +26,19 @@ assert.ok(lastRpc.url.endsWith('/jj_machine_owner_dispatch'));
 assert.equal((await call(JSON.stringify({action:'license-status',body:{}}))).status,400);
 await call(JSON.stringify({action:'license-status',body:{requestNonce:'B'.repeat(64)}}));
 assert.ok(lastRpc.url.endsWith('/jj_machine_license_dispatch'));
+await call(JSON.stringify({action:'owner-renew',body:{deviceId:'A'.repeat(64),revision:1,months:1,reason:'Synthetic fixture'},ownerToken:'a'.repeat(64)}));
+assert.ok(lastRpc.url.endsWith('/jj_owner_lifecycle_dispatch'));
+const signing = await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+signingPkcs8 = Buffer.from(await crypto.subtle.exportKey('pkcs8',signing.privateKey)).toString('base64');
+claimsReply = true;
+const signed = await (await call(JSON.stringify({action:'license-status',body:{requestNonce:'B'.repeat(64)}}))).json();
+const payload = Buffer.from(signed.signedPayload,'base64'); const signature = Buffer.from(signed.signature,'base64');
+assert.equal(JSON.parse(payload.toString('utf8')).requestNonce,'B'.repeat(64));
+assert.equal(signed.machineId,'A'.repeat(64));
+assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},signing.publicKey,signature,payload),true);
+payload[0] ^= 1;
+assert.equal(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},signing.publicKey,signature,payload),false);
+claimsReply = false;
 failBackend = true;
 const denied = await call(JSON.stringify({action:'owner-plans',body:{},ownerToken:'a'.repeat(64)}));
 assert.equal(denied.status,400);
