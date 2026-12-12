@@ -2994,6 +2994,10 @@
                                              MaxHeight="250" VerticalScrollBarVisibility="Auto" />
                                 </StackPanel>
                             </Expander>
+                            <Expander Header="Privacy and retention · review before sharing" Margin="0,4">
+                                <TextBlock Text="The selected provider/model receives the reviewed prompt, attached text and, only for Analyze, decoded images/notes. Create plan includes active-document metadata. Providers may retain inputs under their own terms; no zero-retention or training exclusion is promised. Local-only inspection does not call a provider. Conversations, exports and project backups can contain private designs and are not automatically erased. Diagnostic logs now store event metadata only; old logs may still contain prose. Delete/export controls do not recall provider copies or securely erase backups. No telemetry upload is added. Licensing separately sends machine hashes and proof to the licensing service. Support: yashdeep.sharma2@gmail.com, +919509695161."
+                                           TextWrapping="Wrap" FontSize="10" />
+                            </Expander>
                             <CheckBox IsChecked="{Binding HasAiConsent}" IsEnabled="{Binding IsPlanningInputEnabled}"
                                       Margin="0,7,0,4"
                                       AutomationProperties.Name="Consent to send the brief, attachments, and document metadata">

@@ -122,3 +122,5 @@ catch (Exception error)
 
 try { await MachineVerificationChecks.RunAsync(); }
 catch (Exception e) { Console.WriteLine("::error::Machine verification regression: " + e.GetType().Name + ": " + e.Message.Replace("\r", " ").Replace("\n", " ")); throw; }
+
+await DiagnosticsPrivacyChecks.RunAsync();

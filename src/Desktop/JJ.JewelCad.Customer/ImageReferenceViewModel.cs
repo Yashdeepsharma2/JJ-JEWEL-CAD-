@@ -29,10 +29,15 @@ public sealed class ImageReferenceViewModel : ObservableObject, IDisposable
         var clean = BitmapSource.Create(frame.PixelWidth, frame.PixelHeight, 96, 96, PixelFormats.Bgra32, null, pixels, stride);
         var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(clean));
         using var output = new MemoryStream(); encoder.Save(output);
-        Reference = new JewelleryVisionReference(Guid.NewGuid().ToString("N"), JewelleryReferenceView.Unspecified, output.ToArray());
-        using var thumbnailInput = new MemoryStream(output.ToArray(), false);
-        var thumbnail = new BitmapImage(); thumbnail.BeginInit(); thumbnail.CacheOption = BitmapCacheOption.OnLoad;
-        thumbnail.DecodePixelWidth = 128; thumbnail.StreamSource = thumbnailInput; thumbnail.EndInit(); thumbnail.Freeze(); Thumbnail = thumbnail;
+        var normalized = output.ToArray();
+        try
+        {
+            Reference = new JewelleryVisionReference(Guid.NewGuid().ToString("N"), JewelleryReferenceView.Unspecified, normalized);
+            using var thumbnailInput = new MemoryStream(normalized, false);
+            var thumbnail = new BitmapImage(); thumbnail.BeginInit(); thumbnail.CacheOption = BitmapCacheOption.OnLoad;
+            thumbnail.DecodePixelWidth = 128; thumbnail.StreamSource = thumbnailInput; thumbnail.EndInit(); thumbnail.Freeze(); Thumbnail = thumbnail;
+        }
+        finally { CryptographicOperations.ZeroMemory(normalized); CryptographicOperations.ZeroMemory(pixels); }
         _original = (byte[])original.Clone(); OriginalSha256 = Convert.ToHexString(SHA256.HashData(_original));
         FileName = new string(Path.GetFileName(fileName).Where(c => !char.IsControl(c)).Take(120).ToArray());
         _label = string.IsNullOrWhiteSpace(FileName) ? "Reference" : FileName;

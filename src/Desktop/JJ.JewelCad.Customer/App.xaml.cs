@@ -12,6 +12,7 @@ namespace JJ.JewelCad.Customer;
 public partial class App : System.Windows.Application
 {
     private IHost? _host;
+    private JJ.JewelCad.Diagnostics.ProcessFailureCapture? _failures;
     private JJ.JewelCad.Presentation.SingleInstanceLease? _instanceLease;
     private LicenseAccessWindow? _planWindow;
     private System.Windows.Threading.DispatcherTimer? _licenseTimer;
@@ -45,6 +46,7 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        _failures = new JJ.JewelCad.Diagnostics.ProcessFailureCapture("Customer");
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
         try
@@ -111,6 +113,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception exception)
         {
+            _failures?.Record("startup-failed", exception);
             MessageBox.Show(JJ.JewelCad.Presentation.StartupConfiguration.DescribeFailure("JJ-JEWEL-CAD", exception), "Startup error", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(-1);
         }
@@ -139,6 +142,7 @@ public partial class App : System.Windows.Application
             _host.Dispose();
         }
         _instanceLease?.Dispose();
+        _failures?.Dispose();
         base.OnExit(e);
     }
 
@@ -166,8 +170,10 @@ public partial class App : System.Windows.Application
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        _failures?.Record("ui-unhandled", e.Exception);
         e.Handled = true;
-        MessageBox.Show("An unexpected error occurred. The application will remain open if possible; check redacted diagnostics.",
-            "Unexpected error", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show("An unexpected UI error occurred. The application will close rather than continue an uncertain operation. Unsaved edits may be lost. Reopen your last saved design; interrupted AI/CAD actions are not replayed automatically.",
+            "Unexpected error", MessageBoxButton.OK, MessageBoxImage.Error);
+        Shutdown(-1);
     }
 }

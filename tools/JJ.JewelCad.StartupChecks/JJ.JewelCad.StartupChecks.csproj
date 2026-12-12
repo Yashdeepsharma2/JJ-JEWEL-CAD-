@@ -70,4 +70,11 @@
     <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/SupabaseOptions.cs" Link="Licensing/SupabaseOptions.cs" />
   </ItemGroup>
   <ItemGroup><Compile Include="../../src/Licensing/JJ.JewelCad.Licensing/OwnerExpiryReport.cs" Link="Licensing/OwnerExpiryReport.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../src/Shared/Diagnostics/ProcessFailureCapture.cs" Link="Diagnostics/ProcessFailureCapture.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Logging/RedactedJsonLoggerProvider.cs" Link="Diagnostics/RedactedJsonLoggerProvider.cs" />
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Logging/SensitiveDataRedactor.cs" Link="Diagnostics/SensitiveDataRedactor.cs" />
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Diagnostics/DiagnosticsExportService.cs" Link="Diagnostics/DiagnosticsExportService.cs" />
+    <Compile Include="../../src/Infrastructure/JJ.JewelCad.Infrastructure/Configuration/DiagnosticOptions.cs" Link="Diagnostics/DiagnosticOptions.cs" />
+  </ItemGroup>
 </Project>

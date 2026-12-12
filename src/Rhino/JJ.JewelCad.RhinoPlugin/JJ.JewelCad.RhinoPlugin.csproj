@@ -40,4 +40,5 @@
   <ItemGroup>
     <Compile Include="../../Shared/Ipc/IpcJsonFrameValidator.cs" Link="Shared/IpcJsonFrameValidator.cs" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../../Shared/Diagnostics/ProcessFailureCapture.cs" Link="Diagnostics/ProcessFailureCapture.cs" /></ItemGroup>
 </Project>
